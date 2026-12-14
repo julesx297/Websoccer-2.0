@@ -1,0 +1,16 @@
+/* Service Worker: Netz zuerst (damit Updates sofort ankommen), Cache als Rückfall */
+const V='ws-v1',SHELL=['./','index.html','sb.js','manifest.json','icons/icon-192.png','icons/icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET')return;
+  if(u.hostname.endsWith('supabase.co'))return; /* Daten nie cachen */
+  const same=u.origin===location.origin,cdn=/jsdelivr|googleapis|gstatic/.test(u.hostname);
+  if(!same&&!cdn)return;
+  e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(V).then(ch=>ch.put(r,c))}return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));
+});
+/* Push (Schritt 4) */
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Websoccer',body:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.title||'Websoccer',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.tag||'ws',data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow(e.notification.data.url||'./')}))});

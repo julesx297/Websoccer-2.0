@@ -4,7 +4,7 @@
 <meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <title>Websoccer</title>
 <meta name="claude:search" content="Browser-Fußballmanager für Freunde: Verein übernehmen, Kader und Formation wählen, Spieler mit Marktwert kaufen und verkaufen, automatische Spieltage mit Tabelle. Ähnlich wie Hattrick oder OpenWebSoccer.">
-<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1210" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1210" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Websoccer"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f3f5f4;--card:#fff;--line:#e3e8e5;--txt:#10201a;--mut:#6a7c72;--acc:#12a150;--onacc:#fff;--bad:#d64545;--chip:#e9efec;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -183,6 +183,7 @@ details.card>summary{padding:14px 16px;font-weight:800}
 <header><div class="ttl" id="ttl">⚽ Websoccer</div><div id="top"><span class="chip">Lade…</span></div></header>
 <nav id="nav"></nav>
 <main id="main"><div class="card">Lade Spiel…</div></main>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="sb.js"></script>
 <script>
