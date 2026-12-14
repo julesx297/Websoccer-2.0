@@ -183,6 +183,8 @@ details.card>summary{padding:14px 16px;font-weight:800}
 <header><div class="ttl" id="ttl">⚽ Websoccer</div><div id="top"><span class="chip">Lade…</span></div></header>
 <nav id="nav"></nav>
 <main id="main"><div class="card">Lade Spiel…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="sb.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -220,7 +222,7 @@ const mine=()=>Object.values(clubs).find(c=>c.owner===me);
 async function init(){
   let user;
   try{user=await claude.use('user');db=await claude.use('db')}catch(e){}
-  if(!db||!user){$('#main').innerHTML='<div class="card">Bitte öffne den Link in der Claude-App und melde dich an. Ohne Zugriff kann das Spiel keine Daten laden.</div>';$('#top').textContent='';return}
+  if(!db||!user){$('#main').innerHTML='<div class="card">Verbindung zur Datenbank fehlgeschlagen. Bitte lade die Seite neu.</div>';$('#top').textContent='';return}
   me=await user.id();
   const err=e=>{$('#main').innerHTML='<div class="card">Fehler beim Laden: '+esc(e.message||e.code)+'</div>'};
   db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
