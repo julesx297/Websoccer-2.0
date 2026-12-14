@@ -368,18 +368,20 @@ function render(){
   }else if(tab==='claim'){
     const free=IDS.filter(id=>!clubs[id].owner);
     if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
-    if(!cf)cf={n:'',t:'',m:(me||'').replace(/^u_/,''),a:5,b:9,c:9,s:0,p:0,e:0,tm:0};
+    if(!cf)cf={n:'',t:'',m:(me||'').replace(/^u_/,''),a:5,b:9,c:9,s:0,p:0,e:0,tm:0,tx:0,ty:0,ts:100,ex:0,ey:0,es:100};
     const sw=(k)=>PAL.map((c,i)=>`<button onclick="cfSet('${k}',${i})" style="width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:${c};border:${cf[k]===i?'3px solid var(--acc)':'2px solid var(--line)'}"></button>`).join('');
-    const cur=o=>Object.assign({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t:cf.t||(cf.n||'??').slice(0,2).toUpperCase()},o);
+    const cur=o=>Object.assign({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:cf.t||(cf.n||'??').slice(0,2).toUpperCase()},o);
+    const rg=(k,l,mn,mx)=>`<div style="display:flex;align-items:center;gap:10px;margin:2px 0"><span class="mut" style="width:112px;flex:0 0 auto;font-size:13px">${l}</span><input type="range" min="${mn}" max="${mx}" value="${cf[k]}" oninput="cf.${k}=+this.value;cfPrev()" style="flex:1;min-width:0;padding:0;min-height:28px;background:none;border:0"></div>`;
     const th=(k,arr,mk)=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px">${arr.map((l,i)=>`<button onclick="cfSet('${k}',${i})" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;font-size:11px;font-weight:600;${cf[k]===i?'outline:2px solid var(--acc);':''}">${crestSvg(cur(mk(i)),34)}<span>${l}</span></button>`).join('')}</div>`;
     m.innerHTML=free.length?`<div class="card"><b>Verein gründen</b><div class="mut" style="margin:4px 0 10px">Gib deinem Verein Namen und Wappen. Danach geht es in die Draft-Lobby.</div><div style="display:flex;justify-content:center;margin:6px 0 12px" id="cpv">${crestSvg(cur({}),96)}</div>
     <input id="cfm" maxlength="20" placeholder="Dein Manager-Name" value="${esc(cf.m)}" oninput="cf.m=this.value" style="width:100%;box-sizing:border-box;margin-bottom:8px">
     <input id="cfn" maxlength="22" placeholder="Vereinsname (z. B. FC Mondstadt)" value="${esc(cf.n)}" oninput="cf.n=this.value;cfPrev()" style="width:100%;box-sizing:border-box;margin-bottom:8px">
-    <input id="cft" maxlength="3" placeholder="Kürzel im Wappen (2–3 Buchstaben)" value="${esc(cf.t)}" oninput="cf.t=this.value.toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g,'');cfPrev()" style="width:100%;box-sizing:border-box;margin-bottom:12px">
+    <input id="cft" maxlength="8" placeholder="Schrift im Wappen (2–8 Zeichen)" value="${esc(cf.t)}" oninput="cf.t=this.value.toUpperCase().replace(/[^A-ZÄÖÜ0-9.]/g,'');cfPrev()" style="width:100%;box-sizing:border-box;margin-bottom:12px">
     <div class="sec" style="margin-top:4px">Form</div>${th('s',CSN,i=>({s:i}))}
     <div class="sec" style="margin-top:4px">Muster</div>${th('p',CPN,i=>({p:i}))}
     <div class="sec" style="margin-top:4px">Symbol</div>${th('e',CEN,i=>({e:i,m:1}))}
     <div class="sec" style="margin-top:4px">Beschriftung</div><div class="row" style="margin:6px 0 12px">${['Nur Kürzel','Nur Symbol','Symbol + Kürzel'].map((l,i)=>`<button class="${cf.tm===i?'on':''}" onclick="cfSet('tm',${i})">${l}</button>`).join('')}</div>
+    <div class="sec" style="margin-top:4px">Position &amp; Größe</div><div style="margin:4px 0 12px">${rg('ts','Schriftgröße',50,160)}${rg('ty','Schrift Höhe',-16,16)}${rg('tx','Schrift seitlich',-12,12)}${rg('es','Symbolgröße',50,160)}${rg('ey','Symbol Höhe',-16,16)}${rg('ex','Symbol seitlich',-12,12)}<button onclick="cfReset()" style="margin-top:6px">Zurücksetzen</button></div>
     <div class="sec" style="margin-top:4px">Hauptfarbe</div><div class="row" style="margin:6px 0 10px">${sw('a')}</div>
     <div class="sec" style="margin-top:4px">Zweitfarbe (Muster &amp; Rand)</div><div class="row" style="margin:6px 0 10px">${sw('b')}</div>
     <div class="sec" style="margin-top:4px">Symbol- und Schriftfarbe</div><div class="row" style="margin:6px 0 12px">${sw('c')}</div>
@@ -392,19 +394,20 @@ const go=t=>{tab=t;render()};
 const mdGo=d=>{mdSel=cl((mdSel||Math.max(1,S.md-1))+d,1,22);render()};
 async function guard(fn){try{await fn()}catch(e){toast(e.message||'Fehler')}}
 let cf=null;
-const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crestSvg({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t:cf.t||(cf.n||'??').slice(0,2).toUpperCase()},96)};
+const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crestSvg({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:cf.t||(cf.n||'??').slice(0,2).toUpperCase()},96)};
+const cfReset=()=>{Object.assign(cf,{tx:0,ty:0,ts:100,ex:0,ey:0,es:100});render()};
 const cfSet=(k,v)=>{cf[k]=v;try{document.activeElement.blur()}catch(e){}render()};
 const claimClub=()=>guard(async()=>{
   if(D&&D.status==='running')throw new Error('Der Draft läuft schon – alle Plätze sind vergeben');
   if(mine())throw new Error('Du hast schon einen Verein');
-  const mgr=(cf.m||'').trim(),name=(cf.n||'').trim().replace(/\s+/g,' '),t=(cf.t||name.slice(0,2)).toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g,'');
+  const mgr=(cf.m||'').trim(),name=(cf.n||'').trim().replace(/\s+/g,' '),t=(cf.t||name.slice(0,2)).toUpperCase().replace(/[^A-ZÄÖÜ0-9.]/g,'');
   if(mgr.length<2)throw new Error('Bitte einen Manager-Namen eingeben');
   if(name.length<3)throw new Error('Der Vereinsname braucht mindestens 3 Zeichen');
-  if(t.length<2)throw new Error('Das Kürzel braucht 2–3 Buchstaben');
+  if(t.length<2)throw new Error('Die Schrift im Wappen braucht 2–8 Zeichen');
   if(Object.values(clubs).some(c=>c.name.toLowerCase()===name.toLowerCase()))throw new Error('Diesen Vereinsnamen gibt es schon');
   const free=IDS.filter(id=>!clubs[id].owner).sort(()=>Math.random()-.5);if(!free.length)throw new Error('Kein Verein frei');
   for(const id of free){const ref=db.doc('clubs/'+id);if((await ref.get()).data().owner)continue;
-    await ref.update({owner:me,mgr,name,cr:{a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t:t.slice(0,3)}});cf=null;tab='squad';return}
+    await ref.update({owner:me,mgr,name,cr:{a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:t.slice(0,8)}});cf=null;tab='squad';return}
   throw new Error('Kein Verein frei')});
 const toggleBench=pid=>guard(async()=>{const ref=db.doc('clubs/'+mine().id),cur=(await ref.get()).data();let b=(cur.bench||[]).filter(id=>cur.players.some(p=>p.id===id));if(b.includes(pid))b=b.filter(x=>x!==pid);else{if(b.length>=5)throw new Error('Die Bank hat nur 5 Plätze');b=b.concat(pid)}await ref.update({bench:b})});
 const setStyle=v=>guard(()=>db.doc('clubs/'+mine().id).update({style:v}));
@@ -827,8 +830,10 @@ const autoCr=c=>{const u=hue(c.name),w=c.name.split(' ').filter(x=>!/^(FC|SV|TSV
 const crOf=c=>c.cr||autoCr(c);
 const crestSvg=(cr,s=26)=>{const L=PAL.length,c1=PAL[cr.a%L],c2=PAL[cr.b%L],c3=PAL[(cr.c===undefined?9:cr.c)%L],si=(cr.s||0)%CSH.length,sh=CSH[si],k='k'+si,e=(cr.e||0)%CEM.length,m=e?(cr.m||0):0,t=cr.t||'',pt=CPT[(cr.p||0)%CPT.length];
  const ic=e?CEM[e].replace(/"F"/g,'"'+c3+'"'):'';
- const em=e?(m===2?`<g transform="translate(20 15) scale(.55) translate(-12 -12)" fill="${c3}" stroke="rgba(0,0,0,.45)" stroke-width="1.6" paint-order="stroke">${ic}</g>`:m===1?`<g transform="translate(20 22) scale(1.05) translate(-12 -12)" fill="${c3}" stroke="rgba(0,0,0,.45)" stroke-width="1.2" paint-order="stroke">${ic}</g>`:''):'';
- const tx=(!e||m!==1)&&t?`<text x="20" y="${e&&m===2?36:27}" text-anchor="middle" style="font:800 ${e&&m===2?11:t.length>2?12:15}px system-ui,sans-serif;fill:${c3};paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.600px;stroke-linejoin:round">${esc(t)}</text>`:'';
+ const ex=+cr.ex||0,ey=+cr.ey||0,es=(+cr.es||100)/100,tx0=+cr.tx||0,ty0=+cr.ty||0,ts=(+cr.ts||100)/100;
+ const em=e?(m===2?`<g transform="translate(${20+ex} ${15+ey}) scale(${.55*es}) translate(-12 -12)" fill="${c3}" stroke="rgba(0,0,0,.45)" stroke-width="${1.6/es}" paint-order="stroke">${ic}</g>`:m===1?`<g transform="translate(${20+ex} ${22+ey}) scale(${1.05*es}) translate(-12 -12)" fill="${c3}" stroke="rgba(0,0,0,.45)" stroke-width="${1.2/es}" paint-order="stroke">${ic}</g>`:''):'';
+ const two=t.length>4,ln=two?[t.slice(0,Math.ceil(t.length/2)),t.slice(Math.ceil(t.length/2))]:[t],mx=Math.max(1,...ln.map(x=>x.length)),small=e&&m===2,fs=Math.min(small?(two?9:11):two?12:15,27/(mx*.64))*ts,by=(small?(two?31:36):27)+ty0;
+ const tx=(!e||m!==1)&&t?`<text text-anchor="middle" style="font:800 ${fs.toFixed(2)}px system-ui,sans-serif;fill:${c3};paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:${Math.max(1.2,fs*.17).toFixed(2)}px;stroke-linejoin:round">${ln.map((x,i)=>`<tspan x="${20+tx0}" y="${(two?by-fs*.45+i*fs*1.05:by).toFixed(2)}">${esc(x)}</tspan>`).join('')}</text>`:'';
  return`<svg class="cr" width="${s}" height="${Math.round(s*1.1)}" viewBox="0 0 40 44"><defs><clipPath id="${k}"><path d="${sh}"/></clipPath></defs><path d="${sh}" fill="${c1}"/><g clip-path="url(#${k})" fill="${c2}">${pt}</g><path d="${sh}" fill="none" stroke="${c2}" stroke-width="2"/>${em}${tx}</svg>`};
 const crest=(id,s=26)=>{const c=clubs[id];return c?crestSvg(crOf(c),s):''};
 let OWN={};
