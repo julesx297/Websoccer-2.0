@@ -1,5 +1,5 @@
 /* Service Worker: Netz zuerst (damit Updates sofort ankommen), Cache als Rückfall */
-const V='ws-v1',SHELL=['./','index.html','sb.js','manifest.json','icons/icon-192.png','icons/icon-512.png'];
+const V='ws-v2',SHELL=['./','index.html','sb.js','css/app.css'].concat(['core','state','sim','ui','match','draft','manager','visual','market','stats'].map(n=>'js/'+n+'.js')).concat(['manifest.json','icons/icon-192.png','icons/icon-512.png']);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

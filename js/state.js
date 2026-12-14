@@ -1,0 +1,37 @@
+let db,me,S=null,clubs={},pool=[],md={},tab='table',mdSel=null,mp='ALL',simming=false,ready={s:0,c:0,p:0,m:0},chat=[],offers=[],D=null,dsets={},dpicks={},dConfirm=false,drafting=false,draftT=0,draftErr='',auctions={},abids={},aucBusy=false;
+const mine=()=>Object.values(clubs).find(c=>c.owner===me);
+
+async function init(){
+  let user;
+  try{user=await claude.use('user');db=await claude.use('db')}catch(e){}
+  if(!db||!user){$('#main').innerHTML='<div class="card">Verbindung zur Datenbank fehlgeschlagen. Bitte lade die Seite neu.</div>';$('#top').textContent='';return}
+  me=await user.id();
+  const err=e=>{$('#main').innerHTML='<div class="card">Fehler beim Laden: '+esc(e.message||e.code)+'</div>'};
+  db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
+  db.collection('clubs').onSnapshot(q=>{clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));ready.c=1;render()},err);
+  db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
+  db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
+  db.collection('chat').orderBy('ts','desc').limit(50).onSnapshot(q=>{chat=q.docs.map(d=>d.data()).reverse();drawChat()},()=>{});
+  db.collection('offers').orderBy('ts','desc').limit(80).onSnapshot(q=>{offers=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
+  db.doc('draft/state').onSnapshot(s=>{D=s.exists?s.data():null;render();maybeDraft()},()=>{});
+  db.collection('dsets').onSnapshot(q=>{dsets={};q.docs.forEach(d=>{dsets[d.id]=d.data().players||[]});render()},()=>{});
+  db.collection('dpicks').onSnapshot(q=>{dpicks={};q.docs.forEach(d=>{dpicks[d.id]=d.data()});render();maybeDraft()},()=>{});
+  db.collection('auction').onSnapshot(q=>{const old=auctions;auctions={};q.docs.forEach(d=>{const a=Object.assign({id:d.id},d.data());auctions[d.id]=a;const o=old[d.id],c=mine();if(o&&o.st==='open'&&a.st==='sold'&&c&&a.winner===c.id)toast('🔨 Zuschlag! '+a.p.n+' wechselt für '+eur(a.price)+' zu dir')});render();maybeAuction()},()=>{});
+  db.collection('abids').onSnapshot(q=>{abids={};q.docs.forEach(d=>{abids[d.id]=d.data()});render()},()=>{});
+  setInterval(maybeSim,30000);
+  setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=cdh(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
+}
+
+async function maybeSim(){
+  if(simming||!S||Date.now()<S.nextSim-PRE)return;
+  simming=true;
+  try{
+    const r=await db.doc('game/lock').acquire({holder:me,ttlMs:120000});
+    if(!r.acquired)return;
+    for(let n=0;n<30;n++){
+      const st=(await db.doc('game/state').get()).data();
+      if(Date.now()<st.nextSim-PRE)break;
+      await playDay(st);
+    }
+  }catch(e){console.error(e)}finally{simming=false}
+}
