@@ -15,9 +15,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-save playwright-core@1.48.2
+      - run: npm install --no-save playwright-core@1.48.2 web-push@3.6.7
       - run: node tools/bot.js
         env:
           BOT_PASS: ${{ secrets.BOT_PASS }}
           BOT_USER: serverbot
           GAME_URL: https://julesx297.github.io/Websoccer-2.0/
+      - run: node tools/notify.js
+        if: always()
+        env:
+          BOT_PASS: ${{ secrets.BOT_PASS }}
+          BOT_USER: serverbot

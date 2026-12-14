@@ -15,8 +15,10 @@ Browser-Fußballmanager für Freunde (statische Seite + Supabase-Datenbank).
 - `js/manager.js` – Manager-Bereich, Events, Saisonziele, Training
 - `js/visual.js` – Icons, Wappen, Spielergesichter, Attribute
 - `js/market.js` – Auktionen und Transfermarkt
+- `js/push.js` – Mitteilungen aktivieren (Web Push, Abo wird in der Datenbank gespeichert)
 - `js/stats.js` – Statistik und Chat
 - `sw.js`, `manifest.json`, `icons/` – App-Installation (PWA) und Mitteilungen
+- `tools/notify.js` – sendet Mitteilungen (Spieltag, Draft, Überboten, Zuschlag, Angebote)
 - `tools/bot.js`, `.github/workflows/tick.yml` – Server-Takt: lässt alle 10 Minuten Spieltage, Auktionen und Draft laufen
 - `supabase-setup.sql` – Tabellen und Rechte (einmalig in Supabase ausführen)
 - `seed.json` – Startzustand der Liga (wird beim ersten Login eingespielt, wenn die Datenbank leer ist)
