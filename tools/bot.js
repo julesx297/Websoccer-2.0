@@ -27,7 +27,7 @@ if (!PASS) { console.error('BOT_PASS fehlt'); process.exit(1); }
   while (Date.now() - t0 < RUN_MS) {
     const r = await pg.evaluate(async () => {
       try { await maybeSim(); maybeDraft(); maybeAuction(); } catch (e) { return 'Fehler: ' + e.message }
-      return JSON.stringify({ season: S.season, md: S.md, next: new Date(S.nextSim).toISOString(), draft: D && D.status, simming });
+      return JSON.stringify({ season: S.season, md: S.md, next: S.nextSim<8e15?new Date(S.nextSim).toISOString():'offen', draft: D && D.status, simming });
     });
     console.log(new Date().toISOString(), r);
     await pg.waitForTimeout(15000);
