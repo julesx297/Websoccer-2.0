@@ -43,7 +43,7 @@ function homeHTML(c){
   // letztes Spiel
   let last='';const lx=Object.entries(md).filter(([k,x])=>x.season===S.season).sort((a,b)=>b[1].md-a[1].md).find(([k,x])=>{const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);return r&&mstate(x,r).st==='fin'});
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><b>Letztes Spiel</b><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
-  const nw=FEED.slice(0,3),news=nw.length?`<div class="card"><b>Neuigkeiten</b>${nw.map(f=>`<div class="note"><span>•</span><span style="flex:1">${esc(f.t)}</span></div>`).join('')}<button class="go" onclick="go('news')"><span>Alle Neuigkeiten</span><span class="mut">›</span></button></div>`:'';
+  const news=paperHTML(4,false);
   return hero+hint+stat+last+news}
 
 /* Einklappbare Bereiche, Zustand wird gemerkt */
@@ -55,3 +55,22 @@ const acc=(k,t,h,sub)=>`<details class="card" ${ACCS[k]?'open':''} ontoggle="acc
 function clubTheme(c){try{const col=PAL[crOf(c).a];if(!col||!/^#/.test(col))return;
 const n=parseInt(col.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,l=(.299*r+.587*g+.114*b)/255,dk=!matchMedia('(prefers-color-scheme: light)').matches&&document.documentElement.dataset.theme!=='light';
 if(dk&&l<.45)return;if(!dk&&l>.75)return;const R=document.documentElement.style;R.setProperty('--acc',col);R.setProperty('--onacc',l>.55?'#0a0f1a':'#fff')}catch(e){}}
+
+/* Zeitung: News als Artikel */
+const NPOOL={
+ m:[['Schützenfest','Die Abwehr der Gäste hatte an diesem Tag wenig zu melden. '],['Klare Angelegenheit','Von Beginn an dominierte die Heimseite das Geschehen. '],['Kantersieg','Am Ende blieb den Verlierern nur der Gang in die Kabine. ']],
+ h:[['Hattrick-Held','Der Stürmer ließ sich nicht aufhalten und traf immer wieder. '],['Torjäger in Topform','Die gegnerische Abwehr fand bis zum Schlusspfiff kein Mittel. ']],
+ r:[['Rote Karte','Die Schiedsrichter griffen hart durch, der Spieler muss früh duschen. '],['Platzverweis','Für das Team wurde es danach eng, der Spieler fehlt zudem im nächsten Spiel. ']],
+ t:[['Transfer perfekt','Die Verträge sind unterschrieben, der Spieler steht ab sofort bereit. '],['Wechsel fix','Nach kurzen Verhandlungen wurden sich beide Vereine einig. ']],
+ c:[['Pokalfieber','Im K.o.-Wettbewerb zählt nur das Weiterkommen. '],['Pokalnacht','Wer verliert, ist raus, die Spannung war greifbar. ']],
+ x:[['Kurz gemeldet','']]
+};
+function artOf(f){const t=f.ty in NPOOL?f.ty:'x',pl=NPOOL[t],q=pl[(f.ts/6e4|0)%pl.length];const body=String(f.t).replace(/^[^\p{L}\d]+/u,'');return{h:q[0],b:q[1]+body,ts:f.ts,t}}
+function paperHTML(n,full){
+  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast"><span>Websoccer</span><small>Das Tagesblatt der Liga</small></div><p class="pb" style="text-align:center">Noch keine Meldungen. Sobald Transfers, Hattricks, hohe Siege, Platzverweise oder Pokalspiele passieren, erscheinen sie hier.</p></div>`;
+  const d=x=>new Date(x).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const lead=A[0],rest=A.slice(1);
+  return `<div class="paper"><div class="mast"><span>Websoccer</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
+<article class="lead"><h2>${esc(lead.h)}</h2><p class="pb">${esc(lead.b)}</p></article>
+${rest.length?`<div class="cols">${rest.map(a=>`<article><h3>${esc(a.h)}</h3><p class="pb">${esc(a.b)}</p></article>`).join('')}</div>`:''}
+${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und Archiv</span><span class="mut">›</span></button>`}</div>`}
