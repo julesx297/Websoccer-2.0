@@ -1,12 +1,8 @@
-/* Taktik-Tiefe: Pressing, Aufbau, Abwehrlinie, Spielerauftraege */
+/* Taktik-Tiefe: Pressing, Aufbau, Abwehrlinie */
 const TKO={pr:['Pressing',[['L','Niedrig'],['M','Normal'],['H','Hoch']],{L:'Spart Kraft, schwächerer Angriff',M:'Ausgewogen',H:'Stärkerer Angriff, aber mehr Fitnessverlust'}],
  bu:['Spielaufbau',[['S','Kurzpass'],['B','Ausgewogen'],['L','Lang']],{S:'Profitiert von Pass und Technik im Mittelfeld, leidet bei Regen',B:'Keine Besonderheit',L:'Profitiert von Tempo und Schuss im Sturm, leidet bei Wind'}],
  li:['Abwehrlinie',[['T','Tief'],['M','Normal'],['H','Hoch']],{T:'Sicherer, aber weniger Angriff',M:'Ausgewogen',H:'Mehr Druck, profitiert vom Tempo der Abwehr'}]};
-const AUO=[['T','Torjäger','schießt mehr Tore'],['S','Spielmacher','legt mehr Tore auf'],['A','Absicherung','stärkt die Abwehr']];
 const tkSet=(k,v)=>guard(async()=>{const c=mine(),tk=Object.assign({},c.tk||{});tk[k]=v;await db.doc('clubs/'+c.id).update({tk})});
-const auSet=(pid,r)=>guard(async()=>{const c=mine(),au=Object.assign({},c.au||{});if(!r)delete au[pid];else{if(!au[pid]&&Object.keys(au).length>=3)throw new Error('Maximal 3 Aufträge');au[pid]=r}await db.doc('clubs/'+c.id).update({au})});
-function taktikHTML(c){if(FM||!c.owner)return'';const tk=c.tk||{},au=c.au||{},L=effLineup(c).filter(x=>x.p).map(x=>x.p);
+function taktikHTML(c){if(FM||!c.owner)return'';const tk=c.tk||{};
   const rows=Object.entries(TKO).map(([k,[l,opts,ds]])=>{const cur=tk[k]||(k==='bu'?'B':'M');return`<div style="padding:6px 0"><div class="mut">${l}</div><div class="row" style="gap:6px;margin:4px 0">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" onclick="tkSet('${k}','${v}')">${t}</button>`).join('')}</div><div class="mut" style="font-size:12px">${ds[cur]}</div></div>`}).join('');
-  const cur=Object.entries(au).map(([pid,r])=>{const p=c.players.find(x=>x.id===pid);return p?`<div class="match"><span>${esc(p.n)} <span class="mut">${(AUO.find(a=>a[0]===r)||[])[1]}</span></span><button onclick="auSet('${pid}','')">✕</button></div>`:''}).join('');
-  const add=Object.keys(au).length<3?`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><select id="aup" style="flex:1;min-width:0"><option value="">Spieler</option>${L.filter(p=>!au[p.id]).map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select><select id="aur">${AUO.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select><button onclick="const p=document.getElementById('aup').value;if(p)auSet(p,document.getElementById('aur').value)">+</button></div>`:'';
-  return acc('tk','Taktik und Aufträge',rows+`<div class="mut" style="margin-top:8px">Spielerauftrag (max. 3, nur für Spieler in der Startelf)</div>${cur}${add}<div class="mut" style="font-size:12px;margin-top:6px">${AUO.map(a=>a[1]+': '+a[2]).join(' · ')}</div>`)}
+  return acc('tk','Taktik',rows)}
