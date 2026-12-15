@@ -89,7 +89,7 @@ function showP(id){
   const mc=mine();
   if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
   if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
-  if(mc){const mo=p.mo??60,own=club&&club.id===mc.id;nav+=`<div class="mut" style="margin:0 0 6px">Stimmung: ${mo<=25?'😠':mo<=45?'😐':mo>=80?'😀':'🙂'} ${mo} %</div><textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" style="width:100%;margin:0 0 10px" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea>`}
+  if(mc){nav+=`<textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" style="width:100%;margin:0 0 10px" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea>`}
   sh.insertAdjacentHTML('afterbegin',nav);
   let x0=0,y0=0;
   sh.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
