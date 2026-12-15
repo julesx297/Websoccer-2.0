@@ -27,7 +27,7 @@ function presetsHTML(c){const pre=c.pre||[];return acc('pre','Aufstellungen spei
 let SQF={pos:'ALL',sort:'pos',q:''};
 const SQS={pos:['Position',(a,b)=>PO_[a.p]-PO_[b.p]||b.s-a.s],s:['Stärke',(a,b)=>b.s-a.s],a:['Alter',(a,b)=>a.a-b.a],ct:['Vertrag',(a,b)=>ctOf(a)-ctOf(b)],fm:['Form',(a,b)=>fmOf(b)-fmOf(a)],ft:['Fitness',(a,b)=>(a.ft??100)-(b.ft??100)],v:['Wert',(a,b)=>b.v-a.v]};
 function sqRows(c,ids){let L=c.players.slice();if(SQF.pos!=='ALL')L=L.filter(p=>p.p===SQF.pos);const q=SQF.q.trim().toLowerCase();if(q)L=L.filter(p=>p.n.toLowerCase().includes(q));L.sort(SQS[SQF.sort][1]);
-  return L.length?L.map(p=>prow(p,'',ids.has(p.id)?'Startelf':((c.bench||[]).includes(p.id)?'Bank':''),ids.has(p.id)?'':'bench')).join(''):'<div class="mut" style="padding:8px 0">Kein Spieler gefunden.</div>'}
+  return L.length?L.map(p=>prow(p,'',ids.has(p.id)?'<b style="color:var(--acc)">● Startelf</b>':((c.bench||[]).includes(p.id)?'<b style="color:var(--amb)">● Bank</b>':'<span class="mut">nicht aufgestellt</span>'),ids.has(p.id)?'inxi':'bench')).join(''):'<div class="mut" style="padding:8px 0">Kein Spieler gefunden.</div>'}
 const sqUpd=()=>{const c=vc(mine()),ids=new Set(effLineup(c).filter(x=>x.p).map(x=>x.p.id)),e=document.getElementById('sqrows');if(e)e.innerHTML=sqRows(c,ids)};
 const sqSet=(k,v)=>{SQF[k]=v;if(k==='pos'||k==='sort')render();else sqUpd()};
 function squadListHTML(c,ids){
