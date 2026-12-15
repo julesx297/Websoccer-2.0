@@ -29,7 +29,7 @@ async function init(){
   db.collection('auction').onSnapshot(q=>{const old=auctions;auctions={};q.docs.forEach(d=>{const a=Object.assign({id:d.id},d.data());auctions[d.id]=a;const o=old[d.id],c=mine();if(o&&o.st==='open'&&a.st==='sold'&&c&&a.winner===c.id)toast('🔨 Zuschlag! '+a.p.n+' wechselt für '+eur(a.price)+' zu dir')});render();maybeAuction()},()=>{});
   db.collection('abids').onSnapshot(q=>{abids={};q.docs.forEach(d=>{abids[d.id]=d.data()});render()},()=>{});
   setInterval(maybeSim,30000);setInterval(maybeFriendly,20000);setInterval(maybeCup,25000);setInterval(()=>loanReturn().catch(()=>{}),60000);
-  setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=cdh(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
+  setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=cdh(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(()=>{if(tab==='home'&&document.getElementById('hlv'))render()},5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
 }
 
 async function maybeSim(){
