@@ -58,3 +58,6 @@ function setHTML(){const th=lsG('ws_theme','auto'),z=lsG('ws_zoom','1'),pf=pfGet
 function netBanner(){let e=document.getElementById('offl');if(!e){e=document.createElement('div');e.id='offl';e.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:var(--bad);color:#fff;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;font-weight:600;font-size:14px';e.textContent='Keine Verbindung. Änderungen werden erst nach dem Neuverbinden gespeichert.';document.body.appendChild(e)}e.style.display=navigator.onLine?'none':'block'}
 addEventListener('offline',netBanner);addEventListener('online',()=>{netBanner();try{toast('Wieder online')}catch(e){}});
 document.addEventListener('DOMContentLoaded',()=>{applyPrefs();netBanner()});
+
+/* zeitversetzte Meldungen (Spielergebnisse erst nach dem Spiel) */
+setInterval(()=>{try{const n=FEEDALL.filter(x=>x.ts<=Date.now());if(n.length!==FEED.length){FEED=n;if(tab==='home'||tab==='news')render()}drawChat()}catch(e){}},20000);

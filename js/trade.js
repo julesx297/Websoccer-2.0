@@ -28,14 +28,15 @@ const tacHTML=c=>{
   return acc('tac','Kapitän und Schützen',`<div class="mut" style="margin:0 0 8px">Der Kapitän gibt der Mannschaft je nach Mentalität einen kleinen Bonus (nur wenn er spielt). Etwa jedes zehnte Tor fällt per Elfmeter, rund jedes zwölfte per Freistoß. Ohne Auswahl schießt der beste Schütze bzw. der technisch stärkste Spieler auf dem Platz.</div><div class="mut">Kapitän</div><select style="width:100%;margin:4px 0 8px" onchange="tacSet('cap',this.value)">${opt(c.cap,'automatisch')}</select><div class="mut">Elfmeterschütze</div><select style="width:100%;margin:4px 0 8px" onchange="tacSet('pk',this.value)">${opt(c.pk,'automatisch')}</select><div class="mut">Freistoßschütze</div><select style="width:100%;margin:4px 0 0" onchange="tacSet('fk',this.value)">${opt(c.fk,'automatisch')}</select>`)+spHTML(c)};
 
 /* Newsfeed und Archiv */
-let FEED=[],ARC=[];
-const feed=(t,ty)=>{try{return db.collection('feed').add({ts:Date.now(),t,ty:ty||'x'}).catch(()=>{})}catch(e){}};
+let FEED=[],FEEDALL=[],ARC=[];
+const feed=(t,ty,ts)=>{try{return db.collection('feed').add({ts:ts||Date.now(),t,ty:ty||'x'}).catch(()=>{})}catch(e){}};
 function feedDay(st,res,cs){
-  try{const cn_=id=>(cs[id]||clubs[id]||{}).name||id;
-    res.forEach(r=>{const[h,a,hg,ag,ev]=r;if(Math.abs(hg-ag)>=4)feed(`Spieltag ${st.md}: ${cn_(hg>ag?h:a)} schlägt ${cn_(hg>ag?a:h)} mit ${Math.max(hg,ag)}:${Math.min(hg,ag)}.`,'m');
+  try{const FT=st.nextSim+LIVE;const cn_=id=>(cs[id]||clubs[id]||{}).name||id;
+    try{const ln=res.map(r=>cn_(r[0])+' '+r[2]+':'+r[3]+' '+cn_(r[1])).join(' · ');db.collection('chat').add({name:'📰 Liga-Ticker',text:('Spieltag '+st.md+': '+ln).slice(0,300),ts:FT,uid:'sys'}).catch(()=>{})}catch(e){}
+    res.forEach(r=>{const[h,a,hg,ag,ev]=r;if(Math.abs(hg-ag)>=4)feed(`Spieltag ${st.md}: ${cn_(hg>ag?h:a)} schlägt ${cn_(hg>ag?a:h)} mit ${Math.max(hg,ag)}:${Math.min(hg,ag)}.`,'m',FT);
       const g={};(ev||[]).forEach(e=>{if(e[1]==='g'){const k=e[3]+'|'+e[2];g[k]=(g[k]||0)+1}});
-      Object.entries(g).forEach(([k,n])=>{if(n>=3){const e=(ev||[]).find(x=>x[1]==='g'&&x[3]===k.split('|')[0]);feed(`⚽ ${n==3?'Hattrick':n+' Tore'} von ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'h')}});
-      (ev||[]).filter(e=>e[1]==='r').forEach(e=>feed(`🟥 Platzverweis für ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'r'))})}catch(e){}}
+      Object.entries(g).forEach(([k,n])=>{if(n>=3){const e=(ev||[]).find(x=>x[1]==='g'&&x[3]===k.split('|')[0]);feed(`⚽ ${n==3?'Hattrick':n+' Tore'} von ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'h',FT)}});
+      (ev||[]).filter(e=>e[1]==='r').forEach(e=>feed(`🟥 Platzverweis für ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'r',FT))})}catch(e){}}
 const feedHTML=()=>{
   const fmt=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   let h=paperHTML(12,true)+(FEED.length>12?`<div class="card"><b>Ältere Meldungen</b>`+FEED.slice(12,50).map(f=>`<div style="padding:7px 0;border-top:1px solid var(--line)"><div class="mut" style="font-size:11px">${fmt(f.ts)}</div>${esc(f.t)}</div>`).join('')+`</div>`:'');

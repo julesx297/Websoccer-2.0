@@ -51,7 +51,7 @@ th,td{padding:10px 5px;text-align:right;white-space:nowrap}th:nth-child(2),td:nt
 th{color:var(--mut);font:600 13px/1 var(--disp);letter-spacing:.8px;border-bottom:1px solid var(--line)}
 tr+tr td{border-top:1px solid var(--line)}
 th:first-child,td:first-child{width:26px;text-align:center;color:var(--mut)}
-.tw td:nth-child(2){max-width:150px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tw td:nth-child(2){max-width:120px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 tr.top td:first-child{color:var(--acc);font-weight:700;box-shadow:inset 3px 0 0 var(--acc)}
 tr.me{background:color-mix(in srgb,var(--acc) 12%,transparent)}tr.me td{color:var(--txt);font-weight:700}
 .tw td:last-child b{font:700 19px/1 var(--disp)}
