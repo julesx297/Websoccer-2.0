@@ -1,4 +1,4 @@
-const SC={gl:['Tore',p=>p.gl||0,p=>p.Gl||0],as:['Vorlagen',p=>p.as||0,p=>p.As||0],sc:['Scorer',p=>(p.gl||0)+(p.as||0),p=>(p.Gl||0)+(p.As||0)],nt:['Note',p=>p.nn>=3?p.nt/p.nn:0,p=>p.Nn>=5?p.Nt/p.Nn:0],ys:['Gelb',p=>p.ys||0,p=>p.Ys||0],rs:['Rot',p=>p.rs||0,p=>p.Rs||0],mn:['Minuten',p=>p.mn||0,p=>p.Mn||0],v:['Marktwert',p=>p.v,p=>p.v],s:['Stärke',p=>p.s,p=>p.s]};
+const SC={gl:['Tore',p=>p.gl||0,p=>p.Gl||0],as:['Vorlagen',p=>p.as||0,p=>p.As||0],sc:['Scorer',p=>(p.gl||0)+(p.as||0),p=>(p.Gl||0)+(p.As||0)],nt:['Note',p=>p.nn>=3?p.nt/p.nn:0,p=>p.Nn>=5?p.Nt/p.Nn:0],zn:['Zu Null',p=>p.zn||0,p=>p.Zn||0],ys:['Gelb',p=>p.ys||0,p=>p.Ys||0],rs:['Rot',p=>p.rs||0,p=>p.Rs||0],mn:['Minuten',p=>p.mn||0,p=>p.Mn||0],v:['Marktwert',p=>p.v,p=>p.v],s:['Stärke',p=>p.s,p=>p.s]};
 const setCat=k=>{sCat=k;render()},setScope=k=>{sScope=k;render()};
 function statsHTML(){
   const cat=SC[sCat],fn=sScope==='s'?cat[1]:cat[2],all=[];

@@ -10,6 +10,7 @@ async function init(){
   db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
   db.doc('config/extra').onSnapshot(s=>{EXTRA=s.exists?(s.data().list||[]):[]},()=>{});
   db.collection('pics').onSnapshot(q=>{PICS={};q.docs.forEach(d=>{PICS[d.id]=d.data().d});render()},()=>{});
+  db.doc('config/auc').onSnapshot(s=>{const v=s.exists?Number(s.data().pct):5;AUCPCT=v>=1&&v<=50?v:5;render()},()=>{});
   db.doc('config/notice').onSnapshot(s=>{const o=NOTICE;NOTICE=s.exists?s.data():null;if(NOTICE&&NOTICE.t&&(!o||o.ts!==NOTICE.ts)&&NOTICE.ts>Date.now()-3e5&&!isAdm())toast('📢 '+NOTICE.t.slice(0,80));render()},()=>{});
   db.doc('config/bans').onSnapshot(s=>{const o=BANS;BANS=s.exists?s.data():{};const b=BANS[me];if(b&&b.t==='warn'&&(!o[me]||o[me].ts!==b.ts))toast('⚠️ Verwarnung vom Admin');render()},()=>{});
   db.doc('config/admin').onSnapshot(s=>{ADM=s.exists?s.data().uid:'';render()},()=>{});

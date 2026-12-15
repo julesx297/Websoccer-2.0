@@ -52,6 +52,14 @@ const curClub = st => st.ring[((st.pick % 12) + Math.floor(st.pick / 12)) % 12];
       const top = bids.filter(b => b.a === a.id).sort((x, y) => y.amt - x.amt || x.ts - y.ts)[0], prev = st.top[a.id];
       if (!first && prev && top && top.club !== prev) to(prev, '🔨 Überboten', 'Bei ' + (A.p && A.p.n) + ' liegt jetzt ' + eur(top.amt) + ' vorn.', 'auc' + a.id);
       st.top[a.id] = top ? top.club : null;
+      st.nw = st.nw || {}; st.en = st.en || {};
+      if (!st.nw[a.id]) { st.nw[a.id] = 1; if (!first && A.end > Date.now() + 3600e3) all('🌟 Neue Auktion', (A.p && A.p.n) + ' steht zur Versteigerung. Startpreis ' + eur(A.min) + '.', 'aucn' + a.id); }
+      const left = A.end - Date.now();
+      if (left > 0 && left <= 3600e3 && !st.en[a.id]) {
+        st.en[a.id] = 1;
+        const bidders = new Set(bids.filter(b => b.a === a.id).map(b => b.club));
+        bidders.forEach(cid => to(cid, '⏰ Auktion endet bald', 'Noch unter einer Stunde: ' + (A.p && A.p.n) + (top ? ' (aktuell ' + eur(top.amt) + ')' : '') + '.', 'auce' + a.id));
+      }
     } else if (A.st === 'sold' && !st.sold[a.id]) {
       st.sold[a.id] = 1; if (!first && A.winner) to(A.winner, '🔨 Zuschlag!', (A.p && A.p.n) + ' wechselt für ' + eur(A.price) + ' zu dir.', 'won' + a.id);
     }
@@ -72,7 +80,7 @@ const curClub = st => st.ring[((st.pick % 12) + Math.floor(st.pick / 12)) % 12];
   }
   { const fids = new Set(frL.map(x => x.id)); for (const k of Object.keys(st.fr)) if (!fids.has(k)) delete st.fr[k]; }
   // aufräumen
-  const ids = new Set(aucL.map(x => x.id)); for (const k of Object.keys(st.top)) if (!ids.has(k)) delete st.top[k]; for (const k of Object.keys(st.sold)) if (!ids.has(k)) delete st.sold[k];
+  const ids = new Set(aucL.map(x => x.id)); for (const k of Object.keys(st.top)) if (!ids.has(k)) delete st.top[k]; for (const k of Object.keys(st.sold)) if (!ids.has(k)) delete st.sold[k]; for (const m of ['nw', 'en']) for (const k of Object.keys(st[m] || {})) if (!ids.has(k)) delete st[m][k];
   const oids = new Set(offersL.map(x => x.id)); for (const k of Object.keys(st.off)) if (!oids.has(k)) delete st.off[k];
 
   let sent = 0;
