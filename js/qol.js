@@ -6,7 +6,8 @@ function undoPush(){try{const c=mine();if(!c)return;const f=luGet(c),s={};LUK.fo
 const undoLU=()=>guard(async()=>{const u=UNDO[FM?1:0],s=u.pop();if(!s)return;window._noUndo=1;try{await luUpd(s)}finally{window._noUndo=0}toast('Rückgängig gemacht');render()});
 const undoBar=()=>UNDO[FM?1:0].length?`<div style="margin:0 0 10px"><button onclick="undoLU()">↶ Letzte Änderung rückgängig (${UNDO[FM?1:0].length})</button></div>`:'';
 /* ---- Beste Elf ---- */
-function bestXI(c){const sl=slotsOf(c),used=new Set(),map={},pr=[];
+function bestXI(c,all){if(all){let top=null;Object.keys(FORM).forEach(f=>{const c2=Object.assign({},c,{formation:f,rl:f===c.formation?c.rl:{}}),b=bestXI(c2),tot=Object.values(b.lineup).reduce((a,id)=>{const p=c.players.find(q=>q.id===id),x=slotsOf(c2).find(z=>b.lineup[z.key]===id);return a+(p&&x?efs(p,x.role):0)},0);if(!top||tot>top.tot+.001)top={tot,f,b:Object.assign(b,{formation:f,rl:c2.rl||{}})}});return top.b}
+  const sl=slotsOf(c),used=new Set(),map={},pr=[];
   c.players.filter(p=>avail(p)).forEach(p=>sl.forEach(x=>pr.push([efs(p,x.role),p,x])));
   pr.sort((a,b)=>b[0]-a[0]);const got=new Set();
   pr.forEach(([v,p,x])=>{if(used.has(p.id)||got.has(x.key))return;used.add(p.id);got.add(x.key);map[x.key]=p.id});
@@ -14,7 +15,7 @@ function bestXI(c){const sl=slotsOf(c),used=new Set(),map={},pr=[];
   const gk=rest.find(p=>p.p==='GK');if(gk)bench.push(gk.id);
   rest.forEach(p=>{if(bench.length<5&&!bench.includes(p.id))bench.push(p.id)});
   return{lineup:map,bench}}
-const bestElf=()=>guard(async()=>{const c=vc(mine());undoPush();const b=bestXI(c);window._noUndo=1;try{await luUpd(b)}finally{window._noUndo=0}sel='';toast('Beste Elf gesetzt. Mit „Rückgängig“ kannst du zurück.');render()});
+const bestElf=()=>guard(async()=>{const c=vc(mine());undoPush();const b=bestXI(c,1),fn=b.formation!==c.formation;window._noUndo=1;try{await luUpd(b)}finally{window._noUndo=0}sel='';toast('Beste Elf gesetzt'+(fn?' (Formation '+String(b.formation).split('').join('-')+')':'')+'. Mit „Rückgängig“ kannst du zurück.');render()});
 /* ---- Gespeicherte Aufstellungen ---- */
 const PRE_MAX=6;
 const preSave=()=>guard(async()=>{const c=mine(),n=(prompt('Name der Aufstellung','')||'').trim().slice(0,20);if(!n)return;const f=luGet(c),pre=(c.pre||[]).slice();if(pre.length>=PRE_MAX)throw new Error('Maximal '+PRE_MAX+' Aufstellungen. Lösche zuerst eine.');const s={n};LUK.forEach(k=>s[k]=JSON.parse(JSON.stringify(f[k]===undefined?(k==='lineup'||k==='rl'?{}:k==='bench'?[]:null):f[k])));pre.push(s);await db.doc('clubs/'+c.id).update({pre});toast('Aufstellung gespeichert');render()});
