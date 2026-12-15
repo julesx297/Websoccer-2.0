@@ -27,7 +27,7 @@ const buy=id=>guard(async()=>{
   await ref.update({budget:cur.budget-p.v,players:[...cur.players,{...p,ct:3}]});await pr.set({list:list.filter(x=>x.id!==id)})});
 const sell=id=>guard(async()=>{
   const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),p=cur.players.find(x=>x.id===id);
-  if(!p)throw new Error('Spieler nicht gefunden');if(cur.players.filter(x=>x.p===p.p).length<=MIN[p.p])throw new Error('Mindestens '+MIN[p.p]+' Spieler auf '+p.p+' nötig');
+  if(!p)throw new Error('Spieler nicht gefunden');if(p.ln)throw new Error('Ausgeliehene Spieler kannst du nicht verkaufen');if(cur.players.filter(x=>x.p===p.p).length<=MIN[p.p])throw new Error('Mindestens '+MIN[p.p]+' Spieler auf '+p.p+' nötig');
   const pr=db.doc('market/pool'),list=(await pr.get()).data().list;
   await ref.update({budget:cur.budget+Math.round(p.v*.7),players:cur.players.filter(x=>x.id!==id)});await pr.set({list:[...list,p]})});
 const nm=p=>nmId(p.id,p.n);
@@ -51,7 +51,7 @@ function showP(id){
   let btn='',below='';
   if(mc&&!club&&!draft)btn=`<button class="pri" onclick="closeD();go('market')">Zum Markt</button>`;
   else if(ownSell)btn=`<button class="bad" onclick="sell('${p.id}');closeD()">Verkaufen</button>`;
-  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: nimmt ab 115 % des Marktwerts an)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`;
+  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: nimmt ab 115 % des Marktwerts an)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
   const stl=!avail(p)?`<div style="font-weight:600;margin-top:4px">${p.inj>0?`🤕 Verletzt – noch ${p.inj} Spieltag${p.inj>1?'e':''}`:`🟥 Gesperrt – noch ${p.sus} Spieltag${p.sus>1?'e':''}`}</div>`:'';
   dlg(`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px"><div style="width:62px;height:62px;flex:0 0 auto;position:relative;border-radius:50%;box-shadow:0 0 0 3px ${col}">${face(p,62)}<span style="position:absolute;right:-6px;bottom:-4px;background:${col};color:#fff;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:800">${PX(p)}</span></div><div style="flex:1;min-width:0"><div style="font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15">${esc(p.n)}</div><div class="mut">${PN[p.p]} · ${p.a} Jahre</div>${p.rc?`<div class="mut" style="font-size:12px">Echter Verein: ${esc(p.rc)}${p.mv?' · TM '+eur(p.mv):''}</div>`:''}<div class="mut">${club?`<span class="lk" onclick="showC('${club.id}')">${esc(club.name)}</span>`:(draft?(draft===true?'Im Draft':draft):'Ohne Verein (Transfermarkt)')}</div>${stl}</div><button onclick="closeD()" style="padding:2px 10px;background:none;border:0;font-size:22px;color:var(--mut)">✕</button></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px">${box(p.s,'Stärke',tier)}${box(show?fm:'–','Form')}${box(show?ft+'%':'–','Fitness')}</div>
@@ -75,9 +75,14 @@ function showC(id){
 }
 async function transfer(o){
   const sr=db.doc('clubs/'+o.to),br=db.doc('clubs/'+o.from),s=(await sr.get()).data(),b=(await br.get()).data(),p=s.players.find(x=>x.id===o.pid);
-  if(!p)return'Der Spieler gehört dem Verein nicht mehr';if(b.budget<o.amt)return'Käufer hat nicht genug Budget';if(b.players.length>=24)return'Kader des Käufers ist voll';
-  if(s.players.filter(x=>x.p===p.p).length<=MIN[p.p])return'Verkäufer braucht mindestens '+MIN[p.p]+' Spieler auf '+p.p;
-  await sr.update({budget:s.budget+o.amt,players:s.players.filter(x=>x.id!==o.pid)});await br.update({budget:b.budget-o.amt,players:[...b.players,p]});return'';
+  if(!p)return'Der Spieler gehört dem Verein nicht mehr';if(p.ln)return'Ausgeliehene Spieler können nicht verkauft werden';if(b.budget<o.amt)return'Käufer hat nicht genug Budget';
+  let sw=null;if(o.sw){sw=b.players.find(x=>x.id===o.sw);if(!sw)return'Der Tauschspieler gehört dem Käufer nicht mehr';if(sw.ln)return'Ein ausgeliehener Spieler kann nicht getauscht werden'}
+  if(!sw&&b.players.length>=24)return'Kader des Käufers ist voll';
+  if(s.players.filter(x=>x.p===p.p).length+(sw&&sw.p===p.p?1:0)<=MIN[p.p])return'Verkäufer braucht mindestens '+MIN[p.p]+' Spieler auf '+p.p;
+  if(sw&&b.players.filter(x=>x.p===sw.p).length+(p.p===sw.p?1:0)<=MIN[sw.p])return'Käufer braucht mindestens '+MIN[sw.p]+' Spieler auf '+sw.p;
+  if(o.ty==='loan'){if((p.ct??3)<=1)return'Der Vertrag läuft zum Saisonende aus';const q=Object.assign({},p,{ln:{from:o.to,until:S.season}});
+    await sr.update({budget:s.budget+o.amt,players:s.players.filter(x=>x.id!==o.pid)});await br.update({budget:b.budget-o.amt,players:[...b.players,q]});return''}
+  await sr.update({budget:s.budget+o.amt,players:[...s.players.filter(x=>x.id!==o.pid),...(sw?[sw]:[])]});await br.update({budget:b.budget-o.amt,players:[...b.players.filter(x=>!sw||x.id!==sw.id),p]});return'';
 }
 const sendOffer=(pid,to)=>guard(async()=>{
   const c=mine(),amt=Math.round(Number($('#oa').value)),f=findP(pid);
