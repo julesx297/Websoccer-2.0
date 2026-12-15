@@ -34,7 +34,7 @@ function homeHTML(c){introMaybe();
   const e=effLineup(c).filter(x=>!x.p).length;
   if(e)nt.push(['⚠️',`${e} Platz${e>1?'e':''} in der Aufstellung leer`,'squad']);
   if(started&&!(c.bench||[]).length)nt.push(['🪑','Keine Bank gewählt','squad']);
-  if(started&&!(m.tp||[]).some(x=>x&&x.pid))nt.push(['🏋️','Training für den nächsten Spieltag fehlt','mgr:tr']);
+  if(started&&m.tk!==trKey())nt.push(['🏋️','Training vor dem nächsten Spieltag noch offen','mgr:tr']);
   const inc=offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now).length;
   if(inc)nt.push(['💶',`${inc} neue Anfrage${inc>1?'n':''} (Angebote, Einladungen)`,'offers']);
   const ex=c.players.filter(p=>ctOf(p)<=1).length;if(ex)nt.push(['📝',`${ex} Verträge laufen zum Saisonende aus`,'mgr:ct']);
