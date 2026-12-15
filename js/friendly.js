@@ -66,3 +66,11 @@ async function maybeFriendly(){
       await db.doc('friendlies/'+f.id).update({st:'played',r:[r]})}
   }catch(e){console.error('Freundschaft',e)}finally{frBusy=false}
 }
+
+/* Laufende Freundschaftsspiele im Live-Tab */
+const frLiveHTML=()=>{
+  const now=Date.now(),L=FRS.filter(f=>f.st==='played'&&f.r&&f.r[0]&&now>=f.ko-3*60000&&now<f.ko+LIVE+60000).sort((a,b)=>a.ko-b.ko);
+  if(!L.length)return'';
+  return`<div class="card"><b>🤝 Freundschaftsspiele</b>`+L.map(f=>{const r=f.r[0],s=mstate({ko:f.ko},r),st=s.st==='pre'?'Anpfiff um '+new Date(f.ko).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):s.st==='live'?`<span style="color:var(--bad)">●</span> LIVE ${s.min}'`:'beendet';
+    const evs=(r[4]||[]).filter(e=>(e[1]==='g'||e[1]==='r')&&(s.st==='fin'||e[0]<=s.min)).sort((a,b)=>b[0]-a[0]).slice(0,3);
+    return`<div style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer" onclick="showF('${f.id}')"><div class="match"><span>${cn(f.from)}</span><b>${s.st==='pre'?'– : –':s.hg+' : '+s.ag}</b><span>${cn(f.to)}</span></div><div class="mut" style="font-size:12px;text-align:center">${st}</div>${evs.map(e=>`<div style="font-size:13px;padding-top:3px">${e[0]}' ${evLine(e,clubs[f.from].name,clubs[f.to].name)}</div>`).join('')}</div>`}).join('')+`<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für den Einzel-Ticker.</div></div>`};
