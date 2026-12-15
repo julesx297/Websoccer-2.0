@@ -91,12 +91,12 @@ const sendOffer=(pid,to)=>guard(async()=>{
   const o={from:c.id,fn:c.name,to,pid,pn:f.p.n,amt,st:'open',ts:Date.now()};
   if(!f.club.owner){
     if(amt<f.p.v*1.15)throw new Error('Der Verein lehnt ab. Er verlangt mindestens '+eur(Math.ceil(f.p.v*1.15/1000)*1000));
-    const ref=await db.collection('offers').add(o),e=await transfer(o);await ref.update({st:e?'failed':'accepted',note:e});if(e)throw new Error(e);closeD();toast('Transfer abgeschlossen!');return}
+    const ref=await db.collection('offers').add(o),e=await transfer(o);await ref.update({st:e?'failed':'accepted',note:e});if(e)throw new Error(e);feed(tfTxt(o),'t');closeD();toast('Transfer abgeschlossen!');return}
   await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Der Manager sieht es im Tab Angebote.')});
 const ans=(id,yes)=>guard(async()=>{
   const o=offers.find(x=>x.id===id);if(!o||o.st!=='open')return;const ref=db.doc('offers/'+id);
   if(!yes){await ref.update({st:'rejected'});return}
   const e=await transfer(o);if(e){await ref.update({st:'failed',note:e});throw new Error(e)}
-  await ref.update({st:'accepted'});for(const x of offers.filter(x=>x.pid===o.pid&&x.id!==id&&x.st==='open'))await db.doc('offers/'+x.id).update({st:'rejected'})});
+  await ref.update({st:'accepted'});feed(tfTxt(o),'t');for(const x of offers.filter(x=>x.pid===o.pid&&x.id!==id&&x.st==='open'))await db.doc('offers/'+x.id).update({st:'rejected'})});
 const cancelOffer=id=>guard(()=>db.doc('offers/'+id).update({st:'cancelled'}));
 const SLOTS=[[1,20,0],[3,20,0],[6,18,0]];/* Montag 20:00, Mittwoch 20:00, Samstag 18:00, deutsche Zeit */

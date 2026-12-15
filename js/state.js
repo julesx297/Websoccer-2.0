@@ -9,6 +9,8 @@ async function init(){
   const err=e=>{$('#main').innerHTML='<div class="card">Fehler beim Laden: '+esc(e.message||e.code)+'</div>'};
   db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
   db.doc('config/admin').onSnapshot(s=>{ADM=s.exists?s.data().uid:'';render()},()=>{});
+  db.collection('feed').orderBy('ts','desc').limit(40).onSnapshot(q=>{FEED=q.docs.map(d=>d.data());render()},()=>{});
+  db.collection('archive').onSnapshot(q=>{ARC=q.docs.map(d=>d.data());render()},()=>{});
   db.collection('cup').onSnapshot(q=>{CUPS={};q.docs.forEach(d=>CUPS[d.id]=d.data());render();maybeCup()},()=>{});
   db.collection('clubs').onSnapshot(q=>{clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));ready.c=1;render()},err);
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);

@@ -35,7 +35,7 @@ async function maybeCup(){
       [m[0],m[1]].forEach(id=>{const c=cs[id];if(c.owner){const mm=MGD(c),o=id===m[0]?m[1]:m[0];mm.news.unshift('Pokal '+CUPN[k-1]+': '+(w===id?'Weiter! ':'Ausgeschieden. ')+m[2]+':'+m[3]+(m[6]?' ('+m[6][0]+':'+m[6][1]+' i. E.)':'')+' gegen/vs '+cs[o].name+(w===id?'. Prämie '+eur(CUPPZ[k-1])+'.':'.'));mm.news=mm.news.slice(0,8);c.mg=mm}}) }
     for(const id of ids){const c=cs[id];const f=cp((await db.doc('clubs/'+id).get()).data());const upd_={players:c.players,budget:c.budget};if(c.mg)upd_.mg=Object.assign(cp(f.mg||{}),{news:c.mg.news});await db.doc('clubs/'+id).update(upd_)}
     C0.rd=C0.rd||{};C0.rd[k]={ko:C0.kos[k],ms,bye};C0.cur=k;C0.alive=alive;if(k===4)C0.win=alive[0];
-    await ref.set(C0);
+    await ref.set(C0);ms.forEach(m=>{const w=m[6]?(m[6][0]>m[6][1]?m[0]:m[1]):(m[2]>m[3]?m[0]:m[1]),l=w===m[0]?m[1]:m[0];feed(`🏆 Pokal ${CUPN[k-1]}: ${cs[w].name} schlägt ${cs[l].name} ${m[2]}:${m[3]}${m[6]?' ('+m[6][0]+':'+m[6][1]+' i. E.)':''}.`,'c')});if(k===4&&cs[alive[0]])feed(`🏆 ${cs[alive[0]].name} ist Pokalsieger der Saison ${S.season}!`,'c');
   }catch(e){console.error('Pokal',e)}finally{cupBusy=false;AUTOF=false}
 }
 const cupShow=(k,i)=>{const C=cupCur(),r=C&&C.rd&&C.rd[k];if(!r)return;const key='C'+C.season+'_'+k;FX[key]={md:'Pokal · '+CUPN[k-1],ko:r.ko,r:r.ms};const m=r.ms[i];showM(key,m[0],m[1])};
