@@ -72,7 +72,8 @@ const startDraft=()=>guard(async()=>{
   dConfirm=false;
   const cur=(await db.doc('draft/state').get()).data();if(!cur||cur.status!=='lobby')throw new Error('Der Draft ist nicht startbereit');
   const ring=IDS.slice().sort(()=>Math.random()-.5);
-  const all=mkReal(),stars=all.filter(p=>p.s>80).sort((x,y)=>y.s-x.s),bord=all.filter(p=>p.s>75&&p.s<=80).sort(()=>Math.random()-.5),exc=bord.slice(0,5),reserve=bord.slice(5),dp=[];
+  let ex=[];try{ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
+  const all=mkReal().concat(ex),stars=all.filter(p=>p.s>80).sort((x,y)=>y.s-x.s),bord=all.filter(p=>p.s>75&&p.s<=80).sort(()=>Math.random()-.5),exc=bord.slice(0,5),reserve=bord.slice(5),dp=[];
   for(const[pos,n]of[['GK',30],['DEF',62],['MID',62],['FWD',46]]){
     const c=all.filter(p=>p.p===pos&&(p.s<=75)).concat(exc.filter(p=>p.p===pos)).sort((x,y)=>y.s-x.s);
     while(c.length<n)c.push(newP(pos,52,18,34));

@@ -8,6 +8,8 @@ async function init(){
   me=await user.id();
   const err=e=>{$('#main').innerHTML='<div class="card">Fehler beim Laden: '+esc(e.message||e.code)+'</div>'};
   db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
+  db.doc('config/notice').onSnapshot(s=>{const o=NOTICE;NOTICE=s.exists?s.data():null;if(NOTICE&&NOTICE.t&&(!o||o.ts!==NOTICE.ts)&&NOTICE.ts>Date.now()-3e5&&!isAdm())toast('📢 '+NOTICE.t.slice(0,80));render()},()=>{});
+  db.doc('config/bans').onSnapshot(s=>{const o=BANS;BANS=s.exists?s.data():{};const b=BANS[me];if(b&&b.t==='warn'&&(!o[me]||o[me].ts!==b.ts))toast('⚠️ Verwarnung vom Admin');render()},()=>{});
   db.doc('config/admin').onSnapshot(s=>{ADM=s.exists?s.data().uid:'';render()},()=>{});
   db.collection('feed').orderBy('ts','desc').limit(40).onSnapshot(q=>{FEEDALL=q.docs.map(d=>d.data());FEED=FEEDALL.filter(x=>x.ts<=Date.now());render()},()=>{});
   db.collection('archive').onSnapshot(q=>{ARC=q.docs.map(d=>d.data());render()},()=>{});

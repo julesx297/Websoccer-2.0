@@ -66,6 +66,7 @@ function table(){
 function render(){
   if(!(ready.s&&ready.c&&ready.p&&ready.m))return;
   try{const mc=mine(),want=mc&&mc.mg&&mc.mg.ev&&EVD[mc.mg.ev.id],o=document.getElementById('evov');if(want){let b=o;if(!b){b=document.createElement('div');b.id='evov';b.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);overflow:auto;padding:16px;display:flex;flex-direction:column;justify-content:center';document.body.appendChild(b)}const h=evCard(mc);if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}else if(o)o.remove()}catch(e){}
+  if(banGate())return;
   OWN={};Object.values(clubs).forEach(c=>(c.players||[]).forEach(p=>{OWN[p.id]=c.name}));
   const m=$('#main');
   if(!S||!IDS.every(id=>clubs[id])){$('#top').textContent='';$('#nav').innerHTML='';m.innerHTML='<div class="card">Das Spiel wird gerade vorbereitet. Bitte später nochmal öffnen.</div>';return}
