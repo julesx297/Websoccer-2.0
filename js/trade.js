@@ -64,3 +64,13 @@ function recapLines(a){const T=(a.tab||[]).slice().sort((x,y)=>x.pos-y.pos),L=[]
   return L}
 const recapHTML=a=>{const L=recapLines(a);return L.length?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--acc)">Saisonrückblick</summary><div style="margin-top:6px">${L.map(([k,v])=>`<div class="match" style="display:flex;justify-content:space-between;gap:8px"><span>${k}</span><span style="text-align:right">${esc(v)}</span></div>`).join('')}<div style="margin-top:8px"><button onclick="recapShare(${a.season})">Teilen</button></div></div></details>`:''};
 const recapShare=s=>{const a=ARC.find(x=>x.season===s);if(!a)return;const txt='Websoccer – Rückblick Saison '+s+'\n'+recapLines(a).map(([k,v])=>k+': '+v).join('\n');try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast('Rückblick kopiert')}catch(e){toast('Teilen geht auf diesem Gerät nicht')}};
+
+/* Tausch-Vergleich: zeigt beide Spieler nebeneinander */
+function swCmp(gid,tid,o,inc){
+  const A=findP(gid),B=findP(tid);if(!A||!B)return'';
+  const mk=x=>{const q=Object.assign({},x.p);try{ensure(q)}catch(e){}return{p:q,pt:Math.max(q.pt??q.s,q.s)}},g=mk(A),t=mk(B);
+  const row=(l,a,b,d)=>{const ca=d<0?' style="color:var(--acc);font-weight:700"':'',cb=d>0?' style="color:var(--acc);font-weight:700"':'';return`<tr><td class="mut">${l}</td><td${ca}>${a}</td><td${cb}>${b}</td></tr>`};
+  const rows=row('Position',PX(g.p),PX(t.p),0)+row('Alter',g.p.a+' J.',t.p.a+' J.',g.p.a-t.p.a)+row('Stärke',g.p.s,t.p.s,t.p.s-g.p.s)+row('Potenzial',g.pt,t.pt,t.pt-g.pt)+row('Marktwert',eur(g.p.v),eur(t.p.v),t.p.v-g.p.v)
+    +row('Form',fmOf(g.p),fmOf(t.p),fmOf(t.p)-fmOf(g.p))+row('Fitness',(g.p.ft??100)+' %',(t.p.ft??100)+' %',(t.p.ft??100)-(g.p.ft??100))+row('Vertrag',(g.p.ct??3)+' J.',(t.p.ct??3)+' J.',(t.p.ct??3)-(g.p.ct??3));
+  const m=o.amt>0?`<div class="mut" style="margin-top:6px">${inc?'Dazu bekommst du':'Dazu zahlst du'} <b>${eur(o.amt)}</b>.</div>`:'';
+  return`<div style="margin:2px 0 8px"><table style="width:100%;font-size:13px"><tr><td></td><td><b>Du gibst</b><br>${nmId(g.p.id,g.p.n)}</td><td><b>Du bekommst</b><br>${nmId(t.p.id,t.p.n)}</td></tr>${rows}</table>${m}<div class="mut" style="font-size:12px;margin-top:4px">Grün markiert ist jeweils der bessere Wert.</div></div>`}
