@@ -1,9 +1,9 @@
 /* Freundschaftsspiele: Einladung, eigene Aufstellung, Simulation ohne Folgen */
 let FM=false;
-const FDEF=c=>({formation:c.formation,lineup:c.lineup||{},bench:c.bench||[],style:c.style||'B'});
+const FDEF=c=>({formation:c.formation,lineup:c.lineup||{},bench:c.bench||[],style:c.style||'B',rl:c.rl||{}});
 const luGet=c=>FM?Object.assign(FDEF(c),c.fr||{}):c;
 /* Verein, wie er für die Aufstellung angezeigt wird (Freundschaft: alle fit und spielberechtigt) */
-const vc=c=>{if(!FM||!c)return c;const f=luGet(c);return Object.assign({},c,{formation:f.formation,lineup:f.lineup,bench:f.bench,style:f.style,players:c.players.map(p=>Object.assign({},p,{inj:0,sus:0,ft:100}))})};
+const vc=c=>{if(!FM||!c)return c;const f=luGet(c);return Object.assign({},c,{formation:f.formation,lineup:f.lineup,bench:f.bench,style:f.style,rl:f.rl||{},players:c.players.map(p=>Object.assign({},p,{inj:0,sus:0,ft:100}))})};
 const luUpd=async patch=>{const ref=db.doc('clubs/'+mine().id);if(!FM){await ref.update(patch);return}const cur=cp((await ref.get()).data());await ref.update({fr:Object.assign(FDEF(cur),cur.fr||{},patch)})};
 const luBase=async()=>{const cur=cp((await db.doc('clubs/'+mine().id).get()).data());return luGet(cur)};
 const setFM=v=>{FM=!!v;sel='';render()};
@@ -44,7 +44,7 @@ const frCancel=id=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||(f.st!=
 const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]={md:'Freundschaftsspiel',ko:f.ko,r:f.r};showM(frKey(f),f.from,f.to)};
 
 /* ---- Simulation (verändert keine Vereinsdaten) ---- */
-const frClub=c=>{const x=cp(c),f=Object.assign(FDEF(c),c.fr||{});x.formation=f.formation;x.lineup=f.lineup;x.bench=f.bench;x.style=f.style;x.players.forEach(p=>{p.inj=0;p.sus=0;p.ft=100});return x};
+const frClub=c=>{const x=cp(c),f=Object.assign(FDEF(c),c.fr||{});x.formation=f.formation;x.lineup=f.lineup;x.bench=f.bench;x.style=f.style;x.rl=f.rl||{};x.players.forEach(p=>{p.inj=0;p.sus=0;p.ft=100});return x};
 const frSim=(ca,cb)=>{
   const a=frClub(ca),b=frClub(cb),P0=PEND;PEND=[];AUTOF=true;
   try{const H=rate(a),A=rate(b),hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5)),ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5)),e1=stat(a,hg,0),e2=stat(b,ag,1);return[ca.id,cb.id,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0])]}
