@@ -29,7 +29,7 @@ const sell=id=>guard(async()=>{
   const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),p=cur.players.find(x=>x.id===id);
   if(!p)throw new Error('Spieler nicht gefunden');if(p.ln)throw new Error('Ausgeliehene Spieler kannst du nicht verkaufen');if(cur.players.filter(x=>x.p===p.p).length<=MIN[p.p])throw new Error('Mindestens '+MIN[p.p]+' Spieler auf '+p.p+' nötig');
   const pr=db.doc('market/pool'),list=(await pr.get()).data().list;
-  await ref.update({budget:cur.budget+Math.round(p.v*.7),players:cur.players.filter(x=>x.id!==id)});await pr.set({list:[...list,p]})});
+  lgAdd(cur,'Verkauf '+p.n+' an den Markt',Math.round(p.v*.7));await ref.update({budget:cur.budget+Math.round(p.v*.7),players:cur.players.filter(x=>x.id!==id),led:cur.led});await pr.set({list:[...list,p]})});
 const nm=p=>nmId(p.id,p.n);
 const nmId=(id,n)=>`<span class="lk" onclick="showP('${id}')">${esc(n)}</span>`;
 const cn=id=>`<span class="lk" onclick="event.stopPropagation();showC('${id}')">${crest(id,18)}${esc(clubs[id].name)}</span>`;
@@ -81,8 +81,9 @@ async function transfer(o){
   if(s.players.filter(x=>x.p===p.p).length+(sw&&sw.p===p.p?1:0)<=MIN[p.p])return'Verkäufer braucht mindestens '+MIN[p.p]+' Spieler auf '+p.p;
   if(sw&&b.players.filter(x=>x.p===sw.p).length+(p.p===sw.p?1:0)<=MIN[sw.p])return'Käufer braucht mindestens '+MIN[sw.p]+' Spieler auf '+sw.p;
   if(o.ty==='loan'){if((p.ct??3)<=1)return'Der Vertrag läuft zum Saisonende aus';const q=Object.assign({},p,{ln:{from:o.to,until:S.season}});
-    await sr.update({budget:s.budget+o.amt,players:s.players.filter(x=>x.id!==o.pid)});await br.update({budget:b.budget-o.amt,players:[...b.players,q]});return''}
-  await sr.update({budget:s.budget+o.amt,players:[...s.players.filter(x=>x.id!==o.pid),...(sw?[sw]:[])]});await br.update({budget:b.budget-o.amt,players:[...b.players.filter(x=>!sw||x.id!==sw.id),p]});return'';
+    lgAdd(s,'Leihgebühr '+p.n,o.amt);lgAdd(b,'Leihgebühr '+p.n,-o.amt);await sr.update({budget:s.budget+o.amt,players:s.players.filter(x=>x.id!==o.pid),led:s.led});await br.update({budget:b.budget-o.amt,players:[...b.players,q],led:b.led});return''}
+  if(o.amt){lgAdd(s,(sw?'Tausch ':'Verkauf ')+p.n,o.amt);lgAdd(b,(sw?'Tausch ':'Kauf ')+p.n,-o.amt)}
+  await sr.update({budget:s.budget+o.amt,players:[...s.players.filter(x=>x.id!==o.pid),...(sw?[sw]:[])],led:s.led||[]});await br.update({budget:b.budget-o.amt,players:[...b.players.filter(x=>!sw||x.id!==sw.id),p],led:b.led||[]});return'';
 }
 const sendOffer=(pid,to)=>guard(async()=>{
   const c=mine(),amt=Math.round(Number($('#oa').value)),f=findP(pid);

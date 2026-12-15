@@ -18,7 +18,7 @@ async function resolveAuctions(){
       let win=top?{club:top.club,amt:top.amt}:null;const need=top?Math.ceil(top.amt*1.05/1000)*1000:a.min;
       const px=Object.entries(a.cpu||{}).filter(([id,mx])=>(!top||id!==top.club)&&mx>=need).sort((x,y)=>y[1]-x[1]);
       for(const[id]of px){const cd=cp((await db.doc('clubs/'+id).get()).data());if(cd.budget>=need&&cd.players.length<24){win={club:id,amt:need};break}}
-      if(win){const cd=cp((await db.doc('clubs/'+win.club).get()).data());ensure(a.p);cd.players.push(Object.assign({},a.p,{ct:3}));cd.budget-=win.amt;await W(()=>db.doc('clubs/'+win.club).update({budget:cd.budget,players:cd.players}));await W(()=>db.doc('auction/'+a.id).update({st:'sold',winner:win.club,price:win.amt}));if(!a.k)feed(`🔨 ${a.p.n} (Stärke ${a.p.s}) geht für ${eur(win.amt)} an ${cd.name}.`,'a')}
+      if(win){const cd=cp((await db.doc('clubs/'+win.club).get()).data());ensure(a.p);cd.players.push(Object.assign({},a.p,{ct:3}));cd.budget-=win.amt;lgAdd(cd,'Auktion: '+a.p.n,-win.amt);await W(()=>db.doc('clubs/'+win.club).update({budget:cd.budget,players:cd.players,led:cd.led||[]}));await W(()=>db.doc('auction/'+a.id).update({st:'sold',winner:win.club,price:win.amt}));if(!a.k)feed(`🔨 ${a.p.n} (Stärke ${a.p.s}) geht für ${eur(win.amt)} an ${cd.name}.`,'a')}
       else{const pr=cp(((await db.doc('market/pool').get()).data()||{}).list||[]);pr.push(a.p);await W(()=>db.doc('market/pool').set({list:pr}));await W(()=>db.doc('auction/'+a.id).update({st:'unsold'}))}
     }
   }catch(e){console.error(e)}finally{aucBusy=false}

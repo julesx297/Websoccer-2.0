@@ -36,7 +36,7 @@ const ovr=p=>Math.round(awOf(p).reduce((s,w,i)=>s+w*p.at[i],0));
 function genAt(p){const r=rng(p.id),g=()=>(r()+r()+r()-1.5)*10;let at=aoOf(p).map(o=>p.s+o+g());for(let k=0;k<3;k++){const d=p.s-Math.round(awOf(p).reduce((s,w,i)=>s+w*cl(at[i],25,99),0));at=at.map(v=>v+d)}at=at.map(v=>cl(Math.round(v),25,99));const a=p.a,room=a<=21?7+Math.floor(r()*11):a<=24?5+Math.floor(r()*9):a<=28?2+Math.floor(r()*7):a<=31?1+Math.floor(r()*3):Math.floor(r()*3);return{at,pt:Math.min(96,Math.max(p.s,p.s+room))}}
 const A=p=>p.at?{at:p.at,pt:p.pt??p.s}:genAt(p),A1=(p,i)=>(p.at||genAt(p).at)[i];
 function ensure(p){if(p.at)return;const g=genAt(p);p.at=g.at;p.pt=g.pt;p.s=ovr(p);p.fm=70;p.ft=100}
-const wage=p=>Math.max(50000,Math.round(p.v*.003/1000)*1000);
+const wageB=p=>Math.max(50000,Math.round(p.v*.003/1000)*1000),wage=p=>p.wg||wageB(p);
 const LVX=80,LVP=3,XPB={L:6,N:10,I:16};
 function train(p,tr,co){ensure(p);const hh=p.h||[p.v],qq=p.q||[p.s],am=p.a<=21?1.6:p.a<=24?1.3:p.a<=27?1:p.a<=30?.7:.4,cap=Math.min(99,(p.pt??p.s)+4);p.xp=(p.xp||0)+((XPB[tr]||0)+(p.xg||0))*am*(1+.08*(co||0))*cl((cap-p.s)/10,.1,1);p.xg=0;
 while(p.xp>=LVX){if(!awOf(p).some((x,i)=>p.at[i]<cap+(aoOf(p)[i]||0))){p.xp=LVX-1;break}p.xp-=LVX;p.lv=(p.lv||1)+1;const os=p.s,ix=[];for(let k=0;k<LVP;k++){const w=awOf(p).map((x,i)=>x*Math.min(1,Math.max(0,cap+(aoOf(p)[i]||0)-p.at[i])/20)),t=w.reduce((a,b)=>a+b,0);if(t<=0)break;let r=Math.random()*t,i=0;for(;i<6;i++){r-=w[i];if(r<=0)break}p.at[i]=Math.min(99,p.at[i]+1);ix.push(i)}p.s=cl(ovr(p),30,99);p.lu=[CURS,CURMD,ix,os,p.s]}

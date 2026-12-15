@@ -31,9 +31,9 @@ async function maybeCup(){
       ms.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],pen]);alive.push(w)}
     }finally{AUTOF=false}
     PEND.forEach(x=>{if(x.i)x.p.inj=Math.max(x.p.inj||0,x.i);if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-    for(const m of ms){const w=m[6]?(m[6][0]>m[6][1]?m[0]:m[1]):(m[2]>m[3]?m[0]:m[1]);cs[w].budget+=CUPPZ[k-1];
+    for(const m of ms){const w=m[6]?(m[6][0]>m[6][1]?m[0]:m[1]):(m[2]>m[3]?m[0]:m[1]);cs[w].budget+=CUPPZ[k-1];lgAdd(cs[w],'Pokal '+CUPN[k-1]+': Prämie',CUPPZ[k-1]);
       [m[0],m[1]].forEach(id=>{const c=cs[id];if(c.owner){const mm=MGD(c),o=id===m[0]?m[1]:m[0];mm.news.unshift('Pokal '+CUPN[k-1]+': '+(w===id?'Weiter! ':'Ausgeschieden. ')+m[2]+':'+m[3]+(m[6]?' ('+m[6][0]+':'+m[6][1]+' i. E.)':'')+' gegen/vs '+cs[o].name+(w===id?'. Prämie '+eur(CUPPZ[k-1])+'.':'.'));mm.news=mm.news.slice(0,8);c.mg=mm}}) }
-    for(const id of ids){const c=cs[id];const f=cp((await db.doc('clubs/'+id).get()).data());const upd_={players:c.players,budget:c.budget};if(c.mg)upd_.mg=Object.assign(cp(f.mg||{}),{news:c.mg.news});await db.doc('clubs/'+id).update(upd_)}
+    for(const id of ids){const c=cs[id];const f=cp((await db.doc('clubs/'+id).get()).data());const upd_={players:c.players,budget:c.budget,led:c.led||f.led||[]};if(c.mg)upd_.mg=Object.assign(cp(f.mg||{}),{news:c.mg.news});await db.doc('clubs/'+id).update(upd_)}
     C0.rd=C0.rd||{};C0.rd[k]={ko:C0.kos[k],ms,bye};C0.cur=k;C0.alive=alive;if(k===4)C0.win=alive[0];
     await ref.set(C0);ms.forEach(m=>{const w=m[6]?(m[6][0]>m[6][1]?m[0]:m[1]):(m[2]>m[3]?m[0]:m[1]),l=w===m[0]?m[1]:m[0];feed(`🏆 Pokal ${CUPN[k-1]}: ${cs[w].name} schlägt ${cs[l].name} ${m[2]}:${m[3]}${m[6]?' ('+m[6][0]+':'+m[6][1]+' i. E.)':''}.`,'c')});if(k===4&&cs[alive[0]])feed(`🏆 ${cs[alive[0]].name} ist Pokalsieger der Saison ${S.season}!`,'c');
   }catch(e){console.error('Pokal',e)}finally{cupBusy=false;AUTOF=false}
