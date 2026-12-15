@@ -17,7 +17,7 @@ function groupNav(c,inc){
   setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
 }
 const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set'];
-function homeHTML(c){tipsInit();
+function homeHTML(c){tipsInit();introMaybe();
   const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&ROUNDS[(S.md-1)%22].find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
   let hero;
