@@ -1,0 +1,60 @@
+/* Komfort: Aufstellungen speichern, Beste Elf, Rückgängig, Kaderfilter, Beobachtungsliste, Einstellungen */
+const LUK=['formation','lineup','bench','style','rl'];
+/* ---- Rückgängig ---- */
+const UNDO={0:[],1:[]};
+function undoPush(){try{const c=mine();if(!c)return;const f=luGet(c),s={};LUK.forEach(k=>s[k]=JSON.parse(JSON.stringify(f[k]===undefined?(k==='lineup'||k==='rl'?{}:k==='bench'?[]:null):f[k])));const u=UNDO[FM?1:0];u.push(s);if(u.length>10)u.shift()}catch(e){}}
+const undoLU=()=>guard(async()=>{const u=UNDO[FM?1:0],s=u.pop();if(!s)return;window._noUndo=1;try{await luUpd(s)}finally{window._noUndo=0}toast('Rückgängig gemacht');render()});
+const undoBar=()=>UNDO[FM?1:0].length?`<div style="margin:0 0 10px"><button onclick="undoLU()">↶ Letzte Änderung rückgängig (${UNDO[FM?1:0].length})</button></div>`:'';
+/* ---- Beste Elf ---- */
+function bestXI(c){const sl=slotsOf(c),used=new Set(),map={},pr=[];
+  c.players.filter(p=>avail(p)).forEach(p=>sl.forEach(x=>pr.push([efs(p,x.role),p,x])));
+  pr.sort((a,b)=>b[0]-a[0]);const got=new Set();
+  pr.forEach(([v,p,x])=>{if(used.has(p.id)||got.has(x.key))return;used.add(p.id);got.add(x.key);map[x.key]=p.id});
+  const rest=c.players.filter(p=>avail(p)&&!used.has(p.id)).sort((a,b)=>b.s-a.s),bench=[];
+  const gk=rest.find(p=>p.p==='GK');if(gk)bench.push(gk.id);
+  rest.forEach(p=>{if(bench.length<5&&!bench.includes(p.id))bench.push(p.id)});
+  return{lineup:map,bench}}
+const bestElf=()=>guard(async()=>{const c=vc(mine());undoPush();const b=bestXI(c);window._noUndo=1;try{await luUpd(b)}finally{window._noUndo=0}sel='';toast('Beste Elf gesetzt. Mit „Rückgängig“ kannst du zurück.');render()});
+/* ---- Gespeicherte Aufstellungen ---- */
+const PRE_MAX=6;
+const preSave=()=>guard(async()=>{const c=mine(),n=(prompt('Name der Aufstellung','')||'').trim().slice(0,20);if(!n)return;const f=luGet(c),pre=(c.pre||[]).slice();if(pre.length>=PRE_MAX)throw new Error('Maximal '+PRE_MAX+' Aufstellungen. Lösche zuerst eine.');const s={n};LUK.forEach(k=>s[k]=JSON.parse(JSON.stringify(f[k]===undefined?(k==='lineup'||k==='rl'?{}:k==='bench'?[]:null):f[k])));pre.push(s);await db.doc('clubs/'+c.id).update({pre});toast('Aufstellung gespeichert');render()});
+const preLoad=i=>guard(async()=>{const c=mine(),s=(c.pre||[])[i];if(!s)return;undoPush();const p={};LUK.forEach(k=>p[k]=s[k]);const ids=new Set(c.players.map(x=>x.id));p.lineup=Object.fromEntries(Object.entries(p.lineup||{}).filter(([k,v])=>ids.has(v)));p.bench=(p.bench||[]).filter(v=>ids.has(v));window._noUndo=1;try{await luUpd(p)}finally{window._noUndo=0}sel='';toast('„'+s.n+'“ geladen. Gesperrte oder verkaufte Spieler fehlen ggf.');render()});
+const preDel=i=>guard(async()=>{const c=mine(),pre=(c.pre||[]).slice();if(!pre[i]||!confirm('„'+pre[i].n+'“ löschen?'))return;pre.splice(i,1);await db.doc('clubs/'+c.id).update({pre});render()});
+const copyMode=()=>guard(async()=>{const c=mine(),cur=cp((await db.doc('clubs/'+c.id).get()).data()),src=FM?Object.assign(FDEF(cur),cur.fr||{}):FDEF(cur);if(!confirm(FM?'Aufstellung der Freundschaft in die Liga übernehmen?':'Liga-Aufstellung in die Freundschaft kopieren?'))return;const p={};LUK.forEach(k=>p[k]=JSON.parse(JSON.stringify(src[k]===undefined?null:src[k])));if(FM)await db.doc('clubs/'+c.id).update(p);else await db.doc('clubs/'+c.id).update({fr:p});toast('Aufstellung kopiert');render()});
+function presetsHTML(c){const pre=c.pre||[];return acc('pre','Aufstellungen speichern',`<div class="row" style="gap:6px;margin-bottom:8px"><button class="pri" onclick="preSave()">Aktuelle speichern</button><button onclick="copyMode()">${FM?'Freundschaft → Liga':'Liga → Freundschaft'}</button></div>`+(pre.length?pre.map((s,i)=>`<div class="match"><span>${esc(s.n)} <span class="mut">${String(s.formation||'').split('').join('-')}</span></span><span><button onclick="preLoad(${i})">Laden</button> <button class="bad" onclick="preDel(${i})">✕</button></span></div>`).join(''):'<div class="mut">Noch nichts gespeichert, z. B. „Heim“, „Auswärts“ oder „Defensiv“.</div>'),pre.length+'/'+PRE_MAX)}
+/* ---- Kaderliste ---- */
+let SQF={pos:'ALL',sort:'pos',q:''};
+const SQS={pos:['Position',(a,b)=>PO_[a.p]-PO_[b.p]||b.s-a.s],s:['Stärke',(a,b)=>b.s-a.s],a:['Alter',(a,b)=>a.a-b.a],ct:['Vertrag',(a,b)=>ctOf(a)-ctOf(b)],fm:['Form',(a,b)=>fmOf(b)-fmOf(a)],ft:['Fitness',(a,b)=>(a.ft??100)-(b.ft??100)],v:['Wert',(a,b)=>b.v-a.v]};
+function sqRows(c,ids){let L=c.players.slice();if(SQF.pos!=='ALL')L=L.filter(p=>p.p===SQF.pos);const q=SQF.q.trim().toLowerCase();if(q)L=L.filter(p=>p.n.toLowerCase().includes(q));L.sort(SQS[SQF.sort][1]);
+  return L.length?L.map(p=>prow(p,'',ids.has(p.id)?'Startelf':((c.bench||[]).includes(p.id)?'Bank':''),ids.has(p.id)?'':'bench')).join(''):'<div class="mut" style="padding:8px 0">Kein Spieler gefunden.</div>'}
+const sqUpd=()=>{const c=vc(mine()),ids=new Set(effLineup(c).filter(x=>x.p).map(x=>x.p.id)),e=document.getElementById('sqrows');if(e)e.innerHTML=sqRows(c,ids)};
+const sqSet=(k,v)=>{SQF[k]=v;if(k==='pos'||k==='sort')render();else sqUpd()};
+function squadListHTML(c,ids){
+  const need={GK:2,DEF:4,MID:4,FWD:2},cnt={GK:0,DEF:0,MID:0,FWD:0};c.players.forEach(p=>cnt[p.p]++);
+  const ov=acc('posov','Besetzung nach Position',Object.keys(PN).map(k=>{const ok=cnt[k]>=need[k];return`<div class="match"><span>${PN[k]}</span><span style="${ok?'':'color:var(--bad)'}">${cnt[k]} ${ok?'':'· zu wenig'}</span></div>`}).join('')+`<div class="mut" style="font-size:12px;margin-top:6px">Empfohlen mindestens 2 Torhüter, 4 Abwehr, 4 Mittelfeld, 2 Sturm.</div>`);
+  const chips=[['ALL','Alle'],['GK','TW'],['DEF','ABW'],['MID','MF'],['FWD','ST']].map(([k,l])=>`<button class="${SQF.pos===k?'on':''}" onclick="sqSet('pos','${k}')">${l}</button>`).join(' ');
+  return ov+`<div class="card lst"><div class="row" style="gap:6px;margin-bottom:8px">${chips}</div><div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:6px"><input type="search" placeholder="Name suchen" value="${esc(SQF.q)}" oninput="sqSet('q',this.value)" style="flex:1;min-width:0;margin:0"><select onchange="sqSet('sort',this.value)">${Object.entries(SQS).map(([k,v])=>`<option value="${k}" ${SQF.sort===k?'selected':''}>${v[0]}</option>`).join('')}</select></div><div id="sqrows">${sqRows(c,ids)}</div></div>`}
+/* ---- Beobachtungsliste ---- */
+const wlHas=id=>{const c=mine();return !!(c&&(c.wl||[]).includes(id))};
+const wlTog=id=>guard(async()=>{const c=mine(),wl=(c.wl||[]).slice(),i=wl.indexOf(id);if(i>=0)wl.splice(i,1);else{if(wl.length>=30)throw new Error('Maximal 30 Spieler');wl.push(id)}await db.doc('clubs/'+c.id).update({wl});showP(id)});
+function wlHTML(c){const L=(c.wl||[]).map(id=>findP(id)).filter(Boolean);
+  return`<div class="card lst"><b>Beobachtungsliste</b><div class="mut" style="margin:2px 0 6px">Merke Spieler mit dem Stern in der Spielerkarte vor.</div>${L.length?L.map(f=>prow(f.p,'',f.club?esc(f.club.name):'Markt')).join(''):'<div class="mut" style="padding:8px 0">Noch niemand vorgemerkt.</div>'}</div>`}
+/* ---- Gegner-Info (Startseite) ---- */
+function oppCard(c,opp){if(!opp||!clubs[opp])return'';const o=clubs[opp],L=effLineup(o),avg=Math.round(L.reduce((s,x)=>s+(x.p?x.p.s:30),0)/11),tb=table(),pos=tb.findIndex(x=>x.id===opp)+1,mine_=Math.round(effLineup(c).reduce((s,x)=>s+(x.p?x.p.s:30),0)/11);
+  const d=avg-mine_;return`<div class="card"><b>Gegner</b><div class="match" style="cursor:pointer" onclick="showC('${opp}')"><span>${esc(o.name)}</span><span class="mut">Platz ${pos||'–'} · ${(o.formation||'442').split('').join('-')}</span></div><div class="stat3" style="margin-top:8px"><div><b>${avg}</b><span>Ø Startelf</span></div><div><b>${mine_}</b><span>Du</span></div><div><b style="color:${d>0?'var(--bad)':'var(--acc)'}">${d>0?'+':''}${d}</b><span>Gegner</span></div></div><button class="go" onclick="showC('${opp}')"><span>Kader ansehen</span><span class="mut">›</span></button></div>`}
+/* ---- Einstellungen ---- */
+const lsG=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function applyPrefs(){const t=lsG('ws_theme','auto');if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;document.body&&(document.body.style.zoom=lsG('ws_zoom','1')==='1'?'':lsG('ws_zoom','1'))}
+const setTheme=v=>{lsS('ws_theme',v);applyPrefs();render()};
+const setZoom=v=>{lsS('ws_zoom',v);applyPrefs();render()};
+const PFK=[['md','Spieltag-Erinnerung'],['off','Transferangebote'],['auc','Auktionen'],['fr','Freundschaftseinladungen'],['dr','Draft: du bist dran']];
+const pfGet=()=>{try{return JSON.parse(lsG('ws_pf','{}'))}catch(e){return{}}};
+const pfSet=(k,on)=>guard(async()=>{const pf=pfGet();pf[k]=!!on;lsS('ws_pf',JSON.stringify(pf));try{if((await db.doc('push/'+me).get()).exists)await db.doc('push/'+me).update({pf})}catch(e){}render()});
+function setHTML(){const th=lsG('ws_theme','auto'),z=lsG('ws_zoom','1'),pf=pfGet();
+  const seg=(cur,arr,fn)=>arr.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join(' ');
+  return`<div class="card"><b>Darstellung</b><div class="mut" style="margin:6px 0 4px">Farbschema</div><div class="row" style="gap:6px">${seg(th,[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']],'setTheme')}</div><div class="mut" style="margin:12px 0 4px">Schriftgröße</div><div class="row" style="gap:6px">${seg(z,[['1','Normal'],['1.1','Größer'],['1.2','Groß']],'setZoom')}</div></div>
+<div class="card"><b>Mitteilungen</b>${pushOn()?`<div class="mut" style="margin:4px 0 6px">Wähle, worüber du benachrichtigt wirst.</div>${PFK.map(([k,l])=>`<label class="match" style="cursor:pointer"><span>${l}</span><input type="checkbox" ${pf[k]===false?'':'checked'} onchange="pfSet('${k}',this.checked)" style="width:22px;height:22px;margin:0"></label>`).join('')}`:`<div class="mut" style="margin:6px 0">Mitteilungen sind aus.</div><button class="pri" onclick="pushSetup()">Mitteilungen einschalten</button>`}</div>`}
+/* ---- Offline-Hinweis ---- */
+function netBanner(){let e=document.getElementById('offl');if(!e){e=document.createElement('div');e.id='offl';e.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;background:var(--bad);color:#fff;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;font-weight:600;font-size:14px';e.textContent='Keine Verbindung. Änderungen werden erst nach dem Neuverbinden gespeichert.';document.body.appendChild(e)}e.style.display=navigator.onLine?'none':'block'}
+addEventListener('offline',netBanner);addEventListener('online',()=>{netBanner();try{toast('Wieder online')}catch(e){}});
+document.addEventListener('DOMContentLoaded',()=>{applyPrefs();netBanner()});

@@ -75,6 +75,8 @@ const curClub = st => st.ring[((st.pick % 12) + Math.floor(st.pick / 12)) % 12];
   let sent = 0;
   for (const m of out) {
     const s = subs[m.uid]; if (!s || !s.sub) continue;
+    const kind = /^auc|^won/.test(m.tag) ? 'auc' : /^off/.test(m.tag) ? 'off' : /^fr/.test(m.tag) ? 'fr' : m.tag === 'draft' ? 'dr' : m.tag === 'md' ? 'md' : '';
+    if (kind && s.pf && s.pf[kind] === false) continue;
     try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, tag: m.tag }), { TTL: 3600 }); sent++; }
     catch (e) { console.log('Push-Fehler', m.uid, e.statusCode); if (e.statusCode === 404 || e.statusCode === 410) await del('push', m.uid); }
   }

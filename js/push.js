@@ -14,6 +14,6 @@ const pushSetup=()=>guard(async()=>{
   let sub=await reg.pushManager.getSubscription();
   if(sub){try{await sub.unsubscribe()}catch(e){}}
   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(cfg.data().pub)});
-  await db.doc('push/'+me).set({sub:sub.toJSON(),ts:Date.now()});
+  let pf={};try{pf=JSON.parse(localStorage.getItem('ws_pf')||'{}')}catch(e){}await db.doc('push/'+me).set({sub:sub.toJSON(),ts:Date.now(),pf});
   try{localStorage.setItem('ws_push','1')}catch(e){}
   toast('Mitteilungen sind an');render()});

@@ -4,7 +4,7 @@ const FDEF=c=>({formation:c.formation,lineup:c.lineup||{},bench:c.bench||[],styl
 const luGet=c=>FM?Object.assign(FDEF(c),c.fr||{}):c;
 /* Verein, wie er für die Aufstellung angezeigt wird (Freundschaft: alle fit und spielberechtigt) */
 const vc=c=>{if(!FM||!c)return c;const f=luGet(c);return Object.assign({},c,{formation:f.formation,lineup:f.lineup,bench:f.bench,style:f.style,rl:f.rl||{},players:c.players.map(p=>Object.assign({},p,{inj:0,sus:0,ft:100}))})};
-const luUpd=async patch=>{const ref=db.doc('clubs/'+mine().id);if(!FM){await ref.update(patch);return}const cur=cp((await ref.get()).data());await ref.update({fr:Object.assign(FDEF(cur),cur.fr||{},patch)})};
+const luUpd=async patch=>{if(!window._noUndo)undoPush();const ref=db.doc('clubs/'+mine().id);if(!FM){await ref.update(patch);return}const cur=cp((await ref.get()).data());await ref.update({fr:Object.assign(FDEF(cur),cur.fr||{},patch)})};
 const luBase=async()=>{const cur=cp((await db.doc('clubs/'+mine().id).get()).data());return luGet(cur)};
 const setFM=v=>{FM=!!v;sel='';render()};
 const frBar=c=>`<div class="card row" style="justify-content:space-between;gap:8px"><b>Aufstellung für</b><span><button class="${FM?'':'on'}" onclick="setFM(0)">Liga</button> <button class="${FM?'on':''}" onclick="setFM(1)">Freundschaft</button></span></div>`+(FM?`<div class="card warn" style="border-color:var(--acc)"><b>🤝 Aufstellung für Freundschaftsspiele</b><div class="mut">Diese Aufstellung gilt nur für Freundschaftsspiele und wird getrennt gespeichert. Hier sind alle Spieler einsetzbar, auch Verletzte und Gesperrte. Freundschaftsspiele kosten keine Fitness und ändern nichts an Spielern, Form oder Tabelle.</div></div>`:'');

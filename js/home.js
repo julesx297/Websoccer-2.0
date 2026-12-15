@@ -3,8 +3,8 @@ const GR=[
   ['home','Start',[['home','Übersicht']]],
   ['team','Team',[['squad','Aufstellung'],['mgr:tr','Training'],['mgr:ct','Verträge'],['stats','Statistik']]],
   ['games','Spiele',[['matches','Spieltag'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaft']]],
-  ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote']]],
-  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['news','News'],['chat','Chat'],['admin','Admin']]]
+  ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote'],['wl','Beobachtet']]],
+  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin']]]
 ];
 const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
 const LASTSUB={};
@@ -16,7 +16,7 @@ function groupNav(c,inc){
   const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
   setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
 }
-const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin'];
+const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set'];
 function homeHTML(c){
   const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&ROUNDS[(S.md-1)%22].find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
@@ -44,7 +44,7 @@ function homeHTML(c){
   let last='';const lx=Object.entries(md).filter(([k,x])=>x.season===S.season).sort((a,b)=>b[1].md-a[1].md).find(([k,x])=>{const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);return r&&mstate(x,r).st==='fin'});
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><b>Letztes Spiel</b><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
   const news=paperHTML(4,false);
-  return hero+hint+stat+last+news}
+  return hero+(started?oppCard(c,opp):'')+hint+stat+last+news}
 
 /* Einklappbare Bereiche, Zustand wird gemerkt */
 const ACCS=(()=>{try{return JSON.parse(localStorage.getItem('ws_acc')||'{}')}catch(e){return{}}})();
@@ -86,6 +86,7 @@ function showP(id){
     sh._nav=[pv.id,nx.id];
     nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
   const mc=mine();
+  if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
   if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
   sh.insertAdjacentHTML('afterbegin',nav);
   let x0=0,y0=0;
