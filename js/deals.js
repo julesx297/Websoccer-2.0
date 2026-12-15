@@ -15,7 +15,7 @@ const sendCounter=id=>guard(async()=>{const o=offers.find(x=>x.id===id),v=Math.r
 const ansCounter=(id,yes)=>guard(async()=>{const o=offers.find(x=>x.id===id);if(!o||o.st!=='counter')return;const ref=db.doc('offers/'+id);if(!yes){await ref.update({st:'rejected'});return}
   const o2=Object.assign({},o,{amt:o.cn});if(mine().budget<o2.amt)throw new Error('Nicht genug Budget');const e=await transfer(o2);if(e){await ref.update({st:'failed',note:e});throw new Error(e)}await ref.update({st:'accepted',amt:o2.amt});feed(tfTxt(o2),'t')});
 /* Spielerberater: jeder Spieler hat einen Wunsch (fest aus der Spieler-ID) */
-const WISH=[['geld','Geld','will mehr verdienen (Gehalt +8 %)'],['spiel','Spielzeit','will Stammspieler sein (als Reservist Gehalt +10 % und weniger Zusagen)'],['titel','Titel','will um Titel mitspielen (in den Top 4 Gehalt −5 %, sonst +10 %)'],['treue','Vereinstreue','bleibt gern (Gehalt −5 %)']];
+const WISH=[['geld','Geld','will mehr verdienen (Gehalt +8 %)'],['spiel','Spielzeit','will Stammspieler sein (als Reservist fordert er mehr Gehalt und sagt seltener zu)'],['titel','Titel','will um Titel mitspielen (in den Top 4 Gehalt −5 %, sonst +10 %)'],['treue','Vereinstreue','bleibt gern (Gehalt −5 %)']];
 const wishOf=p=>WISH[_h('w'+p.id)%4];
 function advM(p,c){const w=wishOf(p)[0];if(w==='geld')return 1.08;if(w==='treue')return .95;
   if(w==='spiel'){const st=effLineup(c).some(x=>x.p&&x.p.id===p.id);return st?1:1.1}

@@ -1,9 +1,11 @@
 const nextBid=a=>{const t=topBid(a);return t?Math.ceil(t.amt*1.05/1000)*1000:a.min};
 function newStar(){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),s=cl(Math.round(80+Math.random()*Math.random()*11),80,92),a=rnd(20,31),p={id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.v=val(p.s,p.a);return p}
-async function makeAuctions(season,md){let sl=[];try{sl=cp(((await db.doc('game/stars').get()).data()||{}).list||[])}catch(e){}
+async function makeAuctions(season,md){let sl=[],gap;try{const d=(await db.doc('game/stars').get()).data()||{};sl=cp(d.list||[]);gap=d.gap}catch(e){}
+  if(gap===undefined||gap===null)gap=rnd(2,5);gap--;if(gap>0){try{await db.doc('game/stars').set({list:sl,gap})}catch(e){}return}
+  gap=rnd(3,6);
   for(let k=0;k<1;k++){let p;if(sl.length){p=sl.splice(Math.floor(Math.random()*Math.min(sl.length,4)),1)[0];ensure(p);p.v=val(p.s,p.a)}else p=newStar();
     const aid='a'+season+'_'+md+'_'+k,min=Math.max(1e6,Math.round(p.v*.8/1e5)*1e5),cpu=cpuSetup(p,min);await db.doc('auction/'+aid).set({season,md,p,end:Date.now()+86400000,min,st:'open',cpu});await cpuOpen(aid,cpu,min)}
-  try{await db.doc('game/stars').set({list:sl})}catch(e){}}
+  try{await db.doc('game/stars').set({list:sl,gap})}catch(e){}}
 function maybeAuction(){refillMarket();if(aucBusy||!db)return;if(Object.values(auctions).some(a=>a.st==='open'&&Date.now()>=a.end))resolveAuctions()}
 async function resolveAuctions(){
   if(aucBusy)return;aucBusy=true;
@@ -28,7 +30,7 @@ const aucCard=(a,c,now)=>{const t=topBid(a),mine_=t&&t.club===c.id;return`<div c
 function auctionHTML(c){
   const now=Date.now(),all=Object.values(auctions).filter(a=>!a.k),open=all.filter(a=>a.st==='open').sort((x,y)=>x.end-y.end),done=all.filter(a=>a.st!=='open').sort((x,y)=>y.end-x.end).slice(0,6);
   const card=a=>aucCard(a,c,now);
-  return`<div class="card"><b>🔨 Stars der Saison</b><div class="mut" style="margin-top:4px">Nach jedem Spieltag kommt 1 Star in die Auktion. Sie läuft 24 Stunden, das Höchstgebot gewinnt und zahlt erst beim Zuschlag. Neue Gebote müssen mindestens 5 % höher sein.</div></div>`+(open.length?open.map(card).join(''):'<div class="card mut">Gerade läuft keine Auktion. Die nächsten Stars kommen nach dem nächsten Spieltag.</div>')+(done.length?`<div class="card"><b>Zuletzt</b>${done.map(a=>`<div class="pr" onclick="showP('${a.p.id}')" style="padding:9px 0"><div class="pm"><div class="pn">${esc(a.p.n)}</div><div class="ps">${PX(a.p)} · Stärke ${a.p.s}</div></div><div class="pv ps">${a.st==='sold'?'🔨 '+esc(clubs[a.winner].name)+' · '+eur(a.price):'kein Gebot'}</div></div>`).join('')}</div>`:'');
+  return`<div class="card"><b>🔨 Stars der Saison</b><div class="mut" style="margin-top:4px">Ab und zu taucht ohne Vorwarnung ein Star in der Auktion auf. Sie läuft 24 Stunden, das Höchstgebot gewinnt und zahlt erst beim Zuschlag. Neue Gebote müssen mindestens 5 % höher sein.</div></div>`+(open.length?open.map(card).join(''):'<div class="card mut">Gerade läuft keine Auktion. Der nächste Star kommt unangekündigt.</div>')+(done.length?`<div class="card"><b>Zuletzt</b>${done.map(a=>`<div class="pr" onclick="showP('${a.p.id}')" style="padding:9px 0"><div class="pm"><div class="pn">${esc(a.p.n)}</div><div class="ps">${PX(a.p)} · Stärke ${a.p.s}</div></div><div class="pv ps">${a.st==='sold'?'🔨 '+esc(clubs[a.winner].name)+' · '+eur(a.price):'kein Gebot'}</div></div>`).join('')}</div>`:'');
 }
 
 const MKN=8;
