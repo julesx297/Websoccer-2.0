@@ -26,7 +26,7 @@ const curClub = st => { const r = Math.floor(st.pick / 12), i = st.pick % 12; re
   const del = async (col, id) => fetch(`${SB}/rest/v1/docs?path=eq.${col}/${id}`, { method: 'DELETE', headers: H });
 
   await put('config', 'vapid', { pub: VPUB });
-  const [subsL, clubsL, offersL, aucL, bidsL, gameL, draftL, stL] = await Promise.all(['push', 'clubs', 'offers', 'auction', 'abids', 'game', 'draft', 'pushstate'].map(list));
+  const [subsL, clubsL, offersL, aucL, bidsL, gameL, draftL, stL, frL] = await Promise.all(['push', 'clubs', 'offers', 'auction', 'abids', 'game', 'draft', 'pushstate', 'friendlies'].map(list));
   const subs = {}; subsL.forEach(x => { subs[x.id] = x.data; });
   const clubs = {}; clubsL.forEach(x => { clubs[x.id] = x.data; });
   const S = (gameL.find(x => x.id === 'state') || {}).data, D = (draftL.find(x => x.id === 'state') || {}).data;
@@ -59,8 +59,15 @@ const curClub = st => { const r = Math.floor(st.pick / 12), i = st.pick % 12; re
   // 4. Neue Angebote
   for (const o of offersL) {
     const O = o.data;
-    if (O.st === 'open' && !st.off[o.id]) { st.off[o.id] = 1; if (!first) to(O.to, '💶 Neues Angebot', (O.fn || 'Ein Verein') + ' bietet ' + eur(O.amt) + ' für ' + O.pn + '.', 'off' + o.id); }
+    if (O.st === 'open' && !st.off[o.id]) { st.off[o.id] = 1; if (!first) to(O.to, '💶 Neues Angebot', (O.fn || 'Ein Verein') + (O.ty === 'loan' ? ' fragt eine Leihe von ' + O.pn + ' an (' + eur(O.amt) + ').' : O.sw ? ' bietet einen Tausch für ' + O.pn + ' an.' : ' bietet ' + eur(O.amt) + ' für ' + O.pn + '.'), 'off' + o.id); }
   }
+  // 5. Freundschaftsspiel-Einladungen
+  st.fr = st.fr || {};
+  for (const f of frL) {
+    const F = f.data;
+    if (F.st === 'open' && F.ko > Date.now() && !st.fr[f.id]) { st.fr[f.id] = 1; if (!first) to(F.to, '🤝 Einladung zum Freundschaftsspiel', (F.fn || 'Ein Verein') + ' lädt dich ein: ' + new Date(F.ko).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ' Uhr.', 'fr' + f.id); }
+  }
+  { const fids = new Set(frL.map(x => x.id)); for (const k of Object.keys(st.fr)) if (!fids.has(k)) delete st.fr[k]; }
   // aufräumen
   const ids = new Set(aucL.map(x => x.id)); for (const k of Object.keys(st.top)) if (!ids.has(k)) delete st.top[k]; for (const k of Object.keys(st.sold)) if (!ids.has(k)) delete st.sold[k];
   const oids = new Set(offersL.map(x => x.id)); for (const k of Object.keys(st.off)) if (!oids.has(k)) delete st.off[k];
