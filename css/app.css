@@ -109,3 +109,5 @@ header .cats{position:static;margin:4px -16px 0;padding:0 10px;border-bottom:0;b
 .paper h2{font:700 27px/1.05 "Barlow Condensed",Georgia,serif;margin:2px 0 6px}.paper h3{font:700 19px/1.1 "Barlow Condensed",Georgia,serif;margin:0 0 4px}
 .paper .pb{font-size:14.5px;line-height:1.5;margin:0;hyphens:auto}.paper .lead{padding-bottom:10px}.paper .lead .pb::first-letter{font:700 40px/.8 Georgia,serif;float:left;padding:4px 6px 0 0}
 .paper .cols article{padding:9px 0;border-top:1px solid #1b1a1740}.paper .go{color:#1b1a17;border-color:#1b1a1740}.paper .go .mut{color:#5a564b}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;font-size:12px}.pnav button{padding:6px 12px}
+.cmpr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:8px 0;border-top:1px solid var(--line)}.cmpr span{font-size:12px;padding:0 8px;min-width:84px}.cmpr b{font:600 20px/1 var(--disp)}.cmpr b.w{color:var(--acc)}

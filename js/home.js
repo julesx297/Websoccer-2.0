@@ -74,3 +74,38 @@ function paperHTML(n,full){
 <article class="lead"><h2>${esc(lead.h)}</h2><p class="pb">${esc(lead.b)}</p></article>
 ${rest.length?`<div class="cols">${rest.map(a=>`<article><h3>${esc(a.h)}</h3><p class="pb">${esc(a.b)}</p></article>`).join('')}</div>`:''}
 ${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und Archiv</span><span class="mut">›</span></button>`}</div>`}
+
+/* Spieler-Detail: Wischen zum nächsten Spieler, Vergleich */
+const PO_={GK:0,DEF:1,MID:2,FWD:3};
+const sqOf=club=>club.players.slice().sort((x,y)=>PO_[x.p]-PO_[y.p]||y.s-x.s);
+function showP(id){
+  showP0(id);
+  const f=findP(id);if(!f)return;const sh=document.querySelector('#dlg .sheet');if(!sh)return;
+  const {p,club}=f;let nav='';
+  if(club){const L=sqOf(club),i=L.findIndex(x=>x.id===id),pv=L[(i-1+L.length)%L.length],nx=L[(i+1)%L.length];
+    sh._nav=[pv.id,nx.id];
+    nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
+  const mc=mine();
+  if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
+  sh.insertAdjacentHTML('afterbegin',nav);
+  let x0=0,y0=0;
+  sh.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+  sh.ontouchend=e=>{if(!sh._nav)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)showP(sh._nav[dx<0?1:0])};
+}
+function cmpPick(id){
+  const f=findP(id);if(!f)return;const p=f.p,mc=mine();
+  const L=[...(mc?mc.players:[])].filter(x=>x.id!==id).sort((x,y)=>(y.p===p.p)-(x.p===p.p)||PO_[x.p]-PO_[y.p]||y.s-x.s);
+  dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">${esc(p.n)} vergleichen mit</b><button onclick="showP('${id}')">✕</button></div><div class="mut" style="margin:4px 0 8px">Spieler deiner Position stehen oben.</div><div class="lst">${L.map(q=>`<div class="match" style="cursor:pointer" onclick="cmpShow('${id}','${q.id}')"><span>${esc(q.n)} <span class="mut">${PL[q.p]}</span></span><b>${q.s}</b></div>`).join('')}</div>`)}
+function cmpShow(ia,ib){
+  const a=findP(ia),b=findP(ib);if(!a||!b)return;const P=a.p,Q=b.p;
+  const la=anF(P),lb=anF(Q),aa=A(P).at,ab=A(Q).at,labels=[...new Set([...la,...lb])];
+  const win=(x,y,inv)=>x==null||y==null?'':(inv?x<y:x>y)?'w':'';
+  const row=(l,x,y,fx,inv)=>{const X=fx?fx(x):x,Y=fx?fx(y):y;return`<div class="cmpr"><b class="${win(x,y,inv)}">${X??'–'}</b><span class="mut">${l}</span><b class="${win(y,x,inv)}">${Y??'–'}</b></div>`};
+  const dp=x=>{const g=Math.max(0,x.gp||0);return g};
+  const note=p=>p.nn?+(p.nt/p.nn).toFixed(1):null;
+  const hd=(p,c)=>`<div style="text-align:center;flex:1;min-width:0"><div style="width:56px;height:56px;margin:auto;border-radius:50%;box-shadow:0 0 0 3px ${PCOL[p.p]}">${face(p,56)}</div><div style="font-weight:700;margin-top6px;line-height:1.15;margin-top:6px">${esc(p.n)}</div><div class="mut" style="font-size:12px">${PN[p.p]} · ${p.a} J.</div></div>`;
+  let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button onclick="showP('${ia}')">‹ Zurück</button><b>Vergleich</b><button onclick="closeD()">✕</button></div><div class="row" style="flex-wrap:nowrap;gap:10px;margin:12px 0">${hd(P)}${hd(Q)}</div>`;
+  h+=row('Stärke',P.s,Q.s)+row('Aktuell',+ef(P).toFixed(1),+ef(Q).toFixed(1))+row('Potenzial',A(P).pt,A(Q).pt)+row('Marktwert',P.v,Q.v,eur)+row('Gehalt',wage(P),wage(Q),x=>x.toLocaleString('de-DE')+' €',true);
+  h+=`<div class="sec" style="margin:14px 0 4px"><b>Attribute</b></div>`+labels.map(l=>{const i=la.indexOf(l),j=lb.indexOf(l);return row(l,i<0?null:aa[i],j<0?null:ab[j])}).join('');
+  h+=`<div class="sec" style="margin:14px 0 4px"><b>Saison</b></div>`+row('Spiele',P.gp||0,Q.gp||0)+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1),true)+`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Note ist weniger besser.</div>`;
+  dlg(h)}
