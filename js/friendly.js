@@ -33,13 +33,13 @@ const frSend=()=>guard(async()=>{
   if(!o||!c)throw new Error('Bitte einen Gegner wählen');
   const ko=new Date(dv+'T'+tv).getTime();
   if(!(ko>0))throw new Error('Bitte Datum und Uhrzeit wählen');
-  if(ko<Date.now()+20*60000)throw new Error('Der Anpfiff muss mindestens 20 Minuten in der Zukunft liegen');
+  if(ko<Date.now()+3*60000)throw new Error('Der Anpfiff muss mindestens 3 Minuten in der Zukunft liegen');
   if(ko>Date.now()+30*864e5)throw new Error('Höchstens 30 Tage im Voraus');
   if(frAct(c).length>=4)throw new Error('Du hast schon 4 offene Freundschaftsspiele');
   if(FRS.some(f=>(f.st==='open'||f.st==='accepted')&&f.ko>Date.now()&&((f.from===c.id&&f.to===to)||(f.from===to&&f.to===c.id))&&Math.abs(f.ko-ko)<36e5))throw new Error('Mit diesem Verein gibt es um diese Zeit schon ein Spiel');
   await db.collection('friendlies').add({from:c.id,to,fn:c.name,tn:o.name,ko,st:o.owner?'open':'accepted',ts:Date.now()});
   closeD();toast(o.owner?'Einladung gesendet':'Der Computer-Verein hat zugesagt')});
-const frAns=(id,yes)=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||f.st!=='open')return;if(yes&&f.ko<Date.now()+10*60000)throw new Error('Der Anpfiff ist zu nah, das Spiel kann nicht mehr angenommen werden');await db.doc('friendlies/'+id).update({st:yes?'accepted':'declined'});toast(yes?'Zugesagt':'Abgelehnt')});
+const frAns=(id,yes)=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||f.st!=='open')return;if(yes&&f.ko<Date.now()+60000)throw new Error('Der Anpfiff ist zu nah, das Spiel kann nicht mehr angenommen werden');await db.doc('friendlies/'+id).update({st:yes?'accepted':'declined'});toast(yes?'Zugesagt':'Abgelehnt')});
 const frCancel=id=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||(f.st!=='open'&&f.st!=='accepted'))return;await db.doc('friendlies/'+id).update({st:'cancelled'});toast('Abgesagt')});
 const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]={md:'Freundschaftsspiel',ko:f.ko,r:f.r};showM(frKey(f),f.from,f.to)};
 
