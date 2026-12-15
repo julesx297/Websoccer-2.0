@@ -78,6 +78,6 @@ function offCmp(oid){
   h+=row('Stärke',P.s,Q.s)+row('Aktuell',+ef(P).toFixed(1),+ef(Q).toFixed(1))+row('Potenzial',A(P).pt,A(Q).pt)+row('Marktwert',P.v,Q.v,eur)+row('Gehalt',wage(P),wage(Q),x=>x.toLocaleString('de-DE')+' €',true)+row('Alter',P.a,Q.a,null,true)+row('Form',fmOf(P),fmOf(Q))+row('Fitness',P.ft??100,Q.ft??100,x=>x+' %')+row('Vertrag',P.ct??3,Q.ct??3,x=>x+' J.')+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1),true);
   if(o.amt>0)h+=`<div style="margin-top:10px">${inc?'Dazu bekommst du':'Dazu zahlst du'} <b>${eur(o.amt)}</b>.</div>`;
   h+=`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Alter, Gehalt und Note ist weniger besser.</div>`;
-  if(inc&&o.st==='open')h+=`<div class="row" style="gap:8px;margin-top:12px"><button class="pri" onclick="closeD();ans('${o.id}',1)">Annehmen</button><button onclick="closeD();ans('${o.id}',0)">Ablehnen</button></div>`;
+  if(inc&&o.st==='open')h+=`<div class="row" style="gap:8px;margin-top:12px"><button class="pri" onclick="closeD();ans('${o.id}',1)">Annehmen</button><button onclick="closeD();ans('${o.id}',0)">Ablehnen</button><button onclick="counterDlg('${o.id}')">Gegenangebot</button></div>`;
   else if(o.st==='open')h+=`<div class="row" style="margin-top:12px"><button onclick="closeD();cancelOffer('${o.id}')">Zurückziehen</button></div>`;
   dlg(h)}

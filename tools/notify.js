@@ -70,7 +70,7 @@ const curClub = st => st.ring[((st.pick % 12) + Math.floor(st.pick / 12)) % 12];
     if (O.st === 'open' && !st.off[o.id]) { st.off[o.id] = 1; if (!first) to(O.to, '💶 Neues Angebot', (O.fn || 'Ein Verein') + (O.ty === 'loan' ? ' fragt eine Leihe von ' + O.pn + ' an (' + eur(O.amt) + ').' : O.sw ? ' bietet einen Tausch für ' + O.pn + ' an.' : ' bietet ' + eur(O.amt) + ' für ' + O.pn + '.'), 'off' + o.id); }
   }
   st.cn = st.cn || {};
-  for (const o of offersL) { const O = o.data; if (O.st === 'counter' && !st.cn[o.id]) { st.cn[o.id] = 1; if (!first) to(O.from, '💬 Gegenangebot', (clubs[O.to] ? clubs[O.to].name : 'Ein Verein') + ' will ' + eur(O.cn) + ' für ' + O.pn + '.', 'off' + o.id + 'c'); } }
+  for (const o of offersL) { const O = o.data; if (O.st === 'counter' && !st.cn[o.id]) { st.cn[o.id] = 1; if (!first) to(O.from, '💬 Gegenangebot', (clubs[O.to] ? clubs[O.to].name : 'Ein Verein') + (O.sw ? ' verlangt ' + eur(O.cn) + ' Zuzahlung für den Tausch um ' : ' will ' + eur(O.cn) + ' für ') + O.pn + '.', 'off' + o.id + 'c'); } }
   { const oi = new Set(offersL.map(x => x.id)); for (const k of Object.keys(st.cn)) if (!oi.has(k)) delete st.cn[k]; }
   // 5. Freundschaftsspiel-Einladungen
   st.fr = st.fr || {};
