@@ -27,7 +27,7 @@ function finalPos(season,res){const t={};IDS.forEach(id=>t[id]={id,p:0,d:0,g:0})
   const add=r=>r.forEach(([h,a,hg,ag])=>{t[h].g+=hg;t[a].g+=ag;t[h].d+=hg-ag;t[a].d+=ag-hg;if(hg>ag)t[h].p+=3;else if(hg<ag)t[a].p+=3;else{t[h].p++;t[a].p++}});
   Object.values(md).filter(x=>x.season===season).forEach(x=>add(x.r));add(res);
   const o=Object.values(t).sort((x,y)=>y.p-x.p||y.d-x.d||y.g-x.g),pos={};o.forEach((x,i)=>pos[x.id]=i+1);return pos}
-function genYouth(ac){const out=[];for(let i=0;i<3;i++){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=rnd(16,18),s=cl(38+ac*4+rnd(0,8),35,58),p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.pt=cl(p.s+rnd(14,24)+ac*2,60,90);p.ct=3;p.v=val(p.s,p.a);out.push(p)}return out}
+function genYouth(ac){const out=[];for(let i=0;i<3;i++){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=rnd(16,18),s=cl(38+ac*4+rnd(0,8),35,58),p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.pt=cl(p.s+rnd(14,24)+ac*2,60,90);p.ct=3;p.v=vOf(p);out.push(p)}return out}
 const mgTx=fn=>guard(async()=>{const c=mine();if(!c)return;const ref=db.doc('clubs/'+c.id),cur=cp((await W(()=>ref.get())).data());cur.id=c.id;cur.mg=MGD(cur);const b0=cur.budget,msg=fn(cur,cur.mg);if(cur.budget!==b0)lgAdd(cur,msg||'Buchung',cur.budget-b0);await W(()=>ref.update({mg:cur.mg,budget:cur.budget,players:cur.players,led:cur.led||[]}));if(msg)toast(msg)});
 let mgT='ov';
 const ctOf=p=>p.ct??3;
@@ -148,7 +148,7 @@ const tAge=p=>p.a<=21?1.6:p.a<=24?1.3:p.a<=27?1:p.a<=30?.7:.4,tCap=p=>Math.min(9
 const tXp=(p,i,it,co)=>p.at[i]>=tCapI(p,i)?0:TXP[it]*tAge(p)*(1+.08*co)*cl((tCapI(p,i)-p.at[i])/10,.1,1);
 const tPos=(p,it)=>TPOS[it]*(p.a<=24?1.2:1);
 const defFocus=p=>{ensure(p);let b=0,bw=-1;awOf(p).forEach((w,i)=>{const v=w*cl((tCapI(p,i)-p.at[i])/10,0,1);if(p.at[i]<tCapI(p,i)&&v>bw){bw=v;b=i}});return'a:'+b};
-function tSess(p,f,it,co){ensure(p);if(f&&f[0]==='a'){const i=+f.slice(2);if(!(p.at[i]<tCapI(p,i)))return null;p.ax=p.ax||[0,0,0,0,0,0,0];p.ax[i]+=tXp(p,i,it,co);let g=0;while(p.ax[i]>=100&&p.at[i]<tCapI(p,i)){p.ax[i]-=100;p.at[i]++;g++}if(p.at[i]>=tCapI(p,i))p.ax[i]=Math.min(p.ax[i],99);p.s=cl(ovr(p),30,99);p.pt=Math.max(p.pt??p.s,p.s);p.v=val(p.s,p.a);return g?p.n.split(' ').pop()+' '+anF(p)[i]+' +'+g:null}
+function tSess(p,f,it,co){ensure(p);if(f&&f[0]==='a'){const i=+f.slice(2);if(!(p.at[i]<tCapI(p,i)))return null;p.ax=p.ax||[0,0,0,0,0,0,0];p.ax[i]+=tXp(p,i,it,co);let g=0;while(p.ax[i]>=100&&p.at[i]<tCapI(p,i)){p.ax[i]-=100;p.at[i]++;g++}if(p.at[i]>=tCapI(p,i))p.ax[i]=Math.min(p.ax[i],99);p.s=cl(ovr(p),30,99);p.pt=Math.max(p.pt??p.s,p.s);p.v=vOf(p);return g?p.n.split(' ').pop()+' '+anF(p)[i]+' +'+g:null}
   if(f&&f[0]==='p'){const r=f.slice(2);if(p.dp2===r||dpOf(p)===r)return null;p.pl=p.pl&&p.pl.r===r?p.pl:{r,v:0};p.pl.v+=tPos(p,it);if(p.pl.v>=100){p.dp2=r;p.pl=null;return p.n.split(' ').pop()+' lernt '+PD[r]}}return null}
 function runTrain(c,co){const mm=MGD(c),own=!!c.owner,n=TSL[mm.co||0];let plan=own?(mm.tp||[]).slice(0,n):[];
   if(!own){const cand=c.players.filter(p=>!(p.inj>0)&&!mm.tl.includes(p.id)).map(p=>{ensure(p);return{p,g:(p.pt??p.s)-p.s+(30-p.a)*.3}}).sort((x,y)=>y.g-x.g).slice(0,3);plan=cand.map(x=>({pid:x.p.id,f:defFocus(x.p),i:'N'}))}

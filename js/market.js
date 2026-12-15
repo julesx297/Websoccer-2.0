@@ -1,9 +1,9 @@
 const nextBid=a=>{const t=topBid(a);return t?Math.ceil(t.amt*(1+AUCPCT/100)/1000)*1000:a.min};
-function newStar(){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),s=cl(Math.round(80+Math.random()*Math.random()*11),80,92),a=rnd(20,31),p={id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.v=val(p.s,p.a);return p}
+function newStar(){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),s=cl(Math.round(80+Math.random()*Math.random()*11),80,92),a=rnd(20,31),p={id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.v=vOf(p);return p}
 async function makeAuctions(season,md){let sl=[],gap;try{const d=(await db.doc('game/stars').get()).data()||{};sl=cp(d.list||[]);gap=d.gap}catch(e){}
   if(gap===undefined||gap===null)gap=rnd(2,5);gap--;if(gap>0){try{await db.doc('game/stars').set({list:sl,gap})}catch(e){}return}
   gap=rnd(3,6);
-  for(let k=0;k<1;k++){let p;if(sl.length){p=sl.splice(Math.floor(Math.random()*Math.min(sl.length,4)),1)[0];ensure(p);p.v=val(p.s,p.a)}else p=newStar();
+  for(let k=0;k<1;k++){let p;if(sl.length){p=sl.splice(Math.floor(Math.random()*Math.min(sl.length,4)),1)[0];ensure(p);p.v=vOf(p)}else p=newStar();
     const aid='a'+season+'_'+md+'_'+k,min=Math.max(1e6,Math.round(p.v*.8/1e5)*1e5),cpu=cpuSetup(p,min);await db.doc('auction/'+aid).set({season,md,p,end:Date.now()+86400000,min,st:'open',cpu});await cpuOpen(aid,cpu,min)}
   try{await db.doc('game/stars').set({list:sl,gap})}catch(e){}}
 function maybeAuction(){refillMarket();if(aucBusy||!db)return;if(Object.values(auctions).some(a=>a.st==='open'&&Date.now()>=a.end))resolveAuctions()}
@@ -45,7 +45,7 @@ async function refillMarket(){
     const lk=await W(()=>db.doc('game/mlock').acquire({holder:me,ttlMs:30000}));if(!lk.acquired)return;
     const open=(await db.collection('auction').get()).docs.filter(d=>{const a=d.data();return a.k==='m'&&a.st==='open'}).length;
     let pr=cp(((await db.doc('market/pool').get()).data()||{}).list||[]);const n=Math.min(MKN-open,pr.length);if(n<=0)return;
-    for(let k=0;k<n;k++){const p=pr.splice(Math.floor(Math.random()*pr.length),1)[0];ensure(p);p.v=val(p.s,p.a);const aid='m'+Date.now().toString(36)+k,min=Math.max(3e5,Math.round(p.v/1e5)*1e5),cpu=cpuSetup(p,min);
+    for(let k=0;k<n;k++){const p=pr.splice(Math.floor(Math.random()*pr.length),1)[0];ensure(p);p.v=vOf(p);const aid='m'+Date.now().toString(36)+k,min=Math.max(3e5,Math.round(p.v/1e5)*1e5),cpu=cpuSetup(p,min);
       await db.doc('auction/'+aid).set({k:'m',p,end:Date.now()+rnd(6,30)*3600000,min,st:'open',cpu});await cpuOpen(aid,cpu,min)}
     if(pr.length>25)pr=pr.sort((x,y)=>y.v-x.v).slice(0,25);
     await W(()=>db.doc('market/pool').set({list:pr}));
