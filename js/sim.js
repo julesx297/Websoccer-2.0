@@ -36,7 +36,7 @@ async function playDay(st){
         mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).');
       }else{c.players.forEach(p=>{p.ct=rnd(2,3)});if(c.players.length<24){const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
-    {const ch=IDS.find(id=>FP[id]===1);if(ch){window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}
+    {const ch=IDS.find(id=>FP[id]===1);if(ch){try{const cw=((CUPS['s'+st.season]||{}).win)||'',b=cw&&cw!==ch&&cs[cw]?cw:IDS.find(id=>FP[id]===2);if(b){const nk=nextKO(st.nextSim),su=sunKO(st.nextSim),ko=su<nk-2*3600e3?su:nk-3*3600e3;await db.collection('friendlies').add({from:ch,to:b,fn:cs[ch].name,tn:cs[b].name,ko,st:'accepted',sc:1,ts:Date.now()})}}catch(e){}window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}
     try{const all=[];IDS.forEach(id=>cs[id].players.forEach(p=>all.push([p,id])));const top=k=>all.filter(([p])=>p[k]>0).sort((a,b)=>b[0][k]-a[0][k]).slice(0,5).map(([p,id])=>({n:p.n,c:cs[id].name,v:p[k]}));window._arc={season:st.season,tab:IDS.slice().sort((a,b)=>(FP[a]||99)-(FP[b]||99)).map(id=>({id,n:cs[id].name,pos:FP[id]})),gl:top('gl'),as:top('as'),cup:((CUPS['s'+st.season]||{}).win)||''}}catch(e){}
     window._rel=ROLE}
     IDS.forEach(id=>cs[id].players.forEach(p=>{p.a++;p.v=val(p.s,p.a);p.gp=p.gl=p.as=p.mn=p.ys=p.rs=p.ij=p.yc=0;p.nt=p.nn=0;p.ft=100;p.fm=70}));
@@ -116,6 +116,8 @@ function render(){
     m.innerHTML=`<div class="card tw"><b>Eingehende Angebote</b>`+(inn.length?`<table>`+inn.map(o=>`<tr><td>${nmId(o.pid,o.pn)}</td><td>${esc(o.fn)}</td><td>${offTxt(o)}</td><td><button class="pri" onclick="ans('${o.id}',1)">Annehmen</button> <button onclick="ans('${o.id}',0)">Ablehnen</button>${!o.sw&&o.ty!=='loan'?` <button onclick="counterDlg('${o.id}')">Gegenangebot</button>`:''}</td></tr>`).join('')+`</table>`:`<div class="mut" style="margin-top:6px">Keine offenen Angebote.</div>`)+`</div><div class="card tw"><b>Meine Angebote</b>`+(out.length?`<table>`+out.map(o=>`<tr><td>${nmId(o.pid,o.pn)}</td><td>${offTxt(o)}</td><td>${o.st==='counter'?`Gegenangebot <b>${eur(o.cn)}</b>`:(stl[o.st]||o.st)+(o.note?' ('+esc(o.note)+')':'')}</td><td>${o.st==='open'?`<button onclick="cancelOffer('${o.id}')">Zurückziehen</button>`:o.st==='counter'?`<button class="pri" onclick="ansCounter('${o.id}',1)">Annehmen</button> <button onclick="ansCounter('${o.id}',0)">Ablehnen</button>`:''}</td></tr>`).join('')+`</table>`:`<div class="mut" style="margin-top:6px">Noch keine Angebote. Tippe auf einen Spieler eines anderen Vereins, um ein Angebot abzugeben.</div>`)+`</div>`;
   }else if(tab==='news'){
     m.innerHTML=feedHTML();
+  }else if(tab==='hist'){
+    m.innerHTML=histHTML(c);
   }else if(tab==='wl'){
     m.innerHTML=wlHTML(c);
   }else if(tab==='set'){

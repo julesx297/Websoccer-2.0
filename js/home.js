@@ -4,7 +4,7 @@ const GR=[
   ['team','Team',[['squad','Aufstellung'],['mgr:tr','Training'],['mgr:ct','Verträge'],['stats','Statistik']]],
   ['games','Spiele',[['matches','Spieltag'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaft']]],
   ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote'],['wl','Beobachtet']]],
-  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin']]]
+  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['hist','Historie'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin']]]
 ];
 const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
 const LASTSUB={};
@@ -16,7 +16,7 @@ function groupNav(c,inc){
   const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
   setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
 }
-const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set'];
+const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist'];
 function homeHTML(c){tipsInit();introMaybe();
   const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&ROUNDS[(S.md-1)%22].find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
@@ -86,6 +86,7 @@ function showP(id){
   if(club){const L=sqOf(club),i=L.findIndex(x=>x.id===id),pv=L[(i-1+L.length)%L.length],nx=L[(i+1)%L.length];
     sh._nav=[pv.id,nx.id];
     nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
+  if(club&&mine()&&club.id===mine().id)nav+=`<div class="row" style="gap:8px;margin:0 0 6px"><span class="mut">Rückennummer</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></div>`;
   nav+=`<div class="mut" style="margin:0 0 6px">Kopfball <b style="color:var(--txt)">${HD(p)}</b> · Ecken <b style="color:var(--txt)">${Math.round(CKV(p))}</b></div>`;
   const mc=mine();
   if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
