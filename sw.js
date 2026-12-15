@@ -1,5 +1,5 @@
 /* Service Worker: Netz zuerst (damit Updates sofort ankommen), Cache als Rückfall */
-const V='ws-v53',SHELL=['./','index.html','sb.js','css/app.css'].concat(['core','state','sim','ui','match','draft','manager','visual','market','friendly','admin','admin2','cup','trade','finance','home','qol','tactics','goals','league','matchday','deals','history','stats','push'].map(n=>'js/'+n+'.js')).concat(['manifest.json','icons/icon-192.png','icons/icon-512.png']);
+const V='ws-v54',SHELL=['./','index.html','sb.js','css/app.css'].concat(['core','state','sim','ui','match','draft','manager','visual','market','friendly','admin','admin2','cup','trade','finance','home','qol','tactics','goals','league','matchday','deals','history','stats','push'].map(n=>'js/'+n+'.js')).concat(['manifest.json','icons/icon-192.png','icons/icon-512.png']);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
   if(u.hostname.endsWith('supabase.co'))return; /* Daten nie cachen */
   const same=u.origin===location.origin,cdn=/jsdelivr|googleapis|gstatic/.test(u.hostname);
   if(!same&&!cdn)return;
-  e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(V).then(ch=>ch.put(r,c))}return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));
+  e.respondWith(fetch(same?(r.mode==='navigate'?r.url:r):r,same?{cache:'no-cache'}:undefined).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(V).then(ch=>ch.put(r,c))}return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));
 });
 /* Push (Schritt 4) */
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Websoccer',body:e.data?e.data.text():''}}
