@@ -30,7 +30,7 @@ function homeHTML(c){tipsInit();introMaybe();
   if(e)nt.push(['⚠️',`${e} Platz${e>1?'e':''} in der Aufstellung leer`,'squad']);
   if(started&&!(c.bench||[]).length)nt.push(['🪑','Keine Bank gewählt','squad']);
   if(started&&!(m.tp||[]).some(x=>x&&x.pid))nt.push(['🏋️','Training für den nächsten Spieltag fehlt','mgr:tr']);
-  const inc=offers.filter(o=>o.to===c.id&&o.st==='open').length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now).length;
+  const inc=offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now).length;
   if(inc)nt.push(['💶',`${inc} neue Anfrage${inc>1?'n':''} (Angebote, Einladungen)`,'offers']);
   if(started&&S.nextSim-PRE>now&&!TIPS.some(t=>t.id==='s'+S.season+'_'+S.md+'_'+me&&Object.keys(t.t||{}).length))nt.push(['🎯','Tippspiel: Spieltag '+S.md+' noch nicht getippt','fn:goTip()']);
   const ex=c.players.filter(p=>ctOf(p)<=1).length;if(ex)nt.push(['📝',`${ex} Verträge laufen zum Saisonende aus`,'mgr:ct']);

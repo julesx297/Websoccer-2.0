@@ -52,7 +52,7 @@ function showP0(id){
   let btn='',below='';
   if(mc&&!club&&!draft)btn=`<button class="pri" onclick="closeD();go('market')">Zum Markt</button>`;
   else if(ownSell)btn=`<button class="bad" onclick="sell('${p.id}');closeD()">Verkaufen</button>`;
-  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: nimmt ab 115 % des Marktwerts an)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
+  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: verhandelt ab etwa 90 % des Marktwerts, nimmt je nach Spieler ab 108 bis 122 % sofort an)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
   const stl=!avail(p)?`<div style="font-weight:600;margin-top:4px">${p.inj>0?`🤕 Verletzt – noch ${p.inj} Spieltag${p.inj>1?'e':''}`:`🟥 Gesperrt – noch ${p.sus} Spieltag${p.sus>1?'e':''}`}</div>`:'';
   dlg(`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px"><div style="width:62px;height:62px;flex:0 0 auto;position:relative;border-radius:50%;box-shadow:0 0 0 3px ${col}">${face(p,62)}<span style="position:absolute;right:-6px;bottom:-4px;background:${col};color:#fff;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:800">${PX(p)}</span></div><div style="flex:1;min-width:0"><div style="font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15">${esc(p.n)}</div><div class="mut">${PN[p.p]} · ${p.a} Jahre</div>${p.rc?`<div class="mut" style="font-size:12px">Echter Verein: ${esc(p.rc)}${p.mv?' · TM '+eur(p.mv):''}</div>`:''}<div class="mut">${club?`<span class="lk" onclick="showC('${club.id}')">${esc(club.name)}</span>`:(draft?(draft===true?'Im Draft':draft):'Ohne Verein (Transfermarkt)')}</div>${stl}</div><button onclick="closeD()" style="padding:2px 10px;background:none;border:0;font-size:22px;color:var(--mut)">✕</button></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px">${box(p.s,'Stärke',tier)}${box(show?fm:'–','Form')}${box(show?ft+'%':'–','Fitness')}</div>
@@ -92,7 +92,7 @@ const sendOffer=(pid,to)=>guard(async()=>{
   if(offers.some(o=>o.from===c.id&&o.pid===pid&&o.st==='open'))throw new Error('Du hast schon ein offenes Angebot für diesen Spieler');
   const o={from:c.id,fn:c.name,to,pid,pn:f.p.n,amt,st:'open',ts:Date.now()};
   if(!f.club.owner){
-    if(amt<f.p.v*1.15)throw new Error('Der Verein lehnt ab. Er verlangt mindestens '+eur(Math.ceil(f.p.v*1.15/1000)*1000));
+    {const r=cpuRespond(f,amt);if(r.no)throw new Error(r.no);if(r.counter){cpuCounterDlg(pid,amt,r.counter);return}}
     const ref=await db.collection('offers').add(o),e=await transfer(o);await ref.update({st:e?'failed':'accepted',note:e});if(e)throw new Error(e);feed(tfTxt(o),'t');closeD();toast('Transfer abgeschlossen!');return}
   await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Der Manager sieht es im Tab Angebote.')});
 const ans=(id,yes)=>guard(async()=>{
