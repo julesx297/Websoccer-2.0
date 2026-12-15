@@ -3,7 +3,7 @@ const GR=[
   ['home','Start',[['home','Übersicht']]],
   ['team','Team',[['squad','Aufstellung'],['mgr:tr','Training'],['mgr:ct','Verträge'],['stats','Statistik']]],
   ['games','Spiele',[['matches','Spieltag'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaft']]],
-  ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote'],['wl','Beobachtet']]],
+  ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote'],['search','Suche'],['wl','Beobachtet']]],
   ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['hist','Historie'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin']]]
 ];
 const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
@@ -21,7 +21,7 @@ const XL={squad:['mgr:tr','mgr:ct','stats','market'],'mgr:tr':['squad','stats','
 const XLN=k=>{for(const g of GR){const s=g[2].find(x=>x[0]===k);if(s)return s[1]==='Übersicht'&&k.startsWith('mgr')?'Verein':s[1]}return k};
 function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
   const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
-const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist'];
+const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
 function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&ROUNDS[(S.md-1)%22].find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;

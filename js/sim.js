@@ -120,6 +120,8 @@ function render(){
     m.innerHTML=feedHTML();
   }else if(tab==='hist'){
     m.innerHTML=histHTML(c);
+  }else if(tab==='search'){
+    m.innerHTML=searchHTML();
   }else if(tab==='wl'){
     m.innerHTML=wlHTML(c);
   }else if(tab==='set'){
