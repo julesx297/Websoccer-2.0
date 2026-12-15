@@ -10,7 +10,7 @@ const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
 const LASTSUB={};
 const subKey=()=>tab==='mgr'?'mgr:'+mgT:tab;
 const goG=g=>{const G=GR.find(x=>x[0]===g);go(LASTSUB[g]||G[2][0][0])};
-function groupNav(c,inc){setTimeout(xlinks,0);setTimeout(xlinks,200);
+function groupNav(c,inc){
   const sk=subKey();let ag=GR.find(g=>g[2].some(s=>s[0]===sk))||GR[0];LASTSUB[ag[0]]=sk;
   setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='market'&&inc?'<i class="bdg"></i>':''}</button>`).join(''));
   const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
