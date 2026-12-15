@@ -1,5 +1,5 @@
 /* Admin-Erweiterungen: Spieler eintragen/bearbeiten, Ankündigung, Vereine, Sperren, Star-Auktion, Spieltag, Wiederherstellen */
-let NOTICE=null,BANS={},AS={q:'',sel:null,msg:''};
+let PICS={},NOTICE=null,BANS={},AS={q:'',sel:null,msg:''};
 const admOnly=()=>{if(!isAdm())throw new Error('Nur für den Admin')};
 const xid=()=>'x'+Math.random().toString(36).slice(2,8);
 /* ---- Ankündigung und Verwarnung ---- */
@@ -61,7 +61,12 @@ function admEdHTML(){const f=AS.sel&&admFind(AS.q).find(x=>x.p.id===AS.sel);if(!
   <input id="epN" value="${esc(p.n)}" placeholder="Name" style="width:100%;box-sizing:border-box;margin-bottom:6px">
   <div class="row" style="gap:6px;margin-bottom:6px"><select id="epP">${['GK','DEF','MID','FWD'].map(k=>`<option value="${k}" ${p.p===k?'selected':''}>${PN[k]}</option>`).join('')}</select><input id="epA" inputmode="numeric" value="${p.a}" placeholder="Alter" style="width:70px"><input id="epV" inputmode="decimal" value="${((p.mv||p.v)/1e6).toString().replace('.',',')}" placeholder="Marktwert Mio." style="flex:1;min-width:0"></div>
   <input id="epG" inputmode="numeric" value="${grOf(p)}" placeholder="Größe in cm" style="width:100%;box-sizing:border-box;margin-bottom:8px">
-  <div class="row" style="gap:6px"><button class="pri" onclick="admSavePl('${p.id}')">Speichern</button><button class="bad" onclick="admDelPl('${p.id}')">Löschen</button></div></div>`}
+  <div class="row" style="gap:6px"><button class="pri" onclick="admSavePl('${p.id}')">Speichern</button><button class="bad" onclick="admDelPl('${p.id}')">Löschen</button></div>
+  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Porträt</b><div class="row" style="gap:10px;margin:8px 0;align-items:center">${face(p,56)}<input id="epF" type="file" accept="image/*" onchange="admPic('${p.id}')" style="flex:1;min-width:0"></div>${PICS[p.id]?`<button onclick="admPicDel('${p.id}')">Porträt entfernen</button>`:''}<div class="mut" style="font-size:12px;margin-top:6px">Das Bild wird quadratisch zugeschnitten und verkleinert. Es bleibt auch nach einem Draft-Reset erhalten.</div></div></div>`}
+const admPic=id=>guard(async()=>{admOnly();const f=$('#epF').files[0];if(!f)return;const im=await new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>no(new Error('Das Bild konnte nicht gelesen werden'));i.src=u});
+  const S2=160,cv=document.createElement('canvas');cv.width=cv.height=S2;const x=cv.getContext('2d'),m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=Math.max(0,(im.height-m)*.2);x.drawImage(im,sx,sy,m,m,0,0,S2,S2);
+  const d=cv.toDataURL('image/jpeg',.82);if(d.length>60000)throw new Error('Das Bild ist zu groß');await db.doc('pics/'+id).set({d});toast('Porträt gespeichert');const e=$('#admEd');if(e)e.innerHTML=admEdHTML()});
+const admPicDel=id=>guard(async()=>{admOnly();await db.doc('pics/'+id).delete();toast('Porträt entfernt');const e=$('#admEd');if(e)e.innerHTML=admEdHTML()});
 async function admMut(id,fn){const f=admFind(AS.q).find(x=>x.p.id===id);if(!f)throw new Error('Spieler nicht gefunden');
   if(f.where==='c'){const c=cp(clubs[f.cid]);delete c.id;const i=c.players.findIndex(p=>p.id===id);fn(c.players,i,c);await db.doc('clubs/'+f.cid).update({players:c.players,lineup:c.lineup||{},bench:c.bench||[],cap:c.cap||'',pk:c.pk||'',fk:c.fk||''})}
   else{const pl=cp(pool),i=pl.findIndex(p=>p.id===id);fn(pl,i,null);await db.doc('market/pool').set({list:pl})}}
