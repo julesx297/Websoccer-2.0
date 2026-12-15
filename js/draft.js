@@ -2,37 +2,40 @@ function autoPick(club,cands){const cnt={GK:0,DEF:0,MID:0,FWD:0};club.players.fo
 async function loadCtx(){
   const st=cp((await W(()=>db.doc('draft/state').get())).data());if(!st||st.status!=='running')return null;
   const cs={};(await W(()=>db.collection('clubs').get())).docs.forEach(d=>{cs[d.id]=cp(d.data());cs[d.id].id=d.id});
-  const pool0=cp(((await W(()=>db.doc('dsets/all').get())).data()||{}).players||[]),taken=new Set();
-  (await W(()=>db.collection('dpicks').get())).docs.forEach(d=>taken.add(d.data().pid));
-  return{st,cs,rem:pool0.filter(p=>!taken.has(p.id))}}
+  const pool0=cp(((await W(()=>db.doc('dsets/all').get())).data()||{}).players||[]),taken=new Set(),picks=[];
+  (await W(()=>db.collection('dpicks').get())).docs.forEach(d=>{const q=d.data();taken.add(q.pid);picks.push({n:q.n,pid:q.pid})});
+  return{st,cs,all:pool0,picks,rem:pool0.filter(p=>!taken.has(p.id))}}
 function stepPick(x,pid,auto){return(async()=>{
-  const{st,cs}=x,n=st.pick,cid=curClub(st),club=cs[cid];
+  const{st,cs}=x,n=st.pick,cid=curClub(st),club=cs[cid],r=Math.floor(n/12);
+  const set=roundSet(r,x.all,x.picks),remIds=new Set(x.rem.map(z=>z.id)),avail=set.filter(z=>remIds.has(z.id)&&canPick(club,z,x.rem,cs,st.ring));
   let p=pid?x.rem.find(z=>z.id===pid):null;
   if(pid&&!p)throw new Error('Der Spieler ist schon weg');
-  const offer=offerFor(club,x.rem,cs,st.ring,n);
-  if(p&&!offer.some(z=>z.id===p.id))throw new Error('Dieser Spieler steht in diesem Pick nicht zur Auswahl');
-  if(!p)p=autoPickS(club,offer,cs,st.ring,true);
+  if(p&&!avail.some(z=>z.id===p.id))throw new Error('Diesen Spieler kannst du in dieser Runde nicht wählen');
+  if(!p)p=autoPickS(club,avail,cs,st.ring,true);
+  if(!p)p=autoPickS(club,x.rem.filter(z=>canPick(club,z,x.rem,cs,st.ring)),cs,st.ring,true);
   if(!p)p=x.rem.slice().sort((a,b)=>b.s-a.s)[0];
   if(!p)throw new Error('Kein Spieler mehr im Pool');
   if(!club.players.some(z=>z.id===p.id))club.players.push(p);
   await W(()=>db.doc('clubs/'+cid).update({players:club.players}));
   await W(()=>db.doc('dpicks/k'+String(n).padStart(3,'0')).set({n,club:cid,pid:p.id,auto:!!auto,ts:Date.now()}));
-  x.rem=x.rem.filter(z=>z.id!==p.id);st.pick=n+1;
+  x.rem=x.rem.filter(z=>z.id!==p.id);x.picks.push({n,pid:p.id});st.pick=n+1;
   if(st.pick>=st.total){await finishDraft(x.rem);st.status='done';return false}
   st.deadline=Date.now()+st.pickMs;await W(()=>db.doc('draft/state').update({pick:st.pick,deadline:st.deadline}));return true})()}
-const curClub=st=>{const r=Math.floor(st.pick/12),i=st.pick%12;return st.ring[r%2?11-i:i]};
+const ringAt=(st,k)=>st.ring[(k%12+Math.floor(k/12))%12];
+const curClub=st=>ringAt(st,st.pick);
 const cntOf=pl=>{const c={GK:0,DEF:0,MID:0,FWD:0};pl.forEach(p=>c[p.p]++);return c};
 function canPick(club,p,rem,cs,ring){
   if(!allowedPos(club.players,p.p))return false;
   const sup={GK:0,DEF:0,MID:0,FWD:0},need={GK:0,DEF:0,MID:0,FWD:0};rem.forEach(z=>{if(z.id!==p.id)sup[z.p]++});
   ring.forEach(id=>{const c=cntOf(cs[id].players);if(id===club.id)c[p.p]++;for(const k in MIND)need[k]+=Math.max(0,MIND[k]-c[k])});
   return Object.keys(MIND).every(k=>sup[k]>=need[k])}
-const OFFER=15;
-function offerFor(club,rem,cs,ring,n){
-  const el=rem.filter(p=>canPick(club,p,rem,cs,ring)).sort((a,b)=>a.id<b.id?-1:1);if(el.length<=OFFER)return el;
-  const r=rng('o'+n),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},out=[],left=[];
-  for(const k of['GK','DEF','MID','FWD']){const g=sh(el.filter(p=>p.p===k));out.push(...g.slice(0,2));left.push(...g.slice(2))}
-  out.push(...sh(left).slice(0,OFFER-out.length));return out.slice(0,OFFER)}
+const SETN=20;
+/* Auswahl einer Runde: für alle Manager gleich. Nur Spieler, die vor der Runde noch nicht gewählt waren. */
+function roundSet(r,all,picks){
+  const gone=new Set(picks.filter(q=>q.n<r*12).map(q=>q.pid)),el=all.filter(p=>!gone.has(p.id)).sort((a,b)=>a.id<b.id?-1:1);if(el.length<=SETN)return el;
+  const rg=rng('set'+r),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},out=[],left=[];
+  for(const[k,n]of[['GK',3],['DEF',6],['MID',6],['FWD',4]]){const g=sh(el.filter(p=>p.p===k));out.push(...g.slice(0,n));left.push(...g.slice(n))}
+  out.push(...sh(left).slice(0,SETN-out.length));return out.slice(0,SETN)}
 function autoPickS(club,offer,cs,ring){const c=cntOf(club.players);let best=null,bs=-1;for(const p of offer){const sc=p.s+(c[p.p]<MIND[p.p]?6:0)+Math.random()*3;if(sc>bs){bs=sc;best=p}}return best}
 function maybeDraft(){
   if((drafting&&Date.now()-draftT<20000)||!D||D.status!=='running'||!ready.c||D.pick===undefined)return;
@@ -77,33 +80,44 @@ const startDraft=()=>guard(async()=>{
   await db.doc('dsets/all').set({players:dp});
   await db.doc('game/stars').set({list:stars});await db.doc('market/reserve').set({list:reserve});
   const ms=dMin*60000;
-  await db.doc('draft/state').set({status:'running',mode:'snake',pick:0,total:12*NR,rounds:NR,ring,pickMs:ms,deadline:Date.now()+ms});
-  toast('Der Snake-Draft läuft!')});
+  await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:12*NR,rounds:NR,ring,pickMs:ms,deadline:Date.now()+ms});
+  toast('Der Draft läuft!')});
 const pickP=pid=>{if(dSel!==pid){dSel=pid;render();return}
   guard(async()=>{const c=mine();if(!c||!D||D.status!=='running'||curClub(D)!==c.id)throw new Error('Du bist gerade nicht dran');
     let ok=false;for(let k=0;k<8&&!ok;k++){const lk=await W(()=>db.doc('game/dlock').acquire({holder:me,ttlMs:15000}));if(lk.acquired)ok=true;else await sleep(1000)}
     if(!ok)throw new Error('Gerade läuft eine andere Auswertung, bitte gleich nochmal tippen');
     const x=await loadCtx();if(!x)return;if(curClub(x.st)!==c.id)throw new Error('Du bist gerade nicht dran');
     await stepPick(x,pid,false);dSel=null;toast('Gewählt!');setTimeout(maybeDraft,300)})};
+let dView='tile',dSort='pos',dSq='my';
+const pickAuto=()=>guard(async()=>{const c=mine();if(!c||!D||D.status!=='running'||curClub(D)!==c.id)throw new Error('Du bist gerade nicht dran');
+  let ok=false;for(let k=0;k<8&&!ok;k++){const lk=await W(()=>db.doc('game/dlock').acquire({holder:me,ttlMs:15000}));if(lk.acquired)ok=true;else await sleep(1000)}
+  if(!ok)throw new Error('Gerade läuft eine andere Auswertung, bitte gleich nochmal tippen');
+  const x=await loadCtx();if(!x)return;if(curClub(x.st)!==c.id)throw new Error('Du bist gerade nicht dran');await stepPick(x,null,true);toast('Automatisch gewählt');setTimeout(maybeDraft,300)});
+const dTile=(p,taker,canP,act)=>{
+  const on=dSel===p.id,btn=taker?'':canP?`<button class="${on?'on':'pri'}" style="min-height:0;padding:6px 12px;font-size:17px;line-height:1" onclick="event.stopPropagation();pickP('${p.id}')">${on?'✓ Wählen':'＋'}</button>`:act?'<span class="mut" style="font-size:11px">nicht wählbar</span>':'';
+  return`<div onclick="showP('${p.id}')" style="position:relative;border:1px solid ${on?'var(--acc)':'var(--line)'};${on?'box-shadow:0 0 0 2px var(--acc) inset;':''}border-radius:14px;padding:10px 8px;text-align:center;background:var(--card,transparent);${taker?'opacity:.45;':''}"><div style="position:absolute;top:6px;right:8px">${sb(p.s)}</div><div class="av ${p.p}" style="margin:0 auto 6px">${face(p,44)}</div><div style="font-weight:700;font-size:13.5px;line-height:1.2;min-height:32px">${esc(p.n)}</div><div class="mut" style="font-size:11.5px">${PX(p)} · ${p.a} J.</div><div class="mut" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.rc||'')}</div><div style="margin-top:6px;min-height:30px;display:flex;align-items:center;justify-content:center">${taker?`<span style="font-size:11.5px;font-weight:600">✓ ${esc(clubs[taker].name)}</span>`:btn}</div></div>`};
 function draftHTML(c){
-  const st=D?D.status:'off',pm=D&&D.pickMs?Math.round(D.pickMs/60000):dMin;
-  const rules=`<div class="mut" style="font-size:13px">Snake-Draft: ${NR} Runden, die Reihenfolge dreht sich jede Runde um (1→12, dann 12→1). Wer am Ende einer Runde dran ist, wählt auch als Erster der nächsten. Alle Spieler liegen in einem gemeinsamen Pool (200 Spieler). Bei jedem Pick bekommt der Manager aber nur eine zufällige Auswahl von 15 Spielern daraus zur Wahl.</div>`;
+  const st=D?D.status:'off';
+  const rules=`<div class="mut" style="font-size:13px">Draft in ${NR} Runden. In jeder Runde liegen ${SETN} Spieler zur Auswahl, und jeder Verein wählt davon genau einen. Die Reihenfolge rotiert: In Runde 1 beginnt der erste Verein, in Runde 2 der zweite und so weiter. Spieler, die niemand nimmt, können in späteren Runden wieder auftauchen.</div>`;
   if(st==='lobby'){
     const humans=IDS.filter(id=>clubs[id].owner).length;
     return`<div class="card"><h3 style="margin-top:0">Draft-Lobby</h3>${rules}<p>Alle Kader sind leer. ${humans} Manager sind dabei, die übrigen Vereine draften automatisch.</p><div class="row" style="margin-bottom:8px"><span class="mut">Zeit pro Pick</span><select id="dm" onchange="dMin=+this.value">${[[1,'1 Minute'],[2,'2 Minuten'],[5,'5 Minuten'],[30,'30 Minuten'],[120,'2 Stunden']].map(([v,l])=>`<option value="${v}" ${v===dMin?'selected':''}>${l}</option>`).join('')}</select></div>${c?(dConfirm?`<div class="row"><button class="pri" onclick="startDraft()">Ja, jetzt für alle starten</button><button onclick="dConfirm=false;render()">Abbrechen</button></div>`:`<button class="pri" onclick="dConfirm=true;render()">Draft starten</button>`):'<div class="mut">Übernimm zuerst einen Verein im Tab „Verein wählen“.</div>'}</div><div class="card">${IDS.map(id=>`<div class="match"><span>${esc(clubs[id].name)}</span><span class="mut">${clubs[id].owner?esc(clubs[id].mgr||'Manager'):'Computer'}</span></div>`).join('')}</div>`}
   if(st!=='running'||D.pick===undefined)return'<div class="card">Kein Draft aktiv.</div>';
-  const n=D.pick,rd=Math.floor(n/12)+1,cur=curClub(D),cc=clubs[cur],taken={};Object.values(dpicks).forEach(x=>{taken[x.n]=x});
-  const tk=new Set(Object.values(dpicks).map(x=>x.pid)),rem=(dsets.all||[]).filter(p=>!tk.has(p.id)),byId={};(dsets.all||[]).forEach(p=>{byId[p.id]=p});
-  const lastQ=Object.values(dpicks).sort((a,b)=>b.n-a.n)[0],lp=lastQ&&byId[lastQ.pid],el=lastQ?Date.now()-lastQ.ts:1e9,anim=lastQ&&el>-2500&&el<2200?`animation:pkIn 1.1s ease-out both;animation-delay:-${Math.max(0,el)}ms`:'';
+  const n=D.pick,r=Math.floor(n/12),rd=r+1,cur=curClub(D),cc=clubs[cur],pks=Object.values(dpicks),byId={};(dsets.all||[]).forEach(p=>{byId[p.id]=p});
+  const tkAll=new Set(pks.map(x=>x.pid)),rem=(dsets.all||[]).filter(p=>!tkAll.has(p.id)),roundTaken={};pks.filter(x=>x.n>=r*12&&x.n<(r+1)*12).forEach(x=>{roundTaken[x.pid]=x.club});
+  const lastQ=pks.sort((a,b)=>b.n-a.n)[0],lp=lastQ&&byId[lastQ.pid],el=lastQ?Date.now()-lastQ.ts:1e9,anim=lastQ&&el>-2500&&el<2200?`animation:pkIn 1.1s ease-out both;animation-delay:-${Math.max(0,el)}ms`:'';
   const banner=lp?`<div class="card" style="${anim};border-color:var(--acc);display:flex;gap:12px;align-items:center"><div style="font-size:28px">${lastQ.auto?'🤖':'✅'}</div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">Pick ${lastQ.n+1} · ${cn(lastQ.club)} wählt</div><div style="font-size:19px;font-weight:800;line-height:1.2" onclick="showP('${lp.id}')">${esc(lp.n)}</div><div class="mut">${PX(lp)} · ${lp.a} J. · ${esc(lp.rc||'')}</div></div><div style="font-size:26px;font-weight:800">${sb(lp.s)}</div></div>`:'';
-  const mineNow=c&&cur===c.id;let nxt=-1;if(c)for(let k=n+1;k<D.total;k++){const r=Math.floor(k/12),i=k%12;if(D.ring[r%2?11-i:i]===c.id){nxt=k-n;break}}
+  const mineNow=!!c&&cur===c.id;let nxt=-1;if(c)for(let k=n+1;k<D.total;k++){if(ringAt(D,k)===c.id){nxt=k-n;break}}
   const head=`<div class="card" style="${mineNow?'border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset':''}"><div class="row" style="justify-content:space-between"><b>Pick ${n+1} von ${D.total} · Runde ${rd}/${NR}</b><span class="chip">⏱ <span id="dcd">${cdh(D.deadline-Date.now())}</span></span></div><div style="margin-top:8px;font-size:18px;font-weight:800">${mineNow?'🎯 Du bist dran!':(cc.owner?cn(cur)+' <span class="mut" style="font-weight:500">('+esc(cc.mgr||'Manager')+') ist dran</span>':esc(cc.name)+' <span class="mut" style="font-weight:500">(Computer)</span>')}</div>${c&&!mineNow?`<div class="mut" style="margin-top:4px">${nxt>0?'Du bist in '+nxt+' Pick'+(nxt>1?'s':'')+' dran':'Du hast keinen Pick mehr'}</div>`:''}${draftErr?`<div style="color:var(--bad);margin-top:6px">${esc(draftErr)} <button onclick="draftErr='';maybeDraft();render()">Erneut</button></div>`:''}</div>`;
-  const rows=[];for(let k=(rd-1)*12;k<rd*12;k++){const r=rd-1,i=k%12,id=D.ring[r%2?11-i:i],q=taken[k],p=q&&byId[q.pid],isC=k===n;
-    rows.push(`<div class="match" style="${isC?'background:var(--chip);border-radius:8px;animation:pkPulse 1.2s infinite':''}"><span><span class="mut">${k+1}.</span> ${cn(id)}${clubs[id].owner?` <span class="mut">(${esc(clubs[id].mgr||'')})</span>`:''}</span><span>${p?`<span onclick="showP('${p.id}')" style="cursor:pointer">${esc(p.n)} <span class="mut">${PX(p)}</span> ${sb(p.s)}</span>`:isC?'<b>am Zug …</b>':'<span class="mut">wartet</span>'}</span></div>`)}
-  const last=Object.values(dpicks).sort((a,b)=>b.n-a.n).slice(0,5).map(q=>{const p=byId[q.pid];return p?`<div class="match"><span><span class="mut">${q.n+1}.</span> ${cn(q.club)}</span><span onclick="showP('${p.id}')" style="cursor:pointer">${esc(p.n)} <span class="mut">${PX(p)}</span> ${sb(p.s)}</span></div>`:''}).join('');
-  let own='';
-  if(c){const cnt=cntOf(c.players),cs=clubs,rc={GK:0,DEF:0,MID:0,FWD:0};rem.forEach(p=>rc[p.p]++);
-    const offer=mineNow?offerFor(c,rem,cs,D.ring,n).sort((a,b)=>POSO[a.p]-POSO[b.p]||b.s-a.s):[];
-    const row=p=>prow(p,`<button class="${dSel===p.id?'on':'pri'}" onclick="event.stopPropagation();pickP('${p.id}')">${dSel===p.id?'Sicher?':'Wählen'}</button>`,'');
-    own=`<div class="card"><b>Dein Kader</b> <span class="mut">${c.players.length}/${NR} · TW ${cnt.GK} · ABW ${cnt.DEF} · MF ${cnt.MID} · ST ${cnt.FWD}</span><div class="mut" style="font-size:13px;margin-top:4px">Noch im Pool: ${rem.length} Spieler (TW ${rc.GK} · ABW ${rc.DEF} · MF ${rc.MID} · ST ${rc.FWD})</div></div>`+(mineNow?`<div class="card"><b>Deine Auswahl für diesen Pick</b><div class="mut" style="font-size:13px;margin:4px 0 8px">${offer.length} Spieler stehen zur Wahl. Bei jedem Pick ist die Auswahl eine andere. Tippe auf „Wählen“ und bestätige mit „Sicher?“.</div><div class="lst">${offer.map(row).join('')}</div></div>`:`<div class="card mut">Bei jedem Pick bekommt der Manager eine andere Auswahl von ${OFFER} Spielern aus dem Pool. Deine Auswahl siehst du, sobald du dran bist.</div>`)}
-  return`${head}${banner}${own}<div class="card"><b>Runde ${rd}</b>${rows.join('')}</div>${last?`<div class="card"><b>Letzte Picks</b>${last}</div>`:''}${rules}`}
+  // Auswahl der Runde
+  const set=roundSet(r,dsets.all||[],pks.map(x=>({n:x.n,pid:x.pid}))),srt={pos:(a,b)=>POSO[a.p]-POSO[b.p]||b.s-a.s,str:(a,b)=>b.s-a.s,age:(a,b)=>a.a-b.a||b.s-a.s}[dSort],list=set.slice().sort(srt),cs=clubs;
+  const ok=p=>mineNow&&!roundTaken[p.id]&&canPick(c,p,rem,cs,D.ring),nOk=mineNow?list.filter(ok).length:0;
+  const left=list.filter(p=>!roundTaken[p.id]).length;
+  const body=dView==='tile'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${list.map(p=>dTile(p,roundTaken[p.id],ok(p),mineNow)).join('')}</div>`:`<div class="lst">${list.map(p=>roundTaken[p.id]?prow(p,'<span class="mut" style="font-size:12px">✓ '+esc(clubs[roundTaken[p.id]].name)+'</span>','','dim'):prow(p,ok(p)?`<button class="${dSel===p.id?'on':'pri'}" onclick="event.stopPropagation();pickP('${p.id}')">${dSel===p.id?'✓ Wählen':'＋'}</button>`:'','')).join('')}</div>`;
+  const setCard=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Auswahl Runde ${rd}</b><span class="mut">${left} von ${list.length} noch frei</span></div><div class="row" style="gap:6px;margin-bottom:8px"><button class="${dView==='tile'?'on':''}" onclick="dView='tile';render()">Kacheln</button><button class="${dView==='list'?'on':''}" onclick="dView='list';render()">Liste</button><select style="margin-left:auto" onchange="dSort=this.value;render()">${[['pos','Position'],['str','Stärke'],['age','Alter']].map(([k,l])=>`<option value="${k}" ${dSort===k?'selected':''}>Sortiert nach ${l}</option>`).join('')}</select></div>${mineNow?`<div class="mut" style="font-size:13px;margin-bottom:8px">${nOk?'Tippe auf ＋ und bestätige mit „✓ Wählen“. Ausgegraute Spieler sind schon weg oder passen nicht zu deinem Kader.':'Aus dieser Auswahl kannst du niemanden mehr nehmen.'}</div>${nOk?'':`<button class="pri" style="margin-bottom:8px" onclick="pickAuto()">Automatisch wählen</button>`}`:''}${body}</div>`;
+  // Kader
+  const sq=dSq==='my'?c:clubs[dSq],cnt=sq?cntOf(sq.players):null,grp=k=>sq?sq.players.filter(p=>p.p===k).sort((a,b)=>b.s-a.s).map(p=>`<div class="match" onclick="showP('${p.id}')" style="cursor:pointer"><span>${esc(p.n)} <span class="mut">${PX(p)}</span></span>${sb(p.s)}</div>`).join(''):'';
+  const sqCard=`<div class="card"><div class="row" style="gap:6px;margin-bottom:8px"><button class="${dSq==='my'?'on':''}" onclick="dSq='my';render()">Mein Kader</button><select style="flex:1" onchange="dSq=this.value;render()"><option value="my">Andere Kader …</option>${IDS.filter(id=>!c||id!==c.id).map(id=>`<option value="${id}" ${dSq===id?'selected':''}>${esc(clubs[id].name)}</option>`).join('')}</select></div>`+(sq?`<div class="mut" style="margin-bottom:6px"><b>${esc(sq.name)}</b> · ${sq.players.length}/${NR} gewählt</div>`+[['GK','Torhüter'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Angriff']].map(([k,l])=>`<div class="mut" style="font-size:12px;margin-top:8px">${l} (${cnt[k]}, mind. ${MIND[k]})</div>${grp(k)||'<div class="mut" style="font-size:12px">–</div>'}`).join(''):'<div class="mut">Du hast noch keinen Verein.</div>')+`</div>`;
+  const rows=[];for(let k=r*12;k<(r+1)*12;k++){const id=ringAt(D,k),q=pks.find(x=>x.n===k),p=q&&byId[q.pid],isC=k===n;
+    rows.push(`<div class="match" style="${isC?'background:var(--chip);border-radius:8px;animation:pkPulse 1.2s infinite':''}"><span><span class="mut">${k-r*12+1}.</span> ${cn(id)}${clubs[id].owner?` <span class="mut">(${esc(clubs[id].mgr||'')})</span>`:''}</span><span>${p?`<span onclick="showP('${p.id}')" style="cursor:pointer">${esc(p.n)} <span class="mut">${PX(p)}</span> ${sb(p.s)}</span>`:isC?'<b>am Zug …</b>':'<span class="mut">wartet</span>'}</span></div>`)}
+  return`${head}${banner}${setCard}<div class="card"><b>Reihenfolge Runde ${rd}</b>${rows.join('')}</div>${sqCard}${rules}`}
