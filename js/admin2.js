@@ -95,6 +95,7 @@ const potUp=L=>{let n=0;L.filter(p=>p&&(p.at||/^r\d+$/.test(p.id))).forEach(p=>{
 const admPot=()=>guard(async()=>{admOnly();if(!confirm('Potenzial aller Spieler auf die neue Rechnung anheben und echte Marktwerte setzen? Stärke, Form und Attribute bleiben unverändert, Potenziale werden nie gesenkt.'))return;let n=0;
   for(const id of IDS){const d=await db.doc('clubs/'+id).get(),c=cp(d.data());const k=potUp(c.players||[]);if(k){await db.doc('clubs/'+id).update({players:c.players});n+=k}}
   for(const [path,key] of [['market/pool','list'],['game/stars','list'],['config/extra','list'],['dsets/all','players']]){const d=await db.doc(path).get();if(!d.exists)continue;const x=cp(d.data()),L=x[key]||[];const k=potUp(L);if(k){await db.doc(path).update({[key]:L});n+=k}}
+  try{for(const d of (await db.collection('auction').get()).docs){const x=cp(d.data());if(x&&x.p){const k=potUp([x.p]);if(k){await db.doc('auction/'+d.id).update({p:x.p});n+=k}}}}catch(e){console.error(e)}
   toast(n+' Spieler aktualisiert')});
 function adm2HTML(){const all=IDS.map(id=>`<option value="${id}">${esc(clubs[id].name)}</option>`).join(''),hum=IDS.filter(id=>clubs[id].owner),bl=Object.entries(BANS).filter(([u,b])=>b.t==='ban');
   const card=(t,body)=>`<div class="card"><b>${t}</b>${body}</div>`,m=(t)=>`<div class="mut" style="margin:6px 0">${t}</div>`;
