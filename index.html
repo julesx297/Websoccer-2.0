@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <title>Websoccer</title>
 <meta name="claude:search" content="Browser-Fußballmanager für Freunde: Verein übernehmen, Kader und Formation wählen, Spieler mit Marktwert kaufen und verkaufen, automatische Spieltage mit Tabelle. Ähnlich wie Hattrick oder OpenWebSoccer.">
-<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1210" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Websoccer"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Websoccer"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="css/app.css?v=1">
 </head>
 <body>
-<header><div class="ttl" id="ttl">⚽ Websoccer</div><div id="top"><span class="chip">Lade…</span></div></header>
+<header><div class="ttl" id="ttl">⚽ Websoccer</div><div id="top"><span class="chip">Lade…</span></div><div class="cats" id="sub"></div></header>
 <nav id="nav"></nav>
 <main id="main"><div class="card">Lade Spiel…</div></main>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
@@ -29,6 +29,7 @@
 <script src="js/cup.js?v=1"></script>
 <script src="js/trade.js?v=1"></script>
 <script src="js/finance.js?v=1"></script>
+<script src="js/home.js?v=1"></script>
 <script src="js/push.js?v=1"></script>
 <script src="js/stats.js?v=1"></script>
 </body>
