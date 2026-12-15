@@ -86,6 +86,7 @@ function showP(id){
   if(club){const L=sqOf(club),i=L.findIndex(x=>x.id===id),pv=L[(i-1+L.length)%L.length],nx=L[(i+1)%L.length];
     sh._nav=[pv.id,nx.id];
     nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
+  nav+=`<div class="mut" style="margin:0 0 6px">Kopfball <b style="color:var(--txt)">${HD(p)}</b> · Ecken <b style="color:var(--txt)">${Math.round(CKV(p))}</b></div>`;
   const mc=mine();
   if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
   if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
