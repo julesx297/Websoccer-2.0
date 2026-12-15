@@ -19,3 +19,10 @@ async function loanReturn(){
   const cs={};for(const id of IDS)cs[id]=cp((await db.doc('clubs/'+id).get()).data());const ch=new Set();
   IDS.forEach(id=>{cs[id].players.filter(p=>p.ln&&p.ln.until<S.season).forEach(p=>{const to=cs[p.ln.from];if(!to)return;cs[id].players=cs[id].players.filter(x=>x.id!==p.id);const q=Object.assign({},p);delete q.ln;to.players.push(q);ch.add(id);ch.add(p.ln.from);[id,p.ln.from].forEach(k=>{if(cs[k].owner){const mm=MGD(cs[k]);mm.news.unshift(k===id?p.n+' ist von der Leihe zurückgekehrt zu '+cs[p.ln.from].name+'.':p.n+' ist von der Leihe zurück.');mm.news=mm.news.slice(0,8);cs[k].mg=mm}})})});
   for(const id of ch)await db.doc('clubs/'+id).update({players:cs[id].players,mg:cs[id].mg||null})}
+
+/* Taktik: Kapitän und Elfmeterschütze */
+const tacSet=(k,v)=>guard(async()=>{await db.doc('clubs/'+mine().id).update({[k]:v})});
+const tacHTML=c=>{
+  if(!c.owner)return'';
+  const ps=c.players.slice().sort((a,b)=>b.s-a.s),opt=(id,none)=>`<option value="">${none}</option>`+ps.map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${esc(p.n)} · ${PX(p)} · ${p.s}</option>`).join('');
+  return`<div class="card"><b>🎖 Kapitän und Elfmeter</b><div class="mut" style="margin:4px 0 8px">Der Kapitän gibt der Mannschaft je nach Mentalität einen kleinen Bonus (nur wenn er spielt). Etwa jedes zehnte Tor fällt per Elfmeter, geschossen vom Elfmeterschützen (sonst vom besten Schützen auf dem Platz).</div><div class="mut">Kapitän</div><select style="width:100%;margin:4px 0 8px" onchange="tacSet('cap',this.value)">${opt(c.cap,'automatisch')}</select><div class="mut">Elfmeterschütze</div><select style="width:100%;margin:4px 0 0" onchange="tacSet('pk',this.value)">${opt(c.pk,'automatisch')}</select></div>`};
