@@ -11,7 +11,7 @@ function statsHTML(){
 }
 let sel='';
 const pickSlot=k=>{sel=sel===k?'':k;render()};
-const setSlot=(key,pid)=>guard(async()=>{const c=mine(),L=effLineup(c),cur=L.find(x=>x.key===key),map=Object.assign({},c.lineup||{});L.forEach(x=>{if(x.p)map[x.key]=x.p.id});const prev=map[key]||'',o=L.find(x=>x.p&&x.p.id===pid);if(o)map[o.key]=prev;map[key]=pid;sel='';await db.doc('clubs/'+c.id).update({lineup:map})});
+const setSlot=(key,pid)=>guard(async()=>{const c=vc(mine()),L=effLineup(c),cur=L.find(x=>x.key===key),map=Object.assign({},c.lineup||{});L.forEach(x=>{if(x.p)map[x.key]=x.p.id});const prev=map[key]||'',o=L.find(x=>x.p&&x.p.id===pid);if(o)map[o.key]=prev;map[key]=pid;sel='';await luUpd({lineup:map})});
 function drawChat(){const el=$('#msgs');if(!el)return;const bottom=el.scrollHeight-el.scrollTop-el.clientHeight<40;el.innerHTML=chat.length?chat.map(x=>`<div class="match" style="display:block"><b>${esc(x.name)}</b> <span class="mut">${new Date(x.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><br>${esc(x.text)}</div>`).join(''):'<span class="mut">Noch keine Nachrichten.</span>';if(bottom)el.scrollTop=el.scrollHeight}
 const sendChat=()=>guard(async()=>{const i=$('#ci'),t=i.value.trim();if(!t)return;const c=mine();i.value='';await db.collection('chat').add({name:c&&c.mgr?c.mgr:'Gast',text:t.slice(0,300),ts:Date.now(),uid:me})});
 init();

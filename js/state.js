@@ -1,4 +1,4 @@
-let db,me,S=null,clubs={},pool=[],md={},tab='table',mdSel=null,mp='ALL',simming=false,ready={s:0,c:0,p:0,m:0},chat=[],offers=[],D=null,dsets={},dpicks={},dConfirm=false,drafting=false,draftT=0,draftErr='',auctions={},abids={},aucBusy=false;
+let db,me,S=null,clubs={},pool=[],md={},tab='table',mdSel=null,mp='ALL',simming=false,ready={s:0,c:0,p:0,m:0},chat=[],offers=[],D=null,dsets={},dpicks={},dConfirm=false,drafting=false,draftT=0,draftErr='',auctions={},abids={},aucBusy=false,FRS=[],FX={};
 const mine=()=>Object.values(clubs).find(c=>c.owner===me);
 
 async function init(){
@@ -12,13 +12,14 @@ async function init(){
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
   db.collection('chat').orderBy('ts','desc').limit(50).onSnapshot(q=>{chat=q.docs.map(d=>d.data()).reverse();drawChat()},()=>{});
+  db.collection('friendlies').orderBy('ts','desc').limit(60).onSnapshot(q=>{FRS=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
   db.collection('offers').orderBy('ts','desc').limit(80).onSnapshot(q=>{offers=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
   db.doc('draft/state').onSnapshot(s=>{D=s.exists?s.data():null;render();maybeDraft()},()=>{});
   db.collection('dsets').onSnapshot(q=>{dsets={};q.docs.forEach(d=>{dsets[d.id]=d.data().players||[]});render()},()=>{});
   db.collection('dpicks').onSnapshot(q=>{dpicks={};q.docs.forEach(d=>{dpicks[d.id]=d.data()});render();maybeDraft()},()=>{});
   db.collection('auction').onSnapshot(q=>{const old=auctions;auctions={};q.docs.forEach(d=>{const a=Object.assign({id:d.id},d.data());auctions[d.id]=a;const o=old[d.id],c=mine();if(o&&o.st==='open'&&a.st==='sold'&&c&&a.winner===c.id)toast('🔨 Zuschlag! '+a.p.n+' wechselt für '+eur(a.price)+' zu dir')});render();maybeAuction()},()=>{});
   db.collection('abids').onSnapshot(q=>{abids={};q.docs.forEach(d=>{abids[d.id]=d.data()});render()},()=>{});
-  setInterval(maybeSim,30000);
+  setInterval(maybeSim,30000);setInterval(maybeFriendly,20000);
   setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=cdh(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
 }
 

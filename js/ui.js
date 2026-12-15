@@ -17,10 +17,10 @@ const claimClub=()=>guard(async()=>{
   for(const id of free){const ref=db.doc('clubs/'+id);if((await ref.get()).data().owner)continue;
     await ref.update({owner:me,mgr,name,cr:{a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:t.slice(0,8)}});cf=null;tab='squad';return}
   throw new Error('Kein Verein frei')});
-const toggleBench=pid=>guard(async()=>{const ref=db.doc('clubs/'+mine().id),cur=(await ref.get()).data();let b=(cur.bench||[]).filter(id=>cur.players.some(p=>p.id===id));if(b.includes(pid))b=b.filter(x=>x!==pid);else{if(b.length>=5)throw new Error('Die Bank hat nur 5 Plätze');b=b.concat(pid)}await ref.update({bench:b})});
-const setStyle=v=>guard(()=>db.doc('clubs/'+mine().id).update({style:v}));
+const toggleBench=pid=>guard(async()=>{const cur=await luBase();let b=(cur.bench||[]).filter(id=>mine().players.some(p=>p.id===id));if(b.includes(pid))b=b.filter(x=>x!==pid);else{if(b.length>=5)throw new Error('Die Bank hat nur 5 Plätze');b=b.concat(pid)}await luUpd({bench:b})});
+const setStyle=v=>guard(()=>luUpd({style:v}));
 const benchCard=(c,ids)=>{const b=(c.bench||[]).filter(id=>c.players.some(p=>p.id===id&&!ids.has(p.id))),O={GK:0,DEF:1,MID:2,FWD:3},rest=c.players.filter(p=>!ids.has(p.id)).sort((x,y)=>O[x.p]-O[y.p]||y.s-x.s);return`<div class="card"><div class="row" style="justify-content:space-between"><b>🎯 Spielstil</b><span>${[['O','Offensiv'],['B','Ausgewogen'],['D','Defensiv']].map(([k,l])=>`<button class="${(c.style||'B')===k?'on':''}" onclick="setStyle('${k}')">${l}</button>`).join(' ')}</span></div><div class="mut" style="font-size:12px;margin-top:4px">Offensiv: mehr Angriff, aber schwächere Abwehr. Defensiv: umgekehrt.</div></div><div class="card lst"><b>🔄 Bank (${b.length}/5)</b><div class="mut" style="font-size:12px;margin:2px 0 6px">Bis zu 3 Wechsel pro Spiel: müde oder verletzte Spieler werden durch einen Bankspieler auf gleicher Position ersetzt. Ohne Bank gibt es keine Wechsel.</div>${rest.map(p=>prow(p,`<button class="${b.includes(p.id)?'on':''}" onclick="event.stopPropagation();toggleBench('${p.id}')">${b.includes(p.id)?'Auf der Bank':'Auf die Bank'}</button>`)).join('')}</div>`};
-const setForm=f=>guard(()=>db.doc('clubs/'+mine().id).update({formation:f}));
+const setForm=f=>guard(()=>luUpd({formation:f}));
 const buy=id=>guard(async()=>{
   const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),pr=db.doc('market/pool'),list=(await pr.get()).data().list,p=list.find(x=>x.id===id);
   if(!p)throw new Error('Spieler nicht mehr verfügbar');if(cur.budget<p.v)throw new Error('Nicht genug Budget');if(cur.players.length>=24)throw new Error('Kader voll (max. 24)');
