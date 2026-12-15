@@ -65,12 +65,19 @@ function recapLines(a){const T=(a.tab||[]).slice().sort((x,y)=>x.pos-y.pos),L=[]
 const recapHTML=a=>{const L=recapLines(a);return L.length?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--acc)">Saisonrückblick</summary><div style="margin-top:6px">${L.map(([k,v])=>`<div class="match" style="display:flex;justify-content:space-between;gap:8px"><span>${k}</span><span style="text-align:right">${esc(v)}</span></div>`).join('')}<div style="margin-top:8px"><button onclick="recapShare(${a.season})">Teilen</button></div></div></details>`:''};
 const recapShare=s=>{const a=ARC.find(x=>x.season===s);if(!a)return;const txt='Websoccer – Rückblick Saison '+s+'\n'+recapLines(a).map(([k,v])=>k+': '+v).join('\n');try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast('Rückblick kopiert')}catch(e){toast('Teilen geht auf diesem Gerät nicht')}};
 
-/* Tausch-Vergleich: zeigt beide Spieler nebeneinander */
-function swCmp(gid,tid,o,inc){
-  const A=findP(gid),B=findP(tid);if(!A||!B)return'';
-  const mk=x=>{const q=Object.assign({},x.p);try{ensure(q)}catch(e){}return{p:q,pt:Math.max(q.pt??q.s,q.s)}},g=mk(A),t=mk(B);
-  const row=(l,a,b,d)=>{const ca=d<0?' style="color:var(--acc);font-weight:700"':'',cb=d>0?' style="color:var(--acc);font-weight:700"':'';return`<tr><td class="mut">${l}</td><td${ca}>${a}</td><td${cb}>${b}</td></tr>`};
-  const rows=row('Position',PX(g.p),PX(t.p),0)+row('Alter',g.p.a+' J.',t.p.a+' J.',g.p.a-t.p.a)+row('Stärke',g.p.s,t.p.s,t.p.s-g.p.s)+row('Potenzial',g.pt,t.pt,t.pt-g.pt)+row('Marktwert',eur(g.p.v),eur(t.p.v),t.p.v-g.p.v)
-    +row('Form',fmOf(g.p),fmOf(t.p),fmOf(t.p)-fmOf(g.p))+row('Fitness',(g.p.ft??100)+' %',(t.p.ft??100)+' %',(t.p.ft??100)-(g.p.ft??100))+row('Vertrag',(g.p.ct??3)+' J.',(t.p.ct??3)+' J.',(t.p.ct??3)-(g.p.ct??3));
-  const m=o.amt>0?`<div class="mut" style="margin-top:6px">${inc?'Dazu bekommst du':'Dazu zahlst du'} <b>${eur(o.amt)}</b>.</div>`:'';
-  return`<div style="margin:2px 0 8px"><table style="width:100%;font-size:13px"><tr><td></td><td><b>Du gibst</b><br>${nmId(g.p.id,g.p.n)}</td><td><b>Du bekommst</b><br>${nmId(t.p.id,t.p.n)}</td></tr>${rows}</table>${m}<div class="mut" style="font-size:12px;margin-top:4px">Grün markiert ist jeweils der bessere Wert.</div></div>`}
+/* Tausch-Vergleich: kompakte Vergleichsansicht beim Antippen eines Tauschangebots */
+function offCmp(oid){
+  const o=offers.find(x=>x.id===oid);if(!o||!o.sw)return;
+  const mc=mine(),inc=o.to===(mc&&mc.id),gid=inc?o.pid:o.sw,tid=inc?o.sw:o.pid,a=findP(gid),b=findP(tid);if(!a||!b)return;
+  const P=a.p,Q=b.p;
+  const win=(x,y,inv)=>x==null||y==null||x===y?'':(inv?x<y:x>y)?'w':'';
+  const row=(l,x,y,fx,inv)=>{const X=fx?fx(x):x,Y=fx?fx(y):y;return`<div class="cmpr"><b class="${win(x,y,inv)}">${X??'–'}</b><span class="mut">${l}</span><b class="${win(y,x,inv)}">${Y??'–'}</b></div>`};
+  const hd=(p,t)=>`<div style="text-align:center;flex:1;min-width:0"><div class="mut" style="font-size:12px">${t}</div><div style="width:48px;height:48px;margin:4px auto 0;border-radius:50%;box-shadow:0 0 0 3px ${PCOL[p.p]}">${face(p,48)}</div><div style="font-weight:700;margin-top:6px;line-height:1.15">${esc(p.n)}</div><div class="mut" style="font-size:12px">${PX(p)} · ${p.a} J.</div></div>`;
+  const note=p=>p.nn?+(p.nt/p.nn).toFixed(1):null;
+  let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>Tauschangebot</b><button onclick="closeD()">✕</button></div><div class="row" style="flex-wrap:nowrap;gap:10px;margin:10px 0">${hd(P,'Du gibst')}${hd(Q,'Du bekommst')}</div>`;
+  h+=row('Stärke',P.s,Q.s)+row('Aktuell',+ef(P).toFixed(1),+ef(Q).toFixed(1))+row('Potenzial',A(P).pt,A(Q).pt)+row('Marktwert',P.v,Q.v,eur)+row('Gehalt',wage(P),wage(Q),x=>x.toLocaleString('de-DE')+' €',true)+row('Alter',P.a,Q.a,null,true)+row('Form',fmOf(P),fmOf(Q))+row('Fitness',P.ft??100,Q.ft??100,x=>x+' %')+row('Vertrag',P.ct??3,Q.ct??3,x=>x+' J.')+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1),true);
+  if(o.amt>0)h+=`<div style="margin-top:10px">${inc?'Dazu bekommst du':'Dazu zahlst du'} <b>${eur(o.amt)}</b>.</div>`;
+  h+=`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Alter, Gehalt und Note ist weniger besser.</div>`;
+  if(inc&&o.st==='open')h+=`<div class="row" style="gap:8px;margin-top:12px"><button class="pri" onclick="closeD();ans('${o.id}',1)">Annehmen</button><button onclick="closeD();ans('${o.id}',0)">Ablehnen</button></div>`;
+  else if(o.st==='open')h+=`<div class="row" style="margin-top:12px"><button onclick="closeD();cancelOffer('${o.id}')">Zurückziehen</button></div>`;
+  dlg(h)}
