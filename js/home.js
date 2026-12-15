@@ -10,12 +10,17 @@ const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
 const LASTSUB={};
 const subKey=()=>tab==='mgr'?'mgr:'+mgT:tab;
 const goG=g=>{const G=GR.find(x=>x[0]===g);go(LASTSUB[g]||G[2][0][0])};
-function groupNav(c,inc){
+function groupNav(c,inc){setTimeout(xlinks,0);setTimeout(xlinks,200);
   const sk=subKey();let ag=GR.find(g=>g[2].some(s=>s[0]===sk))||GR[0];LASTSUB[ag[0]]=sk;
   setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='market'&&inc?'<i class="bdg"></i>':''}</button>`).join(''));
   const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
   setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
 }
+/* Querverweise: am Ende jeder Seite Links zu passenden anderen Bereichen */
+const XL={squad:['mgr:tr','mgr:ct','stats','market'],'mgr:tr':['squad','stats','mgr:ac'],'mgr:ct':['squad','market','offers','mgr:fin'],'mgr:fin':['mgr:sp','mgr:st','mgr:ct','market'],'mgr:st':['mgr:fin','mgr:sp'],'mgr:sp':['mgr:fin','mgr:st'],'mgr:ac':['mgr:tr','squad'],'mgr:ov':['mgr:fin','squad','table','hist'],matches:['table','live','squad','cup'],live:['table','matches'],table:['matches','cup','squad','stats'],cup:['table','matches','fr'],fr:['squad','matches'],market:['auction','offers','wl','mgr:ct','mgr:fin'],auction:['market','offers','mgr:fin'],offers:['market','squad','mgr:fin'],wl:['market','auction'],stats:['squad','table'],news:['matches','table','chat'],hist:['table','cup'],home:[]};
+const XLN=k=>{for(const g of GR){const s=g[2].find(x=>x[0]===k);if(s)return s[1]==='Übersicht'&&k.startsWith('mgr')?'Verein':s[1]}return k};
+function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
+  const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
 const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist'];
 function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
@@ -39,12 +44,13 @@ function homeHTML(c){introMaybe();
   const hint=`<div class="card"><b>Vor dem Spiel</b>${nt.length?nt.map(([i,t,k])=>`<div class="note" onclick="${k.startsWith('fn:')?k.slice(3):"go('"+k+"')"}" style="cursor:pointer"><span>${i}</span><span style="flex:1">${t}</span><span class="mut">›</span></div>`).join(''):`<div class="mut" style="margin-top:4px">✓ Alles bereit.</div>`}</div>`;
   // Form
   const fm=[];Object.values(md).filter(x=>x.season===S.season).sort((a,b)=>b.md-a.md).forEach(x=>{if(fm.length>=5)return;const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);if(!r||mstate(x,r).st!=='fin')return;const g=r[0]===c.id?r[2]-r[3]:r[3]-r[2];fm.push(g>0?'S':g<0?'N':'U')});
-  const stat=`<div class="card"><div class="stat3"><div><b>${pos}.</b><span>Platz</span></div><div><b>${row.pts}</b><span>Punkte</span></div><div><b>${row.tp-row.tg>0?'+':''}${row.tp-row.tg}</b><span>Tordifferenz</span></div></div>${fm.length?`<div class="form" title="Letzte Spiele">${fm.reverse().map(x=>`<i class="${x}">${x}</i>`).join('')}</div>`:''}</div>`;
+  const stat=`<div class="card" onclick="go('table')" style="cursor:pointer"><div class="stat3"><div><b>${pos}.</b><span>Platz</span></div><div><b>${row.pts}</b><span>Punkte</span></div><div><b>${row.tp-row.tg>0?'+':''}${row.tp-row.tg}</b><span>Tordifferenz</span></div></div>${fm.length?`<div class="form" title="Letzte Spiele">${fm.reverse().map(x=>`<i class="${x}">${x}</i>`).join('')}</div>`:''}</div>`;
   // letztes Spiel
   let last='';const lx=Object.entries(md).filter(([k,x])=>x.season===S.season).sort((a,b)=>b[1].md-a[1].md).find(([k,x])=>{const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);return r&&mstate(x,r).st==='fin'});
-  if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><b>Letztes Spiel</b><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
+  if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><div class="row" style="justify-content:space-between"><b>Letztes Spiel</b><a class="mut" onclick="go('matches')" style="cursor:pointer">Alle Spiele ›</a></div><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
   const news=paperHTML(4,false);
-  return hero+(started?oppCard(c,opp):'')+hint+stat+last+news}
+  const lk=started?`<div class="row" style="gap:6px;margin:0 0 10px"><button class="pri" onclick="go('squad')">Aufstellung ›</button><button onclick="go('matches')">Spieltag ›</button><button onclick="go('table')">Tabelle ›</button></div>`:'';
+  return hero+lk+(started?oppCard(c,opp):'')+hint+stat+last+news}
 
 /* Einklappbare Bereiche, Zustand wird gemerkt */
 const ACCS=(()=>{try{return JSON.parse(localStorage.getItem('ws_acc')||'{}')}catch(e){return{}}})();
