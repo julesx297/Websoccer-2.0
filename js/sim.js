@@ -47,7 +47,7 @@ async function playDay(st){
     await db.doc('clubs/'+id).update({budget,players,fin:c.fin,mg,fx:c.fx||null})}
   {const cl_=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),ci=new Set(cl_.map(p=>p.id)),rem=new Set([...PL0].filter(i=>!ci.has(i)));list=list.filter(p=>!rem.has(p.id));const have=new Set(list.map(p=>p.id));cl_.forEach(p=>{if(!PL0.has(p.id)&&!have.has(p.id))list.push(p)})}
   await db.doc('market/pool').set({list});
-  await db.doc('game/state').update(Object.assign({season,md:m,nextSim:nextKO(st.nextSim)},window._hof?{hof:window._hof}:{}));window._hof=null;
+  await db.doc('game/state').update(Object.assign({season,md:m,nextSim:nextKO(st.nextSim)},window._hof?{hof:window._hof}:{}));window._hof=null;if(CUPMD.includes(st.md))try{await cupHook(st)}catch(e){console.error(e)}
   try{await makeAuctions(st.season,st.md)}catch(e){console.error(e)}
 }
 
@@ -68,7 +68,7 @@ function render(){
   const dr=D&&(D.status==='lobby'||D.status==='running'),c=mine(),inc=c?offers.filter(o=>o.to===c.id&&o.st==='open').length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>Date.now()).length:0,next=new Date(S.nextSim).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   setH('#ttl',c?crest(c.id,26)+esc(c.name):'⚽ Websoccer');
   setH('#top',(c?`<span class="chip g">💰 ${mio(c.budget)}</span>`:'')+`<span class="chip">${dr?(D.status==='lobby'?'🎯 Draft-Lobby':'🎯 Draft läuft'):`Saison ${S.season} · Spieltag ${S.md}/22`}</span>`+(dr?'':`<span class="chip">⏱ ${next}</span>`)+(c?pushChip():''));
-  const tabs=dr?(c?[['draft','Draft'],['squad','Kader'],['table','Tabelle'],['chat','Chat']]:[['draft','Draft'],['table','Tabelle'],['chat','Chat'],['claim','Verein wählen']]):c?[['table','Tabelle'],['matches','Spiele'],['stats','Statistik'],['live','Live'],['squad','Kader'],['mgr','Manager'],['market','Transfers'],['auction','Auktion'],['offers','Angebote'+(inc?' ('+inc+')':'')],['chat','Chat']].concat(c&&(isAdm()||!ADM)?[['admin','Admin']]:[]):[['table','Tabelle'],['matches','Spiele'],['stats','Statistik'],['live','Live'],['chat','Chat'],['claim','Verein wählen']];
+  const tabs=dr?(c?[['draft','Draft'],['squad','Kader'],['table','Tabelle'],['chat','Chat']]:[['draft','Draft'],['table','Tabelle'],['chat','Chat'],['claim','Verein wählen']]):c?[['table','Tabelle'],['matches','Spiele'],['stats','Statistik'],['live','Live'],['cup','Pokal'],['squad','Kader'],['mgr','Manager'],['market','Transfers'],['auction','Auktion'],['offers','Angebote'+(inc?' ('+inc+')':'')],['chat','Chat']].concat(c&&(isAdm()||!ADM)?[['admin','Admin']]:[]):[['table','Tabelle'],['matches','Spiele'],['stats','Statistik'],['live','Live'],['chat','Chat'],['claim','Verein wählen']];
   if(!window._ini){window._ini=1;if(c&&!dr)tab='squad'}tabs.sort((a,b)=>(ORD[a[0]]??9)-(ORD[b[0]]??9));const must=!c&&me!=='u_serverbot'&&IDS.some(id=>!clubs[id].owner)&&!(D&&D.status==='running');if(must){tabs.splice(0,tabs.length,['claim','Verein gründen']);tab='claim';setH('#top','')}if(!tabs.find(t=>t[0]===tab))tab=dr?'draft':c?'squad':'claim';
   if(must)setH('#nav','');else{const cap=tabs.length<=5?5:4,mainT=tabs.slice(0,cap),rest=tabs.slice(cap);window._rest=rest;setH('#nav',mainT.concat(rest.length?[['more','Mehr']]:[]).map(([k,l])=>`<button class="${k===tab||(k==='more'&&rest.some(t=>t[0]===tab))?'on':''}" onclick="${k==='more'?'moreSheet()':`go('${k}')`}"><span class="ic">${IC[k]||IC.more}</span><span>${l}</span>${k==='more'&&inc?'<i class="bdg"></i>':''}</button>`).join(''))}
   if(tab==='table'){
@@ -110,6 +110,8 @@ function render(){
   }else if(tab==='offers'){
     const inn=offers.filter(o=>o.to===c.id&&o.st==='open'),out=offers.filter(o=>o.from===c.id).slice(0,15),stl={open:'offen',accepted:'angenommen',rejected:'abgelehnt',cancelled:'zurückgezogen',failed:'gescheitert'};
     m.innerHTML=frHTML(c)+`<div class="card tw"><b>Eingehende Angebote</b>`+(inn.length?`<table>`+inn.map(o=>`<tr><td>${nmId(o.pid,o.pn)}</td><td>${esc(o.fn)}</td><td>${eur(o.amt)}</td><td><button class="pri" onclick="ans('${o.id}',1)">Annehmen</button> <button onclick="ans('${o.id}',0)">Ablehnen</button></td></tr>`).join('')+`</table>`:`<div class="mut" style="margin-top:6px">Keine offenen Angebote.</div>`)+`</div><div class="card tw"><b>Meine Angebote</b>`+(out.length?`<table>`+out.map(o=>`<tr><td>${nmId(o.pid,o.pn)}</td><td>${eur(o.amt)}</td><td>${stl[o.st]||o.st}${o.note?' ('+esc(o.note)+')':''}</td><td>${o.st==='open'?`<button onclick="cancelOffer('${o.id}')">Zurückziehen</button>`:''}</td></tr>`).join('')+`</table>`:`<div class="mut" style="margin-top:6px">Noch keine Angebote. Tippe auf einen Spieler eines anderen Vereins, um ein Angebot abzugeben.</div>`)+`</div>`;
+  }else if(tab==='cup'){
+    m.innerHTML=cupHTML(c);
   }else if(tab==='admin'){
     if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
     m.innerHTML=admHTML();

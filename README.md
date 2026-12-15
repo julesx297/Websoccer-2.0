@@ -15,6 +15,7 @@ Browser-Fußballmanager für Freunde (statische Seite + Supabase-Datenbank).
 - `js/manager.js` – Manager-Bereich, Events, Saisonziele, Training
 - `js/visual.js` – Icons, Wappen, Spielergesichter, Attribute
 - `js/market.js` – Auktionen und Transfermarkt
+- `js/cup.js` – Pokal (K.-o., 4 Runden, sonntags 18:00)
 - `js/admin.js` – Admin-Tab (Liga pausieren, Verein freigeben, Geld korrigieren)
 - `js/friendly.js` – Freundschaftsspiele (Einladung, eigene Freundschafts-Aufstellung `fr`, Simulation ohne Folgen)
 - `js/push.js` – Mitteilungen aktivieren (Web Push, Abo wird in der Datenbank gespeichert)
