@@ -53,7 +53,7 @@ function homeHTML(c){introMaybe();
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><div class="row" style="justify-content:space-between"><b>Letztes Spiel</b><a class="mut" onclick="go('matches')" style="cursor:pointer">Alle Spiele ›</a></div><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
   const news=paperHTML(4,false);
   const lk=started?`<div class="row" style="gap:6px;margin:0 0 10px"><button class="pri" onclick="go('squad')">Aufstellung ›</button><button onclick="go('matches')">Spieltag ›</button><button onclick="go('table')">Tabelle ›</button></div>`:'';
-  return noticeHTML()+hero+lk+(started?oppCard(c,opp):'')+hint+stat+last+news}
+  const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;return noticeHTML()+hero+lk+(started&&oppV?oppCard(c,oppV):'')+hint+stat+last+news}
 
 /* Einklappbare Bereiche, Zustand wird gemerkt */
 const ACCS=(()=>{try{return JSON.parse(localStorage.getItem('ws_acc')||'{}')}catch(e){return{}}})();
