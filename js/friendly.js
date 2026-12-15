@@ -15,12 +15,12 @@ const frAct=c=>FRS.filter(f=>(f.from===c.id||f.to===c.id)&&(f.st==='open'||f.st=
 const frKey=f=>'F_'+f.id;
 const frHTML=c=>{
   const now=Date.now(),inv=FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now),
-   mineAct=FRS.filter(f=>(f.from===c.id||f.to===c.id)&&(f.st==='accepted'||(f.st==='open'&&f.from===c.id))&&f.ko>now-LIVE-PRE).sort((a,b)=>a.ko-b.ko),
-   done=FRS.filter(f=>(f.from===c.id||f.to===c.id)&&f.st==='played').slice(0,6),
+   mineAct=FRS.filter(f=>(f.from===c.id||f.to===c.id)&&(f.st==='accepted'||(f.st==='open'&&f.from===c.id)||(f.st==='played'&&now<f.ko+LIVE))).sort((a,b)=>a.ko-b.ko),
+   done=FRS.filter(f=>(f.from===c.id||f.to===c.id)&&f.st==='played'&&now>=f.ko+LIVE).slice(0,6),
    opp=f=>f.from===c.id?f.tn:f.fn;
   return`<div class="card"><div class="row" style="justify-content:space-between"><b>🤝 Freundschaftsspiele</b><button class="pri" onclick="frNew()">＋ Einladen</button></div><div class="mut" style="margin-top:4px">Lade einen Verein zu einem Testspiel ein. Kein Einfluss auf Fitness, Form, Verletzungen, Statistik oder Tabelle. Aufstellung unter Kader → Freundschaft.</div>`
   +(inv.length?`<div class="sec" style="margin-top:12px">Einladungen an dich</div>`+inv.map(f=>`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${esc(f.fn)}</div><div class="ps">${frDT(f.ko)} Uhr</div></div><div class="row"><button class="pri" onclick="frAns('${f.id}',1)">Annehmen</button><button onclick="frAns('${f.id}',0)">Ablehnen</button></div></div>`).join(''):'')
-  +(mineAct.length?`<div class="sec" style="margin-top:12px">Geplant</div>`+mineAct.map(f=>{const ready=f.r&&now>=f.ko-PRE;return`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${f.from===c.id?esc(c.name)+' – '+esc(f.tn):esc(f.fn)+' – '+esc(c.name)}</div><div class="ps">${frDT(f.ko)} Uhr · ${f.st==='open'?'wartet auf Antwort':f.ko<=now?'läuft':'zugesagt'}</div></div><div class="row">${f.r&&now>=f.ko-PRE?`<button onclick="showF('${f.id}')">Ansehen</button>`:`<button onclick="frCancel('${f.id}')">Absagen</button>`}</div></div>`}).join(''):'')
+  +(mineAct.length?`<div class="sec" style="margin-top:12px">Geplant</div>`+mineAct.map(f=>{const ready=f.r&&now>=f.ko-PRE;return`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${f.from===c.id?esc(c.name)+' – '+esc(f.tn):esc(f.fn)+' – '+esc(c.name)}</div><div class="ps">${frDT(f.ko)} Uhr · ${f.st==='open'?'wartet auf Antwort':now>=f.ko?'läuft':'zugesagt'}</div></div><div class="row">${f.r&&now>=f.ko?`<button onclick="showF('${f.id}')">Live ansehen</button>`:f.st==='played'?'':`<button onclick="frCancel('${f.id}')">Absagen</button>`}</div></div>`}).join(''):'')
   +(done.length?`<div class="sec" style="margin-top:12px">Gespielt</div>`+done.map(f=>{const r=f.r&&f.r[0];return`<div class="match" style="cursor:pointer" onclick="showF('${f.id}')"><span>${cn(f.from)}</span><b>${r?r[2]+' : '+r[3]:'–'}</b><span>${cn(f.to)}</span></div>`}).join(''):'')
   +`</div>`};
 const frNew=()=>{
