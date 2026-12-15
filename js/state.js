@@ -8,6 +8,7 @@ async function init(){
   me=await user.id();
   const err=e=>{$('#main').innerHTML='<div class="card">Fehler beim Laden: '+esc(e.message||e.code)+'</div>'};
   db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
+  db.doc('config/admin').onSnapshot(s=>{ADM=s.exists?s.data().uid:'';render()},()=>{});
   db.collection('clubs').onSnapshot(q=>{clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));ready.c=1;render()},err);
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
@@ -24,15 +25,15 @@ async function init(){
 }
 
 async function maybeSim(){
-  if(simming||!S||Date.now()<S.nextSim-PRE)return;
+  if(simming||!S||S.paused||Date.now()<S.nextSim-PRE)return;
   simming=true;
   try{
     const r=await db.doc('game/lock').acquire({holder:me,ttlMs:120000});
     if(!r.acquired)return;
     for(let n=0;n<30;n++){
       const st=(await db.doc('game/state').get()).data();
-      if(Date.now()<st.nextSim-PRE)break;
+      if(st.paused||Date.now()<st.nextSim-PRE)break;
       await playDay(st);
     }
-  }catch(e){console.error(e)}finally{simming=false}
+  }catch(e){console.error(e)}finally{simming=false;AUTOF=false}
 }

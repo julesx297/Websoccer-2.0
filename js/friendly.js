@@ -46,12 +46,12 @@ const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]=
 /* ---- Simulation (verändert keine Vereinsdaten) ---- */
 const frClub=c=>{const x=cp(c),f=Object.assign(FDEF(c),c.fr||{});x.formation=f.formation;x.lineup=f.lineup;x.bench=f.bench;x.style=f.style;x.players.forEach(p=>{p.inj=0;p.sus=0;p.ft=100});return x};
 const frSim=(ca,cb)=>{
-  const a=frClub(ca),b=frClub(cb),P0=PEND;PEND=[];
+  const a=frClub(ca),b=frClub(cb),P0=PEND;PEND=[];AUTOF=true;
   try{const H=rate(a),A=rate(b),hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5)),ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5)),e1=stat(a,hg,0),e2=stat(b,ag,1);return[ca.id,cb.id,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0])]}
-  finally{PEND=P0}};
+  finally{PEND=P0;AUTOF=false}};
 let frBusy=false;
 async function maybeFriendly(){
-  if(frBusy||!db||!FRS.length)return;
+  if(frBusy||!db||!FRS.length||(S&&S.paused))return;
   const now=Date.now(),due=FRS.filter(f=>(f.st==='accepted'&&!f.r&&now>=f.ko-PRE)||(f.st==='open'&&now>=f.ko));
   if(!due.length)return;
   frBusy=true;
