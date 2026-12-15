@@ -17,7 +17,7 @@ function groupNav(c,inc){
   setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
 }
 const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist'];
-function homeHTML(c){tipsInit();introMaybe();
+function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&ROUNDS[(S.md-1)%22].find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
   let hero;
@@ -32,7 +32,6 @@ function homeHTML(c){tipsInit();introMaybe();
   if(started&&!(m.tp||[]).some(x=>x&&x.pid))nt.push(['🏋️','Training für den nächsten Spieltag fehlt','mgr:tr']);
   const inc=offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now).length;
   if(inc)nt.push(['💶',`${inc} neue Anfrage${inc>1?'n':''} (Angebote, Einladungen)`,'offers']);
-  if(started&&S.nextSim-PRE>now&&!TIPS.some(t=>t.id==='s'+S.season+'_'+S.md+'_'+me&&Object.keys(t.t||{}).length))nt.push(['🎯','Tippspiel: Spieltag '+S.md+' noch nicht getippt','fn:goTip()']);
   const ex=c.players.filter(p=>ctOf(p)<=1).length;if(ex)nt.push(['📝',`${ex} Verträge laufen zum Saisonende aus`,'mgr:ct']);
   if(m.yt&&m.yt.length)nt.push(['🌱','Jugendspieler zur Auswahl','mgr:ac']);
   if(m.scr&&m.scr.length&&!m.scm)nt.push(['🔭','Scouting-Bericht liegt vor','mgr:ac']);
@@ -87,7 +86,7 @@ function showP(id){
     sh._nav=[pv.id,nx.id];
     nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
   if(club&&mine()&&club.id===mine().id)nav+=`<div class="row" style="gap:8px;margin:0 0 6px"><span class="mut">Rückennummer</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></div>`;
-  nav+=`<div class="mut" style="margin:0 0 6px">Kopfball <b style="color:var(--txt)">${HD(p)}</b> · Ecken <b style="color:var(--txt)">${Math.round(CKV(p))}</b></div>`;
+  nav+=`<div class="mut" style="margin:0 0 6px">Größe <b style="color:var(--txt)">${grOf(p)} cm</b> · Kopfball <b style="color:var(--txt)">${HD(p)}</b></div>`;
   const mc=mine();
   if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
   if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
@@ -115,4 +114,3 @@ function cmpShow(ia,ib){
   h+=`<div class="sec" style="margin:14px 0 4px"><b>Saison</b></div>`+row('Spiele',P.gp||0,Q.gp||0)+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1),true)+`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Note ist weniger besser.</div>`;
   dlg(h)}
 
-const goTip=()=>{mdSel=S.md;go('matches')};
