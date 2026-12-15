@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
 const URL_ = process.env.GAME_URL || 'https://julesx297.github.io/Websoccer-2.0/';
 const USER = process.env.BOT_USER || 'serverbot';
 const PASS = process.env.BOT_PASS;
-const RUN_MS = +(process.env.RUN_MS || 150000);
+const RUN_MS = +(process.env.RUN_MS || 270000);
 if (!PASS) { console.error('BOT_PASS fehlt'); process.exit(1); }
 (async () => {
   const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
