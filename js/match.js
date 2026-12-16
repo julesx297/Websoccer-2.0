@@ -24,4 +24,5 @@ const NR=16,DRAFT_H=6,DRAFT_MS=DRAFT_H*3600000,MIND={GK:2,DEF:4,MID:4,FWD:2},MAX
 const cdh=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const setH=(s,x)=>{const e=$(s);if(e&&e.innerHTML!==x)e.innerHTML=x};
 function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--txt);color:var(--bg);padding:12px 14px;border-radius:10px;z-index:100;text-align:center;font-weight:600';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},4500)}
-function allowedPos(pl,pos){const cnt={GK:0,DEF:0,MID:0,FWD:0};pl.forEach(p=>cnt[p.p]++);if(pl.length>=NR||cnt[pos]>=MAXD[pos])return false;cnt[pos]++;let need=0;for(const k in MIND)need+=Math.max(0,MIND[k]-cnt[k]);return need<=NR-pl.length-1}
+const MINF={GK:1,DEF:0,MID:0,FWD:0};
+function allowedPos(pl,pos){const cnt={GK:0,DEF:0,MID:0,FWD:0};pl.forEach(p=>cnt[p.p]++);if(pl.length>=NR)return false;cnt[pos]++;let need=0;for(const k in MINF)need+=Math.max(0,MINF[k]-cnt[k]);return need<=NR-pl.length-1}
