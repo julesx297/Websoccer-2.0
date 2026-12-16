@@ -2,6 +2,15 @@ const nextBid=a=>a.min;
 const myBid=(a,c)=>Object.values(abids).find(b=>b.a===a.id&&b.club===c.id);
 function newStar(){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),s=cl(Math.round(80+Math.random()*Math.random()*11),80,92),a=rnd(20,31),p={id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.v=vOf(p);return p}
 async function makeAuctions(){}
+/* Nach jedem 2. Spieltag: 6 zufällige neue Spieler auf den Transfermarkt, genau einer davon mit Stärke über 84 */
+const dropMake1=star=>{const pos=pick(['GK','DEF','DEF','DEF','MID','MID','MID','FWD','FWD']),a=rnd(19,33),s=star?85+Math.floor(Math.random()*Math.random()*7):cl(Math.round(66+(Math.random()+Math.random()+Math.random()-1.5)*16),48,84),p={id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.v=vOf(p);return p},dropMake=star=>{let p;for(let i=0;i<30;i++){p=dropMake1(star);if(star?p.s>84:p.s<=84)break}return p};
+async function marketDrop(st){
+  if(!st||!db||st.md%2)return;const key='s'+st.season+'_'+st.md;
+  try{const d=await db.doc('game/drop').get();if(d.exists&&(d.data()||{}).k===key)return}catch(e){}
+  const L=[dropMake(true)];for(let i=0;i<5;i++)L.push(dropMake(false));L.sort(()=>Math.random()-.5);
+  const pr=cp(((await db.doc('market/pool').get()).data()||{}).list||[]);await db.doc('market/pool').set({list:pr.concat(L)});
+  await db.doc('game/drop').set({k:key,ts:Date.now()});
+  const star=L.find(p=>p.s>84);try{feed('Neu auf dem Transfermarkt: 6 Spieler, darunter '+star.n+' (Stärke '+star.s+').','t')}catch(e){}}
 function maybeAuction(){if(aucBusy||!db)return;if(Object.values(auctions).some(a=>a.st==='open'&&Date.now()>=a.end))resolveAuctions()}
 async function resolveAuctions(){
   if(aucBusy)return;aucBusy=true;
