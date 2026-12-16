@@ -66,6 +66,7 @@ async function finishDraft(rem){
   await W(()=>db.doc('market/pool').set({list}));
   await W(()=>db.doc('game/state').set({season:1,md:1,nextSim:nextKO(Date.now()+12*3600000),interval:60}));
   await W(()=>db.doc('draft/state').update({status:'done'}));
+  try{await marketDrop(null,true)}catch(e){console.error(e)}
 }
 let dMin=2,dSel=null,dpf='ALL',dLim=30;
 const startDraft=()=>guard(async()=>{
