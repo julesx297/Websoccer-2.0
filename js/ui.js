@@ -28,7 +28,7 @@ const buy=id=>guard(async()=>{
   await ref.update({budget:cur.budget-p.v,players:[...cur.players,{...p,ct:3}]});await pr.set({list:list.filter(x=>x.id!==id)})});
 const sell=id=>guard(async()=>{
   const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),p=cur.players.find(x=>x.id===id);
-  if(!p)throw new Error('Spieler nicht gefunden');if(p.ln)throw new Error('Ausgeliehene Spieler kannst du nicht verkaufen');if(cur.players.filter(x=>x.p===p.p).length<=MIN[p.p])throw new Error('Mindestens '+MIN[p.p]+' Spieler auf '+p.p+' nötig');
+  if(!p)throw new Error('Spieler nicht gefunden');if(p.ln)throw new Error('Ausgeliehene Spieler kannst du nicht verkaufen');{const e=lossErr(cur.players,p);if(e)throw new Error(e)}
   const pr=db.doc('market/pool'),list=(await pr.get()).data().list;
   lgAdd(cur,'Verkauf '+p.n+' an den Markt',Math.round(p.v*.7));await ref.update({budget:cur.budget+Math.round(p.v*.7),players:cur.players.filter(x=>x.id!==id),led:cur.led});await pr.set({list:[...list,p]})});
 const nm=p=>nmId(p.id,p.n);
@@ -81,8 +81,8 @@ async function transfer(o){
   if(!p)return'Der Spieler gehört dem Verein nicht mehr';if(p.ln)return'Ausgeliehene Spieler können nicht verkauft werden';if(b.budget<o.amt)return'Käufer hat nicht genug Budget';
   let sw=null;if(o.sw){sw=b.players.find(x=>x.id===o.sw);if(!sw)return'Der Tauschspieler gehört dem Käufer nicht mehr';if(sw.ln)return'Ein ausgeliehener Spieler kann nicht getauscht werden'}
   if(!sw&&b.players.length>=24)return'Kader des Käufers ist voll';
-  if(s.players.filter(x=>x.p===p.p).length+(sw&&sw.p===p.p?1:0)<=MIN[p.p])return'Verkäufer braucht mindestens '+MIN[p.p]+' Spieler auf '+p.p;
-  if(sw&&b.players.filter(x=>x.p===sw.p).length+(p.p===sw.p?1:0)<=MIN[sw.p])return'Käufer braucht mindestens '+MIN[sw.p]+' Spieler auf '+sw.p;
+  {const e=lossErr(s.players,p,sw);if(e)return'Verkäufer: '+e}
+  if(sw){const e=lossErr(b.players,sw,p);if(e)return'Käufer: '+e}
   if(o.ty==='loan'){if((p.ct??3)<=1)return'Der Vertrag läuft zum Saisonende aus';const q=Object.assign({},p,{ln:{from:o.to,until:S.season}});
     lgAdd(s,'Leihgebühr '+p.n,o.amt);lgAdd(b,'Leihgebühr '+p.n,-o.amt);await sr.update({budget:s.budget+o.amt,players:s.players.filter(x=>x.id!==o.pid),led:s.led});await br.update({budget:b.budget-o.amt,players:[...b.players,q],led:b.led});return''}
   if(o.amt){lgAdd(s,(sw?'Tausch ':'Verkauf ')+p.n,o.amt);lgAdd(b,(sw?'Tausch ':'Kauf ')+p.n,-o.amt)}

@@ -19,7 +19,8 @@ const RH={"r0":180,"r1":188,"r2":186,"r3":190,"r4":183,"r5":180,"r6":180,"r7":18
 const mkReal=()=>REAL.map((r,i)=>{const s=rs(r[4]*1e6,r[2]);return{id:'r'+i,n:r[0],p:r[1],a:r[2],s,v:r[4]*1e6,vk:r[4]*1e6/val(s,r[2]),rc:r[3],mv:r[4]*1e6,dp:DPX[r[0]]||DEFDP[r[1]]}});
 const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
 const FORM={'442':[4,4,2],'433':[4,3,3],'352':[3,5,2],'451':[4,5,1],'532':[5,3,2],'4231':[4,5,1],'343':[3,4,3],'541':[5,4,1],'4312':[4,4,2],'3412':[3,5,2],'424':[4,2,4]};
-const MIN={GK:2,DEF:5,MID:5,FWD:3};
+const MIN={GK:1,DEF:0,MID:0,FWD:0},MINN=11;
+const lossErr=(pl,p,gain)=>pl.length-1+(gain?1:0)<MINN?'Es müssen immer mindestens '+MINN+' Spieler im Kader bleiben':(p.p==='GK'&&!(gain&&gain.p==='GK')&&pl.filter(x=>x.p==='GK').length<=1?'Du brauchst mindestens einen Torwart':'');
 const FN=['Lukas','Jonas','Felix','Max','Leon','Paul','Tim','Ben','Noah','Elias','Luca','Finn','Jan','Marco','Diego','Luis','Ivan','Milan','Karim','Emil','Oskar','Hugo','Theo','Nico'];
 const LN=['Becker','Keller','Brandt','Vogel','Hartmann','Lang','Fuchs','Roth','Kraus','Weiss','Seidel','Maier','Sommer','Winter','Ruiz','Costa','Silva','Moreau','Rossi','Novak','Jansen','Berg','Duran','Weber'];
 const IDS=Array.from({length:12},(_,i)=>'c'+String(i+1).padStart(2,'0'));
