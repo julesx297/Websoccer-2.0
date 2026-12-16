@@ -160,3 +160,37 @@ textarea::placeholder,input::placeholder{color:var(--mut)}
 
 .paper .pb{hyphens:none}
 .paper .lead .pb::first-letter{float:none;font:inherit;color:inherit;padding:0;margin:0}
+
+/* ===== Design-Auffrischung ===== */
+:root{--gk:#efbf2d;--df:#4b97ea;--md:#34c07a;--fw:#ef6a6a}
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,#fff 12%) 0,var(--card) 70px);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 28px -18px rgba(0,0,0,.75);border-color:color-mix(in srgb,var(--line) 70%,var(--acc) 12%)}
+:root[data-theme="light"] .card{background:var(--card);box-shadow:0 8px 22px -16px rgba(20,30,60,.35)}
+.card>b:first-child::before{content:"";display:inline-block;width:4px;height:.85em;border-radius:3px;background:var(--acc);margin-right:9px;vertical-align:-.05em}
+.paper .card>b::before,.paper b::before{display:none}
+#main>.mut{background:color-mix(in srgb,var(--acc) 9%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);border-left:4px solid var(--acc);border-radius:14px;padding:11px 14px;margin:0 0 14px!important;font-size:13.5px;line-height:1.5;color:color-mix(in srgb,var(--txt) 78%,var(--mut))}
+button.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 88%,#fff 12%),var(--acc));box-shadow:0 8px 18px -10px var(--acc)}
+button.big{width:100%;min-height:48px;font-size:16px;border-radius:14px}
+button.ghost{background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);color:var(--acc);border-radius:999px;padding:6px 13px;min-height:0;font-size:13.5px;font-weight:700;white-space:nowrap}
+.tl{display:flex;flex-direction:column;gap:8px}
+.tl>.pr{background:linear-gradient(180deg,color-mix(in srgb,var(--card2) 92%,#fff 8%),var(--card2));border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:inset 3px 0 0 var(--pc,var(--mut));gap:12px}
+.pr:has(.av.GK){--pc:var(--gk)}.pr:has(.av.DEF){--pc:var(--df)}.pr:has(.av.MID){--pc:var(--md)}.pr:has(.av.FWD){--pc:var(--fw)}
+.card:has(>.pr:first-child),.card.lst{background:none;border:0;box-shadow:none;padding:0}
+.card:has(>.pr:first-child)>.pr,.card.lst>.pr{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,#fff 12%),var(--card));border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:inset 3px 0 0 var(--pc,var(--mut))}
+.pbd{display:inline-block;font:700 11.5px/1 Barlow,sans-serif;padding:3px 6px;border-radius:6px;letter-spacing:.3px;vertical-align:1px;margin-right:2px;color:var(--pc2);background:color-mix(in srgb,var(--pc2) 18%,transparent)}
+.pbd.GK{--pc2:var(--gk)}.pbd.DEF{--pc2:var(--df)}.pbd.MID{--pc2:var(--md)}.pbd.FWD{--pc2:var(--fw)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
+.cp{display:inline-block;font:600 12px/1 Barlow,sans-serif;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--txt) 7%,transparent);color:var(--mut);white-space:nowrap}
+.cp.warn{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.timer{display:inline-flex;align-items:center;gap:6px;font:700 15px/1 Barlow,sans-serif;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.timer.warm{background:color-mix(in srgb,var(--amb) 16%,transparent);color:var(--amb)}
+.timer.hot{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.card.auc{border-color:color-mix(in srgb,var(--acc) 26%,var(--line))}
+.bidbox{background:color-mix(in srgb,var(--bg) 55%,var(--card));border:1px solid var(--line);border-radius:16px;padding:12px}
+.bidin{position:relative;margin-top:8px}
+.bidin input{margin:0;padding-right:36px;font-size:19px;font-weight:700;min-height:48px;border-radius:14px}
+.bidin .cur{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700}
+.sheet{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 90%,#fff 10%),var(--card) 120px)}
+
+.pr{flex-wrap:wrap}
+.pr>.rw{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:2px;border-top:1px dashed var(--line);margin-top:4px;padding-top:8px}
+.pr>.pm{flex:1 1 0}
