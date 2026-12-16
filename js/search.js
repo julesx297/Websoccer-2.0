@@ -33,12 +33,12 @@ const splPos=v=>{PSF.pos=v;PSF.n=30;render()},splSrc=v=>{PSF.src=v;PSF.n=30;rend
 const splReset=()=>{PSF={q:'',pos:'ALL',src:'all',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30};render()};
 function searchHTML(){
   const inp=(k,ph)=>`<input inputmode="decimal" placeholder="${ph}" value="${esc(PSF[k])}" oninput="splSet('${k}',this.value)" style="width:100%;box-sizing:border-box;min-width:0">`;
-  const rng=(t,a,b,pa,pb)=>`<div style="margin-top:8px"><div class="mut" style="font-size:12px;margin-bottom:3px">${t}</div><div class="row" style="gap:6px;flex-wrap:nowrap">${inp(a,pa)}${inp(b,pb)}</div></div>`;
+  const rng=(t,a,b,pa,pb)=>`<div class="rngr"><span class="mut">${t}</span>${inp(a,pa)}${inp(b,pb)}</div>`;
   const chips=(arr,cur,fn)=>`<div class="cats" style="margin-top:8px">${arr.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
   return`<div class="card"><b>🔎 Spielersuche</b><input type="search" placeholder="Name suchen" value="${esc(PSF.q)}" oninput="splSet('q',this.value)" style="width:100%;box-sizing:border-box;margin-top:8px">`
    +chips([['ALL','Alle'],['GK','Torwart'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Sturm']],PSF.pos,'splPos')
    +chips([['all','Überall'],['free','Frei (Markt, Auktion)'],['club','In Vereinen']],PSF.src,'splSrc')
-   +rng('Stärke von / bis','smin','smax','von','bis')+rng('Alter von / bis','amin','amax','von','bis')+rng('Marktwert in Mio. € von / bis','vmin','vmax','von','bis')
+   +rng('Stärke','smin','smax','von','bis')+rng('Alter','amin','amax','von','bis')+rng('Wert (Mio. €)','vmin','vmax','von','bis')
    +`<div style="margin-top:8px"><div class="mut" style="font-size:12px;margin-bottom:3px">Potenzial mindestens</div>${inp('pmin','z. B. 85')}</div>`
    +`<div class="mut" style="font-size:12px;margin-top:8px">Sortieren nach</div>`+chips([['s','Stärke'],['v','Marktwert'],['a','Alter'],['pt','Potenzial'],['n','Name']],PSF.sort,'splSort')
    +`<div style="margin-top:8px"><button onclick="splReset()">Filter zurücksetzen</button></div></div><div id="splRes">${splRes()}</div>`}

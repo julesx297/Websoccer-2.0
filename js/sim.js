@@ -110,7 +110,7 @@ function render(){
     if(!cur){m.innerHTML=frLiveHTML()+'<div class="card">Noch kein Spieltag gespielt. Sobald der erste Spieltag ansteht, kannst du ihn hier live verfolgen.</div>';return}
     if(!$('#lv'))m.innerHTML='<div id="lv"><div id="lvfr"></div><div class="card" id="lvh"></div><div class="card" id="lvg"></div><div class="card" id="lvf"></div></div>';
     const key='s'+cur.season+'_'+cur.md,s0=mstate(cur,cur.r[0]),now=Date.now(),feed=[];setH('#lvfr',frLiveHTML());
-    setH('#lvh',`<b>Spieltag ${cur.md}</b> · `+(s0.st==='pre'?`Anpfiff um ${tm(cur.ko)} (in ${cd(cur.ko-now)})`:s0.st==='live'?`<span style="color:var(--bad)">●</span> <b>LIVE ${s0.min}'</b>`:'beendet'));
+    setH('#lvh',`<b>Spieltag ${cur.md}</b><div class="mut" style="margin-top:2px">`+(s0.st==='pre'?`Anpfiff um ${tm(cur.ko)} · in ${cd(cur.ko-now)}`:s0.st==='live'?`<span style="color:var(--bad)">●</span> <b>LIVE ${s0.min}'</b>`:'beendet')+'</div>');
     setH('#lvg',cur.r.map(r=>{const s=mstate(cur,r);return`<div class="match" style="cursor:pointer" onclick="showM('${key}','${r[0]}','${r[1]}')"><span>${c&&(r[0]===c.id||r[1]===c.id)?'★ ':''}${esc(clubs[r[0]].name)}</span><b>${scoreTxt(cur,s)}</b><span>${esc(clubs[r[1]].name)}</span></div>`}).join('')+'<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für den Einzel-Ticker.</div>');
     cur.r.forEach(r=>{const s=mstate(cur,r);if(s.st==='pre')return;let hg=0,ag=0;(r[4]||[]).forEach(e=>{if(e[1]==='g'){e[2]?ag++:hg++}if(s.st==='fin'||e[0]<=s.min)feed.push({e,r,sc:hg+':'+ag})})});
     feed.sort((p,q)=>q.e[0]-p.e[0]);
