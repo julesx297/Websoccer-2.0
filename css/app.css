@@ -215,3 +215,31 @@ button.ghost.sm{padding:5px 10px;font-size:12.5px}
 .bidin input{min-height:44px;font-size:18px}
 button.big{min-height:44px}
 .timer{padding:5px 11px;font-size:14px}
+
+/* ===== App-weit kompakter ===== */
+header{padding:7px 14px 2px}
+.ttl{font-size:23px}
+#top{margin-top:3px}
+.cats button{padding:8px 11px 7px;font-size:16px}
+header .cats{margin-top:2px}
+main{padding:8px 12px 104px}
+.card{padding:11px 13px;margin-bottom:9px}
+.mut{font-size:13px;line-height:1.4}
+.match{padding:8px 0}
+.lst{padding:0 2px}
+.pctl{display:flex;gap:6px;align-items:center;margin:0 0 8px;flex-wrap:nowrap}
+.pctl button{padding:6px 11px;min-height:0;font-size:13.5px;white-space:nowrap}
+.pctl .nrs{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+.pctl select{min-height:0;padding:5px 8px;font-size:14px}
+.pnote{width:100%;margin:0 0 8px;padding:6px 12px;font-size:13px;min-height:0}
+.pnav{margin:-4px 0 8px}
+.slotc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}
+.slotc>b:first-child{flex:0 0 66px;margin:0!important;font-size:16px!important}
+.slotc>select{flex:1 1 0;min-width:0;margin:0;min-height:38px}
+.slotc>*:not(b):not(select){flex:0 0 100%}
+.card.tw table td,.card.tw table th{padding-top:8px;padding-bottom:8px}
+.card:has(>.pr:first-child)>.pr,.card.lst>.pr,.tl>.pr{padding:6px 10px}
+.slotc>b:first-child{flex:0 0 84px!important;white-space:nowrap}
+main input,main select{min-height:38px;padding:6px 12px}
+main input{margin-bottom:6px}
+.bidin input{min-height:44px!important}

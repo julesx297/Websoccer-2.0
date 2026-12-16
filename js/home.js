@@ -108,11 +108,12 @@ function showP(id){
   if(club){const L=sqOf(club),i=L.findIndex(x=>x.id===id),pv=L[(i-1+L.length)%L.length],nx=L[(i+1)%L.length];
     sh._nav=[pv.id,nx.id];
     nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
-  if(club&&mine()&&club.id===mine().id)nav+=`<div class="row" style="gap:8px;margin:0 0 6px"><span class="mut">Rückennummer</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></div>`;
-  const mc=mine();
-  if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
-  if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
-  if(mc){nav+=`<textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" style="width:100%;margin:0 0 10px" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea>`}
+  const mc=mine();let ctl='';
+  if(club&&mc&&club.id===mc.id)ctl+=`<label class="nrs"><span>Nr.</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></label>`;
+  if(mc&&!(club&&club.id===mc.id))ctl+=`<button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button>`;
+  if(mc)ctl+=`<button onclick="cmpPick('${id}')">⚖ Vergleichen</button>`;
+  if(ctl)nav+=`<div class="pctl">${ctl}</div>`;
+  if(mc){nav+=`<textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" class="pnote" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea>`}
   sh.insertAdjacentHTML('afterbegin',nav);
   let x0=0,y0=0;
   sh.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
