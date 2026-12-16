@@ -50,9 +50,9 @@ function showP0(id){
   const attrs=at.map((v,i)=>`<div><div class="row" style="flex-wrap:nowrap;justify-content:space-between"><span class="mut">${anF(p)[i]}${p.p!=='GK'&&awOf(p)[i]>=.2?' ★':''}</span><b>${v}</b></div><div style="height:5px;border-radius:4px;background:var(--chip);margin-top:5px;overflow:hidden"><div style="height:100%;width:${Math.round((v-25)/74*100)}%;background:var(--acc)"></div></div><div title="Trainings-Fortschritt" style="height:2px;border-radius:2px;background:var(--chip);margin-top:3px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round((p.ax&&p.ax[i])||0))}%;background:#f5b941"></div></div></div>`).join('');
   const ownSell=mc&&club&&club.id===mc.id&&!(D&&D.status==='running');
   let btn='',below='';
-  if(mc&&!club&&!draft)btn=`<button class="pri" onclick="closeD();go('market')">Zum Markt</button>`;
+  if(mc&&!club&&!draft)below=`<div class="mut" style="margin:12px 0 6px">Vereinslos · Angebot an den Spieler (Antwort beim nächsten Spieltag, bei mehreren Angeboten gewinnt das höchste)</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.05/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','pool')">Angebot senden</button></div>`;
   else if(ownSell)btn=`<button class="bad" onclick="sell('${p.id}');closeD()">Verkaufen</button>`;
-  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: verhandelt, aber nur über einem fairen Preis)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
+  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: Antwort beim nächsten Spieltag)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
   const stl=!avail(p)?`<div style="font-weight:600;margin-top:4px">${p.inj>0?`🤕 Verletzt – noch ${p.inj} Spieltag${p.inj>1?'e':''}`:`🟥 Gesperrt – noch ${p.sus} Spieltag${p.sus>1?'e':''}`}</div>`:'';
   dlg(`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px"><div style="width:62px;height:62px;flex:0 0 auto;position:relative;border-radius:50%;box-shadow:0 0 0 3px ${col}">${face(p,62)}<span style="position:absolute;right:-6px;bottom:-4px;background:${col};color:#fff;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:800">${PX(p)}</span></div><div style="flex:1;min-width:0"><div style="font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15">${esc(p.n)}</div><div class="mut">${PN[p.p]} · ${p.a} Jahre</div>${p.rc?`<div class="mut" style="font-size:12px">Echter Verein: ${esc(p.rc)}${p.mv?' · TM '+eur(p.mv):''}</div>`:''}<div class="mut">${club?`<span class="lk" onclick="showC('${club.id}')">${esc(club.name)}</span>`:(draft?(draft===true?'Im Draft':draft):'Ohne Verein (Transfermarkt)')}</div>${stl}</div><button onclick="closeD()" style="padding:2px 10px;background:none;border:0;font-size:22px;color:var(--mut)">✕</button></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px">${box(p.s,'Stärke',tier)}${box(show?fm:'–','Form')}${box(show?ft+'%':'–','Fitness')}</div>
@@ -74,7 +74,9 @@ function showC(id){
   <div style="background:repeating-linear-gradient(0deg,#1f8a4f 0 40px,#1b7f48 40px 80px);border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:inset 0 0 0 7px rgba(255,255,255,.05);height:320px;display:flex;flex-direction:column;padding:6px 0;margin-bottom:10px">${pitch}</div>
   <div class="lst">${sq.map(p=>prow(p,'',ids.has(p.id)?'Startelf':'')).join('')}</div><div class="mut" style="font-size:12px;margin-top:6px">Tippe auf einen Spieler für Details oder ein Angebot.</div>`);
 }
+async function poolTransfer(o){const pr=db.doc('market/pool'),list=cp(((await pr.get()).data()||{}).list||[]),i=list.findIndex(x=>x.id===o.pid);if(i<0)return'Der Spieler ist nicht mehr vereinslos';const br=db.doc('clubs/'+o.from),b=(await br.get()).data();if(b.budget<o.amt)return'Käufer hat nicht genug Budget';if(b.players.length>=24)return'Kader des Käufers ist voll';const p=list.splice(i,1)[0];ensure(p);lgAdd(b,'Kauf '+p.n,-o.amt);await br.update({budget:b.budget-o.amt,players:[...b.players,Object.assign({},p,{ct:3})],led:b.led||[]});await pr.set({list});return''}
 async function transfer(o){
+  if(o.to==='pool')return poolTransfer(o);
   const sr=db.doc('clubs/'+o.to),br=db.doc('clubs/'+o.from),s=(await sr.get()).data(),b=(await br.get()).data(),p=s.players.find(x=>x.id===o.pid);
   if(!p)return'Der Spieler gehört dem Verein nicht mehr';if(p.ln)return'Ausgeliehene Spieler können nicht verkauft werden';if(b.budget<o.amt)return'Käufer hat nicht genug Budget';
   let sw=null;if(o.sw){sw=b.players.find(x=>x.id===o.sw);if(!sw)return'Der Tauschspieler gehört dem Käufer nicht mehr';if(sw.ln)return'Ein ausgeliehener Spieler kann nicht getauscht werden'}
@@ -87,13 +89,11 @@ async function transfer(o){
   await sr.update({budget:s.budget+o.amt,players:[...s.players.filter(x=>x.id!==o.pid),...(sw?[sw]:[])],led:s.led||[]});await br.update({budget:b.budget-o.amt,players:[...b.players.filter(x=>!sw||x.id!==sw.id),p],led:b.led||[]});return'';
 }
 const sendOffer=(pid,to)=>guard(async()=>{
-  const c=mine(),amt=Math.round(Number($('#oa').value)),f=findP(pid);
-  if(!f||!f.club||f.club.id===c.id)throw new Error('Spieler nicht verfügbar');if(!(amt>0))throw new Error('Bitte einen Betrag eingeben');if(amt>c.budget)throw new Error('Nicht genug Budget');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)');
-  if(offers.some(o=>o.from===c.id&&o.pid===pid&&o.st==='open'))throw new Error('Du hast schon ein offenes Angebot für diesen Spieler');
+  const c=mine(),amt=Math.round(Number($('#oa').value)),f=findP(pid),pl=to==='pool';
+  if(!f||(f.club&&f.club.id===c.id)||(!f.club&&(!pl||f.draft)))throw new Error('Spieler nicht verfügbar');if(!(amt>0))throw new Error('Bitte einen Betrag eingeben');if(amt>c.budget)throw new Error('Nicht genug Budget');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)');
+  if(offers.some(o=>o.from===c.id&&o.pid===pid&&(o.st==='open'||o.st==='counter')))throw new Error('Du hast schon ein offenes Angebot für diesen Spieler');
   const o={from:c.id,fn:c.name,to,pid,pn:f.p.n,amt,st:'open',ts:Date.now()};
-  if(!f.club.owner){
-    {const r=cpuRespond(f,amt);if(r.no)throw new Error(r.no);if(r.counter){cpuCounterDlg(pid,amt,r.counter);return}}
-    const ref=await db.collection('offers').add(o),e=await transfer(o);await ref.update({st:e?'failed':'accepted',note:e});if(e)throw new Error(e);feed(tfTxt(o),'t');closeD();toast('Transfer abgeschlossen!');return}
+  if(!f.club||!f.club.owner){o.cp=1;await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Die Antwort kommt beim nächsten Spieltag.');return}
   await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Der Manager sieht es im Tab Angebote.')});
 const ans=(id,yes)=>guard(async()=>{
   const o=offers.find(x=>x.id===id);if(!o||o.st!=='open')return;const ref=db.doc('offers/'+id);

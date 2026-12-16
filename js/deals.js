@@ -1,14 +1,27 @@
 /* Verhandlungen mit Gegenangebot, Spielerberater */
 /* Computerverein: jeder Verein hat pro Spieler eine eigene Schmerzgrenze (108 bis 122 % des Marktwerts) */
 const cpuT=(p,club)=>Math.ceil(p.v*(1.08+(_h(club.id+'|'+p.id)%15)/100)/1000)*1000;
-function cpuRespond(f,amt){const p=f.p,T=cpuT(p,f.club);
-  if(amt>=T)return{ok:1};
-  if(amt<T*.85)return{no:'Das Angebot ist weit entfernt. Der Verein verhandelt erst ab etwa '+eur(Math.ceil(T*.85/1000)*1000)+'.'};
-  return{counter:Math.ceil((amt+T)/2/1000)*1000}}
-let _cnt=null;
-const cpuCounterDlg=(pid,amt,ct)=>{_cnt={pid,ct};const f=findP(pid);dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:18px">Gegenangebot</b><button onclick="closeD()">✕</button></div><div style="margin:10px 0">${esc(f.club.name)} lehnt ${eur(amt)} für <b>${esc(f.p.n)}</b> ab, würde ihn aber für <b>${eur(ct)}</b> abgeben.</div><div class="mut" style="font-size:12px;margin-bottom:10px">Marktwert ${eur(f.p.v)}. Das Gegenangebot gilt nur jetzt.</div><div class="row" style="gap:8px"><button class="pri" onclick="takeCounter()">Für ${eur(ct)} kaufen</button><button onclick="showP('${pid}')">Neues Angebot</button></div>`)};
-const takeCounter=()=>guard(async()=>{const c=mine(),f=_cnt&&findP(_cnt.pid);if(!f||!f.club||f.club.id===c.id)throw new Error('Spieler nicht mehr verfügbar');const amt=_cnt.ct;if(amt>c.budget)throw new Error('Nicht genug Budget');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)');
-  const o={from:c.id,fn:c.name,to:f.club.id,pid:f.p.id,pn:f.p.n,amt,st:'open',ts:Date.now()};const ref=await db.collection('offers').add(o),e=await transfer(o);await ref.update({st:e?'failed':'accepted',note:e});if(e)throw new Error(e);feed(tfTxt(o),'t');closeD();toast('Transfer abgeschlossen!')});
+const poolT=p=>Math.ceil((p.v||vOf(p))*(1+(_h('pool|'+p.id)%11)/100)/1000)*1000;
+async function resolveCpuOffers(){
+  const all=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data()))).filter(o=>o.st==='open'&&o.cp);if(!all.length)return;
+  const by={};all.forEach(o=>(by[o.pid]=by[o.pid]||[]).push(o));
+  const fin=(o,st,note,x)=>db.doc('offers/'+o.id).update(Object.assign({st,note:note||''},x||{}));
+  for(const pid of Object.keys(by)){
+    const L=by[pid].sort((a,b)=>b.amt-a.amt||a.ts-b.ts);let p=null,T=0,done=false;
+    if(L[0].to==='pool'){p=cp(((await db.doc('market/pool').get()).data()||{}).list||[]).find(x=>x.id===pid);if(p){ensure(p);p.v=vOf(p);T=poolT(p)}}
+    else{const cd=(await db.doc('clubs/'+L[0].to).get()).data();p=cd&&cd.players.find(x=>x.id===pid);if(p&&p.ln)p=null;if(p){p.v=p.v||vOf(p);T=cpuT(p,{id:L[0].to})}}
+    for(const o of L){
+      if(!p){await fin(o,'rejected','Der Spieler ist nicht mehr verfügbar.');continue}
+      if(done){await fin(o,'rejected','Ein anderes Angebot war höher.');continue}
+      const b=(await db.doc('clubs/'+o.from).get()).data();
+      if(!b||b.budget<o.amt){await fin(o,'rejected','Du hattest nicht genug Budget.');continue}
+      if(b.players.length>=24){await fin(o,'rejected','Dein Kader war voll.');continue}
+      if(o.amt>=T){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
+      else if(o.amt>=T*.85){await fin(o,'counter','',{cn:Math.ceil((o.amt+T)/2/1000)*1000});done=true}
+      else await fin(o,'rejected','Das Angebot war zu niedrig.');
+    }
+  }
+}
 /* Manager gegen Manager: Gegenangebot auf ein eingehendes Angebot */
 const counterDlg=id=>{const o=offers.find(x=>x.id===id);if(!o||o.st!=='open'||o.ty==='loan')return;dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:18px">Gegenangebot</b><button onclick="closeD()">✕</button></div><div style="margin:10px 0">${o.sw?`${esc(o.fn)} tauscht ${esc(o.swn||'einen Spieler')} gegen ${esc(o.pn)}${o.amt>0?' und zahlt <b>'+eur(o.amt)+'</b> dazu':' ohne Zuzahlung'}. Wie viel Zuzahlung verlangst du?`:`${esc(o.fn)} bietet <b>${eur(o.amt)}</b> für ${esc(o.pn)}. Nenne deinen Preis:`}</div><div class="row"><input id="cnv" type="number" inputmode="numeric" value="${o.sw?Math.max(500000,Math.round(o.amt*1.3/100000)*100000):Math.round(o.amt*1.15/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendCounter('${id}')">Senden</button></div>`)};
 const sendCounter=id=>guard(async()=>{const o=offers.find(x=>x.id===id),v=Math.round(Number($('#cnv').value));if(!o||o.st!=='open')return;if(!(v>o.amt))throw new Error(o.sw?'Die Zuzahlung muss höher als im Angebot sein':'Das Gegenangebot muss höher als das Angebot sein');await db.doc('offers/'+id).update({st:'counter',cn:v});closeD();toast('Gegenangebot gesendet')});
