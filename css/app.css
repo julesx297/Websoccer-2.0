@@ -266,3 +266,16 @@ button.pri.sm{padding:7px 14px;min-height:0;font-size:14px}
 .spo{border-top:1px solid var(--line);padding:10px 0 8px}
 .spo:first-of-type{border-top:0}
 .spm{font-size:13.5px;margin-top:8px;font-weight:600}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.stt{border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;background:linear-gradient(160deg,color-mix(in srgb,var(--card,#1b2230) 100%,transparent),color-mix(in srgb,var(--acc) 7%,var(--card,#1b2230)));cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.stt:active{transform:scale(.98)}
+.sti{font-size:26px;line-height:1;margin-bottom:6px}
+.stt b{display:block;font-size:16px}
+.stp{display:flex;gap:4px;margin-top:6px}
+.stp i{flex:1;height:5px;border-radius:3px;background:var(--chip)}
+.stp i.on{background:var(--acc)}
+.stb{margin-top:7px;font-size:12px;font-weight:600;color:var(--amb)}
+.bdp{margin-top:10px}
+.bdt{font-size:14px;font-weight:700}
+.bdb{height:7px;border-radius:4px;background:var(--chip);margin:7px 0 4px;overflow:hidden}
+.bdb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--amb));border-radius:4px}
