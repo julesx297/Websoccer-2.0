@@ -1,7 +1,7 @@
 /* Spielengine: Ballbesitz-Simulation. Das Spiel läuft Aktion für Aktion (Pass, Dribbling, Zweikampf, Schuss, Foul, Ecke).
    Die Teamstärke (rate) setzt den Rahmen, die Attribute der Spieler entscheiden, wer was macht. */
 const EY={GK:4,IV:22,LV:30,RV:30,DM:38,ZM:50,OM:62,LM:54,RM:54,LA:70,RA:70,MS:78},EL={LV:0,LM:0,LA:0,RV:2,RM:2,RA:2};
-const ENG={q:.5,kP:.9,kS:1,kG:2,cH:1.54,cA:1.4,base:1.47};
+const ENG={q:.43,kP:.9,kS:1,kG:2,cH:1.54,cA:1.4,base:1.47};
 const PSF_=['pa','pc','sh','so','g','kp','tk','tw','ic','dr','dw','sv','fl','xg'];
 const egv=(o,i)=>{const v=o.a[i];return v===undefined?60:v};
 function engOn(p,role,pos){ensure(p);const f=fit(p,role),adj=ef(p)-p.s,mf=.4+.6*Math.min(1,f);return{p,id:p.id,role,pos,hy:EY[role]||50,ln:EL[role]===undefined?1:EL[role],a:(p.at||[]).map(v=>(v+adj)*mf),hd:HD(p),on:true,in:0,out:90}}
@@ -17,7 +17,7 @@ function engTeam(c,side){
   T.ck=T.on.find(o=>o.id===c.ck)||T.on.filter(o=>o.p.p!=='GK').sort((a,b)=>CKV(b.p)-CKV(a.p))[0]||T.on[0];
   // Auswechslungen und Verletzungen vorplanen
   T.sch=[];(c.sp||[]).forEach(s=>T.sch.push({m:s.m,k:'plan',out:s.o,inn:s.i}));
-  T.on.forEach(o=>{if(Math.random()<.015*(1+(100-(o.p.ft??100))/100*1.5)*(1-.15*((c.mg&&c.mg.dr)||0))*(1-.1*((c.mg&&c.mg.st&&c.mg.st.ex&&c.mg.st.ex.hz)||0)))T.sch.push({m:rnd(5,89),k:'inj',out:o.id})});
+  T.on.forEach(o=>{if(Math.random()<.015*(1+(100-(o.p.ft??100))/100*1.5)*(o.p.p==='GK'?1:cl(1-(egv(o,19)-65)*.006,.6,1.4))*(1-.15*((c.mg&&c.mg.dr)||0))*(1-.1*((c.mg&&c.mg.st&&c.mg.st.ex&&c.mg.st.ex.hz)||0)))T.sch.push({m:rnd(5,89),k:'inj',out:o.id})});
   T.on.filter(o=>(o.p.ft??100)<80).sort((a,b)=>(a.p.ft??100)-(b.p.ft??100)).slice(0,3).forEach(o=>T.sch.push({m:rnd(55,80),k:'fit',out:o.id}));
   T.sch.sort((a,b)=>a.m-b.m);
   return T}
@@ -32,8 +32,8 @@ function simMatch(ch,ca,rt,rt2){
   const ev=(T,m,ty,o,o2,ex)=>T.ev.push([m,ty,T.side,o.id,o.p.n,o2?o2.id:'',o2?o2.p.n:'',ex||'']);
   const kick=T=>{const m=T.on.filter(o=>o.role!=='GK'&&(o.pos==='MID'));return m.length?rl(m.map(o=>[o,1])):T.on[0]};
   const turn=(nt,ny,nl)=>{t=nt;Y=cl(ny,1,99);LN=nl===undefined?1:nl};
-  const pressOf=O=>{const d=O.on.filter(o=>o.role!=='GK'),n=d.length||1;return d.reduce((s,o)=>s+(egv(o,3)+egv(o,10))/2,0)/n};
-  const defPick=(O,yo,k)=>rl(O.on.filter(o=>o.role!=='GK'||yo<12).map(o=>{const py=cl(o.hy+(yo-50)*.45,2,98),d=py-yo;return[o,Math.exp(-d*d/(2*16*16))*(.5+(egv(o,k)+egv(o,10))/200)+1e-4]}));
+  const pressOf=O=>{const d=O.on.filter(o=>o.role!=='GK'),n=d.length||1;return d.reduce((s,o)=>s+(egv(o,3)+egv(o,10)+egv(o,17))/3,0)/n};
+  const defPick=(O,yo,k)=>rl(O.on.filter(o=>o.role!=='GK'||yo<12).map(o=>{const py=cl(o.hy+(yo-50)*.45,2,98),d=py-yo;return[o,Math.exp(-d*d/(2*16*16))*(.5+(egv(o,k)+egv(o,10)+egv(o,17))/300)+1e-4]}));
   function setHold(T,o){hold=o}
   function card(T,o){ // Foul: Gelb/Rot
     T.st.fo++;st(T,o,'fl');const q=o.p,mf=1.0+(egv(o,3)-65)*.01;
@@ -50,15 +50,14 @@ function simMatch(ch,ca,rt,rt2){
       if(!o){if(s.k==='inj'){off(T,x,false);T.pa*=.95;T.pd*=.96}continue}
       T.bn=T.bn.filter(q=>q!==o);T.subs++;const q=x.p;x.on=false;x.out=s.m;T.on=T.on.filter(z=>z!==x);if(hold===x)hold=null;if(lastP===x)lastP=null;
       const n=engOn(o,x.role,x.pos);n.in=s.m;T.on.push(n);T.all.push(n);T.pst[n.id]=new Array(14).fill(0);o.gp=(o.gp||0)+1;o.Gp=(o.Gp||0)+1;o.mn=(o.mn||0)+90-s.m;o.Mn=(o.Mn||0)+90-s.m;q.mn-=90-s.m;q.Mn-=90-s.m;T.ev.push([s.m,'s',T.side,q.id,q.n,o.id,o.n,''])}})}
-  const recvPick=(T,from,ty,ln)=>{const L=T.on.filter(o=>o!==from);if(!L.length)return from;return rl(L.map(o=>{const py=cl(o.hy+(Y-50)*.45+(T.tk.li==='H'&&o.hy<45?6:0),2,98),dy=py-ty,dl=o.ln===ln?0:(o.ln===1||ln===1)?1:2;let w=Math.exp(-dy*dy/(2*13*13))*(dl===0?1:dl===1?.55:.2)*(.6+egv(o,4)/150);if(o.role==='GK')w*=Y<30?.35:.01;return[o,w+1e-4]}))};
+  const recvPick=(T,from,ty,ln)=>{const L=T.on.filter(o=>o!==from);if(!L.length)return from;return rl(L.map(o=>{const py=cl(o.hy+(Y-50)*.45+(T.tk.li==='H'&&o.hy<45?6:0),2,98),dy=py-ty,dl=o.ln===ln?0:(o.ln===1||ln===1)?1:2;let w=Math.exp(-dy*dy/(2*13*13))*(dl===0?1:dl===1?.55:.2)*(.6+egv(o,4)/150)*(.7+egv(o,18)/200);if(o.role==='GK')w*=Y<30?.35:.01;return[o,w+1e-4]}))};
   function shoot(T,o,type,base){ // type: open, head, fk
-    const O=Q[1-T.side],r=ratio(T);st(T,o,'sh');T.st.sh++;
+    const O=Q[1-T.side],r=ratio(T),gk=O.on.find(z=>z.role==='GK');st(T,o,'sh');T.st.sh++;
     const sq=type==='head'?(o.hd*.6+egv(o,7)*.2+egv(o,13)*.2):(egv(o,1)*.45+egv(o,13)*.45+egv(o,4)*.1),pf=Math.pow(65/Math.max(40,pressOf(O)),.5);
-    let xg=cl(base*Math.pow(sq/65,1.15)*pf*Math.pow(r,ENG.kG)*O.R.gx*T.cg*(type==='pen'?1:ENG.q),.008,.62);
+    let xg=cl(base*Math.pow(sq/65,1.15)*pf*Math.pow(r,ENG.kG)*O.R.gx*T.cg*(type==='pen'?1:ENG.q)*(gk?(type==='head'?cl(1-(egv(gk,7)-65)*.004,.8,1.2):(type==='open'&&Y>=88)?cl(1-(egv(gk,5)-65)*.004,.8,1.2):1):1),.008,.62);
     T.st.xg+=xg;T.pst[o.id][13]+=xg*100;
     const blk=cl(.17*pf,.06,.3),offp=cl(.53-(sq-65)*.002,.3,.66);const u=Math.random();
     const asst=(lastP&&T.all.includes(lastP)&&lastP!==o&&cnt-lastPc<=1&&type!=='fk')?lastP:null;
-    const gk=O.on.find(z=>z.role==='GK');
     if(u<blk){const d=defPick(O,100-Y,3);st(O,d,'tw');return{k:'blk',xg}}
     if(u<blk+(1-blk)*offp)return{k:'off',xg};
     const pot=1-blk-(1-blk)*offp,pg=cl(xg/pot,.02,.92);T.st.so++;st(T,o,'so');
@@ -70,7 +69,7 @@ function simMatch(ch,ca,rt,rt2){
     if(Math.random()<.33+(CKV(ck.p)-60)*.003){const rc=T.on.filter(o=>o!==ck&&o.role!=='GK').map(o=>[o,(o.pos==='DEF'?.8:o.pos==='MID'?.7:1.5)*(.3+o.hd/100)]);const h=rl(rc);T._ck=1;lastP=ck;lastPc=cnt;const res=shoot(T,h,'head',.11);T._ck=0;bigMiss(T,h,res);return res}
     return{k:'x'}}
   function freeKick(T,fy,direct){const o=T.fk.on?T.fk:T.on[0];if(direct){const res=shoot(T,o,'fk',.03+.04*Math.max(0,(fy-70)/30));bigMiss(T,o,res);return res}return{k:'x'}}
-  function penalty(T){const O=Q[1-T.side],o=T.pk.on?T.pk:T.on[0],gk=O.on.find(z=>z.role==='GK'),p=cl(.76+(egv(o,1)+egv(o,13)-130)*.0012-(gk?(egv(gk,0)-65)*.001:0),.55,.92);st(T,o,'sh');T.st.sh++;T.st.xg+=.76;T.pst[o.id][13]+=76;const u=Math.random();
+  function penalty(T){const O=Q[1-T.side],o=T.pk.on?T.pk:T.on[0],gk=O.on.find(z=>z.role==='GK'),p=cl(.76+(egv(o,1)+egv(o,13)-130)*.0012+(egv(o,6)-65)*.002-(gk?(egv(gk,0)-65)*.001:0),.55,.92);st(T,o,'sh');T.st.sh++;T.st.xg+=.76;T.pst[o.id][13]+=76;const u=Math.random();
     if(u<p){T.st.so++;st(T,o,'so');goal(T,o,null,'p')}else if(u<p+.12){ev(T,mn(),'m',o);T.st.so++;st(T,o,'so');if(gk){O.st.sv++;st(O,gk,'sv')}}else ev(T,mn(),'m',o)}
   function afterShot(T,O,res,sec){
     if(res.k==='goal'){clock+=35;const m=kick(O);t=O.side;Y=45;LN=1;hold=m;return}
@@ -96,7 +95,7 @@ function simMatch(ch,ca,rt,rt2){
     if(u<sh){const res=shoot(T,h,'open',.02+.3*Math.pow(Math.max(0,(Y-65)/35),3));bigMiss(T,h,res);clock+=3;afterShot(T,O,res);return}
     u-=sh;
     if(u<cr){ // Flanke
-      st(T,h,'pa');T.st.pa++;T.st.cr++;const p=cl(.32+(egv(h,8)-65)*.003-(pressOf(O)-65)*.0015+(r-1)*.2*ENG.kP,.12,.6);
+      st(T,h,'pa');T.st.pa++;T.st.cr++;const gkc=O.on.find(z=>z.role==='GK'),p=cl(.32+(egv(h,8)-65)*.003-(gkc?(egv(gkc,7)-65)*.0015:0)-(pressOf(O)-65)*.0015+(r-1)*.2*ENG.kP,.12,.6);
       if(Math.random()<p){st(T,h,'pc');T.st.pc++;T.st.cc++;const hd=rl(T.on.filter(o=>o!==h&&o.role!=='GK').map(o=>{const py=cl(o.hy+(Y-50)*.45,2,98);return[o,(o.pos==='FWD'?2:o.pos==='MID'?.8:.35)*(.3+o.hd/100)*Math.exp(-Math.pow((py-92)/22,2)/2)+1e-3]}));lastP=h;lastPc=cnt;const res=shoot(T,hd,'head',.09);bigMiss(T,hd,res);clock+=2;afterShot(T,O,res);return}
       const d=defPick(O,100-Y,3);st(O,d,'ic');if(Math.random()<.15){clock+=5;const res=corner(T);if(res.k==='goal'){clock+=35;const m=kick(O);t=O.side;Y=45;LN=1;hold=m;return}}turn(O.side,100-Math.min(Y,90)+8,2-LN);hold=d;return}
     u-=cr;
@@ -113,7 +112,7 @@ function simMatch(ch,ca,rt,rt2){
     let ty=kt==='s'?Y+rnd(-2,8):kt==='f'?Y+rnd(8,28):kt==='b'?Y-rnd(6,18):Y+rnd(26,50);ty=cl(ty,2,kt==='f'?97:94);
     const nln=kt==='l'?rnd(0,2):(Math.random()<.35?rnd(0,2):LN),rc=recvPick(T,h,ty,nln);
     const bp=kt==='s'?.935:kt==='f'?(ty>70?.74:.82):kt==='b'?.965:.58;
-    const pr=cl(bp+(egv(h,2)-65)*.0028+(egv(h,4)-65)*.0016+aw*(egv(h,11)-65)*.0014+(egv(rc,4)-65)*.001-(pressOf(O)-65)*.0022*(tkn.pr==='H'?1.2:1)-(O.tk.pr==='H'?.02:0)+(kt==='f'||kt==='l'?(r-1)*.35*ENG.kP:(r-1)*.1*ENG.kP),.12,.985);
+    const pr=cl(bp+(egv(h,2)-65)*.0028+(egv(h,4)-65)*.0016+aw*(egv(h,11)-65)*.0014+aw*(egv(h,16)-65)*.002+(egv(rc,4)-65)*.001-(pressOf(O)-65)*.0022*(tkn.pr==='H'?1.2:1)-(O.tk.pr==='H'?.02:0)+(kt==='f'||kt==='l'?(r-1)*.35*ENG.kP:(r-1)*.1*ENG.kP),.12,.985);
     st(T,h,'pa');T.st.pa++;
     if(Math.random()<pr){st(T,h,'pc');T.st.pc++;lastP=h;lastPc=cnt;hold=rc;Y=cl(ty+rnd(-3,3),1,99);LN=rc.ln===1?(Math.random()<.3?rnd(0,2):1):rc.ln;if(kt==='l')dt+=3;return}
     // Ballverlust
