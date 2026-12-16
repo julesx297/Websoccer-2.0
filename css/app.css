@@ -252,3 +252,6 @@ main input{margin-bottom:6px}
 .match>b{min-width:0;padding:3px 7px 2px;font-size:20px;letter-spacing:1px}
 .match>span{font-size:14.5px;line-height:1.25}
 header .cats{margin-left:-14px;margin-right:-14px}
+button.bld{width:auto;margin-top:8px;padding:8px 14px;min-height:0;font-size:14px;font-weight:600;white-space:normal;text-align:left;line-height:1.25;box-shadow:none;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+button.pri.sm{padding:7px 14px;min-height:0;font-size:14px}
+.match>b[style*="nowrap"]{background:none;box-shadow:none;text-shadow:none;letter-spacing:0;font:700 16px/1.2 var(--font,inherit);padding:0;min-width:0}

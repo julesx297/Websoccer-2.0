@@ -31,7 +31,7 @@ const mgEx=k=>mgTx((c,m)=>{const lv=m.st.ex[k]||0;if(lv>=EXM[k])throw new Error(
 const stExtra=(c,m)=>{
   const ex=m.st.ex,att=attOf(m,Math.max(1,table().findIndex(x=>x.id===c.id)+1));
   return`<div class="card"><b>Ausbauten</b><div class="mut" style="margin:4px 0 6px">Wirken sofort. Der Unterhalt wird pro Spieltag abgebucht.</div>`+Object.keys(EXN).map(k=>{const lv=ex[k]||0,mx=EXM[k];
-    return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${EXN[k]}</b><span class="chip">${mx>1?'Stufe '+lv+'/'+mx:lv?'gebaut':'nicht gebaut'}</span></div><div class="mut" style="font-size:13px">${EXD[k]}${lv?' · Unterhalt '+eur(EXU[k][lv])+'/Spieltag':''}</div>${lv<mx?`<button class="pri" style="margin-top:6px" onclick="mgEx('${k}')">${lv?'Ausbauen':'Bauen'} · ${eur(EXC[k][lv+1])} (Unterhalt dann ${eur(EXU[k][lv+1])})</button>`:''}</div>`}).join('')+`</div>`};
+    return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${EXN[k]}</b><span class="chip">${mx>1?'Stufe '+lv+'/'+mx:lv?'gebaut':'nicht gebaut'}</span></div><div class="mut" style="font-size:13px">${EXD[k]}${lv?' · Unterhalt '+eur(EXU[k][lv])+'/Spieltag':''}</div>${lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen':'Bauen'} · ${eur(EXC[k][lv+1])} (Unterhalt dann ${eur(EXU[k][lv+1])})</button>`:''}</div>`}).join('')+`</div>`};
 
 /* ---- Finanzen: Kredit, Kontoauszug, Bilanz ---- */
 const finExtra=(c,m)=>{
