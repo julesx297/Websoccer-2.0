@@ -149,3 +149,14 @@ textarea::placeholder,input::placeholder{color:var(--mut)}
 .psl{align-items:center}
 .psl .pt{white-space:nowrap;display:block;-webkit-line-clamp:unset}
 .card>.row:first-child>b:first-child.ct{font-size:17px}
+
+:root{--hc:#4ee08c;--ac:#6db4ff}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--hc:#0f9a52;--ac:#1d63bd}}
+:root[data-theme="light"]{--hc:#0f9a52;--ac:#1d63bd}
+.eh{color:var(--hc)}.ea{color:var(--ac)}
+.eh .lk,.ea .lk{color:inherit}
+.eh .mut,.ea .mut{color:var(--mut)}
+.paper .nlk{font-weight:700;color:#8a1c1c;cursor:pointer;border-bottom:1px dotted #8a1c1c}
+
+.paper .pb{hyphens:none}
+.paper .lead .pb::first-letter{float:none;font:inherit;color:inherit;padding:0;margin:0}

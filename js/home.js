@@ -74,14 +74,28 @@ const NPOOL={
  c:[['Pokalfieber','Im K.o.-Wettbewerb zählt nur das Weiterkommen. '],['Pokalnacht','Wer verliert, ist raus, die Spannung war greifbar. ']],
  x:[['Kurz gemeldet','']]
 };
-function artOf(f){const t=f.ty in NPOOL?f.ty:'x',pl=NPOOL[t],q=pl[(f.ts/6e4|0)%pl.length];const body=String(f.t).replace(/^[^\p{L}\d]+/u,'');return{h:q[0],b:q[1]+body,ts:f.ts,t}}
+const cidOf=n=>IDS.find(id=>clubs[id]&&clubs[id].name===n),
+ nClub=n=>{const id=cidOf(n);return id?`<span class="nlk" onclick="showC('${id}')">${esc(n)}</span>`:esc(n)},
+ nPl=(n,cn)=>{let q=null;const c=cidOf(cn);if(c)q=clubs[c].players.find(p=>p.n===n);if(!q)for(const id of IDS){q=(clubs[id].players||[]).find(p=>p.n===n);if(q)break}return q?`<span class="nlk" onclick="showP('${q.id}')">${esc(n)}</span>`:`<b>${esc(n)}</b>`},
+ nMgr=cn=>{const c=clubs[cidOf(cn)];return c&&c.mgr?` Manager: <b>${esc(c.mgr)}</b>.`:''},
+ linkAll=t=>{let h=esc(t);const L=IDS.filter(id=>clubs[id]&&clubs[id].name).sort((a,b)=>clubs[b].name.length-clubs[a].name.length);L.forEach(id=>{h=h.split(esc(clubs[id].name)).join('\u0001'+id+'\u0002')});L.forEach(id=>{h=h.split('\u0001'+id+'\u0002').join(`<span class="nlk" onclick="showC('${id}')">${esc(clubs[id].name)}</span>`)});return h};
+function artOf(f){const t=f.ty in NPOOL?f.ty:'x',pl=NPOOL[t],q=pl[(f.ts/6e4|0)%pl.length],tx=String(f.t).replace(/^[^\p{L}\d]+/u,'');let m;
+  if(m=tx.match(/^(?:Hattrick|\d+ Tore) von (.+?) \((.+?)\) am Spieltag (\d+)/))return{h:'Hattrick für '+m[1]+' ('+m[2]+')',b:`${nPl(m[1],m[2])} (${nClub(m[2])}) trifft am Spieltag ${m[3]} gleich dreimal und ist nicht zu stoppen.${nMgr(m[2])}`,ts:f.ts,t};
+  if(m=tx.match(/^Platzverweis für (.+?) \((.+?)\) am Spieltag (\d+)/))return{h:'Rot für '+m[1]+' ('+m[2]+')',b:`${nPl(m[1],m[2])} (${nClub(m[2])}) sieht am Spieltag ${m[3]} die Rote Karte und fehlt im nächsten Spiel.${nMgr(m[2])}`,ts:f.ts,t};
+  if(m=tx.match(/^Spieltag (\d+): (.+?) schlägt (.+?) mit (\d+:\d+)/))return{h:m[2]+' schlägt '+m[3]+' mit '+m[4],b:`${nClub(m[2])} gewinnt am Spieltag ${m[1]} gegen ${nClub(m[3])} mit ${m[4]}.${nMgr(m[2])}`,ts:f.ts,t};
+  if(m=tx.match(/^Derby (.+?) gegen (.+?): (\d+:\d+)/))return{h:'Derby: '+m[1]+' gegen '+m[2],b:`Im Derby zwischen ${nClub(m[1])} und ${nClub(m[2])} endet es ${m[3]}.`,ts:f.ts,t};
+  if(m=tx.match(/^(.+?) wechselt von (.+?) zu (.+?) für (.+)\.$/))return{h:m[1]+' wechselt zu '+m[3],b:`${nPl(m[1],m[3])} verlässt ${m[2]==='vereinslos'?'den Status vereinslos':nClub(m[2])} und schließt sich ${nClub(m[3])} an. Ablöse: ${esc(m[4])}.${nMgr(m[3])}`,ts:f.ts,t};
+  if(m=tx.match(/^(.+?) \(Stärke (\d+)\) geht für (.+?) an (.+)\.$/))return{h:m[1]+' geht an '+m[4],b:`${nPl(m[1],m[4])} (Stärke ${m[2]}) wechselt per Auktion für ${esc(m[3])} zu ${nClub(m[4])}.${nMgr(m[4])}`,ts:f.ts,t};
+  if(m=tx.match(/^Pokal (.+?): (.+?) schlägt (.+?) (\d+:\d+)(.*)$/))return{h:'Pokal: '+m[2]+' kommt weiter',b:`${nClub(m[2])} schlägt ${nClub(m[3])} in der Runde „${esc(m[1])}“ mit ${m[4]}${esc(m[5]||'')}.${nMgr(m[2])}`,ts:f.ts,t};
+  if(m=tx.match(/^(.+?) ist Pokalsieger/))return{h:m[1]+' gewinnt den Pokal',b:`${nClub(m[1])} ist Pokalsieger.${nMgr(m[1])}`,ts:f.ts,t};
+  return{h:q[0],b:q[1]+linkAll(tx),ts:f.ts,t}}
 function paperHTML(n,full){
   const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast"><span>Websoccer</span><small>Das Tagesblatt der Liga</small></div><p class="pb" style="text-align:center">Noch keine Meldungen. Sobald Transfers, Hattricks, hohe Siege, Platzverweise oder Pokalspiele passieren, erscheinen sie hier.</p></div>`;
   const d=x=>new Date(x).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const lead=A[0],rest=A.slice(1);
   return `<div class="paper"><div class="mast"><span>Websoccer</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
-<article class="lead"><h2>${esc(lead.h)}</h2><p class="pb">${esc(lead.b)}</p></article>
-${rest.length?`<div class="cols">${rest.map(a=>`<article><h3>${esc(a.h)}</h3><p class="pb">${esc(a.b)}</p></article>`).join('')}</div>`:''}
+<article class="lead"><h2>${esc(lead.h)}</h2><p class="pb">${lead.b}</p></article>
+${rest.length?`<div class="cols">${rest.map(a=>`<article><h3>${esc(a.h)}</h3><p class="pb">${a.b}</p></article>`).join('')}</div>`:''}
 ${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und Archiv</span><span class="mut">›</span></button>`}</div>`}
 
 /* Spieler-Detail: Wischen zum nächsten Spieler, Vergleich */
