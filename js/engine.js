@@ -8,7 +8,7 @@ function engOn(p,role,pos){ensure(p);const f=fit(p,role),adj=ef(p)-p.s,mf=.4+.6*
 function engTeam(c,side){
   let L=effLineup(c).filter(x=>x.p);if(!L.length){const ow=c.owner;c.owner='';L=effLineup(c).filter(x=>x.p);c.owner=ow}
   const T={c,side,on:L.map(x=>engOn(x.p,x.role,x.pos)),subs:0,ev:[],pst:{},st:{po:0,sh:0,so:0,xg:0,pa:0,pc:0,co:0,fo:0,tk:0,tw:0,off:0,y:0,r:0,sv:0,cr:0,cc:0,dr:0,dw:0},all:[],R:null,pa:1,pd:1,yc:{},tk:c.tk||{}};
-  T.all=T.on.slice();T.on.forEach(o=>{T.pst[o.id]=new Array(14).fill(0);o.p.gp=(o.p.gp||0)+1;o.p.Gp=(o.p.Gp||0)+1;o.p.mn=(o.p.mn||0)+90;o.p.Mn=(o.p.Mn||0)+90});
+  T.all=T.on.slice();T.sh=[];T.pn={};T.av={};T.hm=new Array(30).fill(0);T.on.forEach(o=>{T.pst[o.id]=new Array(14).fill(0);o.p.gp=(o.p.gp||0)+1;o.p.Gp=(o.p.Gp||0)+1;o.p.mn=(o.p.mn||0)+90;o.p.Mn=(o.p.Mn||0)+90});
   const used=new Set(T.on.map(o=>o.id));let bn=(c.bench||[]).map(id=>c.players.find(q=>q.id===id)).filter(q=>q&&!used.has(q.id)&&avail(q));
   if(!c.owner&&!bn.length)bn=c.players.filter(q=>!used.has(q.id)&&avail(q)).sort((a,b)=>ef(b)-ef(a)).slice(0,5);T.bn=bn.slice(0,5);
   const FA=i=>{const a=T.on.filter(o=>o.p.p!=='GK');return a.length?a.reduce((t,o)=>t+egv(o,i),0)/a.length:65};T.FA=FA;
@@ -29,6 +29,7 @@ function simMatch(ch,ca,rt,rt2){
   const mn=()=>Math.min(90,Math.floor(clock/60)+1);
   const ratio=T=>{const O=Q[1-T.side];return cl((T.R.att*T.pa)/(O.R.def*O.pd),.55,1.8)};
   const st=(T,o,k,n)=>{T.pst[o.id][PSF_.indexOf(k)]+=n===undefined?1:n};
+  const touch=(T,o,y,ln,heat)=>{const v=T.av[o.id]||(T.av[o.id]=[0,0,0]);v[0]+=ln;v[1]+=y;v[2]++;if(heat)T.hm[cl(ln,0,2)*10+Math.min(9,Math.floor(cl(y,0,99.9)/10))]++};
   const ev=(T,m,ty,o,o2,ex)=>T.ev.push([m,ty,T.side,o.id,o.p.n,o2?o2.id:'',o2?o2.p.n:'',ex||'']);
   const kick=T=>{const m=T.on.filter(o=>o.role!=='GK'&&(o.pos==='MID'));return m.length?rl(m.map(o=>[o,1])):T.on[0]};
   const turn=(nt,ny,nl)=>{t=nt;Y=cl(ny,1,99);LN=nl===undefined?1:nl};
@@ -51,9 +52,10 @@ function simMatch(ch,ca,rt,rt2){
       T.bn=T.bn.filter(q=>q!==o);T.subs++;const q=x.p;x.on=false;x.out=s.m;T.on=T.on.filter(z=>z!==x);if(hold===x)hold=null;if(lastP===x)lastP=null;
       const n=engOn(o,x.role,x.pos);n.in=s.m;T.on.push(n);T.all.push(n);T.pst[n.id]=new Array(14).fill(0);o.gp=(o.gp||0)+1;o.Gp=(o.Gp||0)+1;o.mn=(o.mn||0)+90-s.m;o.Mn=(o.Mn||0)+90-s.m;q.mn-=90-s.m;q.Mn-=90-s.m;T.ev.push([s.m,'s',T.side,q.id,q.n,o.id,o.n,''])}})}
   const recvPick=(T,from,ty,ln)=>{const L=T.on.filter(o=>o!==from);if(!L.length)return from;return rl(L.map(o=>{const py=cl(o.hy+(Y-50)*.45+(T.tk.li==='H'&&o.hy<45?6:0),2,98),dy=py-ty,dl=o.ln===ln?0:(o.ln===1||ln===1)?1:2;let w=Math.exp(-dy*dy/(2*13*13))*(dl===0?1:dl===1?.55:.2)*(.6+egv(o,4)/150)*(.7+egv(o,18)/200);if(o.role==='GK')w*=Y<30?.35:.01;return[o,w+1e-4]}))};
-  function shoot(T,o,type,base){ // type: open, head, fk
+  function shoot(T,o,type,base){const y0=T._ck?96:Y,l0=T._ck?1:LN,res=shoot0(T,o,type,base);T.sh.push([mn(),Math.round(y0),l0,Math.round(res.xg*100),res.k==='goal'?3:res.k==='sv'?2:res.k==='blk'?1:0,o.id]);return res}
+  function shoot0(T,o,type,base){ // type: open, head, fk
     const O=Q[1-T.side],r=ratio(T),gk=O.on.find(z=>z.role==='GK');st(T,o,'sh');T.st.sh++;
-    const sq=type==='head'?(o.hd*.6+egv(o,7)*.2+egv(o,13)*.2):(egv(o,1)*.45+egv(o,13)*.45+egv(o,4)*.1),pf=Math.pow(65/Math.max(40,pressOf(O)),.5);
+    const sq=type==='head'?(o.hd*.5+egv(o,7)*.15+egv(o,13)*.2+egv(o,12)*.15):(egv(o,1)*.45+egv(o,13)*.45+egv(o,4)*.1),pf=Math.pow(65/Math.max(40,pressOf(O)),.5);
     let xg=cl(base*Math.pow(sq/65,1.15)*pf*Math.pow(r,ENG.kG)*O.R.gx*T.cg*(type==='pen'?1:ENG.q)*(gk?(type==='head'?cl(1-(egv(gk,7)-65)*.004,.8,1.2):(type==='open'&&Y>=88)?cl(1-(egv(gk,5)-65)*.004,.8,1.2):1):1),.008,.62);
     T.st.xg+=xg;T.pst[o.id][13]+=xg*100;
     const blk=cl(.17*pf,.06,.3),offp=cl(.53-(sq-65)*.002,.3,.66);const u=Math.random();
@@ -69,8 +71,8 @@ function simMatch(ch,ca,rt,rt2){
     if(Math.random()<.33+(CKV(ck.p)-60)*.003){const rc=T.on.filter(o=>o!==ck&&o.role!=='GK').map(o=>[o,(o.pos==='DEF'?.8:o.pos==='MID'?.7:1.5)*(.3+o.hd/100)]);const h=rl(rc);T._ck=1;lastP=ck;lastPc=cnt;const res=shoot(T,h,'head',.11);T._ck=0;bigMiss(T,h,res);return res}
     return{k:'x'}}
   function freeKick(T,fy,direct){const o=T.fk.on?T.fk:T.on[0];if(direct){const res=shoot(T,o,'fk',.03+.04*Math.max(0,(fy-70)/30));bigMiss(T,o,res);return res}return{k:'x'}}
-  function penalty(T){const O=Q[1-T.side],o=T.pk.on?T.pk:T.on[0],gk=O.on.find(z=>z.role==='GK'),p=cl(.76+(egv(o,1)+egv(o,13)-130)*.0012+(egv(o,6)-65)*.002-(gk?(egv(gk,0)-65)*.001:0),.55,.92);st(T,o,'sh');T.st.sh++;T.st.xg+=.76;T.pst[o.id][13]+=76;const u=Math.random();
-    if(u<p){T.st.so++;st(T,o,'so');goal(T,o,null,'p')}else if(u<p+.12){ev(T,mn(),'m',o);T.st.so++;st(T,o,'so');if(gk){O.st.sv++;st(O,gk,'sv')}}else ev(T,mn(),'m',o)}
+  function penalty(T){const O=Q[1-T.side],o=T.pk.on?T.pk:T.on[0],gk=O.on.find(z=>z.role==='GK'),p=cl(.76+(egv(o,1)+egv(o,13)-130)*.0012+(egv(o,6)-65)*.002-(gk?(egv(gk,0)-65)*.001:0),.55,.92);st(T,o,'sh');T.st.sh++;T.st.xg+=.76;T.pst[o.id][13]+=76;const u=Math.random();T.sh.push([mn(),89,1,76,0,o.id]);const sr=T.sh[T.sh.length-1];
+    if(u<p){sr[4]=3;T.st.so++;st(T,o,'so');goal(T,o,null,'p')}else if(u<p+.12){sr[4]=2;ev(T,mn(),'m',o);T.st.so++;st(T,o,'so');if(gk){O.st.sv++;st(O,gk,'sv')}}else ev(T,mn(),'m',o)}
   function afterShot(T,O,res,sec){
     if(res.k==='goal'){clock+=35;const m=kick(O);t=O.side;Y=45;LN=1;hold=m;return}
     if(res.k==='x'){t=O.side;Y=100-Y;hold=null;return}
@@ -100,7 +102,7 @@ function simMatch(ch,ca,rt,rt2){
       const d=defPick(O,100-Y,3);st(O,d,'ic');if(Math.random()<.15){clock+=5;const res=corner(T);if(res.k==='goal'){clock+=35;const m=kick(O);t=O.side;Y=45;LN=1;hold=m;return}}turn(O.side,100-Math.min(Y,90)+8,2-LN);hold=d;return}
     u-=cr;
     if(u<dr){ // Dribbling
-      const d=defPick(O,100-Y,3),att=egv(h,9)*.5+egv(h,15)*.25+egv(h,0)*.25,def=egv(d,3)*.5+egv(d,10)*.2+egv(d,15)*.15+egv(d,0)*.15,p=cl(.5+(att-def)*.009+(r-1)*.15*ENG.kP,.15,.85);st(T,h,'dr');T.st.dr++;dt=3;
+      const d=defPick(O,100-Y,3),att=egv(h,9)*.4+egv(h,15)*.2+egv(h,0)*.25+egv(h,12)*.15,def=egv(d,3)*.4+egv(d,10)*.15+egv(d,15)*.1+egv(d,0)*.15+egv(d,12)*.2,p=cl(.5+(att-def)*.009+(r-1)*.15*ENG.kP,.15,.85);st(T,h,'dr');T.st.dr++;dt=3;
       if(Math.random()<p){st(T,h,'dw');T.st.dw++;Y=cl(Y+rnd(4,11),1,99);return}
       st(O,d,'tk');O.st.tk++;
       if(Math.random()<.2){ // Foul des Verteidigers
@@ -113,8 +115,8 @@ function simMatch(ch,ca,rt,rt2){
     const nln=kt==='l'?rnd(0,2):(Math.random()<.35?rnd(0,2):LN),rc=recvPick(T,h,ty,nln);
     const bp=kt==='s'?.935:kt==='f'?(ty>70?.74:.82):kt==='b'?.965:.58;
     const pr=cl(bp+(egv(h,2)-65)*.0028+(egv(h,4)-65)*.0016+aw*(egv(h,11)-65)*.0014+aw*(egv(h,16)-65)*.002+(egv(rc,4)-65)*.001-(pressOf(O)-65)*.0022*(tkn.pr==='H'?1.2:1)-(O.tk.pr==='H'?.02:0)+(kt==='f'||kt==='l'?(r-1)*.35*ENG.kP:(r-1)*.1*ENG.kP),.12,.985);
-    st(T,h,'pa');T.st.pa++;
-    if(Math.random()<pr){st(T,h,'pc');T.st.pc++;lastP=h;lastPc=cnt;hold=rc;Y=cl(ty+rnd(-3,3),1,99);LN=rc.ln===1?(Math.random()<.3?rnd(0,2):1):rc.ln;if(kt==='l')dt+=3;return}
+    st(T,h,'pa');T.st.pa++;touch(T,h,Y,LN,1);
+    if(Math.random()<pr){st(T,h,'pc');T.st.pc++;lastP=h;lastPc=cnt;hold=rc;Y=cl(ty+rnd(-3,3),1,99);LN=rc.ln===1?(Math.random()<.3?rnd(0,2):1):rc.ln;touch(T,rc,Y,LN,0);const kk=h.id+'>'+rc.id;T.pn[kk]=(T.pn[kk]||0)+1;if(kt==='l')dt+=3;return}
     // Ballverlust
     if(ty>=84&&kt!=='b'&&Math.random()<(tkn.li==='H'||O.tk.li==='H'?.22:.12)){T.st.off++;clock+=12;turn(O.side,Math.min(55,100-Y),1);hold=kick(O);return}
     const d=defPick(O,100-ty,3);st(O,d,'ic');if(Math.random()<.1){clock+=8;turn(O.side,100-ty,1);hold=d;return}
@@ -132,5 +134,6 @@ function simMatch(ch,ca,rt,rt2){
   Q.forEach(T=>{const e=T.ev,mins={},pl=[];T.all.forEach(o=>{mins[o.id]=o.out-o.in;pl.push(o.p)});e.mins=mins;e.played=pl});
   const tp=Q[0].st.po+Q[1].st.po||1;
   out.ms={h:Object.assign({},Q[0].st,{po:Math.round(Q[0].st.po/tp*100),xg:Math.round(Q[0].st.xg*100)/100}),a:Object.assign({},Q[1].st,{po:100-Math.round(Q[0].st.po/tp*100),xg:Math.round(Q[1].st.xg*100)/100}),p:{}};
+  out.ms.sh=[Q[0].sh,Q[1].sh];out.ms.hm=[Q[0].hm,Q[1].hm];out.ms.pn=Q.map(T=>Object.entries(T.pn).filter(e=>e[1]>=2).map(e=>{const k=e[0].split('>');return[k[0],k[1],e[1]]}));out.ms.av=Q.map(T=>{const o={};Object.entries(T.av).forEach(([id,v])=>{if(v[2]>=4)o[id]=[Math.round(v[0]/v[2]*100)/100,Math.round(v[1]/v[2]),v[2]]});return o});
   Q.forEach(T=>{Object.keys(T.pst).forEach(id=>{const a=T.pst[id].map((v,i)=>i===13?Math.round(v):v);if(a.some(v=>v))out.ms.p[id]=a})});
   return out}
