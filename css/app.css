@@ -194,3 +194,24 @@ button.ghost{background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px 
 .pr{flex-wrap:wrap}
 .pr>.rw{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:2px;border-top:1px dashed var(--line);margin-top:4px;padding-top:8px}
 .pr>.pm{flex:1 1 0}
+
+/* kompakter */
+.card{padding:12px 14px;margin-bottom:10px;border-radius:18px}
+.card>b:first-child{font-size:19px;margin-bottom:3px}
+#main>.mut{padding:8px 12px;margin:0 0 10px!important;font-size:13px;line-height:1.4}
+.tl{gap:6px}
+.tl>.pr,.card:has(>.pr:first-child)>.pr,.card.lst>.pr{padding:7px 10px;gap:10px;border-radius:14px}
+.card:has(>.pr:first-child)>.pr,.card.lst>.pr{margin-bottom:6px}
+.pr .av{width:38px;height:38px}
+.pr .av>*{width:38px;height:38px}
+.pn{font-size:15px}
+.chips{gap:4px;margin-top:3px}
+.cp{font-size:11.5px;padding:3px 7px}
+.pbd{font-size:11px;padding:3px 5px}
+button.ghost.sm{padding:5px 10px;font-size:12.5px}
+.pr>.rw{display:none}
+.card.auc{padding:12px}
+.bidbox{padding:10px}
+.bidin input{min-height:44px;font-size:18px}
+button.big{min-height:44px}
+.timer{padding:5px 11px;font-size:14px}
