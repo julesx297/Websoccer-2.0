@@ -25,10 +25,11 @@ async function maybeCup(){
     for(const id of ids){cs[id]=cp((await db.doc('clubs/'+id).get()).data());cs[id].id=id}
     PEND=[];AUTOF=true;const ms=[];
     try{for(const[h,a]of pairs){
-      const H=rate(cs[h]),A=rate(cs[a]),hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5)),ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5));
-      const e1=stat(cs[h],hg,0),e2=stat(cs[a],ag,1),n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);
+      const H=rate(cs[h]),A=rate(cs[a]),sm=simMatch(cs[h],cs[a],[H,A],null);let hg,ag,e1,e2,cms=null;
+      if(sm){hg=sm.hg;ag=sm.ag;e1=sm.eh;e2=sm.ea;cms=sm.ms}else{hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5));ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5));e1=stat(cs[h],hg,0);e2=stat(cs[a],ag,1)}
+      const n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);
       let pen=null,w=hg>ag?h:a;if(hg===ag){pen=cupShoot();w=pen[0]>pen[1]?h:a}
-      ms.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],pen]);alive.push(w)}
+      ms.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],pen,cms]);alive.push(w)}
     }finally{AUTOF=false}
     PEND.forEach(x=>{if(x.i)x.p.inj=Math.max(x.p.inj||0,x.i);if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
     for(const m of ms){const w=m[6]?(m[6][0]>m[6][1]?m[0]:m[1]):(m[2]>m[3]?m[0]:m[1]);cs[w].budget+=CUPPZ[k-1];lgAdd(cs[w],'Pokal '+CUPN[k-1]+': Prämie',CUPPZ[k-1]);
