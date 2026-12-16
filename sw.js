@@ -1,5 +1,5 @@
 /* Service Worker: Netz zuerst (damit Updates sofort ankommen), Cache als Rückfall */
-const V='ws-v84',SHELL=['./','index.html','sb.js','css/app.css'].concat(['core','state','sim','engine','ui','match','draft','manager','visual','market','friendly','admin','admin2','cup','trade','finance','home','qol','tactics','goals','league','matchday','deals','history','search','stats','push'].map(n=>'js/'+n+'.js')).concat(['manifest.json','icons/icon-192.png','icons/icon-512.png']);
+const V='ws-v89',SHELL=['./','index.html','sb.js','css/app.css'].concat(['core','state','sim','engine','ui','match','draft','manager','visual','market','friendly','admin','admin2','cup','trade','finance','home','qol','tactics','goals','league','matchday','deals','history','search','stats','push'].map(n=>'js/'+n+'.js')).concat(['manifest.json','icons/icon-192.png','icons/icon-512.png']);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

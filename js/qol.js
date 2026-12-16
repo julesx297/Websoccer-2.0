@@ -96,3 +96,7 @@ const INTRO=[['👋 Willkommen!','Du bist Manager eines Vereins. Jede Woche spie
 let _is=0;
 function introShow(i){i=i||0;_is=1;const [t,b]=INTRO[i],last=i===INTRO.length-1;dlg(`<div style="text-align:center;padding:6px 4px"><div style="font:700 28px/1.1 var(--disp);margin:6px 0 10px">${t}</div><div style="line-height:1.5;min-height:96px">${b}</div><div class="mut" style="margin:10px 0">${i+1} / ${INTRO.length}</div><div class="row" style="justify-content:center;gap:8px"><button onclick="closeD()">${last?'Schließen':'Überspringen'}</button>${last?'':`<button class="pri" onclick="introShow(${i+1})">Weiter</button>`}</div></div>`);lsS('ws_intro','1')}
 const introMaybe=()=>{if(_is||lsG('ws_intro','')||!mine())return;_is=1;setTimeout(()=>introShow(0),400)};
+
+// Tab-Leisten: aktiven Tab ins Bild holen, Rand-Verlauf zeigt weitere Tabs
+(()=>{let q=0;const fix=()=>{q=0;document.querySelectorAll('.cats').forEach(c=>{if(!c._fx){c._fx=1;c.addEventListener('scroll',()=>mk(c),{passive:true})}const on=c.querySelector('.on');if(on&&c._on!==on){c._on=on;const l=on.offsetLeft,r=l+on.offsetWidth;if(l<c.scrollLeft+20||r>c.scrollLeft+c.clientWidth-20)c.scrollLeft=l-(c.clientWidth-on.offsetWidth)/2}mk(c)})},mk=c=>{c.classList.toggle('ml',c.scrollLeft>6);c.classList.toggle('mr',c.scrollLeft+c.clientWidth<c.scrollWidth-6)};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(fix)}).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',fix)})();
