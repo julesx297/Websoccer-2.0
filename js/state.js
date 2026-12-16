@@ -1,4 +1,4 @@
-let db,me,S=null,clubs={},pool=[],md={},tab='table',mdSel=null,mp='ALL',simming=false,ready={s:0,c:0,p:0,m:0},chat=[],offers=[],D=null,dsets={},dpicks={},dConfirm=false,drafting=false,draftT=0,draftErr='',auctions={},abids={},aucBusy=false,FRS=[],FX={};
+let STARQ=[],db,me,S=null,clubs={},pool=[],md={},tab='table',mdSel=null,mp='ALL',simming=false,ready={s:0,c:0,p:0,m:0},chat=[],offers=[],D=null,dsets={},dpicks={},dConfirm=false,drafting=false,draftT=0,draftErr='',auctions={},abids={},aucBusy=false,FRS=[],FX={};
 const mine=()=>Object.values(clubs).find(c=>c.owner===me);
 
 async function init(){
@@ -19,6 +19,7 @@ async function init(){
   db.collection('cup').onSnapshot(q=>{CUPS={};q.docs.forEach(d=>CUPS[d.id]=d.data());render();maybeCup()},()=>{});
   db.collection('clubs').onSnapshot(q=>{clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));ready.c=1;render()},err);
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
+  try{db.doc('game/stars').onSnapshot(s=>{STARQ=s.exists?(s.data().list||[]):[];if(typeof tab!=='undefined'&&tab==='search')render()},()=>{})}catch(e){}
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
   db.collection('chat').orderBy('ts','desc').limit(50).onSnapshot(q=>{chat=q.docs.map(d=>d.data()).reverse();drawChat()},()=>{});
   db.collection('friendlies').orderBy('ts','desc').limit(60).onSnapshot(q=>{FRS=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});

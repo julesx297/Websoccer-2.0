@@ -8,6 +8,7 @@ function splAll(){
   Object.values(clubs).forEach(c=>(c.players||[]).forEach(p=>add(p,'club',c)));
   Object.values(auctions).filter(a=>a&&a.st==='open'&&a.p).forEach(a=>add(a.p,'auc',null));
   (pool||[]).forEach(p=>add(p,'pool',null));
+  (STARQ||[]).forEach(p=>add(p,'star',null));
   return out}
 function splFilter(){
   const q=splNorm(PSF.q),smin=splNum(PSF.smin),smax=splNum(PSF.smax),amin=splNum(PSF.amin),amax=splNum(PSF.amax),vmin=splNum(PSF.vmin),vmax=splNum(PSF.vmax),pmin=splNum(PSF.pmin);
@@ -24,7 +25,7 @@ function splFilter(){
   return L.sort(S_[PSF.sort]||S_.s)}
 function splRes(){
   const L=splFilter(),sh=L.slice(0,PSF.n);
-  const where=x=>x.src==='club'?esc(x.club.name):x.src==='auc'?'In Auktion':'Transfermarkt';
+  const where=x=>x.src==='club'?esc(x.club.name):x.src==='auc'?'In Auktion':x.src==='star'?'Star, wartet auf Auktion':'Transfermarkt';
   const rows=sh.map(x=>prow(x.p,'',where(x)+' · Pot. '+x.pt)).join('');
   return`<div class="mut" style="margin:6px 0">${L.length} Treffer${L.length>sh.length?', die ersten '+sh.length:''}</div><div class="card lst">${rows||'<div class="mut" style="padding:14px 0">Kein Spieler passt zu diesen Filtern.</div>'}</div>${L.length>sh.length?'<button style="width:100%;margin-top:8px" onclick="splMore()">Mehr anzeigen</button>':''}`}
 const splDraw=()=>{const e=document.getElementById('splRes');if(e)e.innerHTML=splRes()};
