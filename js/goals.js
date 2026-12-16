@@ -15,33 +15,33 @@ const GDEF={
  nl:_g(2,1,'Schuldenfrei','Am Saisonende hast du keinen Kredit laufen','loan',0,-1,600000,4,0),
  wg:_g(2,2,'Gehaltsbremse','Die Gehaltssumme liegt am Saisonende unter 1,0 Mio. € pro Spieltag','wage',1e6,-1,1500000,6,0,'€'),
  /* Sport */
- t30:_g(3,1,'30 Tore','Mindestens 30 Tore in der Saison','gf',30,1,1000000,3,4),
- t38:_g(3,2,'38 Tore','Mindestens 38 Tore in der Saison','gf',38,1,2500000,5,7),
- t46:_g(3,3,'46 Tore','Mindestens 46 Tore in der Saison','gf',46,1,4000000,8,10),
- g28:_g(3,1,'Max. 28 Gegentore','Höchstens 28 Gegentore','ga',28,-1,1000000,3,1),
- g22:_g(3,2,'Max. 22 Gegentore','Höchstens 22 Gegentore','ga',22,-1,2200000,6,3),
- g16:_g(3,3,'Max. 16 Gegentore','Höchstens 16 Gegentore','ga',16,-1,3800000,9,5),
- w9:_g(3,1,'9 Siege','Mindestens 9 Siege','w',9,1,1200000,4,3),
- w13:_g(3,2,'13 Siege','Mindestens 13 Siege','w',13,1,2800000,7,6),
- w16:_g(3,3,'16 Siege','Mindestens 16 Siege','w',16,1,5000000,10,9),
- p30:_g(3,1,'30 Punkte','Mindestens 30 Punkte','pts',30,1,1000000,4,2),
- p42:_g(3,2,'42 Punkte','Mindestens 42 Punkte','pts',42,1,2800000,7,5),
- p52:_g(3,3,'52 Punkte','Mindestens 52 Punkte','pts',52,1,4800000,11,8),
- h7:_g(3,1,'7 Heimsiege','Mindestens 7 Heimsiege','hw',7,1,1000000,3,6),
- h9:_g(3,2,'9 Heimsiege','Mindestens 9 Heimsiege','hw',9,1,2500000,5,9),
- a4:_g(3,2,'4 Auswärtssiege','Mindestens 4 Auswärtssiege','aw',4,1,2200000,5,4),
- a6:_g(3,3,'6 Auswärtssiege','Mindestens 6 Auswärtssiege','aw',6,1,3800000,8,7),
- c5:_g(3,2,'5 Spiele zu Null','In mindestens 5 Spielen kein Gegentor','cs',5,1,2000000,5,3),
- c8:_g(3,3,'8 Spiele zu Null','In mindestens 8 Spielen kein Gegentor','cs',8,1,3800000,8,5),
+ t30:_g(3,1,'46 Tore','Mindestens 46 Tore in der Saison','gf',46,1,1000000,3,4),
+ t38:_g(3,2,'59 Tore','Mindestens 59 Tore in der Saison','gf',59,1,2500000,5,7),
+ t46:_g(3,3,'71 Tore','Mindestens 71 Tore in der Saison','gf',71,1,4000000,8,10),
+ g28:_g(3,1,'Max. 43 Gegentore','Höchstens 43 Gegentore','ga',43,-1,1000000,3,1),
+ g22:_g(3,2,'Max. 34 Gegentore','Höchstens 34 Gegentore','ga',34,-1,2200000,6,3),
+ g16:_g(3,3,'Max. 25 Gegentore','Höchstens 25 Gegentore','ga',25,-1,3800000,9,5),
+ w9:_g(3,1,'14 Siege','Mindestens 14 Siege','w',14,1,1200000,4,3),
+ w13:_g(3,2,'20 Siege','Mindestens 20 Siege','w',20,1,2800000,7,6),
+ w16:_g(3,3,'25 Siege','Mindestens 25 Siege','w',25,1,5000000,10,9),
+ p30:_g(3,1,'46 Punkte','Mindestens 46 Punkte','pts',46,1,1000000,4,2),
+ p42:_g(3,2,'65 Punkte','Mindestens 65 Punkte','pts',65,1,2800000,7,5),
+ p52:_g(3,3,'80 Punkte','Mindestens 80 Punkte','pts',80,1,4800000,11,8),
+ h7:_g(3,1,'11 Heimsiege','Mindestens 11 Heimsiege','hw',11,1,1000000,3,6),
+ h9:_g(3,2,'14 Heimsiege','Mindestens 14 Heimsiege','hw',14,1,2500000,5,9),
+ a4:_g(3,2,'6 Auswärtssiege','Mindestens 6 Auswärtssiege','aw',6,1,2200000,5,4),
+ a6:_g(3,3,'9 Auswärtssiege','Mindestens 9 Auswärtssiege','aw',9,1,3800000,8,7),
+ c5:_g(3,2,'8 Spiele zu Null','In mindestens 8 Spielen kein Gegentor','cs',8,1,2000000,5,3),
+ c8:_g(3,3,'12 Spiele zu Null','In mindestens 12 Spielen kein Gegentor','cs',12,1,3800000,8,5),
  s3:_g(3,1,'3 Siege in Folge','Eine Siegesserie von mindestens 3 Spielen','ws',3,1,900000,3,4),
  s5:_g(3,3,'5 Siege in Folge','Eine Siegesserie von mindestens 5 Spielen','ws',5,1,3500000,8,8),
  u8:_g(3,2,'8 Spiele ungeschlagen','Eine Serie von mindestens 8 Spielen ohne Niederlage','us',8,1,2400000,6,5),
- l5:_g(3,2,'Höchstens 5 Niederlagen','Nicht mehr als 5 Niederlagen','l',5,-1,2200000,6,3),
- d10:_g(3,2,'Tordifferenz +10','Eine Tordifferenz von mindestens +10','gd',10,1,2400000,6,4),
- j8:_g(3,1,'Torjäger 8','Ein Spieler erzielt mindestens 8 Tore','top',8,1,1300000,2,3),
- j12:_g(3,3,'Torjäger 12','Ein Spieler erzielt mindestens 12 Tore','top',12,1,2800000,5,6),
- v7:_g(3,2,'Vorlagenkönig 7','Ein Spieler legt mindestens 7 Tore auf','ast',7,1,1800000,4,3),
- fp:_g(3,2,'Fairplay','Höchstens 18 Gelbe Karten und keine Rote Karte','ys',18,-1,700000,8,3),
+ l5:_g(3,2,'Höchstens 8 Niederlagen','Nicht mehr als 8 Niederlagen','l',8,-1,2200000,6,3),
+ d10:_g(3,2,'Tordifferenz +15','Eine Tordifferenz von mindestens +15','gd',15,1,2400000,6,4),
+ j8:_g(3,1,'Torjäger 11','Ein Spieler erzielt mindestens 11 Tore','top',11,1,1300000,2,3),
+ j12:_g(3,3,'Torjäger 17','Ein Spieler erzielt mindestens 17 Tore','top',17,1,2800000,5,6),
+ v7:_g(3,2,'Vorlagenkönig 10','Ein Spieler legt mindestens 10 Tore auf','ast',10,1,1800000,4,3),
+ fp:_g(3,2,'Fairplay','Höchstens 27 Gelbe Karten und keine Rote Karte','ys',27,-1,700000,8,3),
  /* Kader */
  s10:_g(4,1,'Kaderwert +10 %','Der Marktwert des Kaders steigt um mindestens 10 % gegenüber Saisonstart','svg',10,1,1000000,4,1),
  s25:_g(4,2,'Kaderwert +25 %','Der Marktwert des Kaders steigt um mindestens 25 %','svg',25,1,2600000,7,2),
@@ -54,10 +54,10 @@ const GDEF={
  st1:_g(4,2,'Ein Star','Mindestens ein Spieler mit Stärke ab 78','top1',78,1,2000000,5,4),
  fit:_g(4,2,'Fit bleiben','Am Saisonende liegt der Kader-Ø bei der Fitness über 85 %','fitn',85,1,1500000,4,1),
  /* Pokal */
- k2:_g(5,1,'Viertelfinale','Erreiche im Pokal mindestens das Viertelfinale','cup',2,1,800000,3,3),
- k3:_g(5,2,'Halbfinale','Erreiche im Pokal mindestens das Halbfinale','cup',3,1,2000000,5,6),
- k4:_g(5,3,'Pokalfinale','Erreiche das Pokalfinale','cup',4,1,3500000,8,9),
- k5:_g(5,3,'Pokalsieger','Gewinne den Pokal','cup',5,1,6000000,12,14)
+ k2:_g(5,1,'Viertelfinale','Erreiche im Pokal mindestens das Viertelfinale','cup',3,1,800000,3,3),
+ k3:_g(5,2,'Halbfinale','Erreiche im Pokal mindestens das Halbfinale','cup',4,1,2000000,5,6),
+ k4:_g(5,3,'Pokalfinale','Erreiche das Pokalfinale','cup',5,1,3500000,8,9),
+ k5:_g(5,3,'Pokalsieger','Gewinne den Pokal','cup',6,1,6000000,12,14)
 };
 const _h=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const _rg=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -83,12 +83,12 @@ function gSt(id,season,extra,c,m){
   const top16=c.players.slice().sort((a,b)=>b.s-a.s).slice(0,16);o.avg=top16.length?Math.round(top16.reduce((s,p)=>s+p.s,0)/top16.length*10)/10:0;
   o.y21=c.players.filter(p=>p.a<=21&&p.s>=58).length;o.top1=Math.max(0,...c.players.map(p=>p.s));
   o.fitn=top16.length?Math.round(top16.reduce((s,p)=>s+(p.ft??100),0)/top16.length):100;
-  o.cup=0;try{const cu=CUPS['s'+season];if(cu){const rd=cu.rd||{};for(let k=1;k<=4;k++){if((rd[k]||[]).some(x=>x[0]===id||x[1]===id))o.cup=k}if(cu.win===id)o.cup=5}}catch(e){}
+  o.cup=0;try{const cu=CUPS['s'+season];if(cu){const rd=cu.rd||{};for(let k=1;k<=CUPK;k++){const q=rd[k];if(q&&((q.ms||[]).some(x=>x[0]===id||x[1]===id)||(q.bye||[]).includes(id)))o.cup=k}if(cu.win===id)o.cup=CUPK+1}}catch(e){}
   return o}
 function gRes(gid,st){const d=GDEF[gid],v=st[d.k],ok=(d.dir>0?v>=d.n:v<=d.n)&&(gid!=='fp'||st.rs===0);return{d,v,ok}}
 const gLock=m=>!S||S.md>6||m.gls===S.season;
 function gTxt(r,st){const d=r.d,f=x=>d.mo==='€'?(x<0?'−':'')+eur(Math.abs(x)):String(x);
-  if(d.k==='cup')return['nicht dabei','Runde 1','Viertelfinale','Halbfinale','Finale','Pokalsieger'][r.v||0];
+  if(d.k==='cup')return['nicht dabei','Runde 1','Achtelfinale','Viertelfinale','Halbfinale','Finale','Pokalsieger'][r.v||0];
   if(d.k==='loan')return r.v?'Kredit läuft':'schuldenfrei';
   if(d.k==='svg')return(r.v>=0?'+':'')+r.v+' % von +'+d.n+' %';
   if(d.k==='fitn')return r.v+' % (Ziel '+d.n+' %)';

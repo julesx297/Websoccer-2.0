@@ -17,7 +17,7 @@ async function init(){
   db.collection('feed').orderBy('ts','desc').limit(40).onSnapshot(q=>{FEEDALL=q.docs.map(d=>d.data());FEED=FEEDALL.filter(x=>x.ts<=Date.now());render()},()=>{});
   db.collection('archive').onSnapshot(q=>{ARC=q.docs.map(d=>d.data());render()},()=>{});
   db.collection('cup').onSnapshot(q=>{CUPS={};q.docs.forEach(d=>CUPS[d.id]=d.data());render();maybeCup()},()=>{});
-  db.collection('clubs').onSnapshot(q=>{clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));ready.c=1;render()},err);
+  db.collection('clubs').onSnapshot(q=>{clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));ready.c=1;render();ensureClubs()},err);
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
   try{db.doc('game/stars').onSnapshot(s=>{STARQ=s.exists?(s.data().list||[]):[];if(typeof tab!=='undefined'&&tab==='search')render()},()=>{})}catch(e){}
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
@@ -33,6 +33,20 @@ async function init(){
   setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=cdh(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(()=>{if(tab==='home'&&document.getElementById('hlv'))render()},5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
 }
 
+const NEWCL=['SV Eichwald','Fortuna Nordstern','SG Ostermoor','VfL Hohenfeld','Blau-Weiß Marienthal','TuS Felsenau'];
+let clBusy=false;
+async function ensureClubs(){
+  if(clBusy||!db||!ready.c)return;const miss=IDS.filter(id=>!clubs[id]);if(!miss.length||Object.keys(clubs).length<1)return;
+  clBusy=true;
+  try{
+    const lk=await db.doc('game/ilock').acquire({holder:me,ttlMs:30000});if(!lk.acquired)return;
+    for(const id of miss){
+      const d=await db.doc('clubs/'+id).get();if(d.exists)continue;
+      const i=+id.slice(1)-13;
+      await db.doc('clubs/'+id).set({budget:50000000,formation:'442',lineup:{},mgr:'',name:NEWCL[i]||('FC Neu '+id.slice(1)),owner:'',players:[]});
+    }
+  }catch(e){console.error('ensureClubs',e)}finally{clBusy=false}
+}
 async function maybeSim(){
   if(simming||!S||S.paused||Date.now()<S.nextSim-PRE)return;
   simming=true;

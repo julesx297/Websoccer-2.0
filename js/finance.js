@@ -23,8 +23,8 @@ const rowK=(a,b)=>`<div class="match"><span>${a}</span><span>${b}</span></div>`;
 const LOANS=[2e6,5e6,10e6];
 const loanRate=m=>Math.max(.04,.12-m.trust/100*.07);
 const mgLoan=amt=>mgTx((c,m)=>{if(m.loan)throw new Error('Du hast schon einen Kredit');if(m.trust<30)throw new Error('Der Vorstand traut dir keinen Kredit zu (Vertrauen unter 30 %)');if(c.budget<-3e6)throw new Error('Mit so hohen Schulden gibt die Bank keinen Kredit');
-  const r=loanRate(m),pm=Math.ceil(amt*(1+r)/22/1000)*1000;c.budget+=amt;m.loan={amt,pm,left:22,r:Math.round(r*1000)/10};return'Kredit über '+eur(amt)+' aufgenommen, Rate '+eur(pm)+' pro Spieltag'});
-const mgRepay=()=>mgTx((c,m)=>{if(!m.loan)return;const rest=Math.round(m.loan.amt*m.loan.left/22/1000)*1000;if(c.budget<rest)throw new Error('Nicht genug Budget (Restschuld '+eur(rest)+')');c.budget-=rest;m.loan=null;return'Kredit vorzeitig getilgt: '+eur(rest)});
+  const r=loanRate(m),pm=Math.ceil(amt*(1+r)/NMD/1000)*1000;c.budget+=amt;m.loan={amt,pm,left:NMD,r:Math.round(r*1000)/10};return'Kredit über '+eur(amt)+' aufgenommen, Rate '+eur(pm)+' pro Spieltag'});
+const mgRepay=()=>mgTx((c,m)=>{if(!m.loan)return;const rest=Math.round(m.loan.amt*m.loan.left/NMD/1000)*1000;if(c.budget<rest)throw new Error('Nicht genug Budget (Restschuld '+eur(rest)+')');c.budget-=rest;m.loan=null;return'Kredit vorzeitig getilgt: '+eur(rest)});
 
 /* ---- Ausbauten ---- */
 const mgEx=k=>mgTx((c,m)=>{const lv=m.st.ex[k]||0;if(lv>=EXM[k])throw new Error('Schon voll ausgebaut');if(m.bd[k])throw new Error('Hier wird schon gebaut');const cost=EXC[k][lv+1];if(c.budget<cost)throw new Error('Nicht genug Budget');c.budget-=cost;m.bd[k]=bdNew(lv+1,BDU[k][lv+1]);return EXN[k]+': Bau gestartet für '+eur(cost)+', dauert '+bdDur(BDU[k][lv+1])});
@@ -36,8 +36,8 @@ const stExtra=(c,m)=>{
 /* ---- Finanzen: Kredit, Kontoauszug, Bilanz ---- */
 const finExtra=(c,m)=>{
   let h='';
-  if(m.loan){const rest=Math.round(m.loan.amt*m.loan.left/22/1000)*1000;h+=`<div class="card"><b>Kredit</b>${rowK('Aufgenommen',eur(m.loan.amt))}${rowK('Zinssatz',m.loan.r+' %')}${rowK('Rate pro Spieltag',eur(m.loan.pm))}${rowK('Läuft noch',m.loan.left+' Spieltage')}<button style="margin-top:8px" onclick="mgRepay()">Vorzeitig tilgen · ${eur(rest)}</button></div>`}
-  else h+=`<div class="card"><b>Kredit</b><div class="mut" style="margin:4px 0 8px">Kurzfristig Geld holen, in 22 Spieltagen zurückzahlen. Zinssatz ${Math.round(loanRate(m)*1000)/10} % (je höher das Vertrauen des Vorstands, desto günstiger). Nur ein Kredit gleichzeitig.</div><div class="row">${LOANS.map(a=>`<button onclick="mgLoan(${a})">${eur(a)}</button>`).join('')}</div></div>`;
+  if(m.loan){const rest=Math.round(m.loan.amt*m.loan.left/NMD/1000)*1000;h+=`<div class="card"><b>Kredit</b>${rowK('Aufgenommen',eur(m.loan.amt))}${rowK('Zinssatz',m.loan.r+' %')}${rowK('Rate pro Spieltag',eur(m.loan.pm))}${rowK('Läuft noch',m.loan.left+' Spieltage')}<button style="margin-top:8px" onclick="mgRepay()">Vorzeitig tilgen · ${eur(rest)}</button></div>`}
+  else h+=`<div class="card"><b>Kredit</b><div class="mut" style="margin:4px 0 8px">Kurzfristig Geld holen, in ${NMD} Spieltagen zurückzahlen. Zinssatz ${Math.round(loanRate(m)*1000)/10} % (je höher das Vertrauen des Vorstands, desto günstiger). Nur ein Kredit gleichzeitig.</div><div class="row">${LOANS.map(a=>`<button onclick="mgLoan(${a})">${eur(a)}</button>`).join('')}</div></div>`;
   const l=(c.led||[]).slice().reverse(),inn=l.filter(x=>x[2]>0).reduce((s,x)=>s+x[2],0),out=l.filter(x=>x[2]<0).reduce((s,x)=>s-x[2],0);
   h+=`<div class="card"><b>Kontoauszug</b>`+(l.length?`<div class="mut" style="margin:4px 0">Letzte ${l.length} Buchungen: Einnahmen ${eur(inn)}, Ausgaben ${eur(out)}</div>`+l.slice(0,30).map(x=>`<div class="match"><span style="min-width:0"><span class="mut" style="font-size:11px">${new Date(x[0]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</span> ${esc(x[1])}</span><b style="color:${x[2]<0?'var(--bad)':'var(--acc)'};white-space:nowrap">${x[2]<0?'−':'+'}${eur(Math.abs(x[2]))}</b></div>`).join(''):'<div class="mut" style="margin-top:4px">Noch keine Buchungen. Nach dem ersten Spieltag erscheint hier jede Einnahme und Ausgabe.</div>')+`</div>`;
   return h};

@@ -6,7 +6,7 @@ async function loadCtx(){
   (await W(()=>db.collection('dpicks').get())).docs.forEach(d=>{const q=d.data();taken.add(q.pid);picks.push({n:q.n,pid:q.pid})});
   return{st,cs,all:pool0,picks,rem:pool0.filter(p=>!taken.has(p.id))}}
 function stepPick(x,pid,auto){return(async()=>{
-  const{st,cs}=x,n=st.pick,cid=curClub(st),club=cs[cid],r=Math.floor(n/12);
+  const{st,cs}=x,n=st.pick,cid=curClub(st),club=cs[cid],r=Math.floor(n/NC);
   const set=roundSet(r,x.all,x.picks),remIds=new Set(x.rem.map(z=>z.id)),avail=set.filter(z=>remIds.has(z.id)&&canPick(club,z,x.rem,cs,st.ring));
   let p=pid?x.rem.find(z=>z.id===pid):null;
   if(pid&&!p)throw new Error('Der Spieler ist schon weg');
@@ -21,7 +21,7 @@ function stepPick(x,pid,auto){return(async()=>{
   x.rem=x.rem.filter(z=>z.id!==p.id);x.picks.push({n,pid:p.id});st.pick=n+1;
   if(st.pick>=st.total){await finishDraft(x.rem);st.status='done';return false}
   st.deadline=Date.now()+st.pickMs;await W(()=>db.doc('draft/state').update({pick:st.pick,deadline:st.deadline}));return true})()}
-const ringAt=(st,k)=>st.ring[(k%12+Math.floor(k/12))%12];
+const ringAt=(st,k)=>st.ring[(k%NC+Math.floor(k/NC))%NC];
 const curClub=st=>ringAt(st,st.pick);
 const cntOf=pl=>{const c={GK:0,DEF:0,MID:0,FWD:0};pl.forEach(p=>c[p.p]++);return c};
 function canPick(club,p,rem,cs,ring){
@@ -29,14 +29,18 @@ function canPick(club,p,rem,cs,ring){
   const sup={GK:0,DEF:0,MID:0,FWD:0},need={GK:0,DEF:0,MID:0,FWD:0};rem.forEach(z=>{if(z.id!==p.id)sup[z.p]++});
   ring.forEach(id=>{const c=cntOf(cs[id].players);if(id===club.id)c[p.p]++;for(const k in MINF)need[k]+=Math.max(0,MINF[k]-c[k])});
   return Object.keys(MINF).every(k=>sup[k]>=need[k])}
-const SETN=20;
+const SETN=NC;
 /* Auswahl einer Runde: für alle Manager gleich. Nur Spieler, die vor der Runde noch nicht gewählt waren. */
 function roundSet(r,all,picks){
-  const gone=new Set(picks.filter(q=>q.n<r*12).map(q=>q.pid)),el=all.filter(p=>!gone.has(p.id)).sort((a,b)=>a.id<b.id?-1:1);if(el.length<=SETN)return el;
+  const gone=new Set(picks.filter(q=>q.n<r*NC).map(q=>q.pid)),el=all.filter(p=>!gone.has(p.id)).sort((a,b)=>a.id<b.id?-1:1);if(el.length<=SETN)return el;
   const rg=rng('set'+r),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rg()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},out=[],left=[];
-  for(const[k,n]of[['GK',3],['DEF',6],['MID',6],['FWD',4]]){const g=sh(el.filter(p=>p.p===k));out.push(...g.slice(0,n));left.push(...g.slice(n))}
+  for(const[k,n]of[['GK',2],['DEF',5],['MID',5],['FWD',4]]){const g=sh(el.filter(p=>p.p===k));out.push(...g.slice(0,n));left.push(...g.slice(n))}
   out.push(...sh(left).slice(0,SETN-out.length));return out.slice(0,SETN)}
-function autoPickS(club,offer,cs,ring){const c=cntOf(club.players);let best=null,bs=-1;for(const p of offer){const sc=p.s+(c[p.p]<MIND[p.p]?6:0)+Math.random()*3;if(sc>bs){bs=sc;best=p}}return best}
+/* Computer-Wahl: zuerst die Positionen, die im Kader noch fehlen, dann die Stärke. */
+const TGT={GK:2,DEF:5,MID:5,FWD:4};
+function autoPickS(club,offer){const c=cntOf(club.players),fc={};club.players.forEach(p=>{const f=PX(p);fc[f]=(fc[f]||0)+1});let best=null,bs=-1e9;
+  for(const p of offer){const k=p.p,need=Math.max(0,TGT[k]-c[k]),over=Math.max(0,c[k]+1-TGT[k]),f=PX(p),dup=Math.max(0,(fc[f]||0)+1-(f==='GK'?2:3));
+    const sc=p.s+(need>0?10+5*need:0)-over*12-dup*3+Math.random()*3;if(sc>bs){bs=sc;best=p}}return best}
 function maybeDraft(){
   if((drafting&&Date.now()-draftT<20000)||!D||D.status!=='running'||!ready.c||D.pick===undefined)return;
   const cid=curClub(D),c=clubs[cid];if(!c)return;
@@ -61,9 +65,7 @@ async function runDraft(){
   }catch(e){console.error(e);draftErr=((e&&e.code)||'Fehler')+': '+((e&&e.message)||e);try{await db.doc('draft/error').set({msg:draftErr,ts:Date.now()})}catch(_){}toast('Draft: '+draftErr);render()}finally{drafting=false}
 }
 async function finishDraft(rem){
-  const list=rem.slice();
-  try{cp(((await db.doc('market/reserve').get()).data()||{}).list||[]).forEach(p=>list.push(p))}catch(e){}
-  await W(()=>db.doc('market/pool').set({list}));
+  await W(()=>db.doc('market/pool').set({list:[]}));
   await W(()=>db.doc('game/state').set({season:1,md:1,nextSim:nextKO(Date.now()+12*3600000),interval:60}));
   await W(()=>db.doc('draft/state').update({status:'done'}));
   try{await marketDrop(null,true)}catch(e){console.error(e)}
@@ -74,15 +76,11 @@ const startDraft=()=>guard(async()=>{
   const cur=(await db.doc('draft/state').get()).data();if(!cur||cur.status!=='lobby')throw new Error('Der Draft ist nicht startbereit');
   const ring=IDS.slice().sort(()=>Math.random()-.5);
   let ex=[];try{ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
-  const all=mkReal().concat(ex),stars=all.filter(p=>p.s>80).sort((x,y)=>y.s-x.s),bord=all.filter(p=>p.s>75&&p.s<=80).sort(()=>Math.random()-.5),exc=bord.slice(0,5),reserve=bord.slice(5),dp=[];
-  for(const[pos,n]of[['GK',30],['DEF',62],['MID',62],['FWD',46]]){
-    const c=all.filter(p=>p.p===pos&&(p.s<=75)).concat(exc.filter(p=>p.p===pos)).sort((x,y)=>y.s-x.s);
-    while(c.length<n)c.push(newP(pos,52,18,34));
-    dp.push(...c.slice(0,n));reserve.push(...c.slice(n).filter(p=>p.mv))}
+  const all=mkReal().concat(ex),stars=all.filter(p=>p.s>84).sort((x,y)=>y.s-x.s),dp=all.filter(p=>p.s<=84).sort((x,y)=>x.id<y.id?-1:1);
   await db.doc('dsets/all').set({players:dp});
-  await db.doc('game/stars').set({list:stars});await db.doc('market/reserve').set({list:reserve});
+  await db.doc('game/stars').set({list:stars});await db.doc('market/reserve').set({list:[]});
   const ms=dMin*60000;
-  await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:12*NR,rounds:NR,ring,pickMs:ms,deadline:Date.now()+ms});
+  await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:NC*NR,rounds:NR,ring,pickMs:ms,deadline:Date.now()+ms});
   toast('Der Draft läuft!')});
 const pickP=pid=>{if(dSel!==pid){dSel=pid;render();return}
   guard(async()=>{const c=mine();if(!c||!D||D.status!=='running'||curClub(D)!==c.id)throw new Error('Du bist gerade nicht dran');
@@ -100,13 +98,13 @@ const dTile=(p,taker,canP,act)=>{
   return`<div onclick="showP('${p.id}')" style="position:relative;border:1px solid ${on?'var(--acc)':'var(--line)'};${on?'box-shadow:0 0 0 2px var(--acc) inset;':''}border-radius:14px;padding:8px 6px;text-align:center;background:var(--card,transparent);${taker?'opacity:.45;':''}"><div style="position:absolute;top:6px;right:8px">${sb(p.s)}</div><div class="av ${p.p}" style="margin:0 auto 4px">${face(p,38)}</div><div style="font-weight:700;font-size:13.5px;line-height:1.2;min-height:16px">${esc(p.n)}</div><div class="mut" style="font-size:11.5px">${PX(p)} · ${p.a} J.</div><div style="margin-top:4px;min-height:24px;display:flex;align-items:center;justify-content:center">${taker?`<span style="font-size:11.5px;font-weight:600">✓ ${esc(clubs[taker].name)}</span>`:btn}</div></div>`};
 function draftHTML(c){
   const st=D?D.status:'off';
-  const rules=`<div class="mut" style="font-size:13px">Draft in ${NR} Runden. In jeder Runde liegen ${SETN} Spieler zur Auswahl, und jeder Verein wählt davon genau einen. Die Reihenfolge rotiert: In Runde 1 beginnt der erste Verein, in Runde 2 der zweite und so weiter. Spieler, die niemand nimmt, können in späteren Runden wieder auftauchen.</div>`;
+  const rules=`<div class="mut" style="font-size:13px">Draft in ${NR} Runden. In jeder Runde liegen ${SETN} Spieler (Stärke bis 84) zur Auswahl, und jeder der ${NC} Vereine wählt davon genau einen. Die Reihenfolge rotiert: In Runde 1 beginnt der erste Verein, in Runde 2 der zweite und so weiter. Achte selbst auf die Positionen: Dein Kader braucht später Torhüter, Abwehr, Mittelfeld und Angriff. Computer-Vereine wählen zuerst die Positionen, die ihnen noch fehlen. Spieler über 84 kommen nicht in den Draft, sie gibt es später über Auktionen.</div>`;
   if(st==='lobby'){
     const humans=IDS.filter(id=>clubs[id].owner).length;
     return`<div class="card"><h3 style="margin-top:0">Draft-Lobby</h3>${rules}<p>Alle Kader sind leer. ${humans} Manager sind dabei, die übrigen Vereine draften automatisch.</p><div class="row" style="margin-bottom:8px"><span class="mut">Zeit pro Pick</span><select id="dm" onchange="dMin=+this.value">${[[1,'1 Minute'],[2,'2 Minuten'],[5,'5 Minuten'],[30,'30 Minuten'],[120,'2 Stunden']].map(([v,l])=>`<option value="${v}" ${v===dMin?'selected':''}>${l}</option>`).join('')}</select></div>${c?(dConfirm?`<div class="row"><button class="pri" onclick="startDraft()">Ja, jetzt für alle starten</button><button onclick="dConfirm=false;render()">Abbrechen</button></div>`:`<button class="pri" onclick="dConfirm=true;render()">Draft starten</button>`):'<div class="mut">Übernimm zuerst einen Verein im Tab „Verein wählen“.</div>'}</div><div class="card">${IDS.map(id=>`<div class="match"><span>${esc(clubs[id].name)}</span><span class="mut">${clubs[id].owner?esc(clubs[id].mgr||'Manager'):'Computer'}</span></div>`).join('')}</div>`}
   if(st!=='running'||D.pick===undefined)return'<div class="card">Kein Draft aktiv.</div>';
-  const n=D.pick,r=Math.floor(n/12),rd=r+1,cur=curClub(D),cc=clubs[cur],pks=Object.values(dpicks),byId={};(dsets.all||[]).forEach(p=>{byId[p.id]=p});
-  const tkAll=new Set(pks.map(x=>x.pid)),rem=(dsets.all||[]).filter(p=>!tkAll.has(p.id)),roundTaken={};pks.filter(x=>x.n>=r*12&&x.n<(r+1)*12).forEach(x=>{roundTaken[x.pid]=x.club});
+  const n=D.pick,r=Math.floor(n/NC),rd=r+1,cur=curClub(D),cc=clubs[cur],pks=Object.values(dpicks),byId={};(dsets.all||[]).forEach(p=>{byId[p.id]=p});
+  const tkAll=new Set(pks.map(x=>x.pid)),rem=(dsets.all||[]).filter(p=>!tkAll.has(p.id)),roundTaken={};pks.filter(x=>x.n>=r*NC&&x.n<(r+1)*NC).forEach(x=>{roundTaken[x.pid]=x.club});
   const lastQ=pks.sort((a,b)=>b.n-a.n)[0],lp=lastQ&&byId[lastQ.pid],el=lastQ?Date.now()-lastQ.ts:1e9,anim=lastQ&&el>-2500&&el<2200?`animation:pkIn 1.1s ease-out both;animation-delay:-${Math.max(0,el)}ms`:'';
   const banner=lp?`<div class="card" style="${anim};border-color:var(--acc);display:flex;gap:12px;align-items:center"><div style="font-size:28px">${lastQ.auto?'🤖':'✅'}</div><div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">Pick ${lastQ.n+1} · ${cn(lastQ.club)} wählt</div><div style="font-size:19px;font-weight:800;line-height:1.2" onclick="showP('${lp.id}')">${esc(lp.n)}</div><div class="mut">${PX(lp)} · ${lp.a} J.</div></div><div style="font-size:26px;font-weight:800">${sb(lp.s)}</div></div>`:'';
   const mineNow=!!c&&cur===c.id;let nxt=-1;if(c)for(let k=n+1;k<D.total;k++){if(ringAt(D,k)===c.id){nxt=k-n;break}}
@@ -120,6 +118,6 @@ function draftHTML(c){
   // Kader
   const sq=dSq==='my'?c:clubs[dSq],cnt=sq?cntOf(sq.players):null,grp=k=>sq?sq.players.filter(p=>p.p===k).sort((a,b)=>b.s-a.s).map(p=>`<div class="match" onclick="showP('${p.id}')" style="cursor:pointer"><span>${esc(p.n)} <span class="mut">${PX(p)}</span></span>${sb(p.s)}</div>`).join(''):'';
   const sqCard=`<div class="card"><div class="row" style="gap:6px;margin-bottom:8px"><button class="${dSq==='my'?'on':''}" onclick="dSq='my';render()">Mein Kader</button><select style="flex:1" onchange="dSq=this.value;render()"><option value="my">Andere Kader …</option>${IDS.filter(id=>!c||id!==c.id).map(id=>`<option value="${id}" ${dSq===id?'selected':''}>${esc(clubs[id].name)}</option>`).join('')}</select></div>`+(sq?`<div class="mut" style="margin-bottom:6px"><b>${esc(sq.name)}</b> · ${sq.players.length}/${NR} gewählt</div>`+[['GK','Torhüter'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Angriff']].map(([k,l])=>`<div class="mut" style="font-size:12px;margin-top:8px">${l} (${cnt[k]}, empfohlen ${MIND[k]}${k==='GK'?', Pflicht 1':''})</div>${grp(k)||'<div class="mut" style="font-size:12px">–</div>'}`).join(''):'<div class="mut">Du hast noch keinen Verein.</div>')+`</div>`;
-  const rows=[];for(let k=r*12;k<(r+1)*12;k++){const id=ringAt(D,k),q=pks.find(x=>x.n===k),p=q&&byId[q.pid],isC=k===n;
-    rows.push(`<div class="match" style="${isC?'background:var(--chip);border-radius:8px;animation:pkPulse 1.2s infinite':''}"><span><span class="mut">${k-r*12+1}.</span> ${cn(id)}${clubs[id].owner?` <span class="mut">(${esc(clubs[id].mgr||'')})</span>`:''}</span><span>${p?`<span onclick="showP('${p.id}')" style="cursor:pointer">${esc(p.n)} <span class="mut">${PX(p)}</span> ${sb(p.s)}</span>`:isC?'<b>am Zug …</b>':'<span class="mut">wartet</span>'}</span></div>`)}
+  const rows=[];for(let k=r*NC;k<(r+1)*NC;k++){const id=ringAt(D,k),q=pks.find(x=>x.n===k),p=q&&byId[q.pid],isC=k===n;
+    rows.push(`<div class="match" style="${isC?'background:var(--chip);border-radius:8px;animation:pkPulse 1.2s infinite':''}"><span><span class="mut">${k-r*NC+1}.</span> ${cn(id)}${clubs[id].owner?` <span class="mut">(${esc(clubs[id].mgr||'')})</span>`:''}</span><span>${p?`<span onclick="showP('${p.id}')" style="cursor:pointer">${esc(p.n)} <span class="mut">${PX(p)}</span> ${sb(p.s)}</span>`:isC?'<b>am Zug …</b>':'<span class="mut">wartet</span>'}</span></div>`)}
   return`${head}${banner}${setCard}<div class="card"><b>Reihenfolge Runde ${rd}</b>${rows.join('')}</div>${sqCard}${rules}`}

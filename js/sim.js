@@ -27,11 +27,11 @@ async function playDay(st){
   IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=(c.mg&&c.mg.co)||0;if(!c.owner)runTrain(c,co0);c.players.forEach(p=>train(p,null,co0));const hm=res.some(r=>r[0]===id);c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season)});pl.forEach(p=>train(p,'L'));
   if(Math.random()<.4)pl.push(newP(pick(['GK','DEF','MID','MID','FWD']),54,17,30));
   let season=st.season,m=st.md+1,list=pl;
-  if(st.md>=22){
+  if(st.md>=NMD){
     season++;m=1;
     {const FP=finalPos(st.season,res),ROLE=[];
-    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||12;{const pz=([0,8,6,5,4,3,2.5,2,1.5,1,.5,0,0][ps]||0)*1e6;c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
-      if(c.owner){const g=+mm.goal,bn={1:10e6,3:6e6,6:3e6,8:1.5e6,10:.6e6}[g]||0;
+    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||NC;{const pz=([0,8,6,5,4,3,2.5,2,1.5,1.2,1,.8,.6,.4,.2,0,0,0,0][ps]||0)*1e6;c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
+      if(c.owner){const g=+mm.goal,bn={1:10e6,3:6e6,6:3e6,9:1.5e6,12:.6e6,8:1.5e6,10:.6e6}[g]||0;
         if(ps<=g){c.budget+=bn;mm.trust=cl(mm.trust+10,0,100);mm.fans=cl(mm.fans+4,0,100);mm.news.unshift('Saisonziel (Top '+g+') erreicht, Platz '+ps+'. Prämie '+eur(bn)+'.')}
         else{mm.trust=cl(mm.trust-15,0,100);mm.fans=cl(mm.fans-3,0,100);mm.news.unshift('Saisonziel (Top '+g+') verfehlt, Platz '+ps+'.')}
         {const gs=gSt(id,st.season,res,c,mm);GSLOTS.forEach(sl=>{const gid=gSel(c,mm,sl,st.season),r=gRes(gid,gs),w=r.d.rw;if(r.ok){c.budget+=w.m;mm.trust=cl(mm.trust+w.t,0,100);mm.fans=cl(mm.fans+w.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' erreicht ('+r.d.l+'): '+eur(w.m)+', Vertrauen +'+w.t+(w.f?', Fans +'+w.f:'')+'.')}else{const ms=r.d.ms;mm.trust=cl(mm.trust-ms.t,0,100);mm.fans=cl(mm.fans-ms.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' verfehlt ('+r.d.l+'): '+gTxt(r,gs)+', Vertrauen −'+ms.t+(ms.f?', Fans −'+ms.f:'')+'.')}})}
@@ -79,7 +79,7 @@ function render(){
   if(!S||!IDS.every(id=>clubs[id])){$('#top').textContent='';$('#nav').innerHTML='';m.innerHTML='<div class="card">Das Spiel wird gerade vorbereitet. Bitte später nochmal öffnen.</div>';return}
   const dr=D&&(D.status==='lobby'||D.status==='running'),c=mine(),inc=c?offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>Date.now()).length:0,next=new Date(S.nextSim).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   setH('#ttl',c?crest(c.id,26)+esc(c.name):'⚽ Websoccer');
-  setH('#top',(c?`<span class="chip g">💰 ${mio(c.budget)}</span>`:'')+`<span class="chip">${dr?(D.status==='lobby'?'🎯 Draft-Lobby':'🎯 Draft läuft'):`Saison ${S.season} · Spieltag ${S.md}/22`}</span>`+(dr?'':`<span class="chip">⏱ ${next}</span>`)+(c?pushChip():''));
+  setH('#top',(c?`<span class="chip g">💰 ${mio(c.budget)}</span>`:'')+`<span class="chip">${dr?(D.status==='lobby'?'🎯 Draft-Lobby':'🎯 Draft läuft'):`Saison ${S.season} · Spieltag ${S.md}/${NMD}`}</span>`+(dr?'':`<span class="chip">⏱ ${next}</span>`)+(c?pushChip():''));
   const tabs=dr?(c?[['draft','Draft'],['squad','Kader'],['table','Tabelle'],['chat','Chat']]:[['draft','Draft'],['table','Tabelle'],['chat','Chat'],['claim','Verein wählen']]):c?[['table','Tabelle'],['matches','Spiele'],['stats','Statistik'],['live','Live'],['news','News'],['cup','Pokal'],['squad','Kader'],['mgr','Manager'],['market','Transfers'],['auction','Auktion'],['offers','Angebote'+(inc?' ('+inc+')':'')],['chat','Chat']].concat(c&&(isAdm()||!ADM)?[['admin','Admin']]:[]):[['table','Tabelle'],['matches','Spiele'],['stats','Statistik'],['live','Live'],['chat','Chat'],['claim','Verein wählen']];
   if(!window._ini){window._ini=1;if(c&&!dr)tab='home'}tabs.sort((a,b)=>(ORD[a[0]]??9)-(ORD[b[0]]??9));const must=!c&&me!=='u_serverbot'&&IDS.some(id=>!clubs[id].owner)&&!(D&&D.status==='running');if(must){tabs.splice(0,tabs.length,['claim','Verein gründen']);tab='claim';setH('#top','')}const GRP=!!c&&!dr&&!must;if(GRP){if(!VALIDTAB.includes(tab)||(tab==='admin'&&!(isAdm()||!ADM)))tab='home'}else if(!tabs.find(t=>t[0]===tab))tab=dr?'draft':c?'squad':'claim';
   if(must){setH('#nav','');setH('#sub','')}else if(GRP){groupNav(c,inc);clubTheme(c)}else{setH('#sub','');const cap=tabs.length<=5?5:4,mainT=tabs.slice(0,cap),rest=tabs.slice(cap);window._rest=rest;setH('#nav',mainT.concat(rest.length?[['more','Mehr']]:[]).map(([k,l])=>`<button class="${k===tab||(k==='more'&&rest.some(t=>t[0]===tab))?'on':''}" onclick="${k==='more'?'moreSheet()':`go('${k}')`}"><span class="ic">${IC[k]||IC.more}</span><span>${l}</span>${k==='more'&&inc?'<i class="bdg"></i>':''}</button>`).join(''))}
@@ -169,7 +169,7 @@ function render(){
     <div class="sec" style="margin-top:4px">Hauptfarbe</div><div class="row" style="margin:6px 0 10px">${sw('a')}</div>
     <div class="sec" style="margin-top:4px">Zweitfarbe (Muster &amp; Rand)</div><div class="row" style="margin:6px 0 10px">${sw('b')}</div>
     <div class="sec" style="margin-top:4px">Symbol- und Schriftfarbe</div><div class="row" style="margin:6px 0 12px">${sw('c')}</div>
-    <button class="pri" style="width:100%" onclick="claimClub()">Verein gründen</button></div>`:'<div class="card">Alle 12 Plätze sind vergeben.</div>';
+    <button class="pri" style="width:100%" onclick="claimClub()">Verein gründen</button></div>`:'<div class="card">Alle '+NC+' Plätze sind vergeben.</div>';
   }
   try{if(c&&c.owner&&c.owner===me&&S&&c.players.length>=11){const k=evToday();if(k&&!(c.mg&&c.mg.ev)&&!(c.mg&&c.mg.evk===k)&&evTried!==k){evTried=k;evGen(k)}}}catch(e){}
   try{if(false&&c&&c.owner&&S&&['squad','mgr','table','market'].includes(tab)){const dt=S.nextSim-Date.now();if(dt>0&&dt<24*3600000){const w=[],e=effLineup(c).filter(x=>!x.p).length;if(e)w.push('Aufstellung unvollständig ('+e+' leer)');if(!(MGD(c).tp||[]).some(x=>x&&x.pid))w.push('kein Training geplant');if(!(c.bench||[]).length)w.push('keine Bank gewählt');if(w.length)m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #e09a1a"><b>⏰ Spieltag in ${dt<3600000?Math.max(1,Math.round(dt/60000))+' Min.':Math.round(dt/3600000)+' Std.'}</b><div class="mut" style="margin-top:4px">${w.join(' · ')}</div></div>`)}}}catch(e){}

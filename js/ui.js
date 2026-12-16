@@ -1,5 +1,5 @@
 const go=t=>{if(String(t).includes(':')){const p=t.split(':');tab=p[0];mgT=p[1]}else tab=t;window.scrollTo(0,0);render()};
-const mdGo=d=>{mdSel=cl((mdSel||Math.max(1,S.md-1))+d,1,22);render()};
+const mdGo=d=>{mdSel=cl((mdSel||Math.max(1,S.md-1))+d,1,NMD);render()};
 async function guard(fn){try{await fn()}catch(e){toast(e.message||'Fehler')}}
 let cf=null;
 const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crestSvg({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:cf.t||(cf.n||'??').slice(0,2).toUpperCase()},96)};
