@@ -40,8 +40,8 @@ function simMatch(ch,ca,rt,rt2){
     T.st.fo++;st(T,o,'fl');const q=o.p,mf=1.0+(egv(o,3)-65)*.01;
     const pr=.04*cl(1-(T.FA(6)-65)*.01,.6,1.4)/.04*.0016*cl(mf,.6,1.6);
     if(Math.random()<pr){card2(T,o,'r');return}
-    if(Math.random()<(T.yc[o.id]?.05:.13)*cl(mf,.6,1.6)){T.yc[o.id]=(T.yc[o.id]||0)+1;ev(T,mn(),'y',o);T.st.y++;q.ys=(q.ys||0)+1;q.Ys=(q.Ys||0)+1;q.yc=(q.yc||0)+1;if(q.yc>=5){q.yc=0;PEND.push({p:q,s:1})}if(T.yc[o.id]>=2){card2(T,o,'r2')}}}
-  function card2(T,o,kind){const q=o.p;ev(T,mn(),'r',o);T.st.r++;q.rs=(q.rs||0)+1;q.Rs=(q.Rs||0)+1;PEND.push({p:q,s:kind==='r2'?1:rnd(1,3)});off(T,o,false);T.pa*=.9;T.pd*=.93}
+    if(Math.random()<(T.yc[o.id]?.05:.13)*cl(mf,.6,1.6)){T.yc[o.id]=(T.yc[o.id]||0)+1;if(T.yc[o.id]>=2){card2(T,o,'r2');return}ev(T,mn(),'y',o);T.st.y++;q.ys=(q.ys||0)+1;q.Ys=(q.Ys||0)+1;q.yc=(q.yc||0)+1;if(q.yc>=5){q.yc=0;PEND.push({p:q,s:1})}}}
+  function card2(T,o,kind){const q=o.p;ev(T,mn(),'r',o,null,kind==='r2'?'GR':'');T.st.r++;q.rs=(q.rs||0)+1;q.Rs=(q.Rs||0)+1;PEND.push({p:q,s:kind==='r2'?1:rnd(1,3)});off(T,o,false);T.pa*=.9;T.pd*=.93}
   function off(T,o,sub){o.on=false;o.out=Math.min(90,mn());o.p.mn-=90-o.out;o.p.Mn-=90-o.out;T.on=T.on.filter(z=>z!==o);if(hold===o)hold=null;if(lastP===o)lastP=null}
   function sched(m){
     Q.forEach(T=>{while(T.sch.length&&T.sch[0].m<=m){const s=T.sch.shift(),x=T.on.find(z=>z.id===s.out);if(!x)continue;
