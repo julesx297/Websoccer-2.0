@@ -11,10 +11,14 @@ async function playDay(st){
   for(const[h,a]of ROUNDS[st.md-1]){
     cs[h]._wx=cs[a]._wx=wxOf(st.season,st.md,h);const H=rate(cs[h]),A=rate(cs[a]);H.att*=1+homeAdv(cs[h],st);
     const lh=(X,Y)=>cl(1.54*Math.pow(X.att/Y.def,3)*Y.gx,.2,4.5),la=(X,Y)=>cl(1.4*Math.pow(Y.att/X.def,3)*X.gx,.2,4.5);
-    const hg1=pois(lh(H,A)/2),ag1=pois(la(H,A)/2),ss=(c,d)=>{const p=c.owner&&c.hs;return p?((d<0?p.b:d>0?p.a:p.e)||null):null},r2=(c,s)=>{if(!s)return rate(c);const o=c.style;c.style=s;const r=rate(c);c.style=o;return r};
-    const H2=r2(cs[h],ss(cs[h],hg1-ag1)),A2=r2(cs[a],ss(cs[a],ag1-hg1)),hg2=pois(lh(H2,A2)/2),ag2=pois(la(H2,A2)/2),hg=hg1+hg2,ag=ag1+ag2;
+    const ss=(c,d)=>{const p=c.owner&&c.hs;return p?((d<0?p.b:d>0?p.a:p.e)||null):null},r2=(c,s)=>{if(!s)return rate(c);const o=c.style;c.style=s;const r=rate(c);c.style=o;return r};
+    let hg,ag,e1,e2,ms=null;const sm=simMatch(cs[h],cs[a],[H,A],d=>{const H2=r2(cs[h],ss(cs[h],d)),A2=r2(cs[a],ss(cs[a],-d));H2.att*=1+homeAdv(cs[h],st);return[H2,A2]});
+    if(sm){hg=sm.hg;ag=sm.ag;e1=sm.eh;e2=sm.ea;ms=sm.ms}
+    else{const hg1=pois(lh(H,A)/2),ag1=pois(la(H,A)/2);
+    const H2=r2(cs[h],ss(cs[h],hg1-ag1)),A2=r2(cs[a],ss(cs[a],ag1-hg1)),hg2=pois(lh(H2,A2)/2),ag2=pois(la(H2,A2)/2);hg=hg1+hg2;ag=ag1+ag2;
     const gmk=(n1,n2)=>[...Array(n1)].map(()=>rnd(1,45)).concat([...Array(n2)].map(()=>rnd(46,90)));
-    const e1=stat(cs[h],hg,0,gmk(hg1,hg2)),e2=stat(cs[a],ag,1,gmk(ag1,ag2)),n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);res.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],cs[h]._wx]);delete cs[h]._wx;delete cs[a]._wx;
+    e1=stat(cs[h],hg,0,gmk(hg1,hg2));e2=stat(cs[a],ag,1,gmk(ag1,ag2))}
+    const n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);res.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],cs[h]._wx,ms]);delete cs[h]._wx;delete cs[a]._wx;
     RES[h]=hg>ag?'S':hg<ag?'N':'U';RES[a]=ag>hg?'S':ag<hg?'N':'U';
     [[e1,ag],[e2,hg]].forEach(([e,cg])=>{if(cg===0)(e.played||[]).forEach(q=>{if(q&&q.p==='GK'){q.zn=(q.zn||0)+1;q.Zn=(q.Zn||0)+1}})});
   }

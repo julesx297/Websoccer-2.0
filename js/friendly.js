@@ -47,7 +47,7 @@ const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]=
 const frClub=c=>{const x=cp(c),f=Object.assign(FDEF(c),c.fr||{});x.formation=f.formation;x.lineup=f.lineup;x.bench=f.bench;x.style=f.style;x.rl=f.rl||{};x.players.forEach(p=>{p.inj=0;p.sus=0;p.ft=100});return x};
 const frSim=(ca,cb)=>{
   const a=frClub(ca),b=frClub(cb),P0=PEND;PEND=[];AUTOF=true;
-  try{const H=rate(a),A=rate(b),hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5)),ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5)),e1=stat(a,hg,0),e2=stat(b,ag,1);return[ca.id,cb.id,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0])]}
+  try{const H=rate(a),A=rate(b),sm=simMatch(a,b,[H,A],null);if(sm)return[ca.id,cb.id,sm.hg,sm.ag,[...sm.eh,...sm.ea].sort((x,y)=>x[0]-y[0]),null,null,sm.ms];const hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5)),ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5)),e1=stat(a,hg,0),e2=stat(b,ag,1);return[ca.id,cb.id,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0])]}
   finally{PEND=P0;AUTOF=false}};
 let frBusy=false;
 async function maybeFriendly(){
