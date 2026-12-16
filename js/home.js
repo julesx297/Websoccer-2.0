@@ -95,7 +95,6 @@ function showP(id){
     sh._nav=[pv.id,nx.id];
     nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
   if(club&&mine()&&club.id===mine().id)nav+=`<div class="row" style="gap:8px;margin:0 0 6px"><span class="mut">Rückennummer</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></div>`;
-  nav+=`<div class="mut" style="margin:0 0 6px">Größe <b style="color:var(--txt)">${grOf(p)} cm</b></div>`;
   const mc=mine();
   if(mc&&!(club&&club.id===mc.id))nav+=`<div style="margin:2px 0 8px"><button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button></div>`;
   if(mc)nav+=`<div style="margin:2px 0 10px"><button onclick="cmpPick('${id}')">⚖ Mit anderem Spieler vergleichen</button></div>`;
