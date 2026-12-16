@@ -34,7 +34,7 @@ const sell=id=>guard(async()=>{
 const nm=p=>nmId(p.id,p.n);
 const nmId=(id,n)=>`<span class="lk" onclick="showP('${id}')">${esc(n)}</span>`;
 const cn=id=>`<span class="lk" onclick="event.stopPropagation();showC('${id}')">${crest(id,18)}${esc(clubs[id].name)}</span>`;
-function findP(id){for(const c of Object.values(clubs)){const p=c.players.find(x=>x.id===id);if(p)return{p,club:c}}const p=pool.find(x=>x.id===id);if(p)return{p,club:null};for(const k in auctions){if(auctions[k].p&&auctions[k].p.id===id)return{p:auctions[k].p,club:null,draft:'In der Auktion'}}for(const k in dsets){const q=dsets[k].find(x=>x.id===id);if(q)return{p:q,club:null,draft:true}}return null}
+function findP(id){for(const c of Object.values(clubs)){const p=c.players.find(x=>x.id===id);if(p)return{p,club:c}}const p=pool.find(x=>x.id===id);if(p)return{p,club:null};for(const k in auctions){if(auctions[k].p&&auctions[k].p.id===id)return{p:auctions[k].p,club:null,draft:'In der Auktion'}}const sq=(STARQ||[]).find(x=>x.id===id);if(sq)return{p:sq,club:null,draft:'Star, wartet auf Auktion'};for(const k in dsets){const q=dsets[k].find(x=>x.id===id);if(q)return{p:q,club:null,draft:true}}return null}
 function closeD(keep){clearInterval(tickT);if(!keep)DSTK=[];const o=document.getElementById('dlg');if(o)o.remove()}
 let DSTK=[],DK='';
 function backD(){const sh=document.querySelector('#dlg .sheet'),pv=DSTK.pop();if(!pv){closeD();return}clearInterval(tickT);if(!sh){closeD();return}sh.innerHTML=pv.h;sh.parentNode.dataset.k=pv.k;sh.scrollTop=pv.y}
