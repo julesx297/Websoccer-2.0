@@ -82,6 +82,23 @@ const admDelPl=id=>guard(async()=>{admOnly();if(!confirm('Spieler wirklich lösc
   await admMut(id,(L,i,c)=>{L.splice(i,1);if(c){Object.keys(c.lineup||{}).forEach(k=>{if(c.lineup[k]===id)delete c.lineup[k]});c.bench=(c.bench||[]).filter(x=>x!==id);['cap','pk','fk'].forEach(k=>{if(c[k]===id)c[k]=''})}});
   try{const ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[]);if(ex.some(p=>p.id===id))await db.doc('config/extra').set({list:ex.filter(p=>p.id!==id)})}catch(e){}
   toast('Gelöscht');AS.sel=null;AS.q='';const e=$('#admEd');if(e)e.innerHTML='';const r=$('#admRes');if(r)r.innerHTML=admResHTML()});
+/* ---- Neue Spieler aus der Datenbank ins laufende Spiel ---- */
+const admNewDb=()=>guard(async()=>{admOnly();
+  if(!D||D.status!=='done')throw new Error('Das geht erst nach dem Draft. Vorher kommen alle Spieler der Datenbank automatisch in den Draft.');
+  const have=new Set(),addL=L=>(L||[]).forEach(p=>{if(p&&p.id)have.add(p.id)});
+  Object.values(clubs).forEach(c=>addL(c.players));addL(pool);
+  for(const[path,key]of[['market/pool','list'],['market/reserve','list'],['game/stars','list'],['dsets/all','players']]){try{const d=await db.doc(path).get();if(d.exists)addL((d.data()||{})[key])}catch(e){}}
+  try{(await db.collection('auction').get()).docs.forEach(d=>{const x=d.data();if(x&&x.p)have.add(x.p.id)})}catch(e){}
+  let seen=new Set();try{const d=await db.doc('config/dbseen').get();if(d.exists)seen=new Set((d.data()||{}).ids||[])}catch(e){}
+  const real=mkReal(),all=real.map(p=>p.id),fresh=real.filter(p=>!have.has(p.id)&&!seen.has(p.id));
+  if(!fresh.length){await db.doc('config/dbseen').set({ids:all});toast('Keine neuen Spieler in der Datenbank');return}
+  const stars=fresh.filter(p=>p.s>80),mk=fresh.filter(p=>p.s<=80);
+  if(!confirm(fresh.length+' neue Spieler hinzufügen?\n'+mk.length+' kommen in den Transfermarkt'+(stars.length?', '+stars.length+' Stars in die Star-Auktion-Liste':'')+'. Bestehende Spieler und Kader bleiben unverändert.'))return;
+  fresh.forEach(p=>ensure(p));
+  if(mk.length){const pr=cp(((await db.doc('market/pool').get()).data()||{}).list||[]);await db.doc('market/pool').set({list:pr.concat(mk)})}
+  if(stars.length){let g={};try{g=cp((await db.doc('game/stars').get()).data()||{})}catch(e){}g.list=(g.list||[]).concat(stars);await db.doc('game/stars').set(g)}
+  await db.doc('config/dbseen').set({ids:all});
+  toast(fresh.length+' neue Spieler hinzugefügt')});
 /* ---- Oberfläche ---- */
 /* ---- Porträts für alle bekannten Spieler (auch Draft-Pool, noch nicht im Spiel) ---- */
 function pqFind(q){q=q.trim().toLowerCase();if(q.length<2)return[];const seen=new Set(),out=[],add=(p,lab)=>{if(!seen.has(p.id)&&p.n.toLowerCase().includes(q)){seen.add(p.id);out.push({p,lab})}};
@@ -105,6 +122,7 @@ function adm2HTML(){const all=IDS.map(id=>`<option value="${id}">${esc(clubs[id]
   const card=(t,body)=>`<div class="card"><b>${t}</b>${body}</div>`,m=(t)=>`<div class="mut" style="margin:6px 0">${t}</div>`;
   return rasHTML()+card('📢 Ankündigung an alle',m('Erscheint auf der Startseite und in den News, bis jeder sie gelesen hat.')+`<textarea id="admN" rows="3" maxlength="500" placeholder="Text der Ankündigung" style="width:100%;box-sizing:border-box;margin-bottom:8px"></textarea><div class="row" style="gap:6px"><button class="pri" onclick="admNotice()">Senden</button>${NOTICE&&NOTICE.t?'<button onclick="admNoticeDel()">Entfernen</button>':''}</div>`)
   +card('➕ Spieler eintragen',m('Eine Zeile pro Spieler: <b>Name; Position; Alter; Marktwert in Mio.; Verein</b>. Der Verein ist optional. Position: TW, ABW, MF oder ST. Beispiel:<br><i>Max Muster; MF; 24; 12,5; FC Beispiel</i>')+`<textarea id="admP" rows="5" placeholder="Name; MF; 24; 12,5; Verein" style="width:100%;box-sizing:border-box;margin-bottom:8px"></textarea><select id="admPD" style="width:100%;margin-bottom:8px"><option value="now">Sofort in den Transfermarkt (Stars in die Auktion)</option><option value="draft">Nur für den nächsten Draft</option></select><button class="pri" onclick="admAddPl()">Anlegen</button>`)
+  +card('🆕 Neue Spieler aus der Datenbank',m('Fügt alle Spieler, die neu in der Spieler-Datenbank der App stehen und noch nicht im Spiel sind, dem laufenden Spiel hinzu: normale Spieler in den Transfermarkt, Stars (Stärke über 80) in die Star-Auktion-Liste. Nichts wird zurückgesetzt. Geht erst nach dem Draft.')+`<button class="pri" onclick="admNewDb()">Neue Spieler hinzufügen</button>`)
   +card('✏️ Spieler bearbeiten oder löschen',m('Suche einen Spieler im Kader oder Transfermarkt.')+`<input type="search" placeholder="Name suchen" value="${esc(AS.q)}" oninput="admSearch(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:6px"><div id="admRes">${admResHTML()}</div><div id="admEd">${admEdHTML()}</div>`)
   +card('🖼 Porträts',m('Suche einen beliebigen Spieler der Datenbank (auch wenn er noch nicht im Spiel ist) und lade ein Bild hoch.')+`<input type="search" placeholder="Name suchen" value="${esc(PQ.q)}" oninput="pqSearch(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:6px"><div id="pqRes">${pqResHTML()}</div><div id="pqEd">${pqEdHTML()}</div>`)
   +card('📈 Potenziale und Marktwerte',m('Setzt das Potenzial aller vorhandenen Spieler (Vereine, Markt, Auktionen, Stars) nach der neuen Rechnung neu, auch nach unten, und setzt bei echten Spielern den Marktwert auf den Transfermarkt-Wert. Neue Spieler bekommen beides automatisch.')+`<button class="pri" onclick="admPot()">Potenziale aktualisieren</button>`)
