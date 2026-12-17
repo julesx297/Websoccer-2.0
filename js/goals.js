@@ -54,11 +54,13 @@ const GDEF={
  st1:_g(4,2,'Ein Star','Mindestens ein Spieler mit Stärke ab 78','top1',78,1,2000000,5,4),
  fit:_g(4,2,'Fit bleiben','Am Saisonende liegt der Kader-Ø bei der Fitness über 85 %','fitn',85,1,1500000,4,1),
  /* Pokal */
- k2:_g(5,1,'Viertelfinale','Erreiche im Pokal mindestens das Viertelfinale','cup',3,1,800000,3,3),
- k3:_g(5,2,'Halbfinale','Erreiche im Pokal mindestens das Halbfinale','cup',4,1,2000000,5,6),
- k4:_g(5,3,'Pokalfinale','Erreiche das Pokalfinale','cup',5,1,3500000,8,9),
- k5:_g(5,3,'Pokalsieger','Gewinne den Pokal','cup',6,1,6000000,12,14)
+ k2:_g(5,1,'Viertelfinale','Erreiche im Pokal mindestens das Viertelfinale','cup',4,1,800000,3,3),
+ k3:_g(5,2,'Halbfinale','Erreiche im Pokal mindestens das Halbfinale','cup',5,1,2000000,5,6),
+ k4:_g(5,3,'Pokalfinale','Erreiche das Pokalfinale','cup',6,1,3500000,8,9),
+ k5:_g(5,3,'Pokalsieger','Gewinne den Pokal','cup',7,1,6000000,12,14)
 };
+/* Ziele auf die kürzere Saison (30 statt 34 Spieltage) umrechnen; Serien bleiben */
+Object.values(GDEF).forEach(g=>{if(!['gf','ga','w','pts','hw','aw','cs','l','gd','top','ast','ys'].includes(g.k))return;const o=g.n,n=Math.max(1,Math.round(o*30/34));if(n===o)return;g.n=n;const rp=t=>t.replace(new RegExp('(^|[^0-9+−-])'+Math.abs(o)+'(?![0-9])'),(m,a)=>a+n);g.l=rp(g.l);g.d=rp(g.d)});
 const _h=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const _rg=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* Angebot: pro Saison und Verein andere Auswahl (4 bis 5 Ziele, alle Schwierigkeiten dabei) */
@@ -88,7 +90,7 @@ function gSt(id,season,extra,c,m){
 function gRes(gid,st){const d=GDEF[gid],v=st[d.k],ok=(d.dir>0?v>=d.n:v<=d.n)&&(gid!=='fp'||st.rs===0);return{d,v,ok}}
 const gLock=m=>!S||S.md>6||m.gls===S.season;
 function gTxt(r,st){const d=r.d,f=x=>d.mo==='€'?(x<0?'−':'')+eur(Math.abs(x)):String(x);
-  if(d.k==='cup')return['nicht dabei','Runde 1','Achtelfinale','Viertelfinale','Halbfinale','Finale','Pokalsieger'][r.v||0];
+  if(d.k==='cup')return['nicht dabei','Runde 1','Runde 2','Achtelfinale','Viertelfinale','Halbfinale','Finale','Pokalsieger'][r.v||0];
   if(d.k==='loan')return r.v?'Kredit läuft':'schuldenfrei';
   if(d.k==='svg')return(r.v>=0?'+':'')+r.v+' % von +'+d.n+' %';
   if(d.k==='fitn')return r.v+' % (Ziel '+d.n+' %)';

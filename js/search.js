@@ -16,7 +16,7 @@ function splFilter(){
     if(q&&!splNorm(p.n).includes(q))return false;
     if(PSF.pos!=='ALL'&&p.p!==PSF.pos)return false;
     if(PSF.src==='free'&&x.src==='club')return false;
-    if(PSF.src==='club'&&x.src!=='club')return false;
+    if(PSF.src==='club'&&x.src!=='club')return false;if(PSF.src==='mkt'&&!x.p.ls)return false;
     if(smin!==null&&p.s<smin)return false;if(smax!==null&&p.s>smax)return false;
     if(amin!==null&&p.a<amin)return false;if(amax!==null&&p.a>amax)return false;
     if(vmin!==null&&p.v<vmin*1e6)return false;if(vmax!==null&&p.v>vmax*1e6)return false;
@@ -25,7 +25,7 @@ function splFilter(){
   return L.sort(S_[PSF.sort]||S_.s)}
 function splRes(){
   const L=splFilter(),sh=L.slice(0,PSF.n);
-  const where=x=>x.src==='club'?esc(x.club.name):x.src==='auc'?'In Auktion':x.src==='star'?'Star, wartet auf Auktion':'Transfermarkt';
+  const where=x=>x.src==='club'?esc(x.club.name)+(x.p.ls?' · 📣 auf dem Markt':''):x.src==='auc'?'In Auktion':x.src==='star'?'Star, wartet auf Auktion':'Vereinslos';
   const rows=sh.map(x=>prow(x.p,'',where(x)+' · Pot. '+x.pt)).join('');
   return`<div class="mut" style="margin:6px 0">${L.length} Treffer${L.length>sh.length?', die ersten '+sh.length:''}</div><div class="card lst">${rows||'<div class="mut" style="padding:14px 0">Kein Spieler passt zu diesen Filtern.</div>'}</div>${L.length>sh.length?'<button style="width:100%;margin-top:8px" onclick="splMore()">Mehr anzeigen</button>':''}`}
 const splDraw=()=>{const e=document.getElementById('splRes');if(e)e.innerHTML=splRes()};
@@ -38,7 +38,7 @@ function searchHTML(){
   const chips=(arr,cur,fn)=>`<div class="cats" style="margin-top:8px">${arr.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
   return`<div class="card"><b>🔎 Spielersuche</b><input type="search" placeholder="Name suchen" value="${esc(PSF.q)}" oninput="splSet('q',this.value)" style="width:100%;box-sizing:border-box;margin-top:8px">`
    +chips([['ALL','Alle'],['GK','Torwart'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Sturm']],PSF.pos,'splPos')
-   +chips([['all','Überall'],['free','Frei (Markt, Auktion)'],['club','In Vereinen']],PSF.src,'splSrc')
+   +chips([['all','Überall'],['free','Vereinslos, Auktion'],['mkt','Auf dem Markt'],['club','In Vereinen']],PSF.src,'splSrc')
    +rng('Stärke','smin','smax','von','bis')+rng('Alter','amin','amax','von','bis')+rng('Wert (Mio. €)','vmin','vmax','von','bis')
    +`<div style="margin-top:8px"><div class="mut" style="font-size:12px;margin-bottom:3px">Potenzial mindestens</div>${inp('pmin','z. B. 85')}</div>`
    +`<div class="mut" style="font-size:12px;margin-top:8px">Sortieren nach</div>`+chips([['s','Stärke'],['v','Marktwert'],['a','Alter'],['pt','Potenzial'],['n','Name']],PSF.sort,'splSort')

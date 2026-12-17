@@ -23,8 +23,8 @@ function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=do
   const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
 const VALIDTAB=['home','squad','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
 function homeHTML(c){introMaybe();
-  const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
-  const started=S.nextSim<8e15,pair=started&&ROUNDS[(S.md-1)%NMD].find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
+  const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
+  const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
   let hero,cur_;
   if(S.paused)hero=`<div class="next"><div class="k">Pause</div><div class="cd" style="font-size:34px;color:var(--txt);text-shadow:none">Liga pausiert</div><div class="sub">Der Admin hat den Spielbetrieb angehalten.</div></div>`;
   else if(!started)hero=`<div class="next"><div class="k">Saisonstart</div><div class="cd" style="font-size:32px;color:var(--txt);text-shadow:none">Nach dem Draft</div><div class="sub">Sobald alle Kader stehen, geht es los.</div></div>`;

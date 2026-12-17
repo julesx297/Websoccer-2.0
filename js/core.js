@@ -23,8 +23,15 @@ const MIN={GK:1,DEF:0,MID:0,FWD:0},MINN=11;
 const lossErr=(pl,p,gain)=>pl.length-1+(gain?1:0)<MINN?'Es müssen immer mindestens '+MINN+' Spieler im Kader bleiben':(p.p==='GK'&&!(gain&&gain.p==='GK')&&pl.filter(x=>x.p==='GK').length<=1?'Du brauchst mindestens einen Torwart':'');
 const FN=['Lukas','Jonas','Felix','Max','Leon','Paul','Tim','Ben','Noah','Elias','Luca','Finn','Jan','Marco','Diego','Luis','Ivan','Milan','Karim','Emil','Oskar','Hugo','Theo','Nico'];
 const LN=['Becker','Keller','Brandt','Vogel','Hartmann','Lang','Fuchs','Roth','Kraus','Weiss','Seidel','Maier','Sommer','Winter','Ruiz','Costa','Silva','Moreau','Rossi','Novak','Jansen','Berg','Duran','Weber'];
-const NC=18,NMD=(NC-1)*2,IDS=Array.from({length:NC},(_,i)=>'c'+String(i+1).padStart(2,'0'));
-const ROUNDS=(()=>{const a=IDS.slice(),r=[];for(let i=0;i<NC-1;i++){const x=[];for(let j=0;j<NC/2;j++){const h=a[j],b=a[NC-1-j];x.push(i%2?[b,h]:[h,b])}r.push(x);a.splice(1,0,a.pop())}return r.concat(r.map(x=>x.map(([h,b])=>[b,h])))})();
+const NC=48,LSZ=16,NMD=(LSZ-1)*2,IDS=Array.from({length:NC},(_,i)=>'c'+String(i+1).padStart(2,'0'));
+const ROUNDS=(()=>{const a=Array.from({length:LSZ},(_,i)=>i),r=[];for(let i=0;i<LSZ-1;i++){const x=[];for(let j=0;j<LSZ/2;j++){const h=a[j],b=a[LSZ-1-j];x.push(i%2?[b,h]:[h,b])}r.push(x);a.splice(1,0,a.pop())}return r.concat(r.map(x=>x.map(([h,b])=>[b,h])))})();
+/* Ligen: Liga 1 (stärkste), Liga 2 (Draft-Liga), Liga 3. Ohne Eintrag im Verein gilt die Standardverteilung. */
+const defLg=id=>{const n=+String(id).slice(1);return n<=16?2:n<=32?1:3};
+const lgOf=id=>{const c=typeof clubs!=='undefined'&&clubs[id];return(c&&+c.lg)||defLg(id)};
+const lgIds=lg=>IDS.filter(id=>lgOf(id)===lg);
+const LGN={1:'Liga 1',2:'Liga 2',3:'Liga 3'};
+/* Spielpaarungen eines Spieltags: für alle Ligen (ohne lg) oder nur für eine Liga */
+function fixt(m,lg){const R=ROUNDS[(m-1)%NMD];if(!R)return[];const out=[];(lg?[lg]:[1,2,3]).forEach(l=>{const L=lgIds(l);if(L.length!==LSZ)return;R.forEach(([i,j])=>out.push([L[i],L[j]]))});return out}
 const newP=(pos,mean,a1,a2)=>{const a=rnd(a1,a2),s=cl(Math.round(mean+(Math.random()+Math.random()+Math.random()-1.5)*12),35,90);return{id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)}};
 const dev=p=>{const r=Math.random();let s=p.s;if(p.a<=23){if(r<.12)s++}else if(p.a<=29){if(r<.03)s++;else if(r<.06)s--}else if(r<.1)s--;const hh=p.h||[p.v],qq=p.q||[p.s];p.s=cl(s,30,95);p.v=vOf(p);p.h=hh.concat(p.v).slice(-40);p.q=qq.concat(p.s).slice(-40)};
 function slotsOf(c){const[d,m,f]=FORM[c.formation]||FORM['442'];const s=[['GK',0]];for(let i=0;i<d;i++)s.push(['DEF',i]);for(let i=0;i<m;i++)s.push(['MID',i]);for(let i=0;i<f;i++)s.push(['FWD',i]);const R=ROLES[FORM[c.formation]?c.formation:'442'],rl={GK:['GK'],DEF:R[0],MID:R[1],FWD:R[2]};const ov=c.rl||{},cnt={DEF:d,MID:m,FWD:f};return s.map(([pos,i])=>{const def=rl[pos][i],x={pos,key:pos+i,def,idx:i,n:cnt[pos]||1};x.opts=RSET(x);x.role=ov[x.key]&&x.opts.includes(ov[x.key])?ov[x.key]:def;return x})}

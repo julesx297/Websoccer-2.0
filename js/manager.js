@@ -1,19 +1,20 @@
 /* ===== Manager-Bereich ===== */
 const SPN={shirt:['Nordlicht Energie','Kraftwerk Bank','Hansa Versicherung','Sonnental Brauerei','Fortuna Mobile','Blauwerk Telekom','Rheinstahl AG','Vita Fit Group'],board:['Maxx Getränke','Drive Autohaus','Bauhaus Süd','Pixel Games','Gartenfreund','Pro Immobilien'],kit:['Vektor Sports','Aeroflex','Kicker Gear','Lionline','Stride Athletics','Torwerk'],sleeve:['Aqua Pura','Nova Bank','Technoflex','Bergquell','Kaiser Tee','Lumo Energy'],name:['Rheinstahl','Vita Fit','Nordlicht','Hansa','Blauwerk','Sonnental','Kraftwerk','Fortuna']};
 const SPL={shirt:'Trikotsponsor',sleeve:'Ärmelsponsor',board:'Bandenwerbung',kit:'Ausrüster',name:'Stadionname'},SPB={shirt:260000,sleeve:70000,board:100000,kit:150000,name:180000},SPD={shirt:200000,sleeve:50000,board:80000,kit:120000,name:100000},SPS=['shirt','sleeve','board','kit','name'];
-const CAP=[0,15000,25000,35000,48000,65000],UPC=[0,0,8e6,20e6,40e6,80e6],COU=[0,2e6,5e6,10e6],ACU=[0,3e6,8e6,16e6],COK=[0,60e3,130e3,220e3],DRK=[0,50e3,110e3,190e3],ACK=[0,40e3,100e3,180e3],TVG=420000;
+const CAP=[0,15000,25000,35000,48000,65000],UPC=[0,0,8e6,20e6,40e6,80e6],COU=[0,2e6,5e6,10e6],ACU=[0,3e6,8e6,16e6],TVL={1:1.35,2:1,3:.7},PZL={1:1.6,2:1,3:.55},COK=[0,60e3,130e3,220e3],DRK=[0,50e3,110e3,190e3],ACK=[0,40e3,100e3,180e3],TVG=420000;
 const MGD=c=>{const m=cp(c.mg||{});m.sp=m.sp||{};m.neg=m.neg||{};m.st=m.st||{};if(m.st.lv==null)m.st.lv=2;if(m.st.tp==null)m.st.tp=40;if(m.st.up===undefined)m.st.up=null;m.st.ex=Object.assign({shop:0,vip:0,food:0,lf:0,hz:0},m.st.ex||{});m.bd=m.bd||{};m.sc=m.sc||0;m.fans=m.fans??55;m.ac=m.ac||0;m.co=m.co||0;m.dr=m.dr||0;m.yt=m.yt||[];m.goal=m.goal||'6';m.trust=m.trust??60;m.news=m.news||[];m.hist=m.hist||[];m.tp=m.tp||[];m.tl=m.tl||[];{const now=Date.now();for(const k of Object.keys(m.bd)){const b=m.bd[k];if(b.end&&b.end<=now){if(EXM[k]!=null)m.st.ex[k]=b.lv;else m[k]=b.lv;delete m.bd[k];m.news.unshift(bdN(k)+' fertig: Stufe '+b.lv+'.')}}if(m.st.up&&m.st.up.end&&m.st.up.end<=now){m.st.lv=m.st.up.lv;m.news.unshift('Stadion-Ausbau fertig: Stufe '+(m.st.lv-2)+' ('+CAP[m.st.lv].toLocaleString('de-DE')+' Plätze).');m.st.up=null}}return m};
 const sfac=(c,m)=>{const t=c.players.slice().sort((a,b)=>b.s-a.s).slice(0,11),avg=t.length?t.reduce((s,p)=>s+p.s,0)/t.length:55;return .7+m.fans/100*.5+cl((avg-55)/20,0,1)*.4};
 function offersFor(c,m,slot,S0){const half=S0.md<=NMD/2?1:2,k0=S0.season+'_'+half+'_'+slot,r=rng(c.id+k0),f=sfac(c,m),b=SPB[slot]*f,nm=SPN[slot];
   return[['Sicher',1,0,NMD],['Erfolgsprämie',.75,.9,NMD],['Kurzvertrag',1.15,0,NMD/2],['Langzeit',1.06,0,NMD*2]].map(([t,pm,wn,len],i)=>{const key=k0+'_'+i,n0=nm[Math.floor(r()*nm.length)],si=spInfo(n0),o={key,n:n0,t,pm:Math.round(b*pm*si.pf/5000)*5000,win:Math.round(b*wn*si.wf/5000)*5000,len},g=m.neg[key];if(g)return Object.assign(o,g.st==='ok'?{pm:g.pm,win:g.win,ok:1}:{out:1});return o})}
-const attOf=(m,pos)=>{const fill=cl((.35+m.fans/100*.5+(NC-pos)/(NC-1)*.15-(m.st.tp-40)*.012)*(1+.04*((m.st.ex&&m.st.ex.lf)||0)),.15,1);return Math.round(CAP[m.st.lv]*fill/10)*10};
+const attOf=(m,pos)=>{const fill=cl((.35+m.fans/100*.5+(LSZ-pos)/(LSZ-1)*.15-(m.st.tp-40)*.012)*(1+.04*((m.st.ex&&m.st.ex.lf)||0)),.15,1);return Math.round(CAP[m.st.lv]*fill/10)*10};
 function econDay(c,home,res,pos,mdn,season){
-  const m=MGD(c),own=!!c.owner,fx={tv:TVG,att:0,tix:0,sp:0,bn:0};if(m.b0==null)m.b0=c.budget;if(m.sv0==null)m.sv0=c.players.reduce((s,p)=>s+p.v,0);
+  const m=MGD(c),own=!!c.owner,fx={tv:Math.round(TVG*TVL[lgOf(c.id)]),att:0,tix:0,sp:0,bn:0};if(m.b0==null)m.b0=c.budget;if(m.sv0==null)m.sv0=c.players.reduce((s,p)=>s+p.v,0);
   if(home){fx.att=attOf(m,pos);if(c._dv)fx.att=Math.min(CAP[m.st.lv],Math.round(fx.att*1.12/10)*10);fx.tix=fx.att*m.st.tp}
   if(!own)fx.sp=SPD.shirt+SPD.board+SPD.kit;else for(const k of SPS){const s=m.sp[k];if(s&&s.left>0){fx.sp+=s.pm;if(res==='S')fx.bn+=s.win||0}}
   if(own)fx.sp=Math.round(fx.sp*(m.trust<20?.9:m.trust>=80?1.05:1));
   fx.wage=c.players.reduce((s,p)=>s+wage(p),0);fx.up=CAP[m.st.lv]*4;fx.staff=COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0];
   if(own){const ex=m.st.ex;if(home){fx.vip=Math.round(VIPI[ex.vip]*(.6+m.fans/100*.6));fx.food=Math.round((fx.att||0)*FOODI[ex.food])}fx.merch=merchOf(c,m,pos);fx.exu=exUp(ex);if(m.loan){fx.loan=m.loan.pm;m.loan.left--;if(m.loan.left<=0){m.news.unshift('Der Kredit ist vollständig getilgt.');m.loan=null}}}
+  if(!own){const need=fx.wage+fx.up+fx.staff-(fx.tv+fx.tix+fx.sp);if(need>0)fx.sp+=Math.round(need*.92)}
   const inc=fx.tv+fx.tix+fx.sp+fx.bn+(fx.vip||0)+(fx.food||0)+(fx.merch||0),exp=fx.wage+fx.up+fx.staff+(fx.exu||0)+(fx.loan||0);c.budget+=inc-exp;if(own)m.op=Math.round((m.op||0)+inc-exp);
   if(own&&m.scm){m.scm.left--;if(m.scm.left<=0){m.scr=genScout(m.scm.pos,m.scm.age,m.sc||1);m.news.unshift('Scouting-Bericht: '+m.scr.length+' Talente gefunden (Jugend & Stab).');m.scm=null}}
   for(const k of SPS){const s=m.sp[k];if(s){s.left--;if(s.left<=0){delete m.sp[k];if(own)m.news.unshift(SPL[k]+' '+s.n+': Vertrag ausgelaufen.')}}}
@@ -27,7 +28,7 @@ function econDay(c,home,res,pos,mdn,season){
 function finalPos(season,res){const t={};IDS.forEach(id=>t[id]={id,p:0,d:0,g:0});
   const add=r=>r.forEach(([h,a,hg,ag])=>{t[h].g+=hg;t[a].g+=ag;t[h].d+=hg-ag;t[a].d+=ag-hg;if(hg>ag)t[h].p+=3;else if(hg<ag)t[a].p+=3;else{t[h].p++;t[a].p++}});
   Object.values(md).filter(x=>x.season===season).forEach(x=>add(x.r));add(res);
-  const o=Object.values(t).sort((x,y)=>y.p-x.p||y.d-x.d||y.g-x.g),pos={};o.forEach((x,i)=>pos[x.id]=i+1);return pos}
+  const o=Object.values(t).sort((x,y)=>y.p-x.p||y.d-x.d||y.g-x.g),pos={},cn={};o.forEach(x=>{const l=lgOf(x.id);cn[l]=(cn[l]||0)+1;pos[x.id]=cn[l]});return pos}
 function genYouth(ac){const out=[];for(let i=0;i<3;i++){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=rnd(16,18),s=cl(38+ac*4+rnd(0,8),35,58),p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.pt=cl(p.s+rnd(14,24)+ac*2,60,90);p.ct=3;p.v=vOf(p);out.push(p)}return out}
 const mgTx=fn=>guard(async()=>{const c=mine();if(!c)return;const ref=db.doc('clubs/'+c.id),cur=cp((await W(()=>ref.get())).data());cur.id=c.id;cur.mg=MGD(cur);const b0=cur.budget,msg=fn(cur,cur.mg);if(cur.budget!==b0)lgAdd(cur,msg||'Buchung',cur.budget-b0);await W(()=>ref.update({mg:cur.mg,budget:cur.budget,players:cur.players,led:cur.led||[]}));if(msg)toast(msg)});
 let mgT='ov';
@@ -94,11 +95,11 @@ const evCard=c=>{const m=MGD(c),e=m.ev;if(!e||!EVD[e.id])return'';const d=EVD[e.
 
 /* ===== Saisonziele 2 und 3 ===== */
 function mgrHTML(c){
-  const m=MGD(c),tb=table(),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),L=['Übersicht','Training','Finanzen','Sponsoren','Stadion','Verträge','Jugend & Stab'],K=['ov','tr','fin','sp','st','ct','ac'];
+  const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),L=['Übersicht','Training','Finanzen','Sponsoren','Stadion','Verträge','Jugend & Stab'],K=['ov','tr','fin','sp','st','ct','ac'];
   const bar=(v,col)=>`<div style="height:8px;border-radius:6px;background:var(--chip);overflow:hidden"><div style="height:100%;width:${cl(v,0,100)}%;background:${col||'var(--acc)'}"></div></div>`;
   const rowKV=(a,b,cls)=>`<div class="match"><span>${a}</span><span class="${cls||''}">${b}</span></div>`;
   const wages=c.players.reduce((s,p)=>s+wage(p),0),sp=SPS.reduce((s,k)=>s+(m.sp[k]&&m.sp[k].left>0?m.sp[k].pm:0),0),att=attOf(m,pos);
-  const mer=merchOf(c,m,pos),vp=Math.round(VIPI[m.st.ex.vip]*(.6+m.fans/100*.6))+att*FOODI[m.st.ex.food],perHome=TVG+att*m.st.tp+sp+mer+vp,perAway=TVG+sp+mer,cost=wages+CAP[m.st.lv]*4+COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0]+exUp(m.st.ex)+(m.loan?m.loan.pm:0),avgNet=(perHome+perAway)/2-cost;
+  const mer=merchOf(c,m,pos),vp=Math.round(VIPI[m.st.ex.vip]*(.6+m.fans/100*.6))+att*FOODI[m.st.ex.food],TV=Math.round(TVG*TVL[lgOf(c.id)]),perHome=TV+att*m.st.tp+sp+mer+vp,perAway=TV+sp+mer,cost=wages+CAP[m.st.lv]*4+COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0]+exUp(m.st.ex)+(m.loan?m.loan.pm:0),avgNet=(perHome+perAway)/2-cost;
   const nav='';
   let h='';
   if(mgT==='ov'){

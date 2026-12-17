@@ -23,7 +23,7 @@ async function init(){
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
   db.collection('chat').orderBy('ts','desc').limit(50).onSnapshot(q=>{chat=q.docs.map(d=>d.data()).reverse();drawChat()},()=>{});
   db.collection('friendlies').orderBy('ts','desc').limit(60).onSnapshot(q=>{FRS=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
-  db.collection('offers').orderBy('ts','desc').limit(80).onSnapshot(q=>{offers=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
+  db.collection('offers').orderBy('ts','desc').limit(160).onSnapshot(q=>{offers=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
   db.doc('draft/state').onSnapshot(s=>{D=s.exists?s.data():null;render();maybeDraft()},()=>{});
   db.collection('dsets').onSnapshot(q=>{dsets={};q.docs.forEach(d=>{dsets[d.id]=d.data().players||[]});render()},()=>{});
   db.collection('dpicks').onSnapshot(q=>{dpicks={};q.docs.forEach(d=>{dpicks[d.id]=d.data()});render();maybeDraft()},()=>{});
@@ -33,7 +33,7 @@ async function init(){
   setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=cdh(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(()=>{if(tab==='home'&&document.getElementById('hlv'))render()},5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
 }
 
-const NEWCL=['SV Eichwald','Fortuna Nordstern','SG Ostermoor','VfL Hohenfeld','Blau-Weiß Marienthal','TuS Felsenau'];
+const NEWCL=['SV Eichwald','Fortuna Nordstern','SG Ostermoor','VfL Hohenfeld','Blau-Weiß Marienthal','TuS Felsenau','FC Königsforst','Borussia Hellmark','SV Goldbach','VfL Adlerstein','1. FC Silberquell','Eintracht Rotenfels','TSG Weißenhorn','SC Falkenau','Fortuna Steinhafen','Hansa Nordwerk','SpVgg Löwenthal','FSV Marmorbach','TuS Eisenwald','SG Sonnenhang','Dynamo Kristallsee','SV Moorwiese','FC Kiesgrube','TSV Wiesengrund','SC Erlenbruch','VfB Hopfenau','FSV Sandkrug','SV Birkenfeld','FC Tannenlicht','TuS Heideblick','SV Nebelwald','FC Buchenhain','1. FC Salzwerk','VfR Kornfeld','SpVgg Bergfried','Union Fährhaus'];
 let clBusy=false;
 async function ensureClubs(){
   if(clBusy||!db||!ready.c)return;const miss=IDS.filter(id=>!clubs[id]);if(!miss.length||Object.keys(clubs).length<1)return;
@@ -43,7 +43,7 @@ async function ensureClubs(){
     for(const id of miss){
       const d=await db.doc('clubs/'+id).get();if(d.exists)continue;
       const i=+id.slice(1)-13;
-      await db.doc('clubs/'+id).set({budget:50000000,formation:'442',lineup:{},mgr:'',name:NEWCL[i]||('FC Neu '+id.slice(1)),owner:'',players:[]});
+      await db.doc('clubs/'+id).set({budget:defLg(id)===1?80000000:defLg(id)===3?30000000:50000000,formation:'442',lineup:{},mgr:'',name:NEWCL[i]||('FC Neu '+id.slice(1)),owner:'',players:[]});
     }
   }catch(e){console.error('ensureClubs',e)}finally{clBusy=false}
 }

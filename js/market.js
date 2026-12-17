@@ -3,28 +3,7 @@ const myBid=(a,c)=>Object.values(abids).find(b=>b.a===a.id&&b.club===c.id);
 function newStar(){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),s=cl(Math.round(80+Math.random()*Math.random()*11),80,92),a=rnd(20,31),p={id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)};ensure(p);p.v=vOf(p);return p}
 async function makeAuctions(){}
 /* Nach jedem 2. Spieltag: 6 Spieler aus der Datenbank auf den Transfermarkt, genau einer davon mit Stärke über 84. Die bisherigen verschwinden vom Markt. */
-async function marketDrop(st,force){
-  if(!db)return;
-  if(!force){if(!st||st.md%2)return;const key='s'+st.season+'_'+st.md;
-    try{const d=await db.doc('game/drop').get();if(d.exists&&(d.data()||{}).k===key)return}catch(e){}
-    var keyW=key}
-  const taken=new Set();
-  for(const id of IDS){try{const d=await db.doc('clubs/'+id).get();((d.data()||{}).players||[]).forEach(p=>taken.add(p.id))}catch(e){}}
-  try{(await db.collection('auction').get()).docs.forEach(d=>{const x=d.data();if(x&&x.st==='open'&&x.p)taken.add(x.p.id)})}catch(e){}
-  const old=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),prev=new Set(old.map(p=>p.id));
-  let ex=[];try{ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
-  const base=mkReal().concat(ex).filter(p=>!taken.has(p.id));
-  let cand=base.filter(p=>!prev.has(p.id));if(cand.length<6)cand=base;
-  const rnd_=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];
-  const hi=cand.filter(p=>p.s>84),lo=cand.filter(p=>p.s<=84),L=[];
-  if(hi.length)L.push(rnd_(hi));
-  while(L.length<6&&lo.length)L.push(rnd_(lo));
-  while(L.length<6&&hi.length)L.push(rnd_(hi));
-  L.forEach(p=>{ensure(p);p.v=vOf(p)});L.sort(()=>Math.random()-.5);
-  await db.doc('market/pool').set({list:L});
-  try{const g=cp((await db.doc('game/stars').get()).data()||{}),ids=new Set(L.map(p=>p.id));if((g.list||[]).some(p=>ids.has(p.id))){g.list=g.list.filter(p=>!ids.has(p.id));await db.doc('game/stars').set(g)}}catch(e){}
-  if(keyW)await db.doc('game/drop').set({k:keyW,ts:Date.now()});
-  const star=L.find(p=>p.s>84);try{feed('Neu auf dem Transfermarkt: '+L.length+' Spieler'+(star?', darunter '+star.n+' (Stärke '+star.s+')':'')+'. Die bisherigen sind nicht mehr verfügbar.','t')}catch(e){}}
+async function marketDrop(){}
 function maybeAuction(){if(aucBusy||!db)return;if(Object.values(auctions).some(a=>a.st==='open'&&Date.now()>=a.end))resolveAuctions()}
 async function resolveAuctions(){
   if(aucBusy)return;aucBusy=true;

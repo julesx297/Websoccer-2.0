@@ -1,6 +1,6 @@
 /* Pokal: K.-o.-Wettbewerb, 4 Runden (Runde 1 mit 4 Freilosen, Viertel-, Halbfinale, Finale), Sonntag 18:00 */
 let CUPS={};
-const CUPMD=[5,11,17,23,29],CUPN=['Runde 1','Achtelfinale','Viertelfinale','Halbfinale','Finale'],CUPPZ=[5e5,1e6,1.5e6,2.5e6,5e6],CUPK=CUPN.length;
+const CUPMD=[4,9,14,19,24,29],CUPN=['Runde 1','Runde 2','Achtelfinale','Viertelfinale','Halbfinale','Finale'],CUPPZ=[3e5,6e5,1e6,1.5e6,2.5e6,5e6],CUPK=CUPN.length;
 function sunKO(after){const b=berlinParts(after);let best=Infinity;for(let i=0;i<9;i++){const dt=new Date(Date.UTC(+b.year,b.month-1,+b.day+i));if(dt.getUTCDay()!==0)continue;const ts=berlinTs(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),18,0);if(ts>after&&ts<best)best=ts}return best}
 const cupCur=()=>S?CUPS['s'+S.season]:null;
 async function cupHook(st){
@@ -42,7 +42,7 @@ async function maybeCup(){
 const cupShow=(k,i)=>{const C=cupCur(),r=C&&C.rd&&C.rd[k];if(!r)return;const key='C'+C.season+'_'+k;FX[key]={md:'Pokal · '+CUPN[k-1],ko:r.ko,r:r.ms};const m=r.ms[i];showM(key,m[0],m[1])};
 const cupHTML=c=>{
   const C=cupCur();
-  let h=`<div class="card"><b>🏆 Pokal Saison ${S.season}</b><div class="mut" style="margin-top:4px">K.-o.-System mit Elfmeterschießen, gespielt sonntags um 18:00 Uhr. Runde 1 nach Spieltag ${CUPMD[0]} (nur 4 Vereine spielen, 14 haben ein Freilos), dann Achtelfinale nach Spieltag ${CUPMD[1]}, Viertelfinale nach ${CUPMD[2]}, Halbfinale nach ${CUPMD[3]}, Finale nach ${CUPMD[4]}. Gespielt wird mit voller Wirkung: Fitness, Verletzungen und Sperren zählen. Prämien: ${CUPPZ.map((p,i)=>CUPN[i]+' '+eur(p)).join(', ')}.</div></div>`;
+  let h=`<div class="card"><b>🏆 Pokal Saison ${S.season}</b><div class="mut" style="margin-top:4px">K.-o.-System mit Elfmeterschießen, gespielt sonntags um 18:00 Uhr. Runde 1 nach Spieltag ${CUPMD[0]} (32 Vereine spielen, 16 haben ein Freilos), dann Runde 2 nach Spieltag ${CUPMD[1]}, Achtelfinale nach ${CUPMD[2]}, Viertelfinale nach ${CUPMD[3]}, Halbfinale nach ${CUPMD[4]}, Finale nach ${CUPMD[5]}. Alle drei Ligen spielen im selben Pokal. Gespielt wird mit voller Wirkung: Fitness, Verletzungen und Sperren zählen. Prämien: ${CUPPZ.map((p,i)=>CUPN[i]+' '+eur(p)).join(', ')}.</div></div>`;
   if(C&&C.win)h+=`<div class="card"><b>Pokalsieger: ${cn(C.win)} 🏆</b></div>`;
   for(let k=1;k<=CUPK;k++){
     const r=C&&C.rd&&C.rd[k],ko=C&&C.kos&&C.kos[k];

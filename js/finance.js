@@ -29,7 +29,7 @@ const mgRepay=()=>mgTx((c,m)=>{if(!m.loan)return;const rest=Math.round(m.loan.am
 /* ---- Ausbauten ---- */
 const mgEx=k=>mgTx((c,m)=>{const lv=m.st.ex[k]||0;if(lv>=EXM[k])throw new Error('Schon voll ausgebaut');if(m.bd[k])throw new Error('Hier wird schon gebaut');const cost=EXC[k][lv+1];if(c.budget<cost)throw new Error('Nicht genug Budget');c.budget-=cost;m.bd[k]=bdNew(lv+1,BDU[k][lv+1]);return EXN[k]+': Bau gestartet für '+eur(cost)+', dauert '+bdDur(BDU[k][lv+1])});
 const stExtra=(c,m)=>{
-  const ex=m.st.ex,att=attOf(m,Math.max(1,table().findIndex(x=>x.id===c.id)+1));
+  const ex=m.st.ex,att=attOf(m,Math.max(1,table(lgOf(c.id)).findIndex(x=>x.id===c.id)+1));
   return`<div class="card"><b>Ausbauten</b><div class="mut" style="margin:4px 0 6px">Jeder Ausbau braucht Bauzeit in echten Tagen. Pro Ausbau wird immer nur eine Stufe gebaut, die nächste startet erst nach der Fertigstellung. Der Unterhalt gilt ab Fertigstellung.</div>`+Object.keys(EXN).map(k=>{const lv=ex[k]||0,mx=EXM[k];
     return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${EXN[k]}</b><span class="chip">${mx>1?'Stufe '+lv+'/'+mx:lv?'gebaut':'nicht gebaut'}</span></div><div class="mut" style="font-size:13px">${EXD[k]}${lv?' · Unterhalt '+eur(EXU[k][lv])+'/Spieltag':''}</div>${m.bd[k]?bdProg('Stufe '+m.bd[k].lv+' wird gebaut',m.bd[k]):lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen auf Stufe '+(lv+1):'Bauen'} · ${eur(EXC[k][lv+1])}</button><div class="mut" style="font-size:12.5px;margin-top:5px">Bauzeit ${bdDur(BDU[k][lv+1])} · Unterhalt danach ${eur(EXU[k][lv+1])}</div>`:''}</div>`}).join('')+`</div>`};
 

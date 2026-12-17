@@ -7,17 +7,40 @@ async function resolveCpuOffers(){
   const by={};all.forEach(o=>(by[o.pid]=by[o.pid]||[]).push(o));
   const fin=(o,st,note,x)=>db.doc('offers/'+o.id).update(Object.assign({st,note:note||''},x||{}));
   for(const pid of Object.keys(by)){
-    const L=by[pid].sort((a,b)=>b.amt-a.amt||a.ts-b.ts);let p=null,T=0,done=false;
+    const L=by[pid].sort((a,b)=>(!!(a.ty==='loan'||a.sw)-!!(b.ty==='loan'||b.sw))||b.amt-a.amt||a.ts-b.ts);let p=null,T=0,done=false;
     if(L[0].to==='pool'){p=cp(((await db.doc('market/pool').get()).data()||{}).list||[]).find(x=>x.id===pid);if(p){ensure(p);p.v=vOf(p);T=poolT(p)}}
     else{const cd=(await db.doc('clubs/'+L[0].to).get()).data();p=cd&&cd.players.find(x=>x.id===pid);if(p&&p.ln)p=null;if(p&&L[0].ls&&!p.ls)p=null;if(p){p.v=p.v||vOf(p);T=p.ls?p.ls.ask:cpuT(p,{id:L[0].to})}}
+    let top=false;if(p&&L[0].to!=='pool'&&!p.ls){const cd0=(await db.doc('clubs/'+L[0].to).get()).data();top=!!cd0&&cd0.players.filter(x=>x.s>p.s||(x.s===p.s&&x.id<p.id)).length<3}
     for(const o of L){
       if(!p){await fin(o,'rejected','Der Spieler ist nicht mehr verfügbar.');continue}
+      if(o.ty==='loan'||o.sw){
+        const b0=(await db.doc('clubs/'+o.from).get()).data(),cd1=(await db.doc('clubs/'+o.to).get()).data();
+        if(!b0||!cd1){await fin(o,'rejected','Verein nicht mehr da.');continue}
+        if(done){await fin(o,'rejected','Der Spieler war schon vergeben.');continue}
+        if(top){await fin(o,'rejected','Der Verein gibt ihn nicht ab: Er gehört zu den Leistungsträgern.');continue}
+        if(o.ty==='loan'){
+          const fee=Math.ceil(p.v*(cd1.players.filter(x=>x.s>p.s).length<11?.22:.08)/1000)*1000;
+          if((p.ct??3)<=1){await fin(o,'rejected','Sein Vertrag läuft aus, er wird nicht verliehen.');continue}
+          if(b0.budget<o.amt||b0.players.length>=24){await fin(o,'rejected','Du hattest nicht genug Budget oder Platz.');continue}
+          if(o.amt>=fee){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
+          else if(o.amt>=fee*.5){await fin(o,'counter','Leihe möglich ab '+eur(fee),{cn:fee});}
+          else await fin(o,'rejected','Für eine Leihe zu wenig Gebühr (ab '+eur(fee)+').');
+          continue}
+        const sw=b0.players.find(x=>x.id===o.sw);if(!sw){await fin(o,'rejected','Tauschspieler nicht mehr da.');continue}
+        sw.v=sw.v||vOf(sw);const need=T-sw.v,want=Math.ceil(Math.max(0,need)/1000)*1000;
+        if(sw.s<p.s-6&&o.amt<want){await fin(o,'rejected','Der Tauschspieler ist dem Verein zu schwach.');continue}
+        if(b0.budget<o.amt){await fin(o,'rejected','Du hattest nicht genug Budget.');continue}
+        if(o.amt>=want){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
+        else if(o.amt>=want*.6){await fin(o,'counter','Tausch möglich mit Zuzahlung',{cn:Math.max(want,o.amt+1000)})}
+        else await fin(o,'rejected','Für diesen Tausch müsstest du deutlich mehr zuzahlen.');
+        continue}
+      if(top&&o.amt<p.v*1.6){await fin(o,'rejected','Der Verein gibt ihn nicht ab: Er gehört zu den Leistungsträgern.');continue}
       if(done){await fin(o,'rejected','Ein anderes Angebot war höher.');continue}
       const b=(await db.doc('clubs/'+o.from).get()).data();
       if(!b||b.budget<o.amt){await fin(o,'rejected','Du hattest nicht genug Budget.');continue}
       if(b.players.length>=24){await fin(o,'rejected','Dein Kader war voll.');continue}
       if(o.amt>=T){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
-      else if(o.amt>=T*.85&&!p.ls){await fin(o,'counter','',{cn:Math.ceil((o.amt+T)/2/1000)*1000});done=true}
+      else if(o.amt>=T*.85){await fin(o,'counter','',{cn:Math.ceil((o.amt+T)/2/1000)*1000});done=true}
       else await fin(o,'rejected',p.ls?'Das Gebot lag unter dem Mindestpreis.':'Das Angebot war zu niedrig.');
     }
   }
@@ -37,5 +60,5 @@ const WISH=[['geld','Geld','will mehr verdienen (Gehalt +8 %)'],['spiel','Spielz
 const wishOf=p=>WISH[_h('w'+p.id)%4];
 function advM(p,c){const w=wishOf(p)[0];if(w==='geld')return 1.08;if(w==='treue')return .95;
   if(w==='spiel'){const st=effLineup(c).some(x=>x.p&&x.p.id===p.id);return st?1:1.1}
-  if(w==='titel'){const i=table().findIndex(x=>x.id===c.id);return i>=0&&i<4?.95:1.1}return 1}
+  if(w==='titel'){const i=table(lgOf(c.id)).findIndex(x=>x.id===c.id);return i>=0&&i<4?.95:1.1}return 1}
 const advNote=(p,c)=>{const w=wishOf(p),m=advM(p,c);return`<div class="card" style="margin:0 0 10px"><b>Berater</b><div class="mut" style="margin-top:4px">${esc(p.n)}: ${w[1]}. Er ${w[2]}.<br>Gehaltsforderung aktuell: <b style="color:${m>1?'var(--bad)':m<1?'var(--acc)':'var(--txt)'}">${m>1?'+':m<1?'−':'±'}${Math.round(Math.abs(m-1)*100)} %</b></div></div>`};

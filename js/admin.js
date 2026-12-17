@@ -9,7 +9,10 @@ const admDraftReset=()=>guard(async()=>{if(!isAdm())return;if(!confirm('Draft ko
   await db.doc('draft/state').set({status:'lobby'});
   for(const d of (await db.collection('dpicks').get()).docs)await db.doc('dpicks/'+d.id).delete();
   try{await db.doc('dsets/all').delete()}catch(e){}
-  for(const id of IDS){await db.doc('clubs/'+id).update({players:[],lineup:{},bench:[],sp:[],cap:'',pk:'',fk:'',fr:null})}
+  const LG={},own=IDS.filter(id=>clubs[id]&&clubs[id].owner),rest=IDS.filter(id=>!own.includes(id)),want=l=>rest.filter(id=>defLg(id)===l&&!LG[id]);
+  own.forEach(id=>LG[id]=2);let n2=own.length;want(2).forEach(id=>{if(n2<LSZ){LG[id]=2;n2++}});rest.filter(id=>!LG[id]&&n2<LSZ).forEach(id=>{LG[id]=2;n2++});
+  let n1=0;rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ&&defLg(id)!==3){LG[id]=1;n1++}});rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ){LG[id]=1;n1++}else LG[id]=3});
+  for(const id of IDS){await db.doc('clubs/'+id).update({players:[],lineup:{},bench:[],sp:[],cap:'',pk:'',fk:'',fr:null,lg:LG[id]})}
   await db.doc('market/pool').set({list:[]});await db.doc('game/state').set({season:1,md:1,nextSim:9e15,interval:60});
   dSel=null;toast('Draft zurückgesetzt, du kannst ihn in der Lobby neu starten')});
 const admHTML=()=>{

@@ -1,0 +1,76 @@
+/* Transfermarkt: Computervereine setzen Spieler an, kaufen, verkaufen und machen Managern Angebote */
+const MKT_TG={GK:2,DEF:5,MID:5,FWD:4},mkLvl=(c,pos)=>c.players.filter(x=>x.p===pos).map(x=>x.s).sort((a,b)=>b-a);
+const mkFit=(c,p,sl)=>{const L=mkLvl(c,p.p),n=MKT_TG[p.p];return L.length<n||p.s>L[n-1]+(sl==null?1:sl)};
+const mkAvg=c=>{const s=c.players.map(x=>x.s).sort((a,b)=>b-a).slice(0,14);return s.reduce((a,b)=>a+b,0)/(s.length||1)};
+const mkR=a=>a[Math.floor(Math.random()*a.length)],mkK=x=>Math.ceil(x/1000)*1000;
+const isTop=(c,p)=>c.players.filter(x=>x.s>p.s||(x.s===p.s&&x.id<p.id)).length<3;
+async function cpuMarket(st){
+  const nm=st.md>=NMD?1:st.md+1,ns=st.md>=NMD?st.season+1:st.season,posts=[];
+  /* 1) Offene Computer-Angebote an Manager: Gegenangebote prüfen, alte verfallen lassen */
+  const allO=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data())));
+  for(const o of allO.filter(o=>o.fc&&(o.st==='open'||o.st==='counter'))){
+    const ref=db.doc('offers/'+o.id);
+    if(o.st==='counter'){
+      const bd=(await db.doc('clubs/'+o.from).get()).data(),sd=(await db.doc('clubs/'+o.to).get()).data(),p=sd&&sd.players.find(x=>x.id===o.pid);
+      if(!p||!bd){await ref.update({st:'failed',note:'Spieler nicht mehr da'});continue}
+      p.v=p.v||vOf(p);
+      if(o.cn<=p.v*1.45&&bd.budget>=o.cn){const o2=Object.assign({},o,{amt:o.cn}),e=await transfer(o2);if(e)await ref.update({st:'failed',note:e});else{await ref.update({st:'accepted',amt:o.cn});feed(tfTxt(o2),'t')}}
+      else await ref.update({st:'rejected',note:'Der Preis war zu hoch.'});
+      continue}
+    if(st.season!==o.fs||st.md>=o.fm+1)await ref.update({st:'cancelled',note:'abgelaufen'})}
+  const open=allO.filter(o=>o.st==='open'&&o.fc&&!(st.season!==o.fs||st.md>=o.fm+1));
+  const cs={},ops={};
+  for(const id of IDS){const d=(await db.doc('clubs/'+id).get()).data();if(d){cs[id]=cp(d);cs[id].id=id;ops[id]={rm:new Set(),add:[],bd:0,ls:{}}}}
+  const ids=IDS.filter(id=>cs[id]),cpu=ids.filter(id=>!cs[id].owner),hum=ids.filter(id=>cs[id].owner);
+  let pr=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),poolCh=false;
+  const used=new Set(),setLs=(id,p,ls)=>{if(ls)p.ls=ls;else delete p.ls;ops[id].ls[p.id]=ls||null};
+  const move=(from,to,p,price)=>{used.add(p.id);if(from){cs[from].players=cs[from].players.filter(x=>x.id!==p.id);ops[from].rm.add(p.id);cs[from].budget+=price;ops[from].bd+=price}
+    const q=Object.assign({},p);delete q.ls;if(!q.ct||q.ct<2)q.ct=3;cs[to].players.push(q);ops[to].add.push(q);cs[to].budget-=price;ops[to].bd-=price};
+  /* 2) Listen der Computervereine: abgelaufene entfernen */
+  cpu.forEach(id=>cs[id].players.forEach(p=>{if(p.ls&&(p.ls.s!==st.season||st.md>=p.ls.md+1)){setLs(id,p,null)}}));
+  /* 3) Computervereine kaufen (Angebote anderer Vereine, die schon vor diesem Spieltag standen, vereinslose Spieler, Spieler von Managern) */
+  const listed=[];cpu.forEach(id=>cs[id].players.forEach(p=>{if(p.ls&&!p.ln&&p.ls.md<=st.md)listed.push([id,p])}));
+  const mlisted=[];hum.forEach(id=>cs[id].players.forEach(p=>{if(p.ls&&!p.ln)mlisted.push([id,p])}));
+  let nFeed=0;
+  for(const id of cpu.slice().sort(()=>Math.random()-.5)){
+    const c=cs[id],n=c.players.length;if(n>=24)continue;const must=n<18;if(!must&&Math.random()>.28)continue;
+    const bud=c.budget,lim=mkAvg(c);
+    const fits=p=>!used.has(p.id)&&!p.ln&&(mkFit(c,p)||(must&&mkLvl(c,p.p).length<MKT_TG[p.p]))&&p.s<=lim+7;
+    const cand=[];
+    listed.forEach(([from,p])=>{if(from!==id&&fits(p)&&p.ls.ask<=bud*.5&&!lossErr(cs[from].players,p))cand.push({from,p,price:p.ls.ask,w:p.s})});
+    pr.forEach(p=>{ensure(p);p.v=p.v||vOf(p);const pc=mkK(p.v*.9);if(fits(p)&&pc<=bud*.5)cand.push({from:null,p,price:pc,w:p.s-2})});
+    mlisted.forEach(([from,p])=>{p.v=p.v||vOf(p);if(fits(p)&&p.ls.ask<=bud*.5&&!open.some(o=>o.pid===p.id&&o.from===id))cand.push({from,p,price:mkK(p.ls.ask*(.92+Math.random()*.25)),w:p.s,m:1})});
+    if(!cand.length)continue;
+    cand.sort((a,b)=>b.w-a.w);const x=cand[Math.floor(Math.random()*Math.min(3,cand.length))];
+    if(x.m){const o={from:id,fn:c.name,to:x.from,pid:x.p.id,pn:x.p.n,amt:x.price,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm,ls:1};await db.collection('offers').add(o);open.push(o);continue}
+    if(x.from===null){pr=pr.filter(q=>q.id!==x.p.id);poolCh=true}
+    move(x.from,id,x.p,x.price);
+    if(x.from&&nFeed<3&&x.price>=1e6){nFeed++;posts.push('🔁 '+x.p.n+' wechselt von '+cs[x.from].name+' zu '+c.name+' für '+eur(x.price)+'.')}}
+  /* 4) Computervereine setzen Spieler auf den Transfermarkt */
+  for(const id of cpu){
+    const c=cs[id];if(c.players.length<15||c.players.filter(p=>p.ls).length>=2||Math.random()>.32)continue;
+    const cnt={};c.players.forEach(p=>cnt[p.p]=(cnt[p.p]||0)+1);
+    const rank=p=>mkLvl(c,p.p).indexOf(p.s);
+    let cand=c.players.filter(p=>!p.ls&&!p.ln&&!used.has(p.id)&&!lossErr(c.players,p)&&(rank(p)>=MKT_TG[p.p]||(cnt[p.p]>MKT_TG[p.p]+1)||(p.a>=32&&Math.random()<.5)));
+    if(!cand.length)continue;
+    cand=cand.sort((a,b)=>a.s-b.s).slice(0,4);const p=mkR(cand);ensure(p);p.v=p.v||vOf(p);
+    const ask=mkK(p.v*(.95+Math.random()*.3));setLs(id,p,{ask,md:nm,s:ns,cp:1});
+    if(p.s>=70&&posts.length<5)posts.push('📣 '+c.name+' bietet '+p.n+' (Stärke '+p.s+') ab '+eur(ask)+' an.')}
+  /* 5) Unverlangte Angebote der Computervereine für Spieler der Manager */
+  for(const h of hum){
+    const hc=cs[h];let cnt=open.filter(o=>o.to===h).length;if(cnt>=4)continue;
+    const mine_=hc.players.filter(p=>!p.ln&&!used.has(p.id));
+    for(const id of cpu.slice().sort(()=>Math.random()-.5)){
+      if(cnt>=4)break;if(Math.random()>.2)continue;
+      const c=cs[id];if(c.players.length>=24)continue;const lim=mkAvg(c);
+      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.15<=c.budget*.6&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
+      if(!cand.length)continue;const p=mkR(cand),amt=mkK(p.v*(1.08+Math.random()*.3));
+      const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm};await db.collection('offers').add(o);open.push(o);cnt++}}
+  /* 6) Speichern: nur die Änderungen einspielen, damit Manager-Aktionen dazwischen nicht verloren gehen */
+  for(const id of ids){const o=ops[id];if(!o.rm.size&&!o.add.length&&!o.bd&&!Object.keys(o.ls).length)continue;
+    const ref=db.doc('clubs/'+id),cur=cp((await ref.get()).data());
+    let pl=cur.players.filter(p=>!o.rm.has(p.id));pl.forEach(p=>{if(p.id in o.ls){if(o.ls[p.id])p.ls=o.ls[p.id];else delete p.ls}});
+    o.add.forEach(q=>{if(!pl.some(p=>p.id===q.id))pl.push(q)});
+    await ref.update({players:pl,budget:cur.budget+o.bd})}
+  if(poolCh)await db.doc('market/pool').set({list:pr});
+  for(const t of posts)feed(t,'t')}

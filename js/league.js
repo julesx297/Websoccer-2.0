@@ -27,6 +27,6 @@ function tblPatch(c){
 const teamAvg=id=>{const c=clubs[id];if(!c)return 50;const L=effLineup(c);return L.reduce((s,x)=>s+(x.p?x.p.s:30),0)/11};
 function probs(h,a){const d=teamAvg(h)+3-teamAvg(a),pu=Math.max(.14,.28-Math.abs(d)*.012),L=1/(1+Math.exp(-d/7));return{H:(1-pu)*L,U:pu,A:(1-pu)*(1-L)}}
 function tipsHTML(d,c){
-  if(!S||!c||d<S.md)return'';const pl=ROUNDS[d-1];if(!pl)return'';
+  if(!S||!c||d<S.md)return'';const pl=fixt(d);if(!pl.length)return'';
   const rows=pl.map(([h,a])=>{const p=probs(h,a);return`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="match" style="padding:0"><span>${cn(h)}</span><span class="mut" style="font-size:12px">${Math.round(p.H*100)} · ${Math.round(p.U*100)} · ${Math.round(p.A*100)} %</span><span>${cn(a)}</span></div></div>`}).join('');
   return acc('prev','Vorschau Spieltag '+d,'<div class="mut" style="margin-bottom:6px">Gewinnchance in Prozent: Heimsieg · Remis · Auswärtssieg. Berechnet aus der aktuellen Startelf, Heimvorteil eingerechnet.</div>'+rows)}
