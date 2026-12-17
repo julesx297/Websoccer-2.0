@@ -33,4 +33,4 @@ function admTiles(){
   const d=document.createElement('div');d.innerHTML=h;
   const cs=[...d.children],tt=c=>{const b=c.querySelector('b');return b?b.textContent.trim():'Weiteres'},EM=/^(\p{Extended_Pictographic}\uFE0F?)\s*/u;
   if(ADMV!==null){const c=cs.find(x=>tt(x)===ADMV);if(c)return`<div class="row" style="margin-bottom:8px"><button onclick="admBack()">‹ Admin</button></div>`+c.outerHTML;ADMV=null}
-  return`<div class="atg">${cs.map(c=>{const t=tt(c),m=EM.exec(t),ic=m?m[1]:'⚙️',nm=m?t.slice(m[0].length):t;nm=ADS[nm]||nm;return`<button class="atl" onclick="admOpen(${JSON.stringify(t).replace(/"/g,'&quot;')})"><span class="ati">${ic}</span><span class="atn">${esc(nm)}</span></button>`}).join('')}</div>`}
+  return`<div class="atg">${cs.map(c=>{const t=tt(c),m=EM.exec(t),ic=m?m[1]:'⚙️',nm0=m?t.slice(m[0].length):t,nm=ADS[nm0]||nm0;return`<button class="atl" onclick="admOpen(${JSON.stringify(t).replace(/"/g,'&quot;')})"><span class="ati">${ic}</span><span class="atn">${esc(nm)}</span></button>`}).join('')}</div>`}
