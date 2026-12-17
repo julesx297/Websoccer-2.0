@@ -3,8 +3,8 @@
 body{background:var(--bg)!important;background-image:none!important;font-family:-apple-system,Inter,"SF Pro Text",system-ui,sans-serif}
 /* Kopf */
 header{position:sticky;background:repeating-linear-gradient(90deg,#14502d 0 34px,#175a33 34px 68px)!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 14px 0!important;border:0}
-header:before,.pgt:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 110% at 88% -20%,rgba(255,244,190,.34),transparent 55%),linear-gradient(180deg,rgba(6,12,9,.2),rgba(10,17,13,.55))}
-header>*,.pgt>*{position:relative}
+header:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 110% at 88% -20%,rgba(255,244,190,.34),transparent 55%),linear-gradient(180deg,rgba(6,12,9,.2),rgba(10,17,13,.55))}
+header>*{position:relative;z-index:1}
 .ttl{font:700 17px/1.1 -apple-system,Inter,system-ui,sans-serif!important;letter-spacing:0;gap:9px}
 #top{margin-top:3px}#top .chip:nth-child(n+3){display:none}
 .chip{color:#cfe0d3;font-size:12.5px}
@@ -12,12 +12,13 @@ header>*,.pgt>*{position:relative}
 header .cats{border:0;margin:6px -14px 0!important;padding:0 10px 8px;gap:6px;background:none}
 .cats button{font:600 13px/1 -apple-system,Inter,system-ui,sans-serif;padding:7px 12px;min-height:0;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(0,0,0,.45);color:#e9f1ea;text-shadow:none}
 .cats button.on{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
-/* großer Seitentitel unter dem Kopf */
-.pgt{position:relative;padding:2px 14px 22px;background:repeating-linear-gradient(90deg,#14502d 0 34px,#175a33 34px 68px);margin-bottom:-4px}
-.pgt:before{background:radial-gradient(120% 110% at 88% -20%,rgba(255,244,190,.2),transparent 55%),linear-gradient(180deg,rgba(6,12,9,.55),var(--bg) 98%)}
-.pgt:empty{display:none}
+/* großer Seitentitel im Kopf */
+header{position:relative!important;padding-bottom:10px!important}
+header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg))}
+.pgt{margin:2px 0 8px}.pgt:empty{display:none}
 .pgt h1{margin:0;font:700 44px/1 var(--disp);letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .pgt .s{color:#b6c9bb;font-size:13px;margin-top:3px}
+header .cats{position:static!important;margin-top:4px!important}
 main{padding-top:6px}
 /* Karten */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
@@ -55,3 +56,14 @@ nav button.on::before{display:none}
 div[style*="repeating-linear-gradient(0deg,#1f8a4f"]{border-radius:var(--r)!important;border:1px solid #2a6b45!important;box-shadow:none!important;background:repeating-linear-gradient(0deg,#17582f 0 42px,#1a6335 42px 84px)!important;position:relative}
 div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{content:"";position:absolute;inset:8px;pointer-events:none;border:2px solid rgba(255,255,255,.5);border-radius:4px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 0 50%/100% 2px no-repeat,radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(255,255,255,.5) 38px 40px,transparent 40px) 0 0/100% 100% no-repeat}
 div[style*="repeating-linear-gradient(0deg,#1f8a4f"]>*{position:relative}
+
+/* Stärke-Zahlen: gelbe Plättchen wie im Entwurf */
+.sb,.sb.t1,.sb.t2,.sb.t3{background:var(--y);color:#1a1300;border-radius:6px;font:700 17px/1 var(--disp);padding:4px 7px;min-width:32px}
+.sb:not(.t3):not(.t2){background:#3a3f2a;color:#e8d98a}
+button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
+nav button.on{background:none;color:var(--y);border:0}
+/* Tabelle: Zahlen leise, nur Punkte kräftig */
+.tw td:nth-child(n+3):not(:last-child){color:var(--mut);font-size:13.5px}
+.tw td:last-child{font-size:17px}
+.pr .av{border-radius:12px}
+.card.tw table td:nth-child(n+3):not(:last-child){color:var(--mut)!important;font-weight:400!important;font-size:13.5px}
