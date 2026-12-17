@@ -5,14 +5,15 @@ const admClaim=()=>guard(async()=>{const r=await db.doc('config/admin').get();if
 const admPause=v=>guard(async()=>{if(!isAdm())return;if(v)await db.doc('game/state').update({paused:true});else await db.doc('game/state').update({paused:false,nextSim:nextKO(Date.now()+PRE)});toast(v?'Liga pausiert':'Liga läuft weiter, nächster Spieltag: '+new Date(nextKO(Date.now()+PRE)).toLocaleString('de-DE'))});
 const admFree=id=>guard(async()=>{if(!isAdm())return;const c=clubs[id];if(!c||!c.owner)return;if(!confirm('Verein '+c.name+' vom Manager lösen und dem Computer geben?'))return;await db.doc('clubs/'+id).update({owner:'',mgr:''});toast('Verein freigegeben')});
 const admMoney=()=>guard(async()=>{if(!isAdm())return;const id=$('#admC').value,v=Math.round(parseFloat(($('#admM').value||'').replace(',','.'))*1e6);if(!id||!v)throw new Error('Verein und Betrag in Mio. wählen');const cur=(await db.doc('clubs/'+id).get()).data();await db.doc('clubs/'+id).update({budget:(cur.budget||0)+v});toast((v>0?'+':'')+mio(v)+' für '+cur.name)});
-const admDraftReset=()=>guard(async()=>{if(!isAdm())return;if(!confirm('Draft komplett zurücksetzen? Alle Kader werden geleert, der Draft beginnt wieder in der Lobby.'))return;
+const admDraftReset=()=>guard(async()=>{if(!isAdm())return;if(!confirm('Alles zurücksetzen? Der Draft wird abgebrochen und beginnt wieder in der Lobby. Alle Kader, Spielergebnisse, Tabellen, Pokal, Angebote, Archiv und Vereinsfinanzen werden gelöscht. Deine Vereine bleiben bestehen.'))return;
   await db.doc('draft/state').set({status:'lobby'});
   for(const d of (await db.collection('dpicks').get()).docs)await db.doc('dpicks/'+d.id).delete();
   try{await db.doc('dsets/all').delete()}catch(e){}
+  for(const col of ['matches','cup','offers','friendlies','feed','archive','auction','abids']){try{for(const d of (await db.collection(col).get()).docs)await db.doc(col+'/'+d.id).delete()}catch(e){console.error(col,e)}}
   const LG={},own=IDS.filter(id=>clubs[id]&&clubs[id].owner),rest=IDS.filter(id=>!own.includes(id)),want=l=>rest.filter(id=>defLg(id)===l&&!LG[id]);
   own.forEach(id=>LG[id]=2);let n2=own.length;want(2).forEach(id=>{if(n2<LSZ){LG[id]=2;n2++}});rest.filter(id=>!LG[id]&&n2<LSZ).forEach(id=>{LG[id]=2;n2++});
   let n1=0;rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ&&defLg(id)!==3){LG[id]=1;n1++}});rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ){LG[id]=1;n1++}else LG[id]=3});
-  for(const id of IDS){await db.doc('clubs/'+id).update({players:[],lineup:{},bench:[],sp:[],cap:'',pk:'',fk:'',fr:null,lg:LG[id]})}
+  for(const id of IDS){await db.doc('clubs/'+id).update({players:[],lineup:{},bench:[],sp:[],cap:'',pk:'',fk:'',fr:null,lg:LG[id],mg:null,fx:null,fin:null,led:[],budget:LG[id]===1?80000000:LG[id]===3?30000000:50000000})}
   await db.doc('market/pool').set({list:[]});await db.doc('game/state').set({season:1,md:1,nextSim:9e15,interval:60});
   dSel=null;toast('Draft zurückgesetzt, du kannst ihn in der Lobby neu starten')});
 const admHTML=()=>{
