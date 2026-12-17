@@ -67,3 +67,32 @@ nav button.on{background:none;color:var(--y);border:0}
 .tw td:last-child{font-size:17px}
 .pr .av{border-radius:12px}
 .card.tw table td:nth-child(n+3):not(:last-child){color:var(--mut)!important;font-weight:400!important;font-size:13.5px}
+/* Startseite */
+.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:9px;cursor:pointer}
+.t4>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:9px 4px 8px;text-align:center;min-width:0}
+.t4 b{display:block;font:700 30px/1 var(--disp)}.t4 span{display:block;color:var(--mut);font-size:11.5px;margin-top:2px;white-space:nowrap}
+.card.frm{display:flex;align-items:center;gap:12px;padding:10px 13px}.card.frm>b:first-child{font:600 13px/1 -apple-system,Inter,system-ui,sans-serif;color:var(--mut);margin:0}
+.card.frm .form{margin:0;flex:1;justify-content:flex-start}.card.frm .form i{width:24px;height:24px;border-radius:6px;color:#06100a}
+.form .S{background:#3ddc84}.form .U{background:#8fa896}.form .N{background:#ff6b6b}
+.card.tw>b:first-child{display:block;margin-bottom:2px}
+/* Keine Textumbrüche in Titeln, Namen, Knöpfen */
+#top .chip:nth-child(n+2){display:none}
+.ttl,.pgt h1,.pgt .s,.chip,.cats button,.card>b:first-child,details.card>summary,.pn,.next .k,.next .sub,.next .vs span,.note>span:nth-child(2),.match>span,.stat3 span,.t4 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button:not(.bld){white-space:nowrap}
+.next .vs{font:600 14px/1.15 -apple-system,Inter,system-ui,sans-serif}
+.next .vs>div{min-width:0}.next .vs span{max-width:100%}
+.next .cd{font-size:44px}.next .sub{font-size:12.5px}
+.next .vs>span:not(:has(*)){flex:0 0 auto}
+.note{align-items:center}
+/* Tabelle: kompakt (Platz, Verein, Sp, Diff, Pkt); Alle Spalten per Knopf */
+table.lt:not(.full) th:nth-child(n+4):nth-child(-n+7),table.lt:not(.full) td:nth-child(n+4):nth-child(-n+7){display:none}
+table.lt.full .df{display:none}
+table.lt td:nth-child(2){max-width:none}
+.pctl button,.row>button{white-space:nowrap}
+main>.row:first-child{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main>.row:first-child::-webkit-scrollbar{display:none}
+main>.row:first-child button,main>.cats button{padding:6px 12px;min-height:0;font-size:13.5px;flex:0 0 auto}
+main>.cats{margin:0 0 10px;padding:0;gap:6px;border:0;position:static;background:none;overflow-x:auto}
+main>.cats button{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)}
+main>.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
+.match>b{font-size:15px!important;padding:2px 6px!important;letter-spacing:0!important}
+.match>span{font-size:14px!important}
