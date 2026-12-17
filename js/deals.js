@@ -9,7 +9,7 @@ async function resolveCpuOffers(){
   for(const pid of Object.keys(by)){
     const L=by[pid].sort((a,b)=>b.amt-a.amt||a.ts-b.ts);let p=null,T=0,done=false;
     if(L[0].to==='pool'){p=cp(((await db.doc('market/pool').get()).data()||{}).list||[]).find(x=>x.id===pid);if(p){ensure(p);p.v=vOf(p);T=poolT(p)}}
-    else{const cd=(await db.doc('clubs/'+L[0].to).get()).data();p=cd&&cd.players.find(x=>x.id===pid);if(p&&p.ln)p=null;if(p){p.v=p.v||vOf(p);T=cpuT(p,{id:L[0].to})}}
+    else{const cd=(await db.doc('clubs/'+L[0].to).get()).data();p=cd&&cd.players.find(x=>x.id===pid);if(p&&p.ln)p=null;if(p&&L[0].ls&&!p.ls)p=null;if(p){p.v=p.v||vOf(p);T=p.ls?p.ls.ask:cpuT(p,{id:L[0].to})}}
     for(const o of L){
       if(!p){await fin(o,'rejected','Der Spieler ist nicht mehr verfügbar.');continue}
       if(done){await fin(o,'rejected','Ein anderes Angebot war höher.');continue}
@@ -17,10 +17,15 @@ async function resolveCpuOffers(){
       if(!b||b.budget<o.amt){await fin(o,'rejected','Du hattest nicht genug Budget.');continue}
       if(b.players.length>=24){await fin(o,'rejected','Dein Kader war voll.');continue}
       if(o.amt>=T){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
-      else if(o.amt>=T*.85){await fin(o,'counter','',{cn:Math.ceil((o.amt+T)/2/1000)*1000});done=true}
-      else await fin(o,'rejected','Das Angebot war zu niedrig.');
+      else if(o.amt>=T*.85&&!p.ls){await fin(o,'counter','',{cn:Math.ceil((o.amt+T)/2/1000)*1000});done=true}
+      else await fin(o,'rejected',p.ls?'Das Gebot lag unter dem Mindestpreis.':'Das Angebot war zu niedrig.');
     }
   }
+}
+/* Angebote auf dem Transfermarkt laufen nach 2 Spieltagen ab */
+async function expireListings(st){
+  for(const id of IDS){const c=clubs[id];if(!c||!c.owner||!(c.players||[]).some(p=>p.ls&&(p.ls.s<st.season||st.md>=p.ls.md+1)))continue;
+    const ref=db.doc('clubs/'+id),cur=(await ref.get()).data();if(!cur)continue;let ch=false;cur.players.forEach(p=>{if(p.ls&&(p.ls.s<st.season||st.md>=p.ls.md+1)){delete p.ls;ch=true}});if(ch)await ref.update({players:cur.players})}
 }
 /* Manager gegen Manager: Gegenangebot auf ein eingehendes Angebot */
 const counterDlg=id=>{const o=offers.find(x=>x.id===id);if(!o||o.st!=='open'||o.ty==='loan')return;dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:18px">Gegenangebot</b><button onclick="backD()">✕</button></div><div style="margin:10px 0">${o.sw?`${esc(o.fn)} tauscht ${esc(o.swn||'einen Spieler')} gegen ${esc(o.pn)}${o.amt>0?' und zahlt <b>'+eur(o.amt)+'</b> dazu':' ohne Zuzahlung'}. Wie viel Zuzahlung verlangst du?`:`${esc(o.fn)} bietet <b>${eur(o.amt)}</b> für ${esc(o.pn)}. Nenne deinen Preis:`}</div><div class="row"><input id="cnv" type="number" inputmode="numeric" value="${o.sw?Math.max(500000,Math.round(o.amt*1.3/100000)*100000):Math.round(o.amt*1.15/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendCounter('${id}')">Senden</button></div>`)};

@@ -26,6 +26,13 @@ const buy=id=>guard(async()=>{
   const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),pr=db.doc('market/pool'),list=(await pr.get()).data().list,p=list.find(x=>x.id===id);
   if(!p)throw new Error('Spieler nicht mehr verfügbar');if(cur.budget<p.v)throw new Error('Nicht genug Budget');if(cur.players.length>=24)throw new Error('Kader voll (max. 24)');
   await ref.update({budget:cur.budget-p.v,players:[...cur.players,{...p,ct:3}]});await pr.set({list:list.filter(x=>x.id!==id)})});
+const listP=id=>guard(async()=>{
+  const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),p=cur.players.find(x=>x.id===id),ask=Math.round(Number(($('#la')||{}).value));
+  if(!p)throw new Error('Spieler nicht gefunden');if(p.ln)throw new Error('Ausgeliehene Spieler kannst du nicht verkaufen');
+  if(!(ask>=Math.round(p.v*.5)))throw new Error('Der Mindestpreis darf nicht unter 50 % des Marktwerts liegen');
+  {const e=lossErr(cur.players,p);if(e)throw new Error(e)}
+  p.ls={ask,md:S.md,s:S.season};await ref.update({players:cur.players});feed('📣 '+cur.name+' setzt '+p.n+' auf den Transfermarkt (ab '+eur(ask)+').','t');closeD();toast('Auf dem Transfermarkt. Gebote werden nach dem nächsten Spieltag entschieden.')});
+const unlistP=id=>guard(async()=>{const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),p=cur.players.find(x=>x.id===id);if(!p)return;delete p.ls;await ref.update({players:cur.players});toast('Vom Markt genommen')});
 const sell=id=>guard(async()=>{
   const c=mine(),ref=db.doc('clubs/'+c.id),cur=(await ref.get()).data(),p=cur.players.find(x=>x.id===id);
   if(!p)throw new Error('Spieler nicht gefunden');if(p.ln)throw new Error('Ausgeliehene Spieler kannst du nicht verkaufen');{const e=lossErr(cur.players,p);if(e)throw new Error(e)}
@@ -53,8 +60,10 @@ function showP0(id){
   const ownSell=mc&&club&&club.id===mc.id&&!(D&&D.status==='running');
   let btn='',below='',sellB='';
   if(mc&&!club&&!draft)below=`<div class="mut" style="margin:12px 0 6px">Vereinslos · Angebot an den Spieler (Antwort beim nächsten Spieltag, bei mehreren Angeboten gewinnt das höchste)</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.05/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','pool')">Angebot senden</button></div>`;
-  else if(ownSell)sellB=`<button class="bad" style="margin-top:8px" onclick="if(confirm('Spieler für ${eur(Math.round(p.v*.7))} verkaufen?')){sell('${p.id}');closeD()}">Verkaufen · ${eur(Math.round(p.v*.7))}</button><div class="mut" style="font-size:11px">70 % vom Wert, der Spieler geht an den Markt</div>`;
-  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: Antwort beim nächsten Spieltag)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round(p.v*1.2/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
+  else if(ownSell){const ask=Math.round(p.v*1.15/1000)*1000,now70=Math.round(p.v*.7);
+    sellB=p.ls?`<div style="font-weight:600;margin-top:6px;color:var(--acc)">📣 Auf dem Transfermarkt · ab ${eur(p.ls.ask)}</div><div class="mut" style="font-size:11px">Gilt noch bis nach Spieltag ${p.ls.md+1}. Das höchste Gebot ab Mindestpreis gewinnt.</div><button class="bad" style="margin-top:6px" onclick="unlistP('${p.id}');closeD()">Vom Markt nehmen</button>`
+    :`<div class="mut" style="font-size:11px;margin-top:8px">Mindestpreis in €</div><input id="la" type="number" inputmode="numeric" value="${ask}" style="width:100%;box-sizing:border-box;margin:2px 0 6px"><button class="pri" style="width:100%" onclick="listP('${p.id}')">Auf den Transfermarkt setzen</button><div class="mut" style="font-size:11px;margin-top:3px">Mindestpreis. Andere Manager bieten, das höchste Gebot ab Mindestpreis gewinnt beim nächsten Spieltag (gilt 2 Spieltage).</div><button class="bad" style="margin-top:8px;padding:5px 10px;font-size:12px" onclick="if(confirm('Spieler sofort für ${eur(now70)} verkaufen?')){sell('${p.id}');closeD()}">Sofort verkaufen · ${eur(now70)} (70 %)</button>`}
+  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">${p.ls?'📣 Zum Verkauf angeboten ab '+eur(p.ls.ask)+' · Antwort beim nächsten Spieltag, das höchste Gebot gewinnt<br>':''}Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: Antwort beim nächsten Spieltag)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round((p.ls?p.ls.ask:p.v*1.2)/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
   const stl=!avail(p)?`<div style="font-weight:600;margin-top:4px">${p.inj>0?`🤕 ${esc(injTxt(p))} – noch ${p.inj} Spieltag${p.inj>1?'e':''}`:`🟥 Gesperrt – noch ${p.sus} Spieltag${p.sus>1?'e':''}`}</div>`:'';
   DK='p';dlg(`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px"><div style="width:62px;height:62px;flex:0 0 auto;position:relative;border-radius:50%;box-shadow:0 0 0 3px ${col}">${face(p,62)}<span style="position:absolute;right:-6px;bottom:-4px;background:${col};color:#fff;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:800">${PX(p)}</span></div><div style="flex:1;min-width:0"><div style="font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15">${esc(p.n)}</div><div class="mut">${PN[p.p]} · ${p.a} Jahre</div>${p.mv?`<div class="mut" style="font-size:12px">Marktwert: ${eur(p.mv)}</div>`:''}${sellB}<div class="mut">${club?`<span class="lk" onclick="showC('${club.id}')">${esc(club.name)}</span>`:(draft?(draft===true?'Im Draft':draft):'Ohne Verein (Transfermarkt)')}</div>${stl}</div><button onclick="backD()" style="padding:2px 10px;background:none;border:0;font-size:22px;color:var(--mut)">✕</button></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px">${box(p.s,'Stärke',tier)}${box(show?fm:'–','Form')}${box(show?ft+'%':'–','Fitness')}</div>
@@ -85,6 +94,7 @@ async function transfer(o){
   if(!sw&&b.players.length>=24)return'Kader des Käufers ist voll';
   {const e=lossErr(s.players,p,sw);if(e)return'Verkäufer: '+e}
   if(sw){const e=lossErr(b.players,sw,p);if(e)return'Käufer: '+e}
+  delete p.ls;
   if(o.ty==='loan'){if((p.ct??3)<=1)return'Der Vertrag läuft zum Saisonende aus';const q=Object.assign({},p,{ln:{from:o.to,until:S.season}});
     lgAdd(s,'Leihgebühr '+p.n,o.amt);lgAdd(b,'Leihgebühr '+p.n,-o.amt);await sr.update({budget:s.budget+o.amt,players:s.players.filter(x=>x.id!==o.pid),led:s.led});await br.update({budget:b.budget-o.amt,players:[...b.players,q],led:b.led});return''}
   if(o.amt){lgAdd(s,(sw?'Tausch ':'Verkauf ')+p.n,o.amt);lgAdd(b,(sw?'Tausch ':'Kauf ')+p.n,-o.amt)}
@@ -95,6 +105,7 @@ const sendOffer=(pid,to)=>guard(async()=>{
   if(!f||(f.club&&f.club.id===c.id)||(!f.club&&(!pl||f.draft)))throw new Error('Spieler nicht verfügbar');if(!(amt>0))throw new Error('Bitte einen Betrag eingeben');if(amt>c.budget)throw new Error('Nicht genug Budget');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)');
   if(offers.some(o=>o.from===c.id&&o.pid===pid&&(o.st==='open'||o.st==='counter')))throw new Error('Du hast schon ein offenes Angebot für diesen Spieler');
   const o={from:c.id,fn:c.name,to,pid,pn:f.p.n,amt,st:'open',ts:Date.now()};
+  if(f.club&&f.club.owner&&f.p.ls){if(amt<f.p.ls.ask)throw new Error('Der Mindestpreis liegt bei '+eur(f.p.ls.ask));o.cp=1;o.ls=1;await db.collection('offers').add(o);closeD();toast('Gebot abgegeben. Das höchste Gebot wird beim nächsten Spieltag entschieden.');return}
   if(!f.club||!f.club.owner){o.cp=1;await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Die Antwort kommt beim nächsten Spieltag.');return}
   await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Der Manager sieht es im Tab Angebote.')});
 const ans=(id,yes)=>guard(async()=>{
