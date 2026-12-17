@@ -141,7 +141,7 @@ function mgrHTML(c){
     const stf=[['co','Trainerstab','+8 % Erfahrung pro Stufe',COU,COK],['dr','Medizin','−15 % Verletzungen pro Stufe',COU,DRK],['ac','Jugendakademie','bessere Talente: Zum Saisonende stehen immer 3 zur Auswahl',ACU,ACK],['sc','Scouting','mehr und bessere Talente bei Scouting-Aufträgen (ab Stufe 1 möglich)',SCU,SCK]];
     h=`<div class="stg">${stf.map(([k,l,d,cs,ks])=>{const lv=m[k]||0,b=m.bd[k];return`<div class="stt" onclick="stDlg('${k}')"><div class="sti">${STI[k]}</div><b>${l}</b><div class="mut" style="font-size:12.5px">Stufe ${lv}/3</div><div class="stp">${[1,2,3].map(n=>`<i class="${n<=lv?'on':''}"></i>`).join('')}</div>${b?`<div class="stb">🏗 ${bdLeft(b)}</div>`:''}</div>`}).join('')}</div>`+`<div class="card"><b>Jugendspieler</b><div class="mut" style="margin:4px 0 8px">Nach jeder Saison schickt deine Akademie Talente (${[1,2,3,4][m.ac]} pro Saison). Wer nicht gewählt wird, geht verloren.</div>${m.yt.length?'<div class="mut" style="margin-bottom:6px">Wähle einen von drei Jugendspielern. Die anderen gehen zu anderen Vereinen.</div>'+m.yt.map(p=>`<div class="pr" onclick="showP('${p.id}')"><div class="av ${p.p}">${face(p,42)}</div><div class="pm"><div class="pn">${esc(p.n)}</div><div class="ps">${PX(p)} · ${p.a} J. · Potenzial ${p.pt}</div></div><div class="pv">${sb(p.s)}</div><div style="display:flex;gap:4px"><button class="pri" onclick="event.stopPropagation();mgYouth('${p.id}')" style="padding:4px 8px">Holen</button></div></div>`).join(''):'<div class="mut">Zurzeit warten keine Talente. Sie kommen zum Saisonende.</div>'}</div>`+scoutHTML(c,m);
   }
-  return nav+h}
+  return nav+(['sp','st','fin'].includes(mgT)?tileHub(h,'mg'+mgT):h)}
 
 
 /* ===== Gezieltes Training ===== */

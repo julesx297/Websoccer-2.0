@@ -34,3 +34,22 @@ function admTiles(){
   const cs=[...d.children],tt=c=>{const b=c.querySelector('b');return b?b.textContent.trim():'Weiteres'},EM=/^(\p{Extended_Pictographic}\uFE0F?)\s*/u;
   if(ADMV!==null){const c=cs.find(x=>tt(x)===ADMV);if(c)return`<div class="row" style="margin-bottom:8px"><button onclick="admBack()">‹ Admin</button></div>`+c.outerHTML;ADMV=null}
   return`<div class="atg">${cs.map(c=>{const t=tt(c),m=EM.exec(t),ic=m?m[1]:'⚙️',nm0=m?t.slice(m[0].length):t,nm=ADS[nm0]||nm0;return`<button class="atl" onclick="admOpen(${JSON.stringify(t).replace(/"/g,'&quot;')})"><span class="ati">${ic}</span><span class="atn">${esc(nm)}</span></button>`}).join('')}</div>`}
+
+/* Kachel-Übersicht für Verein-Seiten (Sponsoren, Stadion, Finanzen): jede Karte wird eine Kachel */
+const TV={},tvBack=k=>{TV[k]=null;render()},tvOpen=(k,i)=>{TV[k]=i;render();window.scrollTo(0,0)};
+const TIC=[[/trikot/i,'👕'],[/ärmel/i,'🧥'],[/bande/i,'📺'],[/ausrüster/i,'👟'],[/sponsor/i,'🤝'],[/ticket/i,'🎟️'],[/fan/i,'📣'],[/ausbau/i,'🏗️'],[/stadion/i,'🏟️'],[/konto/i,'💰'],[/letzter/i,'🧾'],[/prognose/i,'📈'],[/gehalt/i,'💶'],[/kredit/i,'🏦'],[/auszug/i,'📒']];
+function tileHub(h,key){
+  const d=document.createElement('div');d.innerHTML=h;
+  const all=[...d.children],cs=all.filter(c=>c.classList.contains('card')),intro=all.filter(c=>!c.classList.contains('card')&&c.classList.contains('mut'));
+  if(!cs.length)return h;
+  const tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
+  const info=c=>{let t='',s='';
+    if(c.tagName==='DETAILS'){const sm=c.querySelector('summary'),sp=sm&&sm.querySelector('span');t=sm&&sm.firstChild?sm.firstChild.textContent.trim():'';s=tx(sp)}
+    else{const bs=c.querySelectorAll('b');
+      if(bs.length){t=tx(bs[0]);const sn=c.querySelector('.spn');s=sn?tx(sn):(bs[1]&&bs[1].parentElement===bs[0].parentElement?tx(bs[1]):tx(c.querySelector('b ~ span.mut')));if(!s)s=tx(c.querySelector('div[style*="font-size:2"]'))}
+      else{const k=[...c.children];t=tx(k[0]);s=k[1]&&tx(k[1]).length<=24?tx(k[1]):''}}
+    t=(t||'Weiteres').replace('Prognose pro Spieltag','Prognose');s=s.replace(/ · \d+ Angebote?/,'').replace('noch frei','frei').replace(/ pro Spiel(tag)?/,'/Spiel');return{t,s}};
+  const cur=TV[key];
+  if(cur!=null&&cs[cur]){const c=cs[cur];if(c.tagName==='DETAILS')c.open=true;return`<div class="row" style="margin-bottom:8px"><button onclick="tvBack('${key}')">‹ Zurück</button></div>`+c.outerHTML.replace('<details','<details open')}
+  TV[key]=null;
+  return intro.map(e=>e.outerHTML).join('')+`<div class="atg">${cs.map((c,i)=>{const{t,s}=info(c),ic=(TIC.find(([r])=>r.test(t))||[0,'📄'])[1];return`<button class="atl" onclick="tvOpen('${key}',${i})"><span class="ati">${ic}</span><span class="atn">${esc(t)}</span><span class="ats">${esc(s)}</span></button>`}).join('')}</div>`}

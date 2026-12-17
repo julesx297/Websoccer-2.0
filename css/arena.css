@@ -100,3 +100,5 @@ main>.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
 .atg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .atl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 4px 12px;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0}
 .atl .ati{font-size:26px;line-height:1}.atl .atn{font:600 13.5px/1.15 -apple-system,Inter,system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atl .ats{font:500 11.5px/1.1 -apple-system,Inter,system-ui,sans-serif;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:12px}
+.atl .atn{font-size:12.5px}
