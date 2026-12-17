@@ -45,7 +45,7 @@ function oppCard(c,opp){if(!opp||!clubs[opp])return'';const o=clubs[opp],L=effLi
   const d=avg-mine_;return`<div class="card"><b>Gegner</b><div class="match" style="cursor:pointer" onclick="showC('${opp}')"><span>${esc(o.name)}</span><span class="mut">Platz ${pos||'–'} · ${(o.formation||'442').split('').join('-')}</span></div><div class="stat3" style="margin-top:8px"><div><b>${avg}</b><span>Ø Startelf</span></div><div><b>${mine_}</b><span>Du</span></div><div><b style="color:${d>0?'var(--bad)':'var(--acc)'}">${d>0?'+':''}${d}</b><span>Gegner</span></div></div><button class="go" onclick="showC('${opp}')"><span>Kader ansehen</span><span class="mut">›</span></button></div>`+oppAnalysis(c,opp)}
 /* ---- Einstellungen ---- */
 const lsG=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function applyPrefs(){const t=lsG('ws_theme','auto');if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;document.body&&(document.body.style.zoom=lsG('ws_zoom','1')==='1'?'':lsG('ws_zoom','1'))}
+function applyPrefs(){document.documentElement.dataset.theme='dark';document.body&&(document.body.style.zoom=lsG('ws_zoom','1')==='1'?'':lsG('ws_zoom','1'))}
 const setTheme=v=>{lsS('ws_theme',v);applyPrefs();render()};
 const setZoom=v=>{lsS('ws_zoom',v);applyPrefs();render()};
 const PFK=[['md','Spieltag-Erinnerung'],['off','Transferangebote'],['auc','Auktionen'],['fr','Freundschaftseinladungen'],['dr','Draft: du bist dran']];
@@ -53,7 +53,7 @@ const pfGet=()=>{try{return JSON.parse(lsG('ws_pf','{}'))}catch(e){return{}}};
 const pfSet=(k,on)=>guard(async()=>{const pf=pfGet();pf[k]=!!on;lsS('ws_pf',JSON.stringify(pf));try{if((await db.doc('push/'+me).get()).exists)await db.doc('push/'+me).update({pf})}catch(e){}render()});
 function setHTML(){const th=lsG('ws_theme','auto'),z=lsG('ws_zoom','1'),pf=pfGet();
   const seg=(cur,arr,fn)=>arr.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="${fn}('${k}')">${l}</button>`).join(' ');
-  return`<div class="card"><b>Darstellung</b><div class="mut" style="margin:6px 0 4px">Farbschema</div><div class="row" style="gap:6px">${seg(th,[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']],'setTheme')}</div><div class="mut" style="margin:12px 0 4px">Schriftgröße</div><div class="row" style="gap:6px">${seg(z,[['1','Normal'],['1.1','Größer'],['1.2','Groß']],'setZoom')}</div></div>
+  return`<div class="card"><b>Darstellung</b><div class="mut" style="margin:6px 0 4px">Schriftgröße</div><div class="row" style="gap:6px">${seg(z,[['1','Normal'],['1.1','Größer'],['1.2','Groß']],'setZoom')}</div></div>
 <div class="card"><b>Hilfe</b><div class="row" style="margin-top:8px"><button onclick="introShow(0)">Einführung ansehen</button></div></div>
 <div class="card"><b>Mitteilungen</b>${pushOn()?`<div class="mut" style="margin:4px 0 6px">Wähle, worüber du benachrichtigt wirst.</div>${PFK.map(([k,l])=>`<label class="match" style="cursor:pointer"><span>${l}</span><input type="checkbox" ${pf[k]===false?'':'checked'} onchange="pfSet('${k}',this.checked)" style="width:22px;height:22px;margin:0"></label>`).join('')}`:`<div class="mut" style="margin:6px 0">Mitteilungen sind aus.</div><button class="pri" onclick="pushSetup()">Mitteilungen einschalten</button>`}</div>`}
 /* ---- Offline-Hinweis ---- */
