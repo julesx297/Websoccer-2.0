@@ -65,21 +65,31 @@ async function runDraft(){
   }catch(e){console.error(e);draftErr=((e&&e.code)||'Fehler')+': '+((e&&e.message)||e);try{await db.doc('draft/error').set({msg:draftErr,ts:Date.now()})}catch(_){}toast('Draft: '+draftErr);render()}finally{drafting=false}
 }
 async function finishDraft(rem){
-  await W(()=>db.doc('market/pool').set({list:(rem||[]).map(p=>{const q=Object.assign({},p);delete q.ls;return q})}));
+  const rsv=cp(((await db.doc('market/reserve').get()).data()||{}).list||[]);
+  await W(()=>db.doc('market/pool').set({list:(rem||[]).concat(rsv).map(p=>{const q=Object.assign({},p);delete q.ls;return q})}));try{await db.doc('market/reserve').set({list:[]})}catch(e){}
   await W(()=>db.doc('game/state').set({season:1,md:1,nextSim:nextKO(Date.now()+12*3600000),interval:60}));
   await W(()=>db.doc('draft/state').update({status:'done'}));
 }
 /* Spielerverteilung: Liga 1 bekommt je Position die stärksten, Liga 3 die schwächsten, der Draft (Liga 2) den Rest */
 const LTG1={GK:2,DEF:5,MID:5,FWD:4},LTG3={GK:1,DEF:5,MID:5,FWD:4};
+const LKEEP=.4,LGAPF=.6,L3GAP=0,DPOOLF=2;/* Liga 1: oberste 30 % je Position bleiben, die nächsten 35 % gehen in den Draft; Liga 3: das Band direkt unter dem Draft-Pool */
 function splitLeagues(all){
   const by={GK:[],DEF:[],MID:[],FWD:[]};all.forEach(p=>by[p.p]&&by[p.p].push(p));
   Object.values(by).forEach(a=>a.sort((x,y)=>y.s-x.s||(x.id<y.id?-1:1)));
   const L1=lgIds(1),L3=lgIds(3),sq={},used=new Set();L1.concat(L3).forEach(id=>sq[id]=[]);
-  Object.keys(by).forEach(pos=>{const a=by[pos],n1=LTG1[pos]*L1.length,n3=LTG3[pos]*L3.length;
-    const top=a.slice(0,n1),bot=a.slice(Math.max(n1,a.length-n3));
-    top.forEach((p,i)=>{const r=Math.floor(i/L1.length),k=i%L1.length,id=L1[r%2?L1.length-1-k:k];sq[id].push(p);used.add(p.id)});
-    bot.reverse().forEach((p,i)=>{const r=Math.floor(i/L3.length),k=i%L3.length,id=L3[r%2?L3.length-1-k:k];sq[id].push(p);used.add(p.id)})});
-  return{sq,dp:all.filter(p=>!used.has(p.id)).sort((x,y)=>x.id<y.id?-1:1)}}
+  /* Liga 1: ungleich verteilt (zufällige Stärkereihenfolge der Vereine), Liga 3: reihum */
+  const rk=L1.slice().sort(()=>Math.random()-.5),w={};rk.forEach((id,i)=>w[id]=Math.pow((L1.length-i)/L1.length,1.5));
+  Object.keys(by).forEach(pos=>{const a=by[pos],q1=LTG1[pos]*L1.length,q3=LTG3[pos]*L3.length,gk=pos==='GK',
+      k=gk?q1:Math.round(q1*LKEEP),g=gk?0:Math.round(q1*LGAPF),
+      top=a.slice(0,k).concat(a.slice(k+g,q1+g)),
+      rest=a.slice(q1+g),dpn=TGT[pos]*LSZ*DPOOLF,bot=gk?rest.slice(Math.max(0,rest.length-q3)):rest.slice(dpn-g+L3GAP,dpn-g+L3GAP+q3),q={};
+    L1.forEach(id=>q[id]=LTG1[pos]);
+    top.forEach(p=>{const c=L1.filter(id=>q[id]>0),tot=c.reduce((s,id)=>s+w[id]*q[id],0);let x=Math.random()*tot,pk=c[c.length-1];for(const id of c){x-=w[id]*q[id];if(x<=0){pk=id;break}}q[pk]--;sq[pk].push(p);used.add(p.id)});
+    bot.reverse().forEach((p,i)=>{const r=Math.floor(i/L3.length),kk=i%L3.length,id=L3[r%2?L3.length-1-kk:kk];sq[id].push(p);used.add(p.id)})});
+  /* Draft-Pool: je Position die stärksten Übrigen (doppelt so viele wie gebraucht), der Rest bleibt vereinslos */
+  const left=all.filter(p=>!used.has(p.id)),dp=[],ex=[];
+  Object.keys(TGT).forEach(pos=>{const a=left.filter(p=>p.p===pos).sort((x,y)=>y.s-x.s||(x.id<y.id?-1:1)),n=TGT[pos]*LSZ*DPOOLF;dp.push(...a.slice(0,n));ex.push(...a.slice(n))});
+  return{sq,dp:dp.sort((x,y)=>x.id<y.id?-1:1),ex}}
 let dMin=2,dSel=null,dpf='ALL',dLim=30;
 const startDraft=()=>guard(async()=>{
   dConfirm=false;
@@ -89,7 +99,7 @@ const startDraft=()=>guard(async()=>{
   const all=mkReal().concat(ex),sp=splitLeagues(all),dp=sp.dp;
   for(const id of Object.keys(sp.sq))await db.doc('clubs/'+id).update({players:sp.sq[id],lineup:{},bench:[],sp:[],lg:0});
   await db.doc('dsets/all').set({players:dp});
-  await db.doc('game/stars').set({list:[]});await db.doc('market/reserve').set({list:[]});
+  await db.doc('game/stars').set({list:[]});await db.doc('market/reserve').set({list:sp.ex});
   const ms=dMin*60000;
   await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:LSZ*NR,rounds:NR,ring,pickMs:ms,deadline:Date.now()+ms});
   toast('Der Draft läuft!')});
