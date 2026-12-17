@@ -14,7 +14,7 @@ webpush.setVapidDetails('mailto:noreply@websoccer.app', VPUB, VPRIV);
 
 const eur = n => (n / 1e6).toFixed(1).replace('.', ',') + ' Mio. €';
 const hm = t => new Date(t).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
-const curClub = st => { const n = st.ring.length; return st.ring[((st.pick % n) + Math.floor(st.pick / n)) % n]; };
+const curClub = st => { const n = st.ring.length, r = Math.floor(st.pick / n); return st.ord && st.ord[r] ? st.ord[r][st.pick % n] : st.ring[((st.pick % n) + r) % n]; };
 
 (async () => {
   let r = await fetch(SB + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: USER + '@websoccer.app', password: PASS }) });

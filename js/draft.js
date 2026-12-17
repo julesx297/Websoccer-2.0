@@ -21,7 +21,7 @@ function stepPick(x,pid,auto){return(async()=>{
   x.rem=x.rem.filter(z=>z.id!==p.id);x.picks.push({n,pid:p.id});st.pick=n+1;
   if(st.pick>=st.total){await finishDraft(x.rem);st.status='done';return false}
   st.deadline=Date.now()+st.pickMs;await W(()=>db.doc('draft/state').update({pick:st.pick,deadline:st.deadline}));return true})()}
-const ringAt=(st,k)=>st.ring[(k%LSZ+Math.floor(k/LSZ))%LSZ];
+const ringAt=(st,k)=>st.ord&&st.ord[Math.floor(k/LSZ)]?st.ord[Math.floor(k/LSZ)][k%LSZ]:st.ring[(k%LSZ+Math.floor(k/LSZ))%LSZ];
 const curClub=st=>ringAt(st,st.pick);
 const cntOf=pl=>{const c={GK:0,DEF:0,MID:0,FWD:0};pl.forEach(p=>c[p.p]++);return c};
 function canPick(club,p,rem,cs,ring){
@@ -94,14 +94,14 @@ let dMin=2,dSel=null,dpf='ALL',dLim=30;
 const startDraft=()=>guard(async()=>{
   dConfirm=false;
   const cur=(await db.doc('draft/state').get()).data();if(!cur||cur.status!=='lobby')throw new Error('Der Draft ist nicht startbereit');
-  const ring=lgIds(2).slice().sort(()=>Math.random()-.5);
+  const ring=lgIds(2).slice().sort(()=>Math.random()-.5),sh=a=>a.slice().sort(()=>Math.random()-.5),first=sh(ring),ord=first.map(f=>[f].concat(sh(ring.filter(x=>x!==f))));
   let ex=[];try{ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
   const all=mkReal().concat(ex),sp=splitLeagues(all),dp=sp.dp;
   for(const id of Object.keys(sp.sq))await db.doc('clubs/'+id).update({players:sp.sq[id],lineup:{},bench:[],sp:[],lg:0});
   await db.doc('dsets/all').set({players:dp});
   await db.doc('game/stars').set({list:[]});await db.doc('market/reserve').set({list:sp.ex});
   const ms=dMin*60000;
-  await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:LSZ*NR,rounds:NR,ring,pickMs:ms,deadline:Date.now()+ms});
+  await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:LSZ*NR,rounds:NR,ring,ord,pickMs:ms,deadline:Date.now()+ms});
   toast('Der Draft läuft!')});
 const pickP=pid=>{if(dSel!==pid){dSel=pid;render();return}
   guard(async()=>{const c=mine();if(!c||!D||D.status!=='running'||curClub(D)!==c.id)throw new Error('Du bist gerade nicht dran');
@@ -119,7 +119,7 @@ const dTile=(p,taker,canP,act)=>{
   return`<div onclick="showP('${p.id}')" style="position:relative;border:1px solid ${on?'var(--acc)':'var(--line)'};${on?'box-shadow:0 0 0 2px var(--acc) inset;':''}border-radius:14px;padding:8px 6px;text-align:center;background:var(--card,transparent);${taker?'opacity:.45;':''}"><div style="position:absolute;top:6px;right:8px">${sb(p.s)}</div><div class="av ${p.p}" style="margin:0 auto 4px">${face(p,38)}</div><div style="font-weight:700;font-size:13.5px;line-height:1.2;min-height:16px">${esc(p.n)}</div><div class="mut" style="font-size:11.5px">${PX(p)} · ${p.a} J.</div><div style="margin-top:4px;min-height:24px;display:flex;align-items:center;justify-content:center">${taker?`<span style="font-size:11.5px;font-weight:600">✓ ${esc(clubs[taker].name)}</span>`:btn}</div></div>`};
 function draftHTML(c){
   const st=D?D.status:'off';
-  const rules=`<div class="mut" style="font-size:13px">Im Draft stellt ihr eure Kader zusammen. Es gibt ${NR} Runden. In jeder Runde liegen ${SETN} Spieler zur Auswahl und jeder Verein wählt einen davon. Wer zuerst wählt, wechselt von Runde zu Runde. Achte auf die Positionen: Du brauchst Torhüter, Abwehr, Mittelfeld und Angriff.</div>`;
+  const rules=`<div class="mut" style="font-size:13px">Im Draft stellt ihr eure Kader zusammen. Es gibt ${NR} Runden. In jeder Runde liegen ${SETN} Spieler zur Auswahl und jeder Verein wählt einen davon. Die Reihenfolge wird in jeder Runde neu ausgelost, und jeder Verein darf genau einmal als Erster wählen. Achte auf die Positionen: Du brauchst Torhüter, Abwehr, Mittelfeld und Angriff.</div>`;
   if(st==='lobby'){
     const humans=lgIds(2).filter(id=>clubs[id].owner).length;
     return`<div class="card"><h3 style="margin-top:0">Draft-Lobby</h3>${rules}<p>Alle Kader sind leer. ${humans} Manager sind dabei, die übrigen Vereine draften automatisch.</p><div class="row" style="margin-bottom:8px"><span class="mut">Zeit pro Pick</span><select id="dm" onchange="dMin=+this.value">${[[1,'1 Minute'],[2,'2 Minuten'],[5,'5 Minuten'],[30,'30 Minuten'],[120,'2 Stunden']].map(([v,l])=>`<option value="${v}" ${v===dMin?'selected':''}>${l}</option>`).join('')}</select></div>${c?(dConfirm?`<div class="row"><button class="pri" onclick="startDraft()">Ja, jetzt für alle starten</button><button onclick="dConfirm=false;render()">Abbrechen</button></div>`:`<button class="pri" onclick="dConfirm=true;render()">Draft starten</button>`):'<div class="mut">Übernimm zuerst einen Verein im Tab „Verein wählen“.</div>'}</div><div class="card">${IDS.map(id=>`<div class="match"><span>${esc(clubs[id].name)}</span><span class="mut">${clubs[id].owner?esc(clubs[id].mgr||'Manager'):'Computer'}</span></div>`).join('')}</div>`}
