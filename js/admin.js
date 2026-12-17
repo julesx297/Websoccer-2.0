@@ -24,3 +24,13 @@ const admHTML=()=>{
   +`<div class="card"><b>Draft zurücksetzen</b><div class="mut" style="margin:6px 0">Leert alle Kader und setzt den Draft zurück in die Lobby. Die Vereine und Manager bleiben.</div><button class="bad" onclick="admDraftReset()">Draft zurücksetzen</button></div>`
   +`<div class="card"><b>Verein freigeben</b><div class="mut" style="margin:6px 0">Löst einen Manager (z. B. wegen Inaktivität) vom Verein. Der Computer übernimmt.</div>`+(hum.length?hum.map(id=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${cn(id)} <span class="mut">(${esc(clubs[id].mgr||'')})</span></span><button onclick="admFree('${id}')">Freigeben</button></div>`).join(''):'<div class="mut">Keine Manager-Vereine.</div>')+`</div>`
   +adm2HTML()+`<div class="card"><b>Geld korrigieren</b><div class="mut" style="margin:6px 0">Betrag in Mio. €, negativ zum Abziehen.</div><select id="admC" style="width:100%;margin-bottom:8px">${all}</select><input id="admM" inputmode="decimal" placeholder="z. B. 2 oder -1,5" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="pri" onclick="admMoney()">Buchen</button></div>`};
+
+/* Admin als Kacheln: jede Karte wird eine Kachel, Antippen öffnet nur diese Karte */
+let ADMV=null;const ADS={'Datensicherung':'Sicherung','Admin':'Liga','Draft zurücksetzen':'Draft-Reset','Verein freigeben':'Freigeben','Neue Runde starten':'Neue Runde','Ankündigung an alle':'Ankündigung','Spieler eintragen':'Spieler neu','Spieler bearbeiten oder löschen':'Spieler','Potenziale und Marktwerte':'Potenziale','Auktion starten':'Auktion','Verwarnen und sperren':'Sperren','Spielstand wiederherstellen':'Backup laden','Geld korrigieren':'Geld'};
+const admBack=()=>{ADMV=null;render()},admOpen=i=>{ADMV=i;render();window.scrollTo(0,0)};
+function admTiles(){
+  const h=admHTML();if(!ADM||!isAdm())return h;
+  const d=document.createElement('div');d.innerHTML=h;
+  const cs=[...d.children],tt=c=>{const b=c.querySelector('b');return b?b.textContent.trim():'Weiteres'},EM=/^(\p{Extended_Pictographic}\uFE0F?)\s*/u;
+  if(ADMV!==null){const c=cs.find(x=>tt(x)===ADMV);if(c)return`<div class="row" style="margin-bottom:8px"><button onclick="admBack()">‹ Admin</button></div>`+c.outerHTML;ADMV=null}
+  return`<div class="atg">${cs.map(c=>{const t=tt(c),m=EM.exec(t),ic=m?m[1]:'⚙️',nm=m?t.slice(m[0].length):t;nm=ADS[nm]||nm;return`<button class="atl" onclick="admOpen(${JSON.stringify(t).replace(/"/g,'&quot;')})"><span class="ati">${ic}</span><span class="atn">${esc(nm)}</span></button>`}).join('')}</div>`}

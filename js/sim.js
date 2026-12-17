@@ -144,7 +144,7 @@ function render(){
     m.innerHTML=cupHTML(c);
   }else if(tab==='admin'){
     if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
-    m.innerHTML=admHTML();
+    m.innerHTML=admTiles();
   }else if(tab==='chat'){
     if($('#msgs')){drawChat();return}
     m.innerHTML=`<div class="card"><div id="msgs" style="max-height:55vh;overflow-y:auto"></div></div><div class="row"><input id="ci" maxlength="300" placeholder="Nachricht…" style="flex:1;margin:0" onkeydown="if(event.key==='Enter')sendChat()"><button class="pri" onclick="sendChat()">Senden</button></div>`;
