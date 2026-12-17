@@ -1,55 +1,57 @@
-/* ===== Arena-Design: Rasen-Kopf + Kreidekästen, immer dunkel ===== */
-:root,:root[data-theme="light"],:root:not([data-theme="dark"]){--bg:#0a110d;--card:#0e1913;--card2:#13211a;--line:rgba(236,243,230,.1);--txt:#edf3e8;--mut:#93aa9a;--acc:#3ddc84;--onacc:#06100a;--bad:#ff6b6b;--chip:#16271e;--amb:#ffd23f;--blue:#5db0ff;--y:#ffd23f;--ch:rgba(236,243,230,.22);--r:6px;--hc:#3ddc84;--ac:#5db0ff;color-scheme:dark}
-body{background:var(--bg)!important;background-image:none!important}
-/* Kopf: Rasenstreifen mit Flutlicht */
-header{background:repeating-linear-gradient(90deg,#11452a 0 30px,#134b2d 30px 60px)!important;-webkit-backdrop-filter:none;backdrop-filter:none;position:sticky;padding:6px 14px 0!important;border-bottom:1px solid var(--line)}
-header:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 120% at 88% -30%,rgba(255,244,190,.34),transparent 55%),linear-gradient(180deg,rgba(6,12,9,.25),rgba(10,17,13,.88))}
-header>*{position:relative}
-.ttl{font:700 24px/1 var(--disp)!important;letter-spacing:0;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-#top{margin-top:3px}#top .chip:nth-child(n+3){display:none}.chip{color:#cfe0d3;font-size:13.5px}.chip.g{color:var(--y)}
-header .cats{border-bottom:0;margin-top:4px!important;margin-bottom:0}
-.cats button{font:600 17px/1 var(--disp);color:#b9ccbd;border-bottom:2.5px solid transparent;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.cats button.on{color:#fff;border-bottom-color:var(--y);background:none}
-main{padding-top:14px}
-/* Kreidekästen */
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:none}
-.card>b:first-child{font:700 20px/1.1 var(--disp);color:var(--txt)}
-.sec{color:var(--mut);font:600 15px/1 var(--disp)}
-.warn{background:rgba(255,210,63,.07);border:1px solid rgba(255,210,63,.35)}
-details.card>summary{font:700 19px/1.2 var(--disp)}
+/* ===== Arena-Design (Variante D): Rasen-Kopf, ruhige dunkle Karten, gelber Akzent. Immer dunkel. ===== */
+:root,:root[data-theme="light"],:root:not([data-theme="dark"]){--bg:#0a110d;--card:#121d16;--card2:#16251b;--line:#20332a;--txt:#e9f1ea;--mut:#8fa896;--acc:#3ddc84;--onacc:#06100a;--bad:#ff6b6b;--chip:#1b2c22;--amb:#ffc233;--y:#ffc233;--blue:#5db0ff;--r:10px;--hc:#3ddc84;--ac:#5db0ff;color-scheme:dark}
+body{background:var(--bg)!important;background-image:none!important;font-family:-apple-system,Inter,"SF Pro Text",system-ui,sans-serif}
+/* Kopf */
+header{position:sticky;background:repeating-linear-gradient(90deg,#14502d 0 34px,#175a33 34px 68px)!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 14px 0!important;border:0}
+header:before,.pgt:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 110% at 88% -20%,rgba(255,244,190,.34),transparent 55%),linear-gradient(180deg,rgba(6,12,9,.2),rgba(10,17,13,.55))}
+header>*,.pgt>*{position:relative}
+.ttl{font:700 17px/1.1 -apple-system,Inter,system-ui,sans-serif!important;letter-spacing:0;gap:9px}
+#top{margin-top:3px}#top .chip:nth-child(n+3){display:none}
+.chip{color:#cfe0d3;font-size:12.5px}
+.chip.g{color:var(--y);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:2px 8px}
+header .cats{border:0;margin:6px -14px 0!important;padding:0 10px 8px;gap:6px;background:none}
+.cats button{font:600 13px/1 -apple-system,Inter,system-ui,sans-serif;padding:7px 12px;min-height:0;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(0,0,0,.45);color:#e9f1ea;text-shadow:none}
+.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
+/* großer Seitentitel unter dem Kopf */
+.pgt{position:relative;padding:2px 14px 22px;background:repeating-linear-gradient(90deg,#14502d 0 34px,#175a33 34px 68px);margin-bottom:-4px}
+.pgt:before{background:radial-gradient(120% 110% at 88% -20%,rgba(255,244,190,.2),transparent 55%),linear-gradient(180deg,rgba(6,12,9,.55),var(--bg) 98%)}
+.pgt:empty{display:none}
+.pgt h1{margin:0;font:700 44px/1 var(--disp);letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.pgt .s{color:#b6c9bb;font-size:13px;margin-top:3px}
+main{padding-top:6px}
+/* Karten */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
+.card>b:first-child{font:700 19px/1.15 var(--disp);color:var(--txt)}
+.card>b:first-child::before{display:none}
+.sec{color:var(--mut);font:600 13px/1 -apple-system,Inter,system-ui,sans-serif}
+.warn{background:rgba(255,194,51,.07);border-color:rgba(255,194,51,.35)}
 /* Knöpfe */
-button{border-radius:8px;border:1px solid var(--ch);background:transparent}
-button.pri{background:var(--y);color:#1a1300;border-color:var(--y)}
-button.on{background:rgba(255,210,63,.14);color:var(--y);border-color:var(--y)}
-button.bad{border-color:rgba(255,107,107,.6)}
-input,select{border-radius:8px;border:1px solid var(--ch);background:var(--card2)}
+button{border-radius:8px;border:1px solid var(--line);background:transparent}
+button.pri{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
+button.on{background:rgba(255,194,51,.14);color:var(--y);border-color:var(--y)}
+input,select{border-radius:8px;border:1px solid var(--line);background:var(--card2)}
 /* Tabellen */
-th{color:var(--mut);border-bottom:1px solid var(--line);font:600 14px/1 var(--disp)}
-tr+tr td{border-top:1px solid var(--line)}
+th{color:#6d8575;border-bottom:1px solid var(--line);font:600 12px/1 -apple-system,Inter,system-ui,sans-serif}
+tr+tr td{border-top:1px solid #1b2b22}
 tr.top td:first-child{color:#3ddc84;box-shadow:inset 3px 0 0 #3ddc84}
 tr.bot td:first-child{color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
-tr.me{background:rgba(255,210,63,.1)}
-.tw td:last-child b,.tw td:last-child{font-family:var(--disp)}
-.tw td:last-child b{font-size:20px}
+tr.me{background:#17301f}
+.tw td:last-child b{font:700 20px/1 var(--disp)}
 /* Navigation unten */
-nav{background:#0b1510;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--line)}
-nav button{color:#7f998a;font:600 13px/1 var(--disp);border:0;border-radius:0}
+nav{background:#0d1611;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--line)}
+nav button{color:#6d8575;border:0;border-radius:0}
 nav button.on{color:var(--y);background:none;border:0}
-nav button.on::before{background:var(--y);left:34%;right:34%}
-.bdg{box-shadow:0 0 0 2px #0b1510}
-/* Startseite: Anstoß-Karte */
-.next{border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.next .k{color:var(--mut);font:600 15px/1 var(--disp)}
-.next .cd{color:var(--y);font:700 52px/1 var(--disp);text-shadow:none;letter-spacing:1px}
-.tiles div,.stat3>div{background:transparent;border:0}
-.stat3 b,.tiles b{font:700 34px/1 var(--disp)}
-/* Spielerzeilen und Karten */
-.tl>.pr{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:inset 3px 0 0 var(--pc,var(--mut))}
-
-.av{box-shadow:0 0 0 2px var(--mut)}
-/* Rasenfelder (Aufstellung, Vereinsansicht): Taktiktafel-Linien */
-div[style*="repeating-linear-gradient(0deg,#1f8a4f"]{border-radius:10px!important;border:1px solid rgba(236,243,230,.3)!important;box-shadow:none!important;background:repeating-linear-gradient(0deg,#17582f 0 42px,#1a6335 42px 84px)!important;position:relative}
-.card>b:first-child::before{display:none}
-.stat3 span{color:var(--mut)}
-div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{content:"";position:absolute;inset:8px;pointer-events:none;border:1.5px solid rgba(255,255,255,.5);border-radius:3px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 0 50%/100% 1.5px no-repeat,radial-gradient(circle at 50% 50%,transparent 0 33px,rgba(255,255,255,.5) 33px 34.5px,transparent 34.5px) 0 0/100% 100% no-repeat}
+nav button.on::before{display:none}
+.bdg{box-shadow:0 0 0 2px #0d1611}
+/* Startseite */
+.next{border-radius:var(--r);background:linear-gradient(180deg,#16251b,var(--card));border:1px solid var(--line)}
+.next .k{color:var(--mut);font:600 13px/1 -apple-system,Inter,system-ui,sans-serif}
+.next .cd{color:var(--y);font:700 48px/1 var(--disp);text-shadow:none;letter-spacing:1px}
+.tiles div,.stat3>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.stat3 b,.tiles b{font:700 32px/1 var(--disp)}
+/* Spielerzeilen */
+.tl>.pr{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+/* Spielfeld */
+div[style*="repeating-linear-gradient(0deg,#1f8a4f"]{border-radius:var(--r)!important;border:1px solid #2a6b45!important;box-shadow:none!important;background:repeating-linear-gradient(0deg,#17582f 0 42px,#1a6335 42px 84px)!important;position:relative}
+div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{content:"";position:absolute;inset:8px;pointer-events:none;border:2px solid rgba(255,255,255,.5);border-radius:4px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 0 50%/100% 2px no-repeat,radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(255,255,255,.5) 38px 40px,transparent 40px) 0 0/100% 100% no-repeat}
 div[style*="repeating-linear-gradient(0deg,#1f8a4f"]>*{position:relative}

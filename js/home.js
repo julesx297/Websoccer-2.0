@@ -14,6 +14,7 @@ function groupNav(c,inc){
   const sk=subKey();let ag=GR.find(g=>g[2].some(s=>s[0]===sk))||GR[0];LASTSUB[ag[0]]=sk;
   setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='market'&&inc?'<i class="bdg"></i>':''}</button>`).join(''));
   const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
+  {const cu=subs.find(s=>s[0]===sk),hm=sk==='home';setH('#pgt',`<h1>${hm?'Spieltag '+S.md:esc(cu?cu[1]:ag[1])}</h1><div class="s">Saison ${S.season} · ${LGN[lgOf(c.id)]}</div>`)}
   setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
 }
 /* Querverweise: am Ende jeder Seite Links zu passenden anderen Bereichen */
