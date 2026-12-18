@@ -37,13 +37,13 @@ function lvInit(x,r,h,a){
 function lvBuild(){const m=LPV.m,dots=s=>m.ids[s].map((id,i)=>`<g class="lvd" data-s="${s}" data-i="${i}" style="display:none;transform:translate(34px,52px)"><circle r="1.9" style="fill:var(${s?'--ac':'--hc'});stroke:#fff;stroke-width:.35"/></g>`).join('');
   const e=document.createElement('div');e.id='lvp';
   e.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline;margin:2px 0"><b id="lvmin" style="font-size:20px">0'</b><span id="lvsc" style="font-size:20px;font-weight:800"></span><span id="lvst" class="mut" style="font-size:12px"></span></div>
-<div style="position:relative;max-width:340px;margin:0 auto"><svg viewBox="0 0 68 105" style="width:100%;display:block;border-radius:12px;background:#1f7a46"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".5"><rect x="1" y="1" width="66" height="103"/><line x1="1" y1="52.5" x2="67" y2="52.5"/><circle cx="34" cy="52.5" r="9"/><rect x="14" y="1" width="40" height="16"/><rect x="25" y="1" width="18" height="5.5"/><rect x="14" y="88" width="40" height="16"/><rect x="25" y="98.5" width="18" height="5.5"/></g>
+<div style="position:relative;max-width:240px;margin:0 auto"><svg viewBox="0 0 68 105" style="width:100%;display:block;border-radius:12px;background:#1f7a46"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".5"><rect x="1" y="1" width="66" height="103"/><line x1="1" y1="52.5" x2="67" y2="52.5"/><circle cx="34" cy="52.5" r="9"/><rect x="14" y="1" width="40" height="16"/><rect x="25" y="1" width="18" height="5.5"/><rect x="14" y="88" width="40" height="16"/><rect x="25" y="98.5" width="18" height="5.5"/></g>
 <g id="lvg0">${dots(0)}</g><g id="lvg1">${dots(1)}</g>
 <g id="lvbl" style="transform:translate(34px,52px)"><circle r="3.1" fill="none" stroke="#ffc233" stroke-width=".5" opacity=".9"/><circle r="1.15" fill="#fff" stroke="#111" stroke-width=".25"/></g>
 <text id="lvlb" font-size="2.7" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#000;stroke-width:.7px;font-weight:600" x="34" y="50"></text></svg>
-<div id="lvfl" style="display:none;position:absolute;left:0;right:0;top:42%;text-align:center;font-size:30px;font-weight:800;color:#ffc233;text-shadow:0 2px 8px #000;pointer-events:none"></div></div>
+<div id="lvfl" style="display:none;position:absolute;left:0;right:0;top:42%;text-align:center;font-size:24px;font-weight:800;color:#ffc233;text-shadow:0 2px 8px #000;pointer-events:none"></div></div>
 <div class="row" id="lvct" style="gap:6px;margin:8px 0 2px;align-items:center"><button id="lvpb" onclick="lvToggle()" style="min-width:44px">⏸</button><input type="range" id="lvsl" min="0" max="${LPV.end}" step="1" value="0" style="flex:1;min-width:0" oninput="lvSeek(this.value)"><button id="lvsp" onclick="lvSpeed()">60×</button></div>
-<div id="lvtk" style="max-height:230px;overflow:auto;margin-top:6px"></div>`;
+<div id="lvtk" style="max-height:170px;overflow:auto;margin-top:6px"></div>`;
   LPV.node=e;LPV.d=[[],[]];e.querySelectorAll('.lvd').forEach(g=>{LPV.d[+g.dataset.s][+g.dataset.i]=g});
   LPV.q=id=>e.querySelector('#'+id);
   if(LPV.live){LPV.q('lvpb').style.display='none';LPV.q('lvsp').style.display='none';LPV.q('lvsl').disabled=true}}
