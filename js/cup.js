@@ -1,6 +1,6 @@
-/* Pokal: K.-o.-Wettbewerb, 6 Runden (48 → 24 → 12 → 6 → 3 → 2 → 1; nur im Halbfinale hat einer von drei Vereinen ein Freilos), Sonntag 18:00 */
+/* Pokal: K.-o.-Wettbewerb, 4 Runden (Runde 1 mit 4 Freilosen, Viertel-, Halbfinale, Finale), Sonntag 18:00 */
 let CUPS={};
-const CUPMD=[4,9,14,19,24,29],CUPN=['Runde 1','Runde 2','Runde 3','Runde 4','Halbfinale','Finale'],CUPPZ=[3e5,6e5,1e6,1.5e6,2.5e6,5e6],CUPK=CUPN.length;
+const CUPMD=[4,9,14,19,24,29],CUPN=['Runde 1','Runde 2','Achtelfinale','Viertelfinale','Halbfinale','Finale'],CUPPZ=[3e5,6e5,1e6,1.5e6,2.5e6,5e6],CUPK=CUPN.length;
 function sunKO(after){const b=berlinParts(after);let best=Infinity;for(let i=0;i<9;i++){const dt=new Date(Date.UTC(+b.year,b.month-1,+b.day+i));if(dt.getUTCDay()!==0)continue;const ts=berlinTs(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),18,0);if(ts>after&&ts<best)best=ts}return best}
 const cupCur=()=>S?CUPS['s'+S.season]:null;
 async function cupHook(st){
@@ -19,7 +19,8 @@ async function maybeCup(){
     const ref=db.doc('cup/s'+S.season),C0=cp((await ref.get()).data()),kk=(C0.cur||0)+1;
     if(kk!==k||C0.win)return;
     let pairs,bye=[],alive;
-    {const a=(k===1?IDS.slice():C0.alive.slice()).sort(()=>Math.random()-.5),n=a.length,g=Math.floor(n/2),pl=a.slice(n-2*g);bye=a.slice(0,n-2*g);pairs=[];for(let i=0;i<pl.length;i+=2)pairs.push([pl[i],pl[i+1]]);alive=bye.slice()}
+    if(k===1){const a=IDS.slice().sort(()=>Math.random()-.5);const g1=NC-Math.pow(2,Math.floor(Math.log2(NC)));bye=a.slice(0,NC-2*g1);const p=a.slice(NC-2*g1);pairs=[];for(let i=0;i<p.length;i+=2)pairs.push([p[i],p[i+1]]);alive=bye.slice()}
+    else{const a=C0.alive.slice().sort(()=>Math.random()-.5);pairs=[];for(let i=0;i<a.length;i+=2)pairs.push([a[i],a[i+1]]);alive=[]}
     const ids=[...new Set(pairs.flat())],cs={};
     for(const id of ids){cs[id]=cp((await db.doc('clubs/'+id).get()).data());cs[id].id=id}
     PEND=[];AUTOF=true;const ms=[];
@@ -41,7 +42,7 @@ async function maybeCup(){
 const cupShow=(k,i)=>{const C=cupCur(),r=C&&C.rd&&C.rd[k];if(!r)return;const key='C'+C.season+'_'+k;FX[key]={md:'Pokal · '+CUPN[k-1],ko:r.ko,r:r.ms};const m=r.ms[i];showM(key,m[0],m[1])};
 const cupHTML=c=>{
   const C=cupCur();
-  let h=`<div class="card"><b>🏆 Pokal Saison ${S.season}</b><div class="mut" style="margin-top:4px">K.-o.-System mit Elfmeterschießen, gespielt sonntags um 18:00 Uhr. Runde 1 nach Spieltag ${CUPMD[0]} (alle 48 Vereine spielen), Runde 2 nach ${CUPMD[1]} (24 Vereine), Runde 3 nach ${CUPMD[2]} (12), Runde 4 nach ${CUPMD[3]} (6), Halbfinale nach ${CUPMD[4]} (3 Vereine: zwei spielen, einer hat ein Freilos), Finale nach ${CUPMD[5]}. Alle drei Ligen spielen im selben Pokal. Gespielt wird mit voller Wirkung: Fitness, Verletzungen und Sperren zählen. Prämien: ${CUPPZ.map((p,i)=>CUPN[i]+' '+eur(p)).join(', ')}.</div></div>`;
+  let h=`<div class="card"><b>🏆 Pokal Saison ${S.season}</b><div class="mut" style="margin-top:4px">K.-o.-System mit Elfmeterschießen, gespielt sonntags um 18:00 Uhr. Runde 1 nach Spieltag ${CUPMD[0]} (32 Vereine spielen, 16 haben ein Freilos), dann Runde 2 nach Spieltag ${CUPMD[1]}, Achtelfinale nach ${CUPMD[2]}, Viertelfinale nach ${CUPMD[3]}, Halbfinale nach ${CUPMD[4]}, Finale nach ${CUPMD[5]}. Alle drei Ligen spielen im selben Pokal. Gespielt wird mit voller Wirkung: Fitness, Verletzungen und Sperren zählen. Prämien: ${CUPPZ.map((p,i)=>CUPN[i]+' '+eur(p)).join(', ')}.</div></div>`;
   if(C&&C.win)h+=`<div class="card"><b>Pokalsieger: ${cn(C.win)} 🏆</b></div>`;
   for(let k=1;k<=CUPK;k++){
     const r=C&&C.rd&&C.rd[k],ko=C&&C.kos&&C.kos[k];

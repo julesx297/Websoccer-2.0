@@ -54,7 +54,7 @@ const GDEF={
  st1:_g(4,2,'Ein Star','Mindestens ein Spieler mit Stärke ab 78','top1',78,1,2000000,5,4),
  fit:_g(4,2,'Fit bleiben','Am Saisonende liegt der Kader-Ø bei der Fitness über 85 %','fitn',85,1,1500000,4,1),
  /* Pokal */
- k2:_g(5,1,'Pokal Runde 4','Erreiche im Pokal mindestens Runde 4','cup',4,1,800000,3,3),
+ k2:_g(5,1,'Viertelfinale','Erreiche im Pokal mindestens das Viertelfinale','cup',4,1,800000,3,3),
  k3:_g(5,2,'Halbfinale','Erreiche im Pokal mindestens das Halbfinale','cup',5,1,2000000,5,6),
  k4:_g(5,3,'Pokalfinale','Erreiche das Pokalfinale','cup',6,1,3500000,8,9),
  k5:_g(5,3,'Pokalsieger','Gewinne den Pokal','cup',7,1,6000000,12,14)
@@ -90,7 +90,7 @@ function gSt(id,season,extra,c,m){
 function gRes(gid,st){const d=GDEF[gid],v=st[d.k],ok=(d.dir>0?v>=d.n:v<=d.n)&&(gid!=='fp'||st.rs===0);return{d,v,ok}}
 const gLock=m=>!S||S.md>6||m.gls===S.season;
 function gTxt(r,st){const d=r.d,f=x=>d.mo==='€'?(x<0?'−':'')+eur(Math.abs(x)):String(x);
-  if(d.k==='cup')return['nicht dabei','Runde 1','Runde 2','Runde 3','Runde 4','Halbfinale','Finale','Pokalsieger'][r.v||0];
+  if(d.k==='cup')return['nicht dabei','Runde 1','Runde 2','Achtelfinale','Viertelfinale','Halbfinale','Finale','Pokalsieger'][r.v||0];
   if(d.k==='loan')return r.v?'Kredit läuft':'schuldenfrei';
   if(d.k==='svg')return(r.v>=0?'+':'')+r.v+' % von +'+d.n+' %';
   if(d.k==='fitn')return r.v+' % (Ziel '+d.n+' %)';
