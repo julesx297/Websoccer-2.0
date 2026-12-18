@@ -3,7 +3,7 @@ const NOP={GK:[1,12,13,22,23,24,25],DEF:[2,3,4,5,15,16,17,18,19,20,21,26],MID:[6
 function ensureNos(c){const L=c.players,used=new Set(L.filter(p=>p.no).map(p=>p.no)),O={GK:0,DEF:1,MID:2,FWD:3},need=L.filter(p=>!p.no);if(!need.length)return false;
   need.sort((a,b)=>O[a.p]-O[b.p]||b.s-a.s).forEach(p=>{let n=(NOP[p.p]||[]).find(x=>!used.has(x));if(!n){n=30;while(used.has(n))n++}p.no=n;used.add(n)});return true}
 let _nob=0;
-async function nosPersist(){const c=mine();if(!c||_nob)return;if(!c.players.some(p=>!p.no))return;_nob=1;try{const cur=cp((await db.doc('clubs/'+c.id).get()).data());if(ensureNos(cur))await db.doc('clubs/'+c.id).update({players:cur.players})}catch(e){}finally{setTimeout(()=>{_nob=0},4000)}}
+async function nosPersist(){const c=mine();if(!c||_nob||drafting||(D&&D.status==='running'))return;if(!c.players.some(p=>!p.no))return;_nob=1;try{const cur=cp((await db.doc('clubs/'+c.id).get()).data());if(ensureNos(cur))await db.doc('clubs/'+c.id).update({players:cur.players})}catch(e){}finally{setTimeout(()=>{_nob=0},4000)}}
 const noOf=p=>p.no?'#'+p.no:'';
 const noSet=(pid,v)=>guard(async()=>{const c=mine(),n=Math.round(Number(v));if(!(n>=1&&n<=99))throw new Error('Nummer von 1 bis 99');const cur=cp((await db.doc('clubs/'+c.id).get()).data()),p=cur.players.find(x=>x.id===pid);if(!p)return;const o=cur.players.find(x=>x.no===n&&x.id!==pid);if(o)o.no=p.no||0;p.no=n;if(o&&!o.no)delete o.no;await db.doc('clubs/'+c.id).update({players:cur.players});toast('Nummer '+n+' vergeben'+(o?' (getauscht mit '+o.n+')':''));showP(pid)});
 /* Trikot */

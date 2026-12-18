@@ -91,8 +91,19 @@ function splitLeagues(all){
   Object.keys(TGT).forEach(pos=>{const a=left.filter(p=>p.p===pos).sort((x,y)=>y.s-x.s||(x.id<y.id?-1:1)),n=TGT[pos]*LSZ*DPOOLF;dp.push(...a.slice(0,n));ex.push(...a.slice(n))});
   return{sq,dp:dp.sort((x,y)=>x.id<y.id?-1:1),ex}}
 let dMin=2,dSel=null,dpf='ALL',dLim=30;
-const startDraft=()=>guard(async()=>{
-  dConfirm=false;
+async function skipLock(){let ok=false;for(let k=0;k<20&&!ok;k++){const lk=await W(()=>db.doc('game/dlock').acquire({holder:me,ttlMs:60000}));if(lk.acquired)ok=true;else await sleep(1000)}
+  if(!ok)throw new Error('Gerade läuft eine andere Auswertung, bitte gleich nochmal tippen');drafting=true;draftT=Date.now()}
+async function skipRun(pre){
+  if(!(isAdm()||!ADM))throw new Error('Nur der Admin kann den Draft überspringen');
+  toast('Draft wird übersprungen, das dauert etwa eine Minute …');
+  if(pre!==true)await skipLock();
+  try{const x=await loadCtx();if(!x)throw new Error('Es läuft kein Draft');
+    for(let g=0;g<400&&x.st.status==='running';g++){if(g%15===0)await W(()=>db.doc('game/dlock').acquire({holder:me,ttlMs:60000}));draftT=Date.now();if(!(await stepPick(x,null,true)))break}
+  }finally{drafting=false}
+  toast('Draft fertig: alle Teams sind voll')}
+const skipDraft=()=>guard(()=>skipRun());
+const startDraft=skip=>guard(async()=>{
+  dConfirm=false;if(skip===true){if(!(isAdm()||!ADM))throw new Error('Nur der Admin kann den Draft überspringen');await skipLock()}
   const cur=(await db.doc('draft/state').get()).data();if(!cur||cur.status!=='lobby')throw new Error('Der Draft ist nicht startbereit');
   const ring=lgIds(2).slice().sort(()=>Math.random()-.5),sh=a=>a.slice().sort(()=>Math.random()-.5),first=sh(ring),ord=first.map(f=>[f].concat(sh(ring.filter(x=>x!==f))));
   let ex=[];try{ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
@@ -102,7 +113,7 @@ const startDraft=()=>guard(async()=>{
   await db.doc('game/stars').set({list:[]});await db.doc('market/reserve').set({list:sp.ex});
   const ms=dMin*60000;
   await db.doc('draft/state').set({status:'running',mode:'rounds',pick:0,total:LSZ*NR,rounds:NR,ring,ord,pickMs:ms,deadline:Date.now()+ms});
-  toast('Der Draft läuft!')});
+  toast('Der Draft läuft!');if(skip===true)await skipRun(true)});
 const pickP=pid=>{if(dSel!==pid){dSel=pid;render();return}
   guard(async()=>{const c=mine();if(!c||!D||D.status!=='running'||curClub(D)!==c.id)throw new Error('Du bist gerade nicht dran');
     let ok=false;for(let k=0;k<8&&!ok;k++){const lk=await W(()=>db.doc('game/dlock').acquire({holder:me,ttlMs:15000}));if(lk.acquired)ok=true;else await sleep(1000)}
@@ -122,7 +133,7 @@ function draftHTML(c){
   const rules=`<div class="mut" style="font-size:13px">Im Draft stellt ihr eure Kader zusammen. Es gibt ${NR} Runden. In jeder Runde liegen ${SETN} Spieler zur Auswahl und jeder Verein wählt einen davon. Die Reihenfolge wird in jeder Runde neu ausgelost, und jeder Verein darf genau einmal als Erster wählen. Achte auf die Positionen: Du brauchst Torhüter, Abwehr, Mittelfeld und Angriff.</div>`;
   if(st==='lobby'){
     const humans=lgIds(2).filter(id=>clubs[id].owner).length;
-    return`<div class="card"><h3 style="margin-top:0">Draft-Lobby</h3>${rules}<p>Alle Kader sind leer. ${humans} Manager sind dabei, die übrigen Vereine draften automatisch.</p><div class="row" style="margin-bottom:8px"><span class="mut">Zeit pro Pick</span><select id="dm" onchange="dMin=+this.value">${[[1,'1 Minute'],[2,'2 Minuten'],[5,'5 Minuten'],[30,'30 Minuten'],[120,'2 Stunden']].map(([v,l])=>`<option value="${v}" ${v===dMin?'selected':''}>${l}</option>`).join('')}</select></div>${c?(dConfirm?`<div class="row"><button class="pri" onclick="startDraft()">Ja, jetzt für alle starten</button><button onclick="dConfirm=false;render()">Abbrechen</button></div>`:`<button class="pri" onclick="dConfirm=true;render()">Draft starten</button>`):'<div class="mut">Übernimm zuerst einen Verein im Tab „Verein wählen“.</div>'}</div><div class="card">${IDS.map(id=>`<div class="match"><span>${esc(clubs[id].name)}</span><span class="mut">${clubs[id].owner?esc(clubs[id].mgr||'Manager'):'Computer'}</span></div>`).join('')}</div>`}
+    return`<div class="card"><h3 style="margin-top:0">Draft-Lobby</h3>${rules}<p>Alle Kader sind leer. ${humans} Manager sind dabei, die übrigen Vereine draften automatisch.</p><div class="row" style="margin-bottom:8px"><span class="mut">Zeit pro Pick</span><select id="dm" onchange="dMin=+this.value">${[[1,'1 Minute'],[2,'2 Minuten'],[5,'5 Minuten'],[30,'30 Minuten'],[120,'2 Stunden']].map(([v,l])=>`<option value="${v}" ${v===dMin?'selected':''}>${l}</option>`).join('')}</select></div>${c?(dConfirm?`<div class="row"><button class="pri" onclick="startDraft()">Ja, jetzt für alle starten</button>${isAdm()||!ADM?'<button onclick="startDraft(true)">Starten und sofort überspringen</button>':''}<button onclick="dConfirm=false;render()">Abbrechen</button></div>`:`<button class="pri" onclick="dConfirm=true;render()">Draft starten</button>`):'<div class="mut">Übernimm zuerst einen Verein im Tab „Verein wählen“.</div>'}</div><div class="card">${IDS.map(id=>`<div class="match"><span>${esc(clubs[id].name)}</span><span class="mut">${clubs[id].owner?esc(clubs[id].mgr||'Manager'):'Computer'}</span></div>`).join('')}</div>`}
   if(st!=='running'||D.pick===undefined)return'<div class="card">Kein Draft aktiv.</div>';
   const n=D.pick,r=Math.floor(n/LSZ),rd=r+1,cur=curClub(D),cc=clubs[cur],pks=Object.values(dpicks),byId={};(dsets.all||[]).forEach(p=>{byId[p.id]=p});
   const tkAll=new Set(pks.map(x=>x.pid)),rem=(dsets.all||[]).filter(p=>!tkAll.has(p.id)),roundTaken={};pks.filter(x=>x.n>=r*LSZ&&x.n<(r+1)*LSZ).forEach(x=>{roundTaken[x.pid]=x.club});
@@ -141,4 +152,4 @@ function draftHTML(c){
   const sqCard=`<div class="card"><div class="row" style="gap:6px;margin-bottom:8px"><button class="${dSq==='my'?'on':''}" onclick="dSq='my';render()">Mein Kader</button><select style="flex:1" onchange="dSq=this.value;render()"><option value="my">Andere Kader …</option>${IDS.filter(id=>!c||id!==c.id).map(id=>`<option value="${id}" ${dSq===id?'selected':''}>${esc(clubs[id].name)}</option>`).join('')}</select></div>`+(sq?`<div class="mut" style="margin-bottom:6px"><b>${esc(sq.name)}</b> · ${sq.players.length}/${NR} gewählt</div>`+[['GK','Torhüter'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Angriff']].map(([k,l])=>`<div class="mut" style="font-size:12px;margin-top:8px">${l} (${cnt[k]}, empfohlen ${MIND[k]}${k==='GK'?', Pflicht 1':''})</div>${grp(k)||'<div class="mut" style="font-size:12px">–</div>'}`).join(''):'<div class="mut">Du hast noch keinen Verein.</div>')+`</div>`;
   const rows=[];for(let k=r*LSZ;k<(r+1)*LSZ;k++){const id=ringAt(D,k),q=pks.find(x=>x.n===k),p=q&&byId[q.pid],isC=k===n;
     rows.push(`<div class="match" style="${isC?'background:var(--chip);border-radius:8px;animation:pkPulse 1.2s infinite':''}"><span><span class="mut">${k-r*LSZ+1}.</span> ${cn(id)}${clubs[id].owner?` <span class="mut">(${esc(clubs[id].mgr||'')})</span>`:''}</span><span>${p?`<span onclick="showP('${p.id}')" style="cursor:pointer">${esc(p.n)} <span class="mut">${PX(p)}</span> ${sb(p.s)}</span>`:isC?'<b>am Zug …</b>':'<span class="mut">wartet</span>'}</span></div>`)}
-  return`${head}${setCard}${acc('dro','Reihenfolge Runde '+rd,rows.join(''),'')}${acc('dsq','Kader ansehen',sqCard.replace(/^<div class="card">/,'<div>'),'')}${acc('drl','So funktioniert der Draft',rules,'')}${isAdm()?acc('dad','Admin',`<div class="mut" style="font-size:12px;margin:4px 0 8px">Bricht den Draft ab und setzt alles zurück. Danach startest du ihn in der Lobby neu.</div><button class="bad" onclick="admDraftReset()">Draft abbrechen und neu starten</button>`,''):''}`}
+  return`${head}${setCard}${acc('dro','Reihenfolge Runde '+rd,rows.join(''),'')}${acc('dsq','Kader ansehen',sqCard.replace(/^<div class="card">/,'<div>'),'')}${acc('drl','So funktioniert der Draft',rules,'')}${isAdm()?acc('dad','Admin',`<div class="mut" style="font-size:12px;margin:4px 0 8px">Bricht den Draft ab und setzt alles zurück. Danach startest du ihn in der Lobby neu.</div><button class="pri" onclick="skipDraft()">Draft überspringen (alle Picks automatisch)</button> <button class="bad" onclick="admDraftReset()">Draft abbrechen und neu starten</button>`,''):''}`}
