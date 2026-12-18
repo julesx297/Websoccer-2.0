@@ -25,8 +25,12 @@ function simMatch(ch,ca,rt,rt2){
   const Q=[engTeam(ch,0),engTeam(ca,1)];if(!Q[0].on.length||!Q[1].on.length)return null;
   Q[0].R=rt[0];Q[1].R=rt[1];Q[0].cg=ENG.cH/ENG.base;Q[1].cg=ENG.cA/ENG.base;
   const rl=a=>{let r=Math.random()*a.reduce((s,w)=>s+w[1],0);for(const w of a){r-=w[1];if(r<=0)return w[0]}return a[a.length-1][0]};
-  const G=[0,0];let clock=0,t=Math.random()<.5?0:1,Y=45,LN=1,hold=null,htDone=false,lastP=null,lastPc=-9,cnt=0;
+  const TR=[],CM=[];let lastRec=-99;const G=[0,0];let clock=0,t=Math.random()<.5?0:1,Y=45,LN=1,hold=null,htDone=false,lastP=null,lastPc=-9,cnt=0;
   const mn=()=>Math.min(90,Math.floor(clock/60)+1);
+  const ix=(T,o)=>Math.min(31,Math.max(0,T.all.indexOf(o)));
+  // Ballweg fürs Spielfeld: sec, Seite, Y, Bahn, Spieler-Index als eine Zahl (Base 36)
+  const rec=(T,o,y,ln,force)=>{if(!force&&clock-lastRec<5)return;lastRec=clock;TR.push(((((Math.round(clock)*2+T.side)*128+Math.round(cl(y,0,100)))*4+cl(ln,0,2))*32+ix(T,o)).toString(36))};
+  const cm=(T,o,k)=>CM.push([Math.round(clock),T.side,k,ix(T,o)]);
   const ratio=T=>{const O=Q[1-T.side];return cl((T.R.att*T.pa)/(O.R.def*O.pd),.55,1.8)};
   const st=(T,o,k,n)=>{T.pst[o.id][PSF_.indexOf(k)]+=n===undefined?1:n};
   const touch=(T,o,y,ln,heat)=>{const v=T.av[o.id]||(T.av[o.id]=[0,0,0]);v[0]+=ln;v[1]+=y;v[2]++;if(heat)T.hm[cl(ln,0,2)*10+Math.min(9,Math.floor(cl(y,0,99.9)/10))]++};
@@ -37,7 +41,7 @@ function simMatch(ch,ca,rt,rt2){
   const defPick=(O,yo,k)=>rl(O.on.filter(o=>o.role!=='GK'||yo<12).map(o=>{const py=cl(o.hy+(yo-50)*.45,2,98),d=py-yo;return[o,Math.exp(-d*d/(2*16*16))*(.5+(egv(o,k)+egv(o,10)+egv(o,17))/300)+1e-4]}));
   function setHold(T,o){hold=o}
   function card(T,o){ // Foul: Gelb/Rot
-    T.st.fo++;st(T,o,'fl');const q=o.p,mf=1.0+(egv(o,3)-65)*.01;
+    T.st.fo++;cm(T,o,6);st(T,o,'fl');const q=o.p,mf=1.0+(egv(o,3)-65)*.01;
     const pr=.04*cl(1-(T.FA(6)-65)*.01,.6,1.4)/.04*.0016*cl(mf,.6,1.6);
     if(Math.random()<pr){card2(T,o,'r');return}
     if(Math.random()<(T.yc[o.id]?.05:.13)*cl(mf,.6,1.6)){T.yc[o.id]=(T.yc[o.id]||0)+1;if(T.yc[o.id]>=2){card2(T,o,'r2');return}ev(T,mn(),'y',o);T.st.y++;q.ys=(q.ys||0)+1;q.Ys=(q.Ys||0)+1;q.yc=(q.yc||0)+1;if(q.yc>=5){q.yc=0;PEND.push({p:q,s:1})}}}
@@ -52,7 +56,7 @@ function simMatch(ch,ca,rt,rt2){
       T.bn=T.bn.filter(q=>q!==o);T.subs++;const q=x.p;x.on=false;x.out=s.m;T.on=T.on.filter(z=>z!==x);if(hold===x)hold=null;if(lastP===x)lastP=null;
       const n=engOn(o,x.role,x.pos);n.in=s.m;T.on.push(n);T.all.push(n);T.pst[n.id]=new Array(14).fill(0);o.gp=(o.gp||0)+1;o.Gp=(o.Gp||0)+1;o.mn=(o.mn||0)+90-s.m;o.Mn=(o.Mn||0)+90-s.m;q.mn-=90-s.m;q.Mn-=90-s.m;T.ev.push([s.m,'s',T.side,q.id,q.n,o.id,o.n,''])}})}
   const recvPick=(T,from,ty,ln)=>{const L=T.on.filter(o=>o!==from);if(!L.length)return from;return rl(L.map(o=>{const py=cl(o.hy+(Y-50)*.45+(T.tk.li==='H'&&o.hy<45?6:0),2,98),dy=py-ty,dl=o.ln===ln?0:(o.ln===1||ln===1)?1:2;let w=Math.exp(-dy*dy/(2*13*13))*(dl===0?1:dl===1?.55:.2)*(.6+egv(o,4)/150)*(.7+egv(o,18)/200);if(o.role==='GK')w*=Y<30?.35:.01;return[o,w+1e-4]}))};
-  function shoot(T,o,type,base){const y0=T._ck?96:Y,l0=T._ck?1:LN,res=shoot0(T,o,type,base);T.sh.push([mn(),Math.round(y0),l0,Math.round(res.xg*100),res.k==='goal'?3:res.k==='sv'?2:res.k==='blk'?1:0,o.id]);return res}
+  function shoot(T,o,type,base){const y0=T._ck?96:Y,l0=T._ck?1:LN,res=shoot0(T,o,type,base);rec(T,o,100,l0,true);if(res.k!=='goal'&&res.xg<.17)cm(T,o,res.k==='off'?1:res.k==='sv'?2:3);T.sh.push([mn(),Math.round(y0),l0,Math.round(res.xg*100),res.k==='goal'?3:res.k==='sv'?2:res.k==='blk'?1:0,o.id]);return res}
   function shoot0(T,o,type,base){ // type: open, head, fk
     const O=Q[1-T.side],r=ratio(T),gk=O.on.find(z=>z.role==='GK');st(T,o,'sh');T.st.sh++;
     const sq=type==='head'?(o.hd*.5+egv(o,7)*.15+egv(o,13)*.2+egv(o,12)*.15):(egv(o,1)*.45+egv(o,13)*.45+egv(o,4)*.1),pf=Math.pow(65/Math.max(40,pressOf(O)),.5);
@@ -65,9 +69,9 @@ function simMatch(ch,ca,rt,rt2){
     const pot=1-blk-(1-blk)*offp,pg=cl(xg/pot,.02,.92);T.st.so++;st(T,o,'so');
     if(Math.random()<pg){goal(T,o,asst,type==='fk'?'f':type==='pen'?'p':T._ck?'c':'');return{k:'goal',xg}}
     if(gk){O.st.sv++;st(O,gk,'sv')}return{k:'sv',xg}}
-  function goal(T,o,a,ex){G[T.side]++;const m=mn();st(T,o,'g');o.p.gl=(o.p.gl||0)+1;o.p.Gl=(o.p.Gl||0)+1;if(a){st(T,a,'kp');a.p.as=(a.p.as||0)+1;a.p.As=(a.p.As||0)+1}ev(T,m,'g',o,a,ex)}
+  function goal(T,o,a,ex){G[T.side]++;cm(T,o,4);const m=mn();st(T,o,'g');o.p.gl=(o.p.gl||0)+1;o.p.Gl=(o.p.Gl||0)+1;if(a){st(T,a,'kp');a.p.as=(a.p.as||0)+1;a.p.As=(a.p.As||0)+1}ev(T,m,'g',o,a,ex)}
   const bigMiss=(T,o,res)=>{if(res.xg>=.17&&res.k!=='goal')ev(T,mn(),'m',o)};
-  function corner(T){const O=Q[1-T.side],ck=T.ck.on?T.ck:T.on.find(o=>o.role!=='GK')||T.on[0];T.st.co++;
+  function corner(T){const O=Q[1-T.side],ck=T.ck.on?T.ck:T.on.find(o=>o.role!=='GK')||T.on[0];T.st.co++;rec(T,ck,99,Math.random()<.5?0:2,true);cm(T,ck,5);
     if(Math.random()<.33+(CKV(ck.p)-60)*.003){const rc=T.on.filter(o=>o!==ck&&o.role!=='GK').map(o=>[o,(o.pos==='DEF'?1.5:o.pos==='MID'?.8:1.3)*(.3+o.hd/100)]);const h=rl(rc);T._ck=1;lastP=ck;lastPc=cnt;const res=shoot(T,h,'head',.11);T._ck=0;bigMiss(T,h,res);return res}
     return{k:'x'}}
   function freeKick(T,fy,direct){const o=T.fk.on?T.fk:(T.on.find(z=>z.role!=='GK')||T.on[0]);if(direct){const res=shoot(T,o,'fk',.03+.04*Math.max(0,(fy-70)/30));bigMiss(T,o,res);return res}return{k:'x'}}
@@ -82,7 +86,7 @@ function simMatch(ch,ca,rt,rt2){
   const R2=()=>{if(!rt2)return;const d=G[0]-G[1],x=rt2(d);if(x){Q[0].R=x[0];Q[1].R=x[1]}};
   function tick(){
     const T=Q[t],O=Q[1-t];if(!hold||!hold.on){hold=T.on.find(o=>o.role==='GK')&&Y<12?T.on.find(o=>o.role==='GK'):kick(T)}
-    const h=hold,r=ratio(T),tkn=T.tk,aw=h.pos==='GK'?0:1;cnt++;
+    const h=hold,r=ratio(T),tkn=T.tk,aw=h.pos==='GK'?0:1;cnt++;rec(T,h,Y,LN);
     let dt=2.5+Math.random()*3.5;T.st.po+=dt;clock+=dt;
     // Foul an Ballführendem
     if(Math.random()<.016*(O.tk.pr==='H'?1.3:1)*(Y>=45?1.2:1)){const d=defPick(O,100-Y,3);st(O,d,'tk');O.st.tk++;card(O,d);clock+=16;
@@ -135,5 +139,6 @@ function simMatch(ch,ca,rt,rt2){
   const tp=Q[0].st.po+Q[1].st.po||1;
   out.ms={h:Object.assign({},Q[0].st,{po:Math.round(Q[0].st.po/tp*100),xg:Math.round(Q[0].st.xg*100)/100}),a:Object.assign({},Q[1].st,{po:100-Math.round(Q[0].st.po/tp*100),xg:Math.round(Q[1].st.xg*100)/100}),p:{}};
   out.ms.sh=[Q[0].sh,Q[1].sh];out.ms.hm=[Q[0].hm,Q[1].hm];out.ms.pn=Q.map(T=>Object.entries(T.pn).filter(e=>e[1]>=2).map(e=>{const k=e[0].split('>');return[k[0],k[1],e[1]]}));out.ms.av=Q.map(T=>{const o={};Object.entries(T.av).forEach(([id,v])=>{if(v[2]>=4)o[id]=[Math.round(v[0]/v[2]*100)/100,Math.round(v[1]/v[2]),v[2]]});return o});
+  out.ms.tr=TR.join(',');out.ms.cm=CM;out.ms.ids=Q.map(T=>T.all.map(o=>o.id));out.ms.rl=Q.map(T=>T.all.map(o=>o.role));out.ms.io=Q.map(T=>T.all.map(o=>[o.in,o.out]));
   Q.forEach(T=>{Object.keys(T.pst).forEach(id=>{const a=T.pst[id].map((v,i)=>i===13?Math.round(v):v);if(a.some(v=>v))out.ms.p[id]=a})});
   return out}
