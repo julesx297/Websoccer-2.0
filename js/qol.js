@@ -102,3 +102,15 @@ const introMaybe=()=>{if(_is||lsG('ws_intro','')||!mine())return;_is=1;setTimeou
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(fix)}).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',fix)})();
 
 const renMgr=()=>guard(async()=>{const c=mine();if(!c)throw new Error('Du hast keinen Verein');if(!(isAdm()||!ADM))throw new Error('Nur der Admin kann den Namen ändern');const v=($('#mgn').value||'').trim().replace(/\s+/g,' ');if(v.length<2)throw new Error('Bitte mindestens 2 Zeichen eingeben');await db.doc('clubs/'+c.id).update({mgr:v})});
+
+/* Wischen: nach links = nächste Unterseite, nach rechts = zurück (aus Detailansicht oder zur vorherigen Unterseite) */
+(()=>{let sx=0,sy=0,st=0,ok=false;
+  const blocked=e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)||n.isContentEditable)return true;if(n.id==='nav')return true;if(n.scrollWidth>n.clientWidth+4){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!document.getElementById('dlg')&&!blocked(e.target);sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.5||Date.now()-st>700)return;
+    if(window.getSelection&&String(getSelection()).length)return;
+    // Detailansichten (Admin-Gruppe, Kachel-Seiten) zuerst schließen
+    if(dx>0){if(tab==='admin'&&ADMV!==null){admBack();return}const k='mg'+mgT;if(tab==='mgr'&&TV[k]!=null){tvBack(k);return}}
+    const sk=subKey(),ag=GR.find(g=>g[2].some(s=>s[0]===sk));if(!ag)return;
+    const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM),i=subs.findIndex(s=>s[0]===sk),n=i+(dx<0?1:-1);
+    if(n>=0&&n<subs.length)go(subs[n][0])},{passive:true})})();
