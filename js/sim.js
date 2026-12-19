@@ -73,7 +73,7 @@ function table(lg){
 
 function render(){
   if(!(ready.s&&ready.c&&ready.p&&ready.m))return;
-  try{const mc=mine(),want=mc&&mc.mg&&mc.mg.ev&&EVD[mc.mg.ev.id],o=document.getElementById('evov');if(want){let b=o;if(!b){b=document.createElement('div');b.id='evov';b.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);overflow:auto;padding:16px;display:flex;flex-direction:column;justify-content:center';document.body.appendChild(b)}const h=evCard(mc);if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}else if(o)o.remove()}catch(e){}
+  try{const mc=mine(),want=false,o=document.getElementById('evov');if(want){let b=o;if(!b){b=document.createElement('div');b.id='evov';b.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);overflow:auto;padding:16px;display:flex;flex-direction:column;justify-content:center';document.body.appendChild(b)}const h=evCard(mc);if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}else if(o)o.remove()}catch(e){}
   if(banGate())return;
   OWN={};Object.values(clubs).forEach(c=>(c.players||[]).forEach(p=>{OWN[p.id]=c.name}));
   const m=$('#main');
@@ -172,6 +172,6 @@ function render(){
     <div class="sec" style="margin-top:4px">Symbol- und Schriftfarbe</div><div class="row" style="margin:6px 0 12px">${sw('c')}</div>
     <button class="pri" style="width:100%" onclick="claimClub()">Verein gründen</button></div>`:'<div class="card">Alle '+LSZ+' Plätze der Liga 2 sind vergeben.</div>';
   }
-  try{if(c&&c.owner&&c.owner===me&&S&&c.players.length>=11){const k=evToday();if(k&&!(c.mg&&c.mg.ev)&&!(c.mg&&c.mg.evk===k)&&evTried!==k){evTried=k;evGen(k)}}}catch(e){}
+  try{if(c&&c.owner&&c.owner===me&&S&&c.players.length>=11){const k=evToday();/* Tages-Events abgeschaltet */}}catch(e){}
   try{if(false&&c&&c.owner&&S&&['squad','mgr','table','market'].includes(tab)){const dt=S.nextSim-Date.now();if(dt>0&&dt<24*3600000){const w=[],e=effLineup(c).filter(x=>!x.p).length;if(e)w.push('Aufstellung unvollständig ('+e+' leer)');if(!(MGD(c).tp||[]).some(x=>x&&x.pid))w.push('kein Training geplant');if(!(c.bench||[]).length)w.push('keine Bank gewählt');if(w.length)m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #e09a1a"><b>⏰ Spieltag in ${dt<3600000?Math.max(1,Math.round(dt/60000))+' Min.':Math.round(dt/3600000)+' Std.'}</b><div class="mut" style="margin-top:4px">${w.join(' · ')}</div></div>`)}}}catch(e){}
 }
