@@ -1,5 +1,5 @@
 /* Spielersuche: alle Spieler (Vereine, Transfermarkt, Auktionen) nach Name und Werten filtern */
-let PSF={q:'',pos:'ALL',src:'all',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30};
+let PSF={q:'',pos:'ALL',dp:'',src:'all',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30};
 const splNum=v=>{v=String(v==null?'':v).replace(',','.').trim();if(v==='')return null;const x=parseFloat(v);return isNaN(x)?null:x};
 const splNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');
 function splAll(){
@@ -10,11 +10,13 @@ function splAll(){
   (pool||[]).forEach(p=>add(p,'pool',null));
   (STARQ||[]).forEach(p=>add(p,'star',null));
   return out}
+const SPD2={DEF:['IV','LV','RV'],MID:['DM','ZM','OM','LM','RM'],FWD:['LA','RA','MS']};
 function splFilter(){
   const q=splNorm(PSF.q),smin=splNum(PSF.smin),smax=splNum(PSF.smax),amin=splNum(PSF.amin),amax=splNum(PSF.amax),vmin=splNum(PSF.vmin),vmax=splNum(PSF.vmax),pmin=splNum(PSF.pmin);
   let L=splAll().filter(x=>{const p=x.p;
     if(q&&!splNorm(p.n).includes(q))return false;
     if(PSF.pos!=='ALL'&&p.p!==PSF.pos)return false;
+    if(PSF.dp&&dpOf(p)!==PSF.dp&&p.dp2!==PSF.dp)return false;
     if(PSF.src==='free'&&x.src==='club')return false;
     if(PSF.src==='club'&&x.src!=='club')return false;if(PSF.src==='mkt'&&!x.p.ls)return false;
     if(smin!==null&&p.s<smin)return false;if(smax!==null&&p.s>smax)return false;
@@ -30,14 +32,15 @@ function splRes(){
   return`<div class="mut" style="margin:6px 0">${L.length} Treffer${L.length>sh.length?', die ersten '+sh.length:''}</div><div class="card lst">${rows||'<div class="mut" style="padding:14px 0">Kein Spieler passt zu diesen Filtern.</div>'}</div>${L.length>sh.length?'<button style="width:100%;margin-top:8px" onclick="splMore()">Mehr anzeigen</button>':''}`}
 const splDraw=()=>{const e=document.getElementById('splRes');if(e)e.innerHTML=splRes()};
 const splSet=(k,v)=>{PSF[k]=v;PSF.n=30;splDraw()},splMore=()=>{PSF.n+=30;splDraw()};
-const splPos=v=>{PSF.pos=v;PSF.n=30;render()},splSrc=v=>{PSF.src=v;PSF.n=30;render()},splSort=v=>{PSF.sort=v;PSF.n=30;render()};
-const splReset=()=>{PSF={q:'',pos:'ALL',src:'all',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30};render()};
+const splPos=v=>{PSF.pos=v;PSF.dp='';PSF.n=30;render()},splDp=v=>{PSF.dp=PSF.dp===v?'':v;PSF.n=30;render()},splSrc=v=>{PSF.src=v;PSF.n=30;render()},splSort=v=>{PSF.sort=v;PSF.n=30;render()};
+const splReset=()=>{PSF={q:'',pos:'ALL',dp:'',src:'all',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30};render()};
 function searchHTML(){
   const inp=(k,ph)=>`<input inputmode="decimal" placeholder="${ph}" value="${esc(PSF[k])}" oninput="splSet('${k}',this.value)" style="width:100%;box-sizing:border-box;min-width:0">`;
   const rng=(t,a,b,pa,pb)=>`<div class="rngr"><span class="mut">${t}</span>${inp(a,pa)}${inp(b,pb)}</div>`;
   const chips=(arr,cur,fn)=>`<div class="cats" style="margin-top:8px">${arr.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
   return`<div class="card"><b>🔎 Spielersuche</b><input type="search" placeholder="Name suchen" value="${esc(PSF.q)}" oninput="splSet('q',this.value)" style="width:100%;box-sizing:border-box;margin-top:8px">`
    +chips([['ALL','Alle'],['GK','Torwart'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Sturm']],PSF.pos,'splPos')
+   +(SPD2[PSF.pos]?chips([['','Alle']].concat(SPD2[PSF.pos].map(k=>[k,PD[k]])),PSF.dp,'splDp'):'')
    +chips([['all','Überall'],['free','Vereinslos, Auktion'],['mkt','Auf dem Markt'],['club','In Vereinen']],PSF.src,'splSrc')
    +rng('Stärke','smin','smax','von','bis')+rng('Alter','amin','amax','von','bis')+rng('Wert (Mio. €)','vmin','vmax','von','bis')
    +`<div style="margin-top:8px"><div class="mut" style="font-size:12px;margin-bottom:3px">Potenzial mindestens</div>${inp('pmin','z. B. 85')}</div>`
