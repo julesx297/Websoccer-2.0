@@ -126,10 +126,23 @@ function showP(id){
   sh.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
   sh.ontouchend=e=>{if(!sh._nav)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)showP(sh._nav[dx<0?1:0])};
 }
-function cmpPick(id){
-  const f=findP(id);if(!f)return;const p=f.p,mc=mine();
+let cmpM='t',cmpQ='';
+function cmpPick(id,m){
+  const f=findP(id);if(!f)return;if(m){cmpM=m;cmpQ=''}const p=f.p,mc=mine();
   const L=[...(mc?mc.players:[])].filter(x=>x.id!==id).sort((x,y)=>(y.p===p.p)-(x.p===p.p)||PO_[x.p]-PO_[y.p]||y.s-x.s);
-  dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">${esc(p.n)} vergleichen mit</b><button onclick="showP('${id}')">✕</button></div><div class="mut" style="margin:4px 0 8px">Spieler deiner Position stehen oben.</div><div class="lst">${L.map(q=>`<div class="match" style="cursor:pointer" onclick="cmpShow('${id}','${q.id}')"><span>${esc(q.n)} <span class="mut">${PL[q.p]}</span></span><b>${q.s}</b></div>`).join('')}</div>`)}
+  const tb=`<div class="row" style="gap:6px;margin:8px 0"><button class="${cmpM==='t'?'on':''}" onclick="cmpPick('${id}','t')">Mein Team</button><button class="${cmpM==='s'?'on':''}" onclick="cmpPick('${id}','s')">Beliebiger Spieler</button></div>`;
+  const body=cmpM==='t'?`<div class="mut" style="margin:0 0 8px">Spieler deiner Position stehen oben.</div><div class="lst">${L.map(q=>cmpRow(id,q,'')).join('')}</div>`:`<input id="cmq" type="search" placeholder="Spielername suchen" value="${esc(cmpQ)}" oninput="cmpSrch('${id}',this.value)" style="width:100%;margin-bottom:8px"><div class="lst" id="cmr">${cmpRes(id,cmpQ)}</div>`;
+  dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">${esc(p.n)} vergleichen mit</b><button onclick="showP('${id}')">✕</button></div>${tb}${body}`);
+  if(cmpM==='s'){const e=document.getElementById('cmq');if(e&&!cmpQ)e.focus()}}
+const cmpRow=(id,q,club)=>`<div class="match" style="cursor:pointer" onclick="cmpShow('${id}','${q.id}')"><span>${esc(q.n)} <span class="mut">${PL[q.p]}${club?' · '+esc(club):''}</span></span><b>${q.s}</b></div>`;
+function cmpRes(id,t){
+  t=(t||'').trim().toLowerCase();if(t.length<2)return'<div class="mut" style="padding:8px 0">Mindestens 2 Buchstaben eingeben.</div>';
+  const out=[];
+  for(const c of Object.values(clubs))for(const q of c.players)if(q.id!==id&&q.n.toLowerCase().includes(t))out.push([q,c.name]);
+  for(const q of pool)if(q.id!==id&&q.n.toLowerCase().includes(t))out.push([q,'vereinslos']);
+  out.sort((x,y)=>y[0].s-x[0].s);
+  return out.length?out.slice(0,40).map(([q,cn])=>cmpRow(id,q,cn)).join('')+(out.length>40?'<div class="mut" style="padding:6px 0">Weitere Treffer: Suche eingrenzen.</div>':''):'<div class="mut" style="padding:8px 0">Kein Spieler gefunden.</div>'}
+const cmpSrch=(id,v)=>{cmpQ=v;const e=document.getElementById('cmr');if(e)e.innerHTML=cmpRes(id,v)};
 function cmpShow(ia,ib){
   const a=findP(ia),b=findP(ib);if(!a||!b)return;const P=a.p,Q=b.p;
   const la=anF(P),lb=anF(Q),aa=A(P).at,ab=A(Q).at,labels=[...new Set([...la,...lb])];
