@@ -12,7 +12,7 @@ const sendTrade=(pid,to,ty)=>guard(async()=>{
   if(ty==='swap'){const sid=$('#tw').value,sp=c.players.find(x=>x.id===sid);if(!sp)throw new Error('Bitte einen Tauschspieler wählen');o.sw=sid;o.swn=sp.n;o.amt=Math.max(0,Math.round(Number($('#twa').value)||0))}
   else{o.amt=Math.max(0,Math.round(Number($('#lna').value)||0));if((f.p.ct??3)<=1)throw new Error('Der Vertrag läuft zum Saisonende aus, der Spieler kann nicht verliehen werden');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)')}
   if(o.amt>c.budget)throw new Error('Nicht genug Budget');
-  if(!f.club.owner)o.cp=1;await db.collection('offers').add(o);closeD();toast(f.club.owner?'Anfrage gesendet. Der Manager sieht sie im Tab Angebote.':'Anfrage gesendet. Der Verein antwortet beim nächsten Spieltag.')});
+  if(!f.club.owner){o.cp=1;o.due=cpDue()}await db.collection('offers').add(o);closeD();toast(f.club.owner?'Anfrage gesendet. Der Manager sieht sie im Tab Angebote.':'Anfrage gesendet. Der Verein antwortet in 1 bis 6 Stunden.')});
 async function loanReturn(){
   if(!S||!clubs||!Object.values(clubs).some(c=>(c.players||[]).some(p=>p.ln&&p.ln.until<S.season)))return;
   const lk=await db.doc('game/lock').acquire({holder:me,ttlMs:60000});if(!lk.acquired)return;

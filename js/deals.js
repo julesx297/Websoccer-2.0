@@ -2,8 +2,12 @@
 /* Computerverein: jeder Verein hat pro Spieler eine eigene Schmerzgrenze (108 bis 122 % des Marktwerts) */
 const cpuT=(p,club)=>Math.ceil(p.v*(1.08+(_h(club.id+'|'+p.id)%15)/100)/1000)*1000;
 const poolT=p=>Math.ceil((p.v||vOf(p))*(1+(_h('pool|'+p.id)%11)/100)/1000)*1000;
+const cpDue=()=>Date.now()+Math.round((1+Math.random()*5)*36e5);
+const cpReady=o=>o.st==='open'&&o.cp&&(o.due||0)<=Date.now();
 async function resolveCpuOffers(){
-  const all=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data()))).filter(o=>o.st==='open'&&o.cp);if(!all.length)return;
+  if(typeof offers!=='undefined'&&!offers.some(cpReady))return;
+  const lk=await db.doc('game/olock').acquire({holder:me,ttlMs:25000});if(!lk.acquired)return;
+  const all=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data()))).filter(cpReady);if(!all.length)return;
   const by={};all.forEach(o=>(by[o.pid]=by[o.pid]||[]).push(o));
   const fin=(o,st,note,x)=>db.doc('offers/'+o.id).update(Object.assign({st,note:note||''},x||{}));
   for(const pid of Object.keys(by)){
