@@ -40,6 +40,7 @@ function showM(key,h,a){
     const s=mstate(x,r),hn=clubs[h].name,an=clubs[a].name,ev=r[4]||[],items=[];let hg=0,ag=0;
     ev.forEach(e=>{if(e[1]==='g'){e[2]?ag++:hg++}if(s.st==='fin'||(s.st==='live'&&e[0]<=s.min))items.push({m:e[0]+(e[1]==='g'?.1:0),h:`<span class="mut">${e[0]}'</span> ${evLine(e,hn,an)}${e[1]==='g'?` <b>${hg}:${ag}</b>`:''}`})});
     if(s.st!=='pre')items.push({m:0,h:`<span class="mut">0'</span> Anpfiff`});
+    if(s.st!=='pre'&&x.at&&x.at[h]){const cap=CAP[(clubs[h].mg&&clubs[h].mg.st&&clubs[h].mg.st.lv)||1]||x.at[h];items.push({m:-1,h:`<span class="mut">Zuschauer</span> ${x.at[h].toLocaleString('de-DE')}${cap>=x.at[h]?' ('+Math.round(x.at[h]/cap*100)+' % ausgelastet)':''}`})}
     if(s.st==='fin'||s.min>=45)items.push({m:45.5,h:`<span class="mut">45'</span> Halbzeit`});
     if(s.st==='fin')items.push({m:91,h:`<span class="mut">90'</span> <b>Abpfiff</b>`});
     items.sort((p,q)=>q.m-p.m);
