@@ -11,7 +11,7 @@ header>*{position:relative;z-index:1}
 .chip.g{color:var(--y);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:2px 8px}
 header .cats{border:0;margin:6px -14px 0!important;padding:0 10px 8px;gap:6px;background:none}
 .cats button{font:600 13px/1 -apple-system,Inter,system-ui,sans-serif;padding:7px 12px;min-height:0;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(0,0,0,.45);color:#e9f1ea;text-shadow:none}
-.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
+.cats button.on{background:var(--y);color:var(--ony,#1a1300);border-color:var(--y);font-weight:700}
 /* großer Seitentitel im Kopf */
 header{position:relative!important;padding-bottom:10px!important}
 header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg))}
@@ -28,8 +28,8 @@ main{padding-top:6px}
 .warn{background:rgba(255,194,51,.07);border-color:rgba(255,194,51,.35)}
 /* Knöpfe */
 button{border-radius:8px;border:1px solid var(--line);background:transparent}
-button.pri{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
-button.on{background:rgba(255,194,51,.14);color:var(--y);border-color:var(--y)}
+button.pri{background:var(--y);color:var(--ony,#1a1300);border-color:var(--y);font-weight:700}
+button.on{background:color-mix(in srgb,var(--y) 16%,transparent);color:var(--y);border-color:var(--y)}
 input,select{border-radius:8px;border:1px solid var(--line);background:var(--card2)}
 /* Tabellen */
 th{color:#6d8575;border-bottom:1px solid var(--line);font:600 12px/1 -apple-system,Inter,system-ui,sans-serif}
@@ -58,9 +58,9 @@ div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{content:"";position
 div[style*="repeating-linear-gradient(0deg,#1f8a4f"]>*{position:relative}
 
 /* Stärke-Zahlen: gelbe Plättchen wie im Entwurf */
-.sb,.sb.t1,.sb.t2,.sb.t3{background:var(--y);color:#1a1300;border-radius:6px;font:700 17px/1 var(--disp);padding:4px 7px;min-width:32px}
+.sb,.sb.t1,.sb.t2,.sb.t3{background:var(--y);color:var(--ony,#1a1300);border-radius:6px;font:700 17px/1 var(--disp);padding:4px 7px;min-width:32px}
 .sb:not(.t3):not(.t2){background:#3a3f2a;color:#e8d98a}
-button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
+button.on{background:var(--y);color:var(--ony,#1a1300);border-color:var(--y)}
 nav button.on{background:none;color:var(--y);border:0}
 /* Tabelle: Zahlen leise, nur Punkte kräftig */
 .tw td:nth-child(n+3):not(:last-child){color:var(--mut);font-size:13.5px}
@@ -93,7 +93,7 @@ main>.row:first-child{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}main
 main>.row:first-child button,main>.cats button{padding:6px 12px;min-height:0;font-size:13.5px;flex:0 0 auto}
 main>.cats{margin:0 0 10px;padding:0;gap:6px;border:0;position:static;background:none;overflow-x:auto}
 main>.cats button{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)}
-main>.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
+main>.cats button.on{background:var(--y);color:var(--ony,#1a1300);border-color:var(--y)}
 .match>b{font-size:15px!important;padding:2px 6px!important;letter-spacing:0!important}
 .match>span{font-size:14px!important}
 /* Admin-Kacheln */
@@ -107,7 +107,7 @@ main>.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
 /* ===== Feinschliff: weniger Glanz, ruhigere Formen, einheitliche Symbole ===== */
 :root,:root[data-theme="light"],:root:not([data-theme="dark"]){--r:6px}
 button,.pri,button.pri{box-shadow:none!important;text-shadow:none!important;border-radius:5px}
-.pri,button.pri{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
+.pri,button.pri{background:var(--y);color:var(--ony,#1a1300);border-color:var(--y);font-weight:700}
 .card,.stt,.atl{border-radius:6px}
 .cats button,.chip.g{border-radius:5px}
 .cp,.chips span{border-radius:4px}
@@ -121,3 +121,17 @@ body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .tl>.pr,.card:has(>.pr:first-child)>.pr,.card.lst>.pr{background:var(--card)!important;border-radius:6px;box-shadow:inset 3px 0 0 var(--pc,var(--mut))}
 .tl .chips{flex-wrap:wrap;row-gap:4px;overflow:visible}.tl .chips .cp{overflow:visible;text-overflow:clip}
 .psl .pf{display:none}
+.mfmt{font:700 20px/1.2 var(--disp);color:var(--y);margin:2px 0 8px;letter-spacing:.3px}
+
+/* ===== Listen statt Kästen: Abschnitte mit feiner Linie, Zeilen ohne Rahmen ===== */
+main>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc),main>div>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc){background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 8px;margin:0}
+main>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc)>b:first-child{display:block;margin-bottom:6px}
+.tl>.pr,.card:has(>.pr:first-child)>.pr,.card.lst>.pr{background:none!important;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:9px 0;margin:0}
+.tl>.pr:first-child,.card.lst>.pr:first-of-type{border-top:0}
+.tl{gap:0}
+.card.tw{border-radius:0;border-left:0;border-right:0;background:none}
+.t4>div{border-radius:0;background:none;border:0;border-left:1px solid var(--line)}.t4>div:first-child{border-left:0}
+.t4{border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;gap:0}
+.sec{letter-spacing:0}
+.chip.g{color:#fff}
+button.ghost,.ghost{color:var(--y);border-color:color-mix(in srgb,var(--y) 55%,transparent)}

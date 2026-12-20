@@ -65,9 +65,12 @@ const accT=(k,el)=>{ACCS[k]=el.open;try{localStorage.setItem('ws_acc',JSON.strin
 const acc=(k,t,h,sub)=>`<details class="card" ${ACCS[k]?'open':''} ontoggle="accT('${k}',this)"><summary>${t}${sub?`<span class="mut">${sub}</span>`:''}</summary><div class="accb">${h}</div></details>`;
 
 /* Akzentfarbe nach Wappen */
-function clubTheme(c){try{const col=PAL[crOf(c).a];if(!col||!/^#/.test(col))return;
-const n=parseInt(col.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,l=(.299*r+.587*g+.114*b)/255,dk=!matchMedia('(prefers-color-scheme: light)').matches&&document.documentElement.dataset.theme!=='light';
-if(dk&&l<.45)return;if(!dk&&l>.75)return;const R=document.documentElement.style;R.setProperty('--acc',col);R.setProperty('--onacc',l>.55?'#0a0f1a':'#fff')}catch(e){}}
+function clubTheme(c){try{const R=document.documentElement.style,cr=crOf(c);let hs=null;
+  for(const k of [cr.a,cr.b]){const col=PAL[(k||0)%PAL.length],n=parseInt(col.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;
+    if(d<.12||l>.9||l<.1)continue;const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hs=[h*60,s];break}
+  if(!hs){R.removeProperty('--y');R.removeProperty('--ony');return}
+  const S=Math.max(hs[1],.62),L=.56,A=S*Math.min(L,1-L),f=n=>{const k=(n+hs[0]/30)%12,v=L-A*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255)},rr=f(0),gg=f(8),bb=f(4),lum=(.2126*rr+.7152*gg+.0722*bb)/255;
+  R.setProperty('--y','#'+[rr,gg,bb].map(x=>x.toString(16).padStart(2,'0')).join(''));R.setProperty('--ony',lum>.5?'#0a0f0c':'#fff')}catch(e){}}
 
 /* Zeitung: News als Artikel */
 const NPOOL={
