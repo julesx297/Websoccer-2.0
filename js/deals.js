@@ -4,9 +4,14 @@ const cpuT=(p,club)=>Math.ceil(p.v*(1.08+(_h(club.id+'|'+p.id)%15)/100)/1000)*10
 const poolT=p=>Math.ceil((p.v||vOf(p))*(1+(_h('pool|'+p.id)%11)/100)/1000)*1000;
 const cpDue=()=>Date.now()+Math.round((1+Math.random()*5)*36e5);
 const cpReady=o=>o.st==='open'&&o.cp&&(o.due||0)<=Date.now();
-async function resolveCpuOffers(){
+let cpSt={t:0,e:''};
+async function resolveCpuOffers(force){
+  try{await resolveCpu0(force);cpSt={t:Date.now(),e:''}}catch(e){cpSt={t:Date.now(),e:String((e&&e.message)||e).slice(0,120)};console.error(e);if(force)throw e}
+}
+const cpHint=()=>{const od=(typeof offers!=='undefined'?offers:[]).filter(o=>cpReady(o)&&mine()&&o.from===mine().id);if(!od.length)return'';return`<div class="mut" style="margin:8px 0">${od.length} Antwort${od.length>1?'en sind':' ist'} fällig${cpSt.e?' (Fehler: '+esc(cpSt.e)+')':''}. <button onclick="guard(()=>resolveCpuOffers(true))">Jetzt abholen</button></div>`};
+async function resolveCpu0(force){
   if(typeof offers!=='undefined'&&!offers.some(cpReady))return;
-  const lk=await db.doc('game/olock').acquire({holder:me,ttlMs:25000});if(!lk.acquired)return;
+  const lk=await db.doc('game/olock').acquire({holder:me,ttlMs:25000});if(!lk.acquired){if(force)throw new Error('Gerade prüft ein anderer Spieler, versuch es gleich noch mal');return}
   const all=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data()))).filter(cpReady);if(!all.length)return;
   const by={};all.forEach(o=>(by[o.pid]=by[o.pid]||[]).push(o));
   const fin=(o,st,note,x)=>db.doc('offers/'+o.id).update(Object.assign({st,note:note||''},x||{}));
