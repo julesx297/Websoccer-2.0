@@ -103,3 +103,21 @@ main>.cats button.on{background:var(--y);color:#1a1300;border-color:var(--y)}
 .atl .ats{font:500 11.5px/1.1 -apple-system,Inter,system-ui,sans-serif;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:12px}
 .atl .atn{font-size:12.5px}
 .atg2{grid-template-columns:repeat(2,minmax(0,1fr))}.atg2 .atl{padding:18px 6px 16px}.atg2 .ati{font-size:32px}.atg2 .atn{font-size:16px}
+
+/* ===== Feinschliff: weniger Glanz, ruhigere Formen, einheitliche Symbole ===== */
+:root,:root[data-theme="light"],:root:not([data-theme="dark"]){--r:6px}
+button,.pri,button.pri{box-shadow:none!important;text-shadow:none!important;border-radius:5px}
+.pri,button.pri{background:var(--y);color:#1a1300;border-color:var(--y);font-weight:700}
+.card,.stt,.atl{border-radius:6px}
+.cats button,.chip.g{border-radius:5px}
+.cp,.chips span{border-radius:4px}
+header:before{background:linear-gradient(180deg,rgba(6,12,9,.15),rgba(10,17,13,.5))}
+.pgt h1{text-shadow:none;letter-spacing:0}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.ei{width:1.05em;height:1.05em;vertical-align:-.18em;flex:none}
+.kc{display:inline-block;width:.68em;height:.95em;border-radius:1.5px;vertical-align:-.1em}
+.dt{display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.02em}
+.em{filter:grayscale(1) brightness(1.35) contrast(.85);opacity:.8}
+.tl>.pr,.card:has(>.pr:first-child)>.pr,.card.lst>.pr{background:var(--card)!important;border-radius:6px;box-shadow:inset 3px 0 0 var(--pc,var(--mut))}
+.tl .chips{flex-wrap:wrap;row-gap:4px;overflow:visible}.tl .chips .cp{overflow:visible;text-overflow:clip}
+.psl .pf{display:none}
