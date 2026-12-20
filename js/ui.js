@@ -74,7 +74,7 @@ function showP0(id){
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px">${box(p.s,'Stärke',tier)}${box(show?fm:'–','Form')}${box(show?ft+'%':'–','Fitness')}</div>
   ${show?`<div class="mut" style="font-size:12px;text-align:center;margin-bottom:6px">Aktuelle Spielstärke <b>${ef(p).toFixed(1)}</b> · Form ${sg((fm-70)*.08)} · Fitness ${sg((ft-80)*.1)}</div>`:''}
   ${xpHTML(p)}
-  <div class="row" style="justify-content:space-between;margin-top:8px"><b>Attribute</b><span class="mut">Potenzial <b>${pt}</b></span></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><b>Attribute</b><span class="mut">Potenzial <b>${pt}</b>${ptx(p)}</span></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin:10px 0 4px">${attrs}</div><div class="mut" style="font-size:12px">★ = wichtig für diese Position · Gelbe Leiste = Trainings-Fortschritt bis zum nächsten Punkt (100 XP)</div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:14px 0">${big(gp,'Spiele')}${big(gl,'Tore')}${big(as,'Vorlagen')}${big(p.nn?(p.nt/p.nn).toFixed(1):'–','Note')}</div>
   <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div style="font-size:24px;font-weight:800;color:#d4a017">${eur(p.v)}</div><div class="mut">${wage(p).toLocaleString('de-DE')} € / Spieltag</div></div>${btn}</div>${below}
