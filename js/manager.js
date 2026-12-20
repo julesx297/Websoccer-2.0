@@ -148,7 +148,7 @@ function mgrHTML(c){
 
 /* ===== Gezieltes Training ===== */
 const TXP={L:20,N:30,I:45},TFT={L:0,N:3,I:8},TPOS={L:10,N:15,I:25},TLB={L:'Leicht',N:'Normal',I:'Intensiv'},TSL=[3,4,5,5];
-const tAge=p=>p.a<=21?1.6:p.a<=24?1.3:p.a<=27?1:p.a<=30?.7:.4,tCap=p=>Math.min(99,(p.pt??p.s)+4),tCapI=(p,i)=>Math.min(99,(p.pt??p.s)+(aoOf(p)[i]||0)+4);
+const tAge=p=>p.a<=21?1.6:p.a<=24?1.3:p.a<=27?1:p.a<=30?.7:.4,tCap=p=>Math.min(99,(p.pt??p.s)+6),tCapI=(p,i)=>Math.min(99,(p.pt??p.s)+(aoOf(p)[i]||0)+6);
 const tXp=(p,i,it,co)=>p.at[i]>=tCapI(p,i)?0:TXP[it]*tAge(p)*(1+.08*co)*cl((tCapI(p,i)-p.at[i])/10,.1,1);
 const tPos=(p,it)=>TPOS[it]*(p.a<=24?1.2:1);
 const defFocus=p=>{ensure(p);let b=0,bw=-1;awOf(p).forEach((w,i)=>{const v=w*cl((tCapI(p,i)-p.at[i])/10,0,1);if(p.at[i]<tCapI(p,i)&&v>bw){bw=v;b=i}});return'a:'+b};
