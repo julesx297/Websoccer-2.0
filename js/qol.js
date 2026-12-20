@@ -110,7 +110,7 @@ const renMgr=()=>guard(async()=>{const c=mine();if(!c)throw new Error('Du hast k
   document.addEventListener('touchend',e=>{if(!ok)return;ok=false;if(window.__drag)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.5||Date.now()-st>700)return;
     if(window.getSelection&&String(getSelection()).length)return;
     // Detailansichten (Admin-Gruppe, Kachel-Seiten) zuerst schließen
-    if(dx>0){if(tab==='admin'&&ADMV!==null){admBack();return}const k='mg'+mgT;if(tab==='mgr'&&TV[k]!=null){tvBack(k);return}}
+    if(dx>0){if(TSUB(subKey0())){go('tmore');return}if(tab==='admin'&&ADMV!==null){admBack();return}const k='mg'+mgT;if(tab==='mgr'&&TV[k]!=null){tvBack(k);return}}
     const sk=subKey(),ag=GR.find(g=>g[2].some(s=>s[0]===sk));if(!ag)return;
     const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM),i=subs.findIndex(s=>s[0]===sk),n=i+(dx<0?1:-1);
     if(n>=0&&n<subs.length)go(subs[n][0])},{passive:true})})();
