@@ -25,9 +25,4 @@ function tblPatch(c){
   const L=tblCalc(TBM,mdLg()),fm=T=>T.fm.slice(-5).map(x=>`<i class="${x}" style="display:inline-block;width:16px;height:16px;line-height:16px;border-radius:4px;font:700 10px/16px Barlow,sans-serif;text-align:center;margin-right:2px;background:${x==='S'?'var(--acc)':x==='N'?'var(--bad)':'var(--chip)'};color:${x==='U'?'var(--mut)':'#04150c'}">${x}</i>`).join('');
   m.innerHTML=bar+lgBar()+`<div class="card tw"><table class="lt${TFULL?' full':''}"><tr><th>#</th><th>Verein</th><th>Sp</th><th>S</th><th>U</th><th>N</th>${TBM==='form'?'<th>Serie</th>':'<th>Tore</th>'}<th class="df">Diff</th><th>Pkt</th></tr>`+L.map((r,i)=>`<tr class="${c&&r.id===c.id?'me':''}"><td>${i+1}</td><td>${cn(r.id)}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${TBM==='form'?fm(r):r.tp+':'+r.tg}</td><td class="df">${r.tp-r.tg>0?'+':''}${r.tp-r.tg}</td><td><b>${r.pts}</b></td></tr>`).join('')+`</table></div><p class="mut">${TBM==='form'?'Die letzten 5 Spiele jedes Vereins.':TBM==='home'?'Nur Heimspiele.':'Nur Auswärtsspiele.'}</p>`}
 /* ---- Spieltagsvorschau ---- */
-const teamAvg=id=>{const c=clubs[id];if(!c)return 50;const L=effLineup(c);return L.reduce((s,x)=>s+(x.p?x.p.s:30),0)/11};
-function probs(h,a){const d=teamAvg(h)+3-teamAvg(a),pu=Math.max(.14,.28-Math.abs(d)*.012),L=1/(1+Math.exp(-d/7));return{H:(1-pu)*L,U:pu,A:(1-pu)*(1-L)}}
-function tipsHTML(d,c){
-  if(!S||!c||d<S.md)return'';const pl=fixt(d);if(!pl.length)return'';
-  const rows=pl.map(([h,a])=>{const p=probs(h,a);return`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="match" style="padding:0"><span>${cn(h)}</span><span class="mut" style="font-size:12px">${Math.round(p.H*100)} · ${Math.round(p.U*100)} · ${Math.round(p.A*100)} %</span><span>${cn(a)}</span></div></div>`}).join('');
-  return acc('prev','Vorschau Spieltag '+d,'<div class="mut" style="margin-bottom:6px">Gewinnchance in Prozent: Heimsieg · Remis · Auswärtssieg. Berechnet aus der aktuellen Startelf, Heimvorteil eingerechnet.</div>'+rows)}
+
