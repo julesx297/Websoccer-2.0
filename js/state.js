@@ -21,7 +21,7 @@ async function init(){
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
   try{db.doc('game/stars').onSnapshot(s=>{STARQ=s.exists?(s.data().list||[]):[];if(typeof tab!=='undefined'&&tab==='search')render()},()=>{})}catch(e){}
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);
-  db.collection('chat').orderBy('ts','desc').limit(50).onSnapshot(q=>{chat=q.docs.map(d=>d.data()).reverse();drawChat()},()=>{});
+  db.collection('chat').orderBy('ts','desc').limit(50).onSnapshot(q=>{chat=q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).reverse();drawChat()},()=>{});
   db.collection('friendlies').orderBy('ts','desc').limit(60).onSnapshot(q=>{FRS=q.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
   db.collection('offers').orderBy('ts','desc').limit(160).onSnapshot(q=>{const old=offers;offers=q.docs.map(d=>Object.assign({id:d.id},d.data()));if(!OSEEN())oMark();{const c=mine();if(c&&old.length)offers.forEach(o=>{const w=old.find(x=>x.id===o.id);if(w&&w.st!==o.st&&o.from===c.id){if(o.st==='accepted')toast('✅ Angebot angenommen: '+o.pn);else if(o.st==='rejected')toast('❌ Angebot abgelehnt: '+o.pn);else if(o.st==='counter')toast('💬 Gegenangebot für '+o.pn)}})}render()},()=>{});
   db.doc('draft/state').onSnapshot(s=>{D=s.exists?s.data():null;render();maybeDraft()},()=>{});
