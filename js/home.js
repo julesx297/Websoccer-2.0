@@ -4,12 +4,12 @@ const GR=[
   ['team','Team',[['squad','Aufstellung'],['kader','Kader'],['tmore','Mehr']]],
   ['games','Spiele',[['matches','Spieltag'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaft']]],
   ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote'],['search','Suche'],['wl','Beobachtet']]],
-  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['hist','Historie'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin']]]
+  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['cbuild','Ausbau'],['cmore','Mehr']]]
 ];
 const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
 const LASTSUB={};
 const subKey0=()=>tab==='mgr'?'mgr:'+mgT:tab;
-const subKey=()=>{const k=subKey0();return typeof TSUB==='function'&&TSUB(k)?'tmore':k};
+const subKey=()=>{const k=subKey0();return typeof CH!=='undefined'&&CH[k]?CH[k]:k};
 const goG=g=>{const G=GR.find(x=>x[0]===g);go(LASTSUB[g]||G[2][0][0])};
 const OSEEN=()=>{try{return JSON.parse(localStorage.getItem('ws_oseen')||'null')}catch(e){return null}};
 const onew=()=>{const c=mine(),s=OSEEN();if(!c||!s)return 0;return offers.filter(o=>o.from===c.id&&['accepted','rejected','failed','counter'].includes(o.st)&&s[o.id]!==o.st).length};
@@ -27,7 +27,7 @@ const lineWarn=c=>{try{return effLineup(c).some(x=>!x.p)}catch(e){return false}}
 const XLN=k=>{if(typeof TN!=='undefined'&&TN[k])return TN[k];for(const g of GR){const s=g[2].find(x=>x[0]===k);if(s)return s[1]==='Übersicht'&&k.startsWith('mgr')?'Verein':s[1]}return k};
 function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
   const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
-const VALIDTAB=['home','squad','kader','tmore','tak','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
+const VALIDTAB=['home','squad','kader','tmore','tak','cbuild','cmore','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
 function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;

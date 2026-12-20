@@ -1,6 +1,10 @@
 /* Team in drei Reitern: Aufstellung, Kader, Mehr (Training, Verträge, Taktik, Statistik) */
-const TN={'mgr:tr':'Training','mgr:ct':'Verträge',stats:'Statistik',tak:'Taktik'};
-const TSUB=k=>!!TN[k];
+const TN={'mgr:tr':'Training','mgr:ct':'Verträge',stats:'Statistik',tak:'Taktik','mgr:st':'Stadion','mgr:sp':'Sponsoren','mgr:ac':'Jugend & Stab',hist:'Historie',news:'News',chat:'Chat',set:'Einstellungen',admin:'Admin'};
+const CH={'mgr:tr':'tmore','mgr:ct':'tmore',stats:'tmore',tak:'tmore','mgr:st':'cbuild','mgr:sp':'cbuild','mgr:ac':'cbuild',hist:'cmore',news:'cmore',chat:'cmore',set:'cmore',admin:'cmore'};
+const TSUB=k=>!!CH[k];
+const HUBS={cbuild:[['mgr:st','Stadion','Ausbau, Ticketpreise, Kapazität'],['mgr:sp','Sponsoren','Verträge und Einnahmen'],['mgr:ac','Jugend & Stab','Nachwuchs und Trainerstab']],
+ cmore:[['hist','Historie','Saisons, Rekorde, Rückennummern'],['news','News','Das Tagesblatt der Liga'],['chat','Chat','Mit deinen Mitspielern'],['set','Einstellungen','Benachrichtigungen und Konto'],['admin','Admin','Verwaltung der Liga']]};
+function hubHTML(k){return`<div class="card">${(HUBS[k]||[]).filter(x=>x[0]!=='admin'||isAdm()||!ADM).map(([g,t,s])=>`<button class="go" onclick="go('${g}')"><span><b>${t}</b><span class="mut" style="display:block;font-size:12px;margin-top:2px">${s}</span></span><span class="mut">›</span></button>`).join('')}</div>`}
 function kaderHTML(c,ids){
   const need={GK:2,DEF:4,MID:4,FWD:2},cnt={GK:0,DEF:0,MID:0,FWD:0};c.players.forEach(p=>cnt[p.p]++);
   const chips=[['ALL','Alle'],['GK','TW'],['DEF','ABW'],['MID','MF'],['FWD','ST']].map(([k,l])=>{const low=k!=='ALL'&&cnt[k]<need[k];return`<button class="${SQF.pos===k?'on':''}" onclick="sqSet('pos','${k}')">${l}${k!=='ALL'?' '+cnt[k]:''}${low?' <b style="color:var(--bad)">!</b>':''}</button>`}).join(' ');

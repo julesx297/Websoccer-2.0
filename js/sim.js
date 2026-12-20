@@ -109,6 +109,8 @@ function render(){
     {const c=vc(mine());m.innerHTML=kaderHTML(c,new Set(effLineup(c).filter(x=>x.p).map(x=>x.p.id)))}
   }else if(tab==='tmore'){
     m.innerHTML=tmoreHTML(vc(mine()));
+  }else if(tab==='cbuild'||tab==='cmore'){
+    m.innerHTML=hubHTML(tab);
   }else if(tab==='tak'){
     m.innerHTML=takHTML(vc(mine()));
   }else if(tab==='stats'){
