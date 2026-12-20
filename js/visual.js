@@ -62,7 +62,7 @@ const levelCard=c=>{const o=c.players.filter(p=>p.lu&&S&&p.lu[0]===S.season&&p.l
 let PEND=[],INC={},CURS=0,CURMD=0;
 const avail=p=>!(p.inj>0)&&!(p.sus>0);
 const stIcon=p=>(window.mine&&mine()&&(mine().nt||{})[p.id]?' <span title="Notiz">🗒</span>':'')+(wlHas(p.id)?' <span title="vorgemerkt" style="color:var(--amb)">★</span>':'')+(window.mine&&mine()&&mine().players.some(q=>q.id===p.id)&&p.ct!==undefined&&ctOf(p)<=1?' <span title="Vertrag läuft aus">📝</span>':'')+(p.inj>0?` <span title="verletzt">🤕${p.inj}</span>`:'')+(p.sus>0?` <span title="gesperrt">🟥${p.sus}</span>`:'')+(p.yc>0?` <span class="mut">🟨${p.yc}</span>`:'');
-const outCard=c=>{const o=c.players.filter(p=>!avail(p));return o.length?`<div class="card"><b>Ausfälle</b>${o.map(p=>`<div class="match"><span>${nm(p)}</span><span class="mut">${p.inj>0?'🤕 verletzt, noch '+p.inj+' Spieltag'+(p.inj>1?'e':''):'🟥 gesperrt, noch '+p.sus+' Spieltag'+(p.sus>1?'e':'')}</span></div>`).join('')}<div class="mut" style="font-size:12px;margin-top:6px">Ausgefallene Spieler werden in der Aufstellung automatisch ersetzt.</div></div>`:''};
+const outCard=c=>{const o=c.players.filter(p=>!avail(p));return o.length?`<div class="card"><b>Ausfälle</b>${o.map(p=>`<div class="match"><span>${nm(p)}</span><span class="mut">${p.inj>0?'🤕 verletzt, noch '+p.inj+' Spieltag'+(p.inj>1?'e':''):'🟥 gesperrt, noch '+p.sus+' Spieltag'+(p.sus>1?'e':'')}</span></div>`).join('')}</div>`:''};
 const topBid=a=>Object.values(abids).filter(b=>b.a===a.id).sort((x,y)=>y.amt-x.amt||x.ts-y.ts)[0];
 IC.set=ICO('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>');
 IC.admin=ICO('<path d="M12 2 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/>');

@@ -41,7 +41,11 @@ function admTiles(){
 
 /* Kachel-Übersicht für Verein-Seiten (Sponsoren, Stadion, Finanzen): jede Karte wird eine Kachel */
 const TV={},tvBack=k=>{TV[k]=null;render()},tvOpen=(k,i)=>{TV[k]=i;render();window.scrollTo(0,0)};
-const TIC=[[/trikot/i,'👕'],[/ärmel/i,'🧥'],[/bande/i,'📺'],[/ausrüster/i,'👟'],[/sponsor/i,'🤝'],[/ticket/i,'🎟️'],[/fan/i,'📣'],[/ausbau/i,'🏗️'],[/stadion/i,'🏟️'],[/konto/i,'💰'],[/letzter/i,'🧾'],[/prognose/i,'📈'],[/gehalt/i,'💶'],[/kredit/i,'🏦'],[/auszug/i,'📒']];
+const TIC=[[/vorstand|ziel/i,'🎯'],[/rival/i,'⚔️'],[/neuig/i,'📰'],[/trikot/i,'👕'],[/ärmel/i,'🧥'],[/bande/i,'📺'],[/ausrüster/i,'👟'],[/sponsor/i,'🤝'],[/ticket/i,'🎟️'],[/fan/i,'📣'],[/ausbau/i,'🏗️'],[/stadion/i,'🏟️'],[/konto/i,'💰'],[/letzter/i,'🧾'],[/prognose/i,'📈'],[/gehalt/i,'💶'],[/kredit/i,'🏦'],[/auszug/i,'📒']];
+function ovHub(h){const d=document.createElement('div');d.innerHTML=h;const k=[...d.children];let n=1;if(k[1]&&!k[1].querySelector('b'))n=2;
+  const head=k.slice(0,n).map(e=>e.outerHTML).join('');
+  return head+k.slice(n).map((e,i)=>{const b=e.querySelector('b'),t=(b?b.textContent:'Ziele festlegen').replace(/^Vorstand · /,'').replace(/^Ziel: /,'Ziel ').trim();
+    return e.classList.contains('card')?acc('ov'+i+t.slice(0,6),t,e.innerHTML.replace(/<b>[^<]*<\/b>/,'')):e.outerHTML}).join('')}
 function tileHub(h,key){
   const d=document.createElement('div');d.innerHTML=h;
   const all=[...d.children],cs=all.filter(c=>c.classList.contains('card')),intro=all.filter(c=>!c.classList.contains('card')&&c.classList.contains('mut'));

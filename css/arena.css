@@ -140,3 +140,4 @@ main .cats button.on,main .row>button.on{background:var(--y)!important;color:var
 body.dgon,[data-dp],[data-ds]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button.dz>div:first-child{box-shadow:0 0 0 4px var(--y)!important;transform:scale(1.08)}
 .dsrc{opacity:.45}
+details.bnk{margin-top:8px}details.bnk>summary{cursor:pointer;color:var(--mut);padding:8px 0;list-style:none}details.bnk>summary::after{content:' ▾'}details.bnk[open]>summary::after{content:' ▴'}
