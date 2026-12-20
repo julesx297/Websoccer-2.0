@@ -145,3 +145,4 @@ details.bnk{margin-top:8px}details.bnk>summary{cursor:pointer;color:var(--mut);p
 .bq .bqp{flex:none;min-width:30px}.bq .bqn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.bq .bqa{flex:none;font-size:12px}
 .bq button{flex:none;padding:5px 10px;font-size:13px;min-height:0}.bq.on{background:rgba(255,255,255,.04)}
 .bqh{margin:12px 0 2px;font-size:12.5px;color:var(--mut);padding-top:8px;border-top:1px solid var(--chip,rgba(255,255,255,.14))}
+.bdg2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:4px;vertical-align:middle}

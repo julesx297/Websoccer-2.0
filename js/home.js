@@ -10,12 +10,15 @@ const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
 const LASTSUB={};
 const subKey=()=>tab==='mgr'?'mgr:'+mgT:tab;
 const goG=g=>{const G=GR.find(x=>x[0]===g);go(LASTSUB[g]||G[2][0][0])};
-function groupNav(c,inc){
+const OSEEN=()=>{try{return JSON.parse(localStorage.getItem('ws_oseen')||'null')}catch(e){return null}};
+const onew=()=>{const c=mine(),s=OSEEN();if(!c||!s)return 0;return offers.filter(o=>o.from===c.id&&['accepted','rejected','failed','counter'].includes(o.st)&&s[o.id]!==o.st).length};
+const oMark=()=>{const s={};offers.forEach(o=>{s[o.id]=o.st});try{localStorage.setItem('ws_oseen',JSON.stringify(s))}catch(e){}};
+function groupNav(c,inc){const on=onew();
   const sk=subKey();let ag=GR.find(g=>g[2].some(s=>s[0]===sk))||GR[0];LASTSUB[ag[0]]=sk;
-  setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='market'&&inc?'<i class="bdg"></i>':''}</button>`).join(''));
+  setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='market'&&(inc||on)?'<i class="bdg"></i>':''}</button>`).join(''));
   const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
   {const cu=subs.find(s=>s[0]===sk),hm=sk==='home';setH('#pgt',`<h1>${hm?'Spieltag '+S.md:esc(cu?cu[1]:ag[1])}</h1><div class="s">Saison ${S.season} · ${LGN[lgOf(c.id)]}</div>`)}
-  setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}</button>`).join(''):'');
+  setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}${k==='offers'&&on&&sk!=='offers'?' <i class="bdg2"></i>':''}</button>`).join(''):'');
 }
 /* Querverweise: am Ende jeder Seite Links zu passenden anderen Bereichen */
 const XL={squad:['mgr:tr','mgr:ct','stats','market'],'mgr:tr':['squad','stats','mgr:ac'],'mgr:ct':['squad','market','offers','mgr:fin'],'mgr:fin':['mgr:sp','mgr:st','mgr:ct','market'],'mgr:st':['mgr:fin','mgr:sp'],'mgr:sp':['mgr:fin','mgr:st'],'mgr:ac':['mgr:tr','squad'],'mgr:ov':['mgr:fin','squad','table','hist'],matches:['table','live','squad','cup'],live:['table','matches'],table:['matches','cup','squad','stats'],cup:['table','matches','fr'],fr:['squad','matches'],market:['auction','offers','wl','mgr:ct','mgr:fin'],auction:['market','offers','mgr:fin'],offers:['market','squad','mgr:fin'],wl:['market','auction'],stats:['squad','table'],news:['matches','table','chat'],hist:['table','cup'],home:[]};
