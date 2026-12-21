@@ -63,8 +63,8 @@ async function cpuMarket(st){
     for(const id of cpu.slice().sort(()=>Math.random()-.5)){
       if(cnt>=4)break;if(Math.random()>.2)continue;
       const c=cs[id];if(c.players.length>=24)continue;const lim=mkAvg(c);
-      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.38<=c.budget*.85&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
-      if(!cand.length)continue;const p=mkR(cand),amt=mkK(p.v*(1.08+Math.random()*.3));
+      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.35<=c.budget*.85&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
+      if(!cand.length)continue;const p=mkR(cand),amt=mkK(p.v*(.75+Math.random()*.6));
       const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm};await db.collection('offers').add(o);open.push(o);cnt++}}
   /* 6) Speichern: nur die Änderungen einspielen, damit Manager-Aktionen dazwischen nicht verloren gehen */
   for(const id of ids){const o=ops[id];if(!o.rm.size&&!o.add.length&&!o.bd&&!Object.keys(o.ls).length)continue;
