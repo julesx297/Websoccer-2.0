@@ -37,9 +37,9 @@ async function cpuMarket(st){
     const bud=c.budget,lim=mkAvg(c);
     const fits=p=>!used.has(p.id)&&!p.ln&&(mkFit(c,p)||(must&&mkLvl(c,p.p).length<MKT_TG[p.p]))&&p.s<=lim+7;
     const cand=[];
-    listed.forEach(([from,p])=>{if(from!==id&&fits(p)&&p.ls.ask<=bud*.5&&!lossErr(cs[from].players,p))cand.push({from,p,price:p.ls.ask,w:p.s})});
-    pr.forEach(p=>{ensure(p);p.v=p.v||vOf(p);const pc=mkK(p.v*.9);if(fits(p)&&pc<=bud*.5)cand.push({from:null,p,price:pc,w:p.s-2})});
-    mlisted.forEach(([from,p])=>{p.v=p.v||vOf(p);if(fits(p)&&p.ls.ask<=bud*.5&&!open.some(o=>o.pid===p.id&&o.from===id))cand.push({from,p,price:mkK(p.ls.ask*(.92+Math.random()*.25)),w:p.s,m:1})});
+    listed.forEach(([from,p])=>{if(from!==id&&fits(p)&&p.ls.ask<=bud*.85&&!lossErr(cs[from].players,p))cand.push({from,p,price:p.ls.ask,w:p.s})});
+    pr.forEach(p=>{ensure(p);p.v=p.v||vOf(p);const pc=mkK(p.v*.9);if(fits(p)&&pc<=bud*.85)cand.push({from:null,p,price:pc,w:p.s-2})});
+    mlisted.forEach(([from,p])=>{p.v=p.v||vOf(p);if(fits(p)&&p.ls.ask<=bud*.85&&!open.some(o=>o.pid===p.id&&o.from===id))cand.push({from,p,price:mkK(p.ls.ask*(.92+Math.random()*.25)),w:p.s,m:1})});
     if(!cand.length)continue;
     cand.sort((a,b)=>b.w-a.w);const x=cand[Math.floor(Math.random()*Math.min(3,cand.length))];
     if(x.m){const o={from:id,fn:c.name,to:x.from,pid:x.p.id,pn:x.p.n,amt:x.price,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm,ls:1};await db.collection('offers').add(o);open.push(o);continue}
@@ -63,7 +63,7 @@ async function cpuMarket(st){
     for(const id of cpu.slice().sort(()=>Math.random()-.5)){
       if(cnt>=4)break;if(Math.random()>.2)continue;
       const c=cs[id];if(c.players.length>=24)continue;const lim=mkAvg(c);
-      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.15<=c.budget*.6&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
+      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.38<=c.budget*.85&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
       if(!cand.length)continue;const p=mkR(cand),amt=mkK(p.v*(1.08+Math.random()*.3));
       const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm};await db.collection('offers').add(o);open.push(o);cnt++}}
   /* 6) Speichern: nur die Änderungen einspielen, damit Manager-Aktionen dazwischen nicht verloren gehen */
