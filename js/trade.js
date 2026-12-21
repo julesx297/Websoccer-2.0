@@ -44,6 +44,7 @@ function feedDay(st,res,cs){
         if(w===4||w===6||w===8)out.push(`🔥 ${cn_(id)} gewinnt zum ${w}. Mal in Folge.`);
         if(l===5||l===7)out.push(`⚠️ Krise bei ${cn_(id)}: ${l} Spiele ohne Sieg.`)});
       out.slice(0,4).forEach(t=>feed(t,'m',FT))}catch(e){}
+    try{const g=hlData({r:res},res.map(r=>[r[0],r[1]])).G[0];if(g)feed(`Tor des Spieltags am Spieltag ${st.md}: ${g.n} (${cn_(g.c)}), ${g.min}', ${hlDesc(g)}, Stand ${g.sc}.`,'h',FT)}catch(e){}
   }catch(e){}}
 const feedHTML=()=>{
   const fmt=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});

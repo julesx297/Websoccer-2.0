@@ -20,13 +20,7 @@ function hlData(x,pairs){
   return{P,G:G.slice(0,5)};
 }
 
-/* Stimme für das Tor des Spieltags (erneutes Tippen nimmt sie zurück) */
-const hlVote=(key,gk)=>guard(async()=>{
-  if(!me)throw new Error('Bitte zuerst anmelden');
-  const ref=db.doc('matches/'+key),d=(await ref.get()).data();if(!d)return;
-  const vt=Object.assign({},d.vt||{});if(vt[me]===gk)delete vt[me];else vt[me]=gk;
-  await ref.update({vt});
-});
+const hlDesc=g=>g.t==='f'?'mit einem Freistoß':g.t==='c'?'per Kopfball nach einer Ecke':g.as?'nach Vorlage von '+g.as:'im Alleingang';
 
 function hlHTML(key,x,pairs){
   if(!hlDone(x))return'';
@@ -36,8 +30,8 @@ function hlHTML(key,x,pairs){
   const best=`<div class="mut" style="margin:2px 0 4px">Beste Spieler</div>`+top.map((z,i)=>`<div class="hlr"><b style="width:18px">${i+1}</b><div class="hlt">${nmId(z.id,z.n)} <span class="mut">${esc((clubs[z.c]||{}).name||'')}${z.g?' · '+z.g+' Tor'+(z.g>1?'e':''):''}${z.as?' · '+z.as+' Vorlage'+(z.as>1?'n':''):''}</span></div><b style="color:${z.c===mc?'var(--acc)':'inherit'}">${z.nt.toFixed(1)}</b></div>`).join('');
   const need=[2,4,4,1],XI=[['FWD',2],['MID',4],['DEF',4],['GK',1]].map(([p,n])=>P.filter(z=>z.p===p).sort(hlCmp).slice(0,n));
   const elf=XI.every((l,i)=>l.length===need[i])?`<div class="mut" style="margin:12px 0 2px">Elf des Spieltags</div>`+XI.map(l=>`<div class="xi">${l.map(z=>`<div>${nmId(z.id,z.n.split(' ').pop())}<b style="color:${z.c===mc?'var(--acc)':'inherit'}">${z.nt.toFixed(1)}</b></div>`).join('')}</div>`).join(''):'';
-  const vt=x.vt||{},cnt=k=>Object.values(vt).filter(v=>v===k).length,mx=Math.max(0,...G.map(g=>cnt(g.k)));
-  const tor=G.length?`<div class="mut" style="margin:12px 0 2px">Tor des Spieltags · Stimm ab, welches das schönste war</div>`+G.map(g=>{const n=cnt(g.k),mi=me&&vt[me]===g.k;return`<div class="hlr"><div class="hlt">${nmId(g.id,g.n)} <span class="mut">${g.min}' · ${esc((clubs[g.c]||{}).name||'')}</span><div class="mut" style="font-size:12px">${g.t==='f'?'Freistoß':g.t==='c'?'Kopfball nach Ecke':g.as?'Vorlage: '+esc(g.as):'ohne Vorlage'} · Stand danach ${g.sc}</div><a style="font-size:12px;color:var(--acc);cursor:pointer;text-decoration:underline" onclick="showM('${key}','${g.h}','${g.a}')">Spielbericht ansehen</a></div><b${n&&n===mx?' style="color:var(--amb)"':''}>${n?n+(n===mx?' ★':''):''}</b><button class="${mi?'on':''}" onclick="hlVote('${key}','${g.k}')">${mi?'Gewählt':'Wählen'}</button></div>`}).join(''):'';
+  const g=hlData(x,(x.r||[]).map(r=>[r[0],r[1]])).G[0];
+  const tor=g?`<div class="mut" style="margin:12px 0 2px">Tor des Spieltags (von der Redaktion gewählt)</div><div class="hlr"><div class="hlt">${nmId(g.id,g.n)} <span class="mut">${g.min}' · ${esc((clubs[g.c]||{}).name||'')}</span><div class="mut" style="font-size:12px">${hlDesc(g)} · Stand danach ${g.sc}</div><a style="font-size:12px;color:var(--acc);cursor:pointer;text-decoration:underline" onclick="showM('${key}','${g.h}','${g.a}')">Spielbericht ansehen</a></div></div>`:'';
   return`<div class="hl">${acc('hl','🏅 Highlights des Spieltags','<div>'+best+elf+tor+'</div>','Spieler, Elf, Tor')}</div>`;
 }
 
