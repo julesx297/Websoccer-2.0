@@ -38,7 +38,12 @@ async function playDay(st){
         if(rel.length){rel.forEach(p=>ROLE.push(p));c.players=c.players.filter(p=>(p.ct??3)-1>0);mm.news.unshift(rel.length+' Spieler sind ablösefrei gegangen: '+rel.slice(0,4).map(p=>p.n).join(', ')+(rel.length>4?' …':''))}
         c.players.forEach(p=>{p.ct=(p.ct??3)-1});
         mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).');
-      }else{c.players.forEach(p=>{p.ct=rnd(2,3)});if(c.players.length<24){const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
+      }else{c.players.forEach(p=>{if(!p.ln)p.ct=(p.ct??3)-1});
+        {const avg=mkAvg(c);c.players.filter(p=>!p.ln&&p.ct<=0).sort((a,b)=>a.s-b.s).forEach(p=>{
+          const old=p.a>=34,weak=p.a>=29&&p.s<avg-8;
+          if((old||weak)&&c.players.length>16&&!lossErr(c.players,p)){c.players=c.players.filter(q=>q.id!==p.id);if(!old){const q=Object.assign({},p);delete q.ct;delete q.ls;ROLE.push(q)}}
+          else p.ct=rnd(1,3)})}
+        if(c.players.length<24){const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
     IDS.forEach(id=>{const c=cs[id],l=lgOf(id),ps=FP[id]||LSZ;let nl=l;if(l>1&&ps<=2)nl=l-1;else if(l<3&&ps>=LSZ-1)nl=l+1;if(nl!==l){c._lg=nl;if(c.owner)c.mg.news.unshift(nl<l?'⬆️ Aufstieg in die '+LGN[nl]+'! Platz '+ps+' in der '+LGN[l]+'.':'⬇️ Abstieg in die '+LGN[nl]+'. Platz '+ps+' in der '+LGN[l]+'.')}else if(c.owner&&l===1&&ps===1)c.mg.news.unshift('Du bleibst in der Liga 1.')});
     {const ch=IDS.find(id=>FP[id]===1&&lgOf(id)===1);if(ch){try{const cw=((CUPS['s'+st.season]||{}).win)||'',b=cw&&cw!==ch&&cs[cw]?cw:IDS.find(id=>FP[id]===2&&lgOf(id)===1);if(b){const nk=nextKO(st.nextSim),su=sunKO(st.nextSim),ko=su<nk-2*3600e3?su:nk-3*3600e3;await db.collection('friendlies').add({from:ch,to:b,fn:cs[ch].name,tn:cs[b].name,ko,st:'accepted',sc:1,ts:Date.now()})}}catch(e){}window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}

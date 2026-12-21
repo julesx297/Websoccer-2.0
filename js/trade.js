@@ -36,7 +36,15 @@ function feedDay(st,res,cs){
     res.forEach(r=>{const[h,a,hg,ag,ev]=r;if(((cs[h]||clubs[h]||{}).rv===a)||((cs[a]||clubs[a]||{}).rv===h))feed(`🔥 Derby ${cn_(h)} gegen ${cn_(a)}: ${hg}:${ag}.`,'m',FT);if(Math.abs(hg-ag)>=4)feed(`Spieltag ${st.md}: ${cn_(hg>ag?h:a)} schlägt ${cn_(hg>ag?a:h)} mit ${Math.max(hg,ag)}:${Math.min(hg,ag)}.`,'m',FT);
       const g={};(ev||[]).forEach(e=>{if(e[1]==='g'){const k=e[3]+'|'+e[2];g[k]=(g[k]||0)+1}});
       Object.entries(g).forEach(([k,n])=>{if(n>=3){const e=(ev||[]).find(x=>x[1]==='g'&&x[3]===k.split('|')[0]);feed(`⚽ ${n==3?'Hattrick':n+' Tore'} von ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'h',FT)}});
-      (ev||[]).filter(e=>e[1]==='r').forEach(e=>feed(`🟥 Platzverweis für ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'r',FT))})}catch(e){}}
+      (ev||[]).filter(e=>e[1]==='r').forEach(e=>feed(`🟥 Platzverweis für ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'r',FT))});
+    try{const days=Object.values(md||{}).filter(x=>x.season===st.season&&x.md<st.md).sort((x,y)=>x.md-y.md).map(x=>x.r||[]);days.push(res);
+      const run=(id,pr)=>{let n=0;for(let i=days.length-1;i>=0;i--){const r=days[i].find(q=>q[0]===id||q[1]===id);if(!r||!pr(r[0]===id?r[2]:r[3],r[0]===id?r[3]:r[2]))break;n++}return n};
+      const ids=new Set(),out=[];res.forEach(r=>{ids.add(r[0]);ids.add(r[1])});
+      ids.forEach(id=>{const w=run(id,(f,g)=>f>g),l=run(id,(f,g)=>f<=g);
+        if(w===4||w===6||w===8)out.push(`🔥 ${cn_(id)} gewinnt zum ${w}. Mal in Folge.`);
+        if(l===5||l===7)out.push(`⚠️ Krise bei ${cn_(id)}: ${l} Spiele ohne Sieg.`)});
+      out.slice(0,4).forEach(t=>feed(t,'m',FT))}catch(e){}
+  }catch(e){}}
 const feedHTML=()=>{
   const fmt=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   let h=paperHTML(12,true)+(FEED.length>12?`<div class="card"><b>Ältere Meldungen</b>`+FEED.slice(12,50).map(f=>`<div style="padding:7px 0;border-top:1px solid var(--line)"><div class="mut" style="font-size:11px">${fmt(f.ts)}</div>${esc(f.t)}</div>`).join('')+`</div>`:'');

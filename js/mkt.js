@@ -47,6 +47,15 @@ async function cpuMarket(st){
     if(x.from===null){pr=pr.filter(q=>q.id!==x.p.id);poolCh=true}
     move(x.from,id,x.p,x.price);
     if(x.from&&nFeed<4&&x.price>=7e5){nFeed++;posts.push('🔁 '+x.p.n+' wechselt von '+cs[x.from].name+' zu '+c.name+' für '+eur(x.price)+'.')}}
+  /* 3b) Leihgeschäfte unter Computervereinen (Rückkehr am Saisonende über loanReturn) */
+  if(st.md<NMD-2){let nL=0;
+    for(const id of cpu.slice().sort(()=>Math.random()-.5)){
+      if(nL>=2)break;const c=cs[id];if(c.players.length>=24||Math.random()>.04)continue;
+      const lim=mkAvg(c),cand=[];
+      cpu.forEach(f=>{if(f===id)return;const fc=cs[f];if(fc.players.length<=18)return;fc.players.forEach(p=>{if(p.ls||p.ln||used.has(p.id)||isTop(fc,p)||(p.ct??3)<=1||p.a>29||p.s>lim+5||p.s<lim-6)return;p.v=p.v||vOf(p);const fee=mkK(p.v*.08);if(mkFit(c,p,-1)&&fee<=c.budget*.5&&!lossErr(fc.players,p))cand.push({f,p,fee})})});
+      if(!cand.length)continue;const x=mkR(cand);move(x.f,id,x.p,x.fee);
+      const q=ops[id].add[ops[id].add.length-1];q.ln={from:x.f,until:st.season};try{thAdd(q,cs[x.f].name,c.name,x.fee,'L')}catch(e){}
+      nL++;if(posts.length<9)posts.push('🔁 '+x.p.n+' wird von '+cs[x.f].name+' an '+c.name+' verliehen ('+eur(x.fee)+').')}}
   /* 4) Computervereine setzen Spieler auf den Transfermarkt */
   for(const id of cpu){
     const c=cs[id];if(c.players.length<15||c.players.filter(p=>p.ls).length>=2||Math.random()>.36)continue;
@@ -67,6 +76,15 @@ async function cpuMarket(st){
       const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.35<=c.budget*.85&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
       if(!cand.length)continue;const p=mkR(cand),amt=mkK(p.v*(.75+Math.random()*.6));
       const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm};await db.collection('offers').add(o);open.push(o);cnt++}}
+  /* 5b) Leihanfragen der Computervereine für Ersatzspieler der Manager */
+  if(st.md<NMD-2)for(const h of hum){
+    if(open.filter(o=>o.to===h).length>=4)continue;
+    const reserve=cs[h].players.filter(p=>!p.ln&&!used.has(p.id)&&(p.ct??3)>1).sort((a,b)=>b.s-a.s).slice(14);
+    for(const id of cpu.slice().sort(()=>Math.random()-.5)){
+      if(Math.random()>.06)continue;const c=cs[id];if(c.players.length>=24)continue;const lim=mkAvg(c);
+      const cand=reserve.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-4)&&p.s>=lim-6&&p.s<=lim+4&&mkK(p.v*.07)<=c.budget*.5&&!open.some(o=>o.pid===p.id)});
+      if(!cand.length)continue;const p=mkR(cand);
+      const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt:mkK(p.v*.07),st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm,ty:'loan'};await db.collection('offers').add(o);open.push(o);break}}
   /* 6) Speichern: nur die Änderungen einspielen, damit Manager-Aktionen dazwischen nicht verloren gehen */
   for(const id of ids){const o=ops[id];if(!o.rm.size&&!o.add.length&&!o.bd&&!Object.keys(o.ls).length)continue;
     const ref=db.doc('clubs/'+id),cur=cp((await ref.get()).data());
@@ -74,4 +92,20 @@ async function cpuMarket(st){
     o.add.forEach(q=>{if(!pl.some(p=>p.id===q.id))pl.push(q)});
     await ref.update({players:pl,budget:cur.budget+o.bd})}
   if(poolCh)await db.doc('market/pool').set({list:pr});
+  try{await cpuBuild(cpu,posts)}catch(e){console.error(e)}
   for(const t of posts)feed(t,'t')}
+
+/* Computervereine bauen aus (Stadion, Trainerstab, Medizin, Akademie); Kosten wie bei Managern, Bauzeit in Spieltagen */
+async function cpuBuild(cpu,posts){
+  let n=0;
+  for(const id of cpu.slice().sort(()=>Math.random()-.5)){
+    if(n>=2)break;if(Math.random()>.06)continue;
+    const ref=db.doc('clubs/'+id),cur=(await ref.get()).data();if(!cur||cur.owner)continue;
+    const m=MGD(cur),lv=m.st.lv,opts=[];
+    if(!m.st.up&&lv<5&&cur.budget>=UPC[lv+1]*2.5)opts.push(['st',UPC[lv+1],lv+1]);
+    [['co',COU],['ac',ACU],['dr',COU]].forEach(([k,A])=>{const l=m[k]||0;if(l<3&&!m.bd[k]&&cur.budget>=A[l+1]*2.5)opts.push([k,A[l+1],l+1])});
+    if(!opts.length)continue;
+    const [k,cost,to]=mkR(opts),left=Math.max(2,Math.ceil((BDU[k][to]||7)*3/7));
+    if(k==='st')m.st.up={lv:to,left,len:left};else m.bd[k]={lv:to,left,len:left};
+    await ref.update({budget:cur.budget-cost,mg:m});n++;
+    posts.push('🏗 '+cur.name+' baut '+(k==='st'?'das Stadion aus (Stufe '+(to-2)+', '+CAP[to].toLocaleString('de-DE')+' Plätze)':bdN(k)+' aus (Stufe '+to+')')+'.')}}
