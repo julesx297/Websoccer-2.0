@@ -33,11 +33,12 @@ async function cpuMarket(st){
   const mlisted=[];hum.forEach(id=>cs[id].players.forEach(p=>{if(p.ls&&!p.ln)mlisted.push([id,p])}));
   let nFeed=0;
   for(const id of cpu.slice().sort(()=>Math.random()-.5)){
-    const c=cs[id],n=c.players.length;if(n>=24)continue;const must=n<18;if(!must&&Math.random()>.28)continue;
+    const c=cs[id],n=c.players.length;if(n>=24)continue;const must=n<18;if(!must&&Math.random()>.5)continue;
     const bud=c.budget,lim=mkAvg(c);
     const fits=p=>!used.has(p.id)&&!p.ln&&(mkFit(c,p)||(must&&mkLvl(c,p.p).length<MKT_TG[p.p]))&&p.s<=lim+7;
     const cand=[];
     listed.forEach(([from,p])=>{if(from!==id&&fits(p)&&p.ls.ask<=bud*.85&&!lossErr(cs[from].players,p))cand.push({from,p,price:p.ls.ask,w:p.s})});
+    if(Math.random()<.6)cpu.forEach(f=>{if(f===id)return;cs[f].players.forEach(p=>{if(p.ls||p.ln||used.has(p.id)||isTop(cs[f],p))return;p.v=p.v||vOf(p);const pc=mkK(p.v*(1.05+Math.random()*.3));if(fits(p)&&pc<=bud*.85&&!lossErr(cs[f].players,p))cand.push({from:f,p,price:pc,w:p.s-3})})});
     pr.forEach(p=>{ensure(p);p.v=p.v||vOf(p);const pc=mkK(p.v*.9);if(fits(p)&&pc<=bud*.85)cand.push({from:null,p,price:pc,w:p.s-2})});
     mlisted.forEach(([from,p])=>{p.v=p.v||vOf(p);if(fits(p)&&p.ls.ask<=bud*.85&&!open.some(o=>o.pid===p.id&&o.from===id))cand.push({from,p,price:mkK(p.ls.ask*(.92+Math.random()*.25)),w:p.s,m:1})});
     if(!cand.length)continue;
@@ -45,17 +46,17 @@ async function cpuMarket(st){
     if(x.m){const o={from:id,fn:c.name,to:x.from,pid:x.p.id,pn:x.p.n,amt:x.price,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm,ls:1};await db.collection('offers').add(o);open.push(o);continue}
     if(x.from===null){pr=pr.filter(q=>q.id!==x.p.id);poolCh=true}
     move(x.from,id,x.p,x.price);
-    if(x.from&&nFeed<3&&x.price>=1e6){nFeed++;posts.push('🔁 '+x.p.n+' wechselt von '+cs[x.from].name+' zu '+c.name+' für '+eur(x.price)+'.')}}
+    if(x.from&&nFeed<6&&x.price>=5e5){nFeed++;posts.push('🔁 '+x.p.n+' wechselt von '+cs[x.from].name+' zu '+c.name+' für '+eur(x.price)+'.')}}
   /* 4) Computervereine setzen Spieler auf den Transfermarkt */
   for(const id of cpu){
-    const c=cs[id];if(c.players.length<15||c.players.filter(p=>p.ls).length>=2||Math.random()>.32)continue;
+    const c=cs[id];if(c.players.length<15||c.players.filter(p=>p.ls).length>=3||Math.random()>.5)continue;
     const cnt={};c.players.forEach(p=>cnt[p.p]=(cnt[p.p]||0)+1);
     const rank=p=>mkLvl(c,p.p).indexOf(p.s);
     let cand=c.players.filter(p=>!p.ls&&!p.ln&&!used.has(p.id)&&!lossErr(c.players,p)&&(rank(p)>=MKT_TG[p.p]||(cnt[p.p]>MKT_TG[p.p]+1)||(p.a>=32&&Math.random()<.5)));
     if(!cand.length)continue;
     cand=cand.sort((a,b)=>a.s-b.s).slice(0,4);const p=mkR(cand);ensure(p);p.v=p.v||vOf(p);
     const ask=mkK(p.v*(.95+Math.random()*.3));setLs(id,p,{ask,md:nm,s:ns,cp:1});
-    if(p.s>=70&&posts.length<5)posts.push('📣 '+c.name+' bietet '+p.n+' (Stärke '+p.s+') ab '+eur(ask)+' an.')}
+    if(p.s>=68&&posts.length<9)posts.push('📣 '+c.name+' bietet '+p.n+' (Stärke '+p.s+') ab '+eur(ask)+' an.')}
   /* 5) Unverlangte Angebote der Computervereine für Spieler der Manager */
   for(const h of hum){
     const hc=cs[h];let cnt=open.filter(o=>o.to===h).length;if(cnt>=4)continue;
