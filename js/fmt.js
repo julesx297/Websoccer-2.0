@@ -1,10 +1,14 @@
-/* Geldfelder: unter jedem Betragsfeld steht der Betrag mit Tausenderpunkten, damit man 100.000 und 1.000.000 sofort unterscheidet. */
+/* Geldfelder: Das Feld selbst zeigt den Betrag mit Tausenderpunkten (43.700.000), während man tippt. Gelesen wird weiterhin die reine Zahl. */
 (()=>{
-const fm=v=>{const n=Math.round(+v);return isFinite(n)&&n>0?n.toLocaleString('de-DE')+' €':''};
-function wire(i){if(i.dataset.mf)return;i.dataset.mf='1';const d=document.createElement('div');d.className='mfmt';
-  const upd=()=>{const t=fm(i.value);d.textContent=t;d.style.visibility=t?'visible':'hidden'};
-  i.addEventListener('input',upd);d._u=upd;const at=i.parentElement&&i.parentElement.classList.contains('row')?i.parentElement:i;at.insertAdjacentElement('afterend',d);upd()}
+const D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const fm=s=>{const d=String(s==null?'':s).replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d?(+d).toLocaleString('de-DE'):''};
+function wire(i){if(i.dataset.mf)return;i.dataset.mf='1';const raw=D.get.call(i);
+  i.type='text';i.setAttribute('inputmode','numeric');
+  Object.defineProperty(i,'value',{configurable:true,get(){return D.get.call(i).replace(/\D/g,'')},set(v){D.set.call(i,fm(v))}});
+  i.addEventListener('input',()=>{const s=D.get.call(i),p=i.selectionStart==null?s.length:i.selectionStart,n=s.slice(0,p).replace(/\D/g,'').length,f=fm(s);D.set.call(i,f);
+    let c=0,k=0;while(k<f.length&&c<n){if(/\d/.test(f[k]))c++;k++}try{i.setSelectionRange(k,k)}catch(e){}});
+  D.set.call(i,fm(raw))}
 let q=0;const run=()=>{q=0;document.querySelectorAll('input[type="number"][inputmode="numeric"]').forEach(wire)};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('DOMContentLoaded',run);setInterval(()=>document.querySelectorAll('.mfmt').forEach(d=>d._u&&d._u()),500);
+document.addEventListener('DOMContentLoaded',run);
 })();
