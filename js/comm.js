@@ -12,7 +12,7 @@ function hlData(x,pairs){
       const g=ev.filter(e=>e[1]==='g'&&e[3]===id).length,as=ev.filter(e=>e[1]==='g'&&e[5]===id).length;
       P.push({id,n,p,nt,g,as,c:s?a:h});
     }));
-    ev.forEach((e,i)=>{if(e[1]!=='g'||e[7]==='p')return;G.push({k:h+'|'+a+'|'+i,min:e[0],id:e[3],n:e[4],as:e[6],t:e[7],c:e[2]?a:h,sc:r[2]+':'+r[3]})});
+    let gh=0,ga=0;ev.forEach((e,i)=>{if(e[1]!=='g')return;if(e[2])ga++;else gh++;if(e[7]==='p')return;G.push({k:h+'|'+a+'|'+i,h,a,min:e[0],id:e[3],n:e[4],as:e[6],t:e[7],c:e[2]?a:h,sc:gh+':'+ga,fin:r[2]+':'+r[3]})});
   });
   const pos={};P.forEach(z=>pos[z.id]=z.p);
   G.forEach(g=>{g.sv=(g.t==='f'?3:0)+(g.as?0:1)+({GK:4,DEF:2,MID:1,FWD:0}[pos[g.id]]||0)+(g.min>=85?.5:0)});
@@ -37,7 +37,7 @@ function hlHTML(key,x,pairs){
   const need=[2,4,4,1],XI=[['FWD',2],['MID',4],['DEF',4],['GK',1]].map(([p,n])=>P.filter(z=>z.p===p).sort(hlCmp).slice(0,n));
   const elf=XI.every((l,i)=>l.length===need[i])?`<div class="mut" style="margin:12px 0 2px">Elf des Spieltags</div>`+XI.map(l=>`<div class="xi">${l.map(z=>`<div>${nmId(z.id,z.n.split(' ').pop())}<b style="color:${z.c===mc?'var(--acc)':'inherit'}">${z.nt.toFixed(1)}</b></div>`).join('')}</div>`).join(''):'';
   const vt=x.vt||{},cnt=k=>Object.values(vt).filter(v=>v===k).length,mx=Math.max(0,...G.map(g=>cnt(g.k)));
-  const tor=G.length?`<div class="mut" style="margin:12px 0 2px">Tor des Spieltags · Stimm ab, welches das schönste war</div>`+G.map(g=>{const n=cnt(g.k),mi=me&&vt[me]===g.k;return`<div class="hlr"><div class="hlt">${nmId(g.id,g.n)} <span class="mut">${g.min}' · ${esc((clubs[g.c]||{}).name||'')} (${g.sc})</span><div class="mut" style="font-size:12px">${g.t==='f'?'Freistoß':g.t==='c'?'nach Ecke':g.as?'Vorlage: '+esc(g.as):'ohne Vorlage'}</div></div><b${n&&n===mx?' style="color:var(--amb)"':''}>${n?n+(n===mx?' ★':''):''}</b><button class="${mi?'on':''}" onclick="hlVote('${key}','${g.k}')">${mi?'Gewählt':'Wählen'}</button></div>`}).join(''):'';
+  const tor=G.length?`<div class="mut" style="margin:12px 0 2px">Tor des Spieltags · Stimm ab, welches das schönste war</div>`+G.map(g=>{const n=cnt(g.k),mi=me&&vt[me]===g.k;return`<div class="hlr"><div class="hlt">${nmId(g.id,g.n)} <span class="mut">${g.min}' · ${esc((clubs[g.c]||{}).name||'')}</span><div class="mut" style="font-size:12px">${g.t==='f'?'Freistoß':g.t==='c'?'Kopfball nach Ecke':g.as?'Vorlage: '+esc(g.as):'ohne Vorlage'} · Stand danach ${g.sc}</div><a style="font-size:12px;color:var(--acc);cursor:pointer;text-decoration:underline" onclick="showM('${key}','${g.h}','${g.a}')">Spielbericht ansehen</a></div><b${n&&n===mx?' style="color:var(--amb)"':''}>${n?n+(n===mx?' ★':''):''}</b><button class="${mi?'on':''}" onclick="hlVote('${key}','${g.k}')">${mi?'Gewählt':'Wählen'}</button></div>`}).join(''):'';
   return`<div class="hl">${acc('hl','🏅 Highlights des Spieltags','<div>'+best+elf+tor+'</div>','Spieler, Elf, Tor')}</div>`;
 }
 
