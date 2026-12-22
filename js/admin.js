@@ -60,4 +60,9 @@ function tileHub(h,key){
   const cur=TV[key];
   if(cur!=null&&cs[cur]){const c=cs[cur];if(c.tagName==='DETAILS')c.open=true;return`<div class="row" style="margin-bottom:8px"><button onclick="tvBack('${key}')">‹ Zurück</button></div>`+c.outerHTML.replace('<details','<details open')}
   TV[key]=null;
-  return intro.map(e=>e.outerHTML).join('')+`<div class="atg">${cs.map((c,i)=>{const{t,s}=info(c),ic=(TIC.find(([r])=>r.test(t))||[0,'📄'])[1];return`<button class="atl" onclick="tvOpen('${key}',${i})"><span class="ati">${ic}</span><span class="atn">${esc(t)}</span><span class="ats">${esc(s)}</span></button>`}).join('')}</div>`}
+  const umf=[];
+  const grid=cs.map((c,i)=>{const{t,s}=info(c);if(key==='mgst'&&t==='Umfeld'){umf.push(umfTile(i));return''}const ic=(TIC.find(([r])=>r.test(t))||[0,'📄'])[1];return`<button class="atl" onclick="tvOpen('${key}',${i})"><span class="ati">${ic}</span><span class="atn">${esc(t)}</span><span class="ats">${esc(s)}</span></button>`}).join('');
+  return intro.map(e=>e.outerHTML).join('')+`<div class="atg">${grid}</div>`+(umf.length?`<div class="stg" style="margin-top:9px">${umf.join('')}</div>`:'')}
+function umfTile(i){const c=mine(),m=MGD(c),ex=m.st.ex,ks=Object.keys(EXM),tot=ks.reduce((a,k)=>a+EXM[k],0),have=ks.reduce((a,k)=>a+(ex[k]||0),0),bs=ks.filter(k=>m.bd[k]).map(k=>m.bd[k]);
+  const seg=[];for(let n=1;n<=tot;n++)seg.push(`<i class="${n<=have?'on':''}"></i>`);
+  return`<div class="stt" onclick="tvOpen('mgst',${i})"><div class="sti">🏗️</div><b>Umfeld</b><div class="mut" style="font-size:12.5px">Stufe ${have}/${tot}</div><div class="stp">${seg.join('')}</div>${bs.length?`<div class="stb">🏗 ${bs.length>1?bs.length+' Bauten, '+bdLeft(bs.sort((a,b)=>(a.end||0)-(b.end||0))[0]).replace('noch ','erster in '):bdLeft(bs[0])}</div>`:''}</div>`}
