@@ -72,7 +72,7 @@ function recapLines(a){const T=(a.tab||[]).slice().sort((x,y)=>x.pos-y.pos),L=[]
   const my=me_&&T.find(x=>x.id===me_.id);if(my)L.push(['👤 Dein Verein','Platz '+my.pos+(has?' mit '+my.pts+' Punkten, '+my.gf+':'+my.ga+' Tore':'')]);
   return L}
 const recapHTML=a=>{const L=recapLines(a);return L.length?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--acc)">Saisonrückblick</summary><div style="margin-top:6px">${L.map(([k,v])=>`<div class="match" style="display:flex;justify-content:space-between;gap:8px"><span>${k}</span><span style="text-align:right">${esc(v)}</span></div>`).join('')}<div style="margin-top:8px"><button onclick="recapShare(${a.season})">Teilen</button></div></div></details>`:''};
-const recapShare=s=>{const a=ARC.find(x=>x.season===s);if(!a)return;const txt='Websoccer – Rückblick Saison '+s+'\n'+recapLines(a).map(([k,v])=>k+': '+v).join('\n');try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast('Rückblick kopiert')}catch(e){toast('Teilen geht auf diesem Gerät nicht')}};
+const recapShare=s=>{const a=ARC.find(x=>x.season===s);if(!a)return;const txt='Head Coach – Rückblick Saison '+s+'\n'+recapLines(a).map(([k,v])=>k+': '+v).join('\n');try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast('Rückblick kopiert')}catch(e){toast('Teilen geht auf diesem Gerät nicht')}};
 
 /* Tausch-Vergleich: kompakte Vergleichsansicht beim Antippen eines Tauschangebots */
 function offCmp(oid){

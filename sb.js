@@ -60,7 +60,7 @@ function loginUI(){
   return new Promise(res=>{
     const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg,#090d12);color:var(--txt,#f3f6fa);font-family:inherit';
-    o.innerHTML=`<div style="width:100%;max-width:360px"><div style="font-size:30px;font-weight:800;letter-spacing:-.6px;margin-bottom:4px">⚽ Websoccer</div><div style="color:var(--mut,#8996a9);margin-bottom:18px">Melde dich an oder lege einen Zugang an.</div>
+    o.innerHTML=`<div style="width:100%;max-width:360px"><div style="font-size:30px;font-weight:800;letter-spacing:-.6px;margin-bottom:4px">⚽ Head Coach</div><div style="color:var(--mut,#8996a9);margin-bottom:18px">Melde dich an oder lege einen Zugang an.</div>
     <input id="lgn" placeholder="Benutzername" autocapitalize="none" autocomplete="username" style="width:100%;box-sizing:border-box;margin-bottom:10px">
     <input id="lgp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin-bottom:12px">
     <div id="lge" style="color:var(--bad,#ff5a6a);min-height:20px;margin-bottom:8px;font-size:13px"></div>

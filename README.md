@@ -1,4 +1,4 @@
-# Websoccer 2.0
+# Head Coach (früher Websoccer 2.0)
 
 Browser-Fußballmanager für Freunde (statische Seite + Supabase-Datenbank).
 

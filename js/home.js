@@ -103,10 +103,10 @@ function artOf(f){const t=f.ty in NPOOL?f.ty:'x',pl=NPOOL[t],q=pl[(f.ts/6e4|0)%p
   if(m=tx.match(/^(.+?) ist Pokalsieger/))return{h:m[1]+' gewinnt den Pokal',b:`${nClub(m[1])} ist Pokalsieger.${nMgr(m[1])}`,ts:f.ts,t};
   return{h:q[0],b:q[1]+linkAll(tx),ts:f.ts,t}}
 function paperHTML(n,full){
-  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast"><span>Websoccer</span><small>Das Tagesblatt der Liga</small></div><p class="pb" style="text-align:center">Noch keine Meldungen. Sobald Transfers, Hattricks, hohe Siege, Platzverweise oder Pokalspiele passieren, erscheinen sie hier.</p></div>`;
+  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast"><span>Head Coach</span><small>Das Tagesblatt der Liga</small></div><p class="pb" style="text-align:center">Noch keine Meldungen. Sobald Transfers, Hattricks, hohe Siege, Platzverweise oder Pokalspiele passieren, erscheinen sie hier.</p></div>`;
   const d=x=>new Date(x).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const lead=A[0],rest=A.slice(1);
-  return `<div class="paper"><div class="mast"><span>Websoccer</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
+  return `<div class="paper"><div class="mast"><span>Head Coach</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
 <article class="lead"><h2>${esc(lead.h)}</h2><p class="pb">${lead.b}</p></article>
 ${rest.length?`<div class="cols">${rest.map(a=>`<article><h3>${esc(a.h)}</h3><p class="pb">${a.b}</p></article>`).join('')}</div>`:''}
 ${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und Archiv</span><span class="mut">›</span></button>`}</div>`}
