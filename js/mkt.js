@@ -11,6 +11,7 @@ async function cpuMarket(st){
   for(const o of allO.filter(o=>o.fc&&(o.st==='open'||o.st==='counter'))){
     const ref=db.doc('offers/'+o.id);
     if(o.st==='counter'){
+      if(o.cdue)continue;
       const bd=(await db.doc('clubs/'+o.from).get()).data(),sd=(await db.doc('clubs/'+o.to).get()).data(),p=sd&&sd.players.find(x=>x.id===o.pid);
       if(!p||!bd){await ref.update({st:'failed',note:'Spieler nicht mehr da'});continue}
       p.v=p.v||vOf(p);
