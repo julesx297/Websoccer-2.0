@@ -149,7 +149,7 @@ function render(){
   }else if(tab==='wl'){
     m.innerHTML=wlHTML(c);
   }else if(tab==='set'){
-    m.innerHTML=setHTML();
+    m.innerHTML=setHTML()+xlogHTML();
   }else if(tab==='home'){
     m.innerHTML=homeHTML(c);
   }else if(tab==='fr'){
