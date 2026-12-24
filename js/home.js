@@ -150,7 +150,7 @@ function cmpRes(id,t){
   return out.length?out.slice(0,40).map(([q,cn])=>cmpRow(id,q,cn)).join('')+(out.length>40?'<div class="mut" style="padding:6px 0">Weitere Treffer: Suche eingrenzen.</div>':''):'<div class="mut" style="padding:8px 0">Kein Spieler gefunden.</div>'}
 const cmpSrch=(id,v)=>{cmpQ=v;const e=document.getElementById('cmr');if(e)e.innerHTML=cmpRes(id,v)};
 function cmpShow(ia,ib){
-  const a=findP(ia),b=findP(ib);if(!a||!b)return;const P=a.p,Q=b.p;
+  const a=findP(ia),b=findP(ib);if(!a||!b)return;const P=pvw(a.p),Q=pvw(b.p);
   const la=anF(P),lb=anF(Q),aa=A(P).at,ab=A(Q).at,labels=[...new Set([...la,...lb])];
   const win=(x,y,inv)=>x==null||y==null?'':(inv?x<y:x>y)?'w':'';
   const row=(l,x,y,fx,inv)=>{const X=fx?fx(x):x,Y=fx?fx(y):y;return`<div class="cmpr"><b class="${win(x,y,inv)}">${X??'–'}</b><span class="mut">${l}</span><b class="${win(y,x,inv)}">${Y??'–'}</b></div>`};

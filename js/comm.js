@@ -72,3 +72,8 @@ function ptsHTML(){
   const W=300,H=110,L=26,Tp=8,Bt=18,mx=Math.max(1,...A,...B),X=i=>L+(W-L-6)*(A.length>1?i/(A.length-1):0),Y=v=>Tp+(H-Tp-Bt)*(1-v/mx),path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
   return`<div class="card"><b>Meine Saison: Punkte</b><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:6px" role="img" aria-label="Punkte nach Spieltag im Vergleich zum Ligaschnitt"><line x1="${L}" y1="${Y(0)}" x2="${W-6}" y2="${Y(0)}" stroke="var(--line)"/><text x="${L-4}" y="${Y(mx)+4}" text-anchor="end" font-size="10" fill="var(--mut)">${Math.round(mx)}</text><text x="${L-4}" y="${Y(0)+4}" text-anchor="end" font-size="10" fill="var(--mut)">0</text><path d="${path(B)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 3"/><path d="${path(A)}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/><text x="${L}" y="${H-3}" font-size="10" fill="var(--mut)">Spieltag ${rows[0].md}</text><text x="${W-6}" y="${H-3}" text-anchor="end" font-size="10" fill="var(--mut)">${rows[rows.length-1].md}</text></svg><div class="mut" style="font-size:12px;margin-top:4px"><b style="color:var(--acc)">Du ${A[A.length-1]} Pkt</b> · gestrichelt: Schnitt der ${LGN[lg]} ${B[B.length-1].toFixed(1).replace('.',',')} Pkt</div></div>`;
 }
+
+/* Spieler-Statistiken erst nach Spielende zeigen: die Simulation speichert den alten Stand in p.xs, bis Anpfiff + Liveanzeige vorbei sind */
+const PVK=['gp','gl','as','mn','ys','rs','ij','nt','nn','zn','Gp','Gl','As','Mn','Ys','Rs','Ij','Nt','Nn','Zn'];
+const pvSnap=p=>PVK.map(k=>p[k]||0);
+function pvw(p){if(!p||!p.xs||!p.xk||Date.now()>=p.xk+LIVE)return p;const q=Object.assign({},p);PVK.forEach((k,i)=>{q[k]=p.xs[i]});return q}

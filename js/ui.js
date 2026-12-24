@@ -59,7 +59,7 @@ const thHTML=p=>{const t=(p.th||[]).slice().reverse();if(!t.length)return'';retu
 
 const PL={GK:'TW',DEF:'ABW',MID:'MF',FWD:'ST'},PN={GK:'Torwart',DEF:'Abwehr',MID:'Mittelfeld',FWD:'Sturm'},PCOL={GK:'#d9a300',DEF:'#2f7fd1',MID:'#1fa65a',FWD:'#d64545'};
 function showP0(id){
-  const f=findP(id);if(!f)return;const{p,club,draft}=f,mc=mine(),hv=p.h||[p.v],sv=p.q||[p.s],ch=hv.length>1?(hv[hv.length-1]-hv[0])/hv[0]*100:0,col=PCOL[p.p],show=p.fm!==undefined||p.ft!==undefined,{at,pt}=A(p),fm=fmOf(p),ft=p.ft??100,sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1);
+  const f=findP(id);if(!f)return;const{club,draft}=f,p=pvw(f.p),mc=mine(),hv=p.h||[p.v],sv=p.q||[p.s],ch=hv.length>1?(hv[hv.length-1]-hv[0])/hv[0]*100:0,col=PCOL[p.p],show=p.fm!==undefined||p.ft!==undefined,{at,pt}=A(p),fm=fmOf(p),ft=p.ft??100,sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1);
   const box=(v,l,c)=>`<div style="border:1px solid var(--line);border-radius:16px;padding:14px 4px;text-align:center"><div style="font-size:26px;font-weight:800;color:${c||'var(--txt)'}">${v}</div><div class="mut" style="font-size:11px;letter-spacing:.8px;text-transform:uppercase">${l}</div></div>`;
   const big=(v,l)=>`<div style="text-align:center"><div style="font-size:22px;font-weight:800">${v}</div><div class="mut" style="font-size:11px;letter-spacing:.8px;text-transform:uppercase">${l}</div></div>`;
   const tile=(l,a,b)=>`<div style="${tileS}"><div class="mut" style="font-size:11px">${l}</div><div style="font-size:20px;font-weight:700">${a}</div><div class="mut" style="font-size:11px">Gesamt ${b}</div></div>`;

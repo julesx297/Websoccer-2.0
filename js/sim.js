@@ -53,6 +53,7 @@ async function playDay(st){
     list=pl.filter(p=>p.a<34).concat((window._rel||[]).filter(p=>p.a<33));list.forEach(p=>{p.a++;p.v=vOf(p)});window._rel=[];
   }
   const at={};IDS.forEach(id=>{const f=cs[id].fx;if(f&&f.home&&f.att)at[id]=f.att});
+  IDS.forEach(id=>{const o=ORIG[id];if(!o||!cs[id])return;const om={};o.players.forEach(q=>om[q.id]=q);cs[id].players.forEach(q=>{const w=om[q.id];if(!w)return;const a=pvSnap(w),b=pvSnap(q);if(a.some((v,i)=>v!==b[i])){q.xs=a;q.xk=st.nextSim}})});
   await db.doc('matches/s'+st.season+'_'+st.md).set({season:st.season,md:st.md,r:res,ko:st.nextSim,at});feedDay(st,res,cs);
   for(const id of IDS){const cur=cp((await db.doc('clubs/'+id).get()).data()),o=ORIG[id],c=cs[id],oids=new Set(o.players.map(p=>p.id)),cids=new Set(cur.players.map(p=>p.id));
     let players=c.players.filter(p=>!(oids.has(p.id)&&!cids.has(p.id)));cur.players.forEach(p=>{if(!oids.has(p.id)&&!players.some(q=>q.id===p.id))players.push(p)});
