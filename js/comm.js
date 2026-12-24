@@ -74,6 +74,6 @@ function ptsHTML(){
 }
 
 /* Spieler-Statistiken erst nach Spielende zeigen: die Simulation speichert den alten Stand in p.xs, bis Anpfiff + Liveanzeige vorbei sind */
-const PVK=['gp','gl','as','mn','ys','rs','ij','nt','nn','zn','Gp','Gl','As','Mn','Ys','Rs','Ij','Nt','Nn','Zn'];
-const pvSnap=p=>PVK.map(k=>p[k]||0);
-function pvw(p){if(!p||!p.xs||!p.xk||Date.now()>=p.xk+LIVE)return p;const q=Object.assign({},p);PVK.forEach((k,i)=>{q[k]=p.xs[i]});return q}
+const PVK=['gp','gl','as','mn','ys','rs','ij','nt','nn','zn','Gp','Gl','As','Mn','Ys','Rs','Ij','Nt','Nn','Zn','inj','sus','yc','ft','fm','i0','it'];
+const pvSnap=p=>PVK.map(k=>p[k]===undefined?null:p[k]);
+function pvw(p){if(!p||!p.xs||!p.xk||Date.now()>=p.xk+LIVE)return p;const q=Object.assign({},p);PVK.forEach((k,i)=>{if(p.xs[i]===null||p.xs[i]===undefined)delete q[k];else q[k]=p.xs[i]});return q}
