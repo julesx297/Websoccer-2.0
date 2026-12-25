@@ -52,3 +52,4 @@ const RCL={
 function rcApply(cs){for(const id in cs){const r=RCL[id];if(r&&cs[id]){cs[id].name=r[0];cs[id].stn=r[1]}}return cs}
 const stadOf=c=>c&&c.stn||'';
 const stadPic=(id,h)=>RCL[id]?`<img src="img/stadien/${id}.jpg" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:100%;height:${h||150}px;object-fit:cover;border-radius:10px;margin:8px 0 2px">`:'';
+const kitPic=(id,h)=>RCL[id]?`<img src="img/trikots/${id}.webp" alt="" onerror="this.remove()" style="height:${h||56}px;width:auto;flex:0 0 auto">`:'';
