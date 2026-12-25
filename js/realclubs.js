@@ -45,7 +45,7 @@ const RCL={
   c43:["Hull City A.F.C.", "MKM Stadium"],
   c44:["Olympique Lyonnais", "Groupama Stadium"],
   c45:["Stade Rennais F.C.", "Roazhon Park"],
-  c46:["TSG 1899 Hoffenheim", "PreZero Arena"],
+  c46:["1. FSV Mainz 05", "MEWA ARENA"],
   c47:["SC Freiburg", "Europa-Park Stadion"],
   c48:["Lille OSC", "Decathlon Arena – Stade Pierre-Mauroy"]
 };
