@@ -6,15 +6,15 @@ const RCL={
   c04:["Brentford F.C.", "Gtech Community Stadium"],
   c05:["Como 1907", "Stadio Giuseppe Sinigaglia"],
   c06:["RB Leipzig", "Red Bull Arena"],
-  c07:["Nottingham Forest F.C.", "City Ground"],
+  c07:["Olympique de Marseille", "Orange Vélodrome"],
   c08:["Bayer 04 Leverkusen", "BayArena"],
   c09:["A.S. Roma", "Stadio Olimpico"],
   c10:["A.C. Milan", "Stadio Giuseppe Meazza (San Siro)"],
-  c11:["Sunderland A.F.C.", "Stadium of Light"],
+  c11:["Olympique Lyonnais", "Groupama Stadium"],
   c12:["Atalanta B.C.", "Gewiss Stadium"],
   c13:["S.S.C. Napoli", "Stadio Diego Armando Maradona"],
   c14:["Fulham F.C.", "Craven Cottage"],
-  c15:["Leeds United F.C.", "Elland Road"],
+  c15:["Real Betis Balompié", "Estadio Benito Villamarín"],
   c16:["Everton F.C.", "Hill Dickinson Stadium"],
   c17:["Manchester City F.C.", "Etihad Stadium"],
   c18:["Real Madrid C.F.", "Estadio Santiago Bernabéu"],
@@ -33,16 +33,16 @@ const RCL={
   c31:["Aston Villa F.C.", "Villa Park"],
   c32:["Crystal Palace F.C.", "Selhurst Park"],
   c33:["Villarreal C.F.", "Estadio de la Cerámica"],
-  c34:["Ipswich Town F.C.", "Portman Road"],
+  c34:["Lille OSC", "Decathlon Arena – Stade Pierre-Mauroy"],
   c35:["AS Monaco FC", "Stade Louis-II"],
   c36:["VfB Stuttgart", "MHPArena"],
   c37:["ACF Fiorentina", "Stadio Artemio Franchi"],
-  c38:["Coventry City F.C.", "Coventry Building Society Arena"],
+  c38:["Club Brugge KV", "Jan Breydel Stadion"],
   c39:["Real Sociedad de Fútbol", "Reale Arena"],
   c40:["Eintracht Frankfurt", "Deutsche Bank Park"],
   c41:["RC Strasbourg Alsace", "Stade de la Meinau"],
   c42:["FC Porto", "Estádio do Dragão"],
-  c43:["Hull City A.F.C.", "MKM Stadium"],
+  c43:["AFC Ajax", "Johan Cruijff ArenA"],
   c44:["SL Benfica", "Estádio da Luz"],
   c45:["Sporting Clube de Portugal", "Estádio José Alvalade"],
   c46:["Galatasaray SK", "RAMS Park"],
@@ -52,5 +52,5 @@ const RCL={
 function rcApply(cs){for(const id in cs){const r=RCL[id];if(r&&cs[id]){cs[id].name=r[0];cs[id].stn=r[1]}}return cs}
 const stadOf=c=>c&&c.stn||'';
 const stadPic=(id,h)=>RCL[id]?`<img src="img/stadien/${id}.jpg" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:100%;height:${h||150}px;object-fit:cover;border-radius:10px;margin:8px 0 2px">`:'';
-const KITS=new Set(["c01", "c02", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40"]);
+const KITS=new Set(["c01", "c02", "c04", "c05", "c06", "c08", "c09", "c10", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40"]);
 const kitPic=(id,h)=>KITS.has(id)?['home','away'].map(k=>`<img src="img/trikots/${id}_${k}.webp" alt="" onerror="this.remove()" style="height:${h||56}px;width:auto;flex:0 0 auto">`).join(''):'';
