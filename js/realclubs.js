@@ -6,7 +6,7 @@ const RCL={
   c04:["Brentford F.C.", "Gtech Community Stadium"],
   c05:["Como 1907", "Stadio Giuseppe Sinigaglia"],
   c06:["RB Leipzig", "Red Bull Arena"],
-  c07:["Nottingham Forest F.C.", "City Ground"],
+  c07:["Olympique de Marseille", "Orange Vélodrome"],
   c08:["Bayer 04 Leverkusen", "BayArena"],
   c09:["A.S. Roma", "Stadio Olimpico"],
   c10:["A.C. Milan", "Stadio Giuseppe Meazza (San Siro)"],
@@ -14,7 +14,7 @@ const RCL={
   c12:["Atalanta B.C.", "Gewiss Stadium"],
   c13:["S.S.C. Napoli", "Stadio Diego Armando Maradona"],
   c14:["Fulham F.C.", "Craven Cottage"],
-  c15:["Leeds United F.C.", "Elland Road"],
+  c15:["OGC Nice", "Allianz Riviera"],
   c16:["Everton F.C.", "Hill Dickinson Stadium"],
   c17:["Manchester City F.C.", "Etihad Stadium"],
   c18:["Real Madrid C.F.", "Estadio Santiago Bernabéu"],
@@ -52,5 +52,5 @@ const RCL={
 function rcApply(cs){for(const id in cs){const r=RCL[id];if(r&&cs[id]){cs[id].name=r[0];cs[id].stn=r[1]}}return cs}
 const stadOf=c=>c&&c.stn||'';
 const stadPic=(id,h)=>RCL[id]?`<img src="img/stadien/${id}.jpg" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:100%;height:${h||150}px;object-fit:cover;border-radius:10px;margin:8px 0 2px">`:'';
-const KITS=new Set(["c09", "c01", "c23", "c25", "c26", "c28", "c29", "c31", "c32", "c04", "c07", "c11", "c14", "c15", "c16", "c17", "c20", "c22", "c02", "c06", "c08", "c24", "c36", "c40", "c46", "c47", "c05", "c10", "c12", "c13", "c18", "c21", "c27", "c30", "c33", "c39", "c42"]);
+const KITS=new Set(["c09", "c01", "c23", "c25", "c26", "c28", "c29", "c31", "c32", "c04", "c11", "c14", "c16", "c17", "c20", "c22", "c02", "c06", "c08", "c24", "c36", "c40", "c46", "c47", "c05", "c10", "c12", "c13", "c18", "c21", "c27", "c30", "c33", "c39", "c42"]);
 const kitPic=(id,h)=>KITS.has(id)?['home','away'].map(k=>`<img src="img/trikots/${id}_${k}.webp" alt="" onerror="this.remove()" style="height:${h||56}px;width:auto;flex:0 0 auto">`).join(''):'';
