@@ -1,7 +1,7 @@
 function autoPick(club,cands){const cnt={GK:0,DEF:0,MID:0,FWD:0};club.players.forEach(p=>cnt[p.p]++);let best=null,bs=-1;for(const p of cands){if(!allowedPos(club.players,p.p))continue;const sc=p.s+(cnt[p.p]<MIND[p.p]?6:0)+Math.random()*3;if(sc>bs){bs=sc;best=p}}return best}
 async function loadCtx(){
   const st=cp((await W(()=>db.doc('draft/state').get())).data());if(!st||st.status!=='running')return null;
-  const cs={};(await W(()=>db.collection('clubs').get())).docs.forEach(d=>{cs[d.id]=cp(d.data());cs[d.id].id=d.id});
+  const cs={};(await W(()=>db.collection('clubs').get())).docs.forEach(d=>{cs[d.id]=cp(d.data());cs[d.id].id=d.id});rcApply(cs);
   const pool0=cp(((await W(()=>db.doc('dsets/all').get())).data()||{}).players||[]),taken=new Set(),picks=[];
   (await W(()=>db.collection('dpicks').get())).docs.forEach(d=>{const q=d.data();taken.add(q.pid);picks.push({n:q.n,pid:q.pid})});
   return{st,cs,all:pool0,picks,rem:pool0.filter(p=>!taken.has(p.id))}}

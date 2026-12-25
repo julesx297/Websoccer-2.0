@@ -17,7 +17,7 @@ async function init(){
   setTimeout(()=>{try{xlogStart()}catch(e){}},0);db.collection('feed').orderBy('ts','desc').limit(40).onSnapshot(q=>{FEEDALL=q.docs.map(d=>d.data());FEED=FEEDALL.filter(x=>x.ts<=Date.now());render()},()=>{});
   db.collection('archive').onSnapshot(q=>{ARC=q.docs.map(d=>d.data());render()},()=>{});
   db.collection('cup').onSnapshot(q=>{CUPS={};q.docs.forEach(d=>CUPS[d.id]=d.data());render();maybeCup()},()=>{});
-  db.collection('clubs').onSnapshot(q=>{const old=ready.c?clubs:null;clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));try{xwatch(old)}catch(e){}ready.c=1;render();ensureClubs()},err);
+  db.collection('clubs').onSnapshot(q=>{const old=ready.c?clubs:null;clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));rcApply(clubs);try{xwatch(old)}catch(e){}ready.c=1;render();ensureClubs()},err);
   db.doc('market/pool').onSnapshot(s=>{pool=s.exists?(s.data().list||[]):[];ready.p=1;render()},err);
   try{db.doc('game/stars').onSnapshot(s=>{STARQ=s.exists?(s.data().list||[]):[];if(typeof tab!=='undefined'&&tab==='search')render()},()=>{})}catch(e){}
   db.collection('matches').onSnapshot(q=>{md={};q.docs.forEach(d=>{md[d.id]=d.data()});ready.m=1;render()},err);

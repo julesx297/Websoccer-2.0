@@ -16,7 +16,7 @@ function ledDay(cur,c,o,st){
 function merchOf(c,m,pos){
   const top=c.players.slice().sort((a,b)=>b.s-a.s).slice(0,3),star=top.reduce((s,p)=>s+Math.max(0,p.s-65)/10,0);
   return Math.round((25000+18000*star)*(m.fans/60)*(1+.6*((m.st.ex&&m.st.ex.shop)||0))*(pos<=3?1.15:1)/1000)*1000}
-const stName=m=>m.sp&&m.sp.name&&m.sp.name.left>0?esc(m.sp.name.n)+' Arena':'Stadion';
+const stName=(m,c)=>m.sp&&m.sp.name&&m.sp.name.left>0?esc(m.sp.name.n)+' Arena':esc(stadOf(c)||'Stadion');
 const rowK=(a,b)=>`<div class="match"><span>${a}</span><span>${b}</span></div>`;
 
 /* ---- Kredite ---- */

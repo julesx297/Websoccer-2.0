@@ -2,20 +2,18 @@ const go=t=>{if(String(t).includes(':')){const p=t.split(':');tab=p[0];mgT=p[1]}
 const mdGo=d=>{mdSel=cl((mdSel||Math.max(1,S.md-1))+d,1,NMD);render()};
 async function guard(fn){try{await fn()}catch(e){toast(e.message||'Fehler')}}
 let cf=null;
-const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crestSvg({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:cf.t||(cf.n||'??').slice(0,2).toUpperCase()},96)};
+const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crestSvg({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:cf.t||((RCL[cf.id]||['??'])[0]).replace(/[^A-Za-zÄÖÜ]/g,'').slice(0,2).toUpperCase()},96)};
 const cfReset=()=>{Object.assign(cf,{tx:0,ty:0,ts:100,ex:0,ey:0,es:100});render()};
 const cfSet=(k,v)=>{cf[k]=v;try{document.activeElement.blur()}catch(e){}render()};
 const claimClub=()=>guard(async()=>{
   if(D&&D.status==='running')throw new Error('Der Draft läuft schon – alle Plätze sind vergeben');
   if(mine())throw new Error('Du hast schon einen Verein');
-  const mgr=(cf.m||'').trim(),name=(cf.n||'').trim().replace(/\s+/g,' '),t=(cf.t||name.slice(0,2).toUpperCase()).trim().replace(/[^A-Za-zÄÖÜäöüß0-9. -]/g,'');
+  const mgr=(cf.m||'').trim(),name='',t=(cf.t||((RCL[cf.id]||[''])[0]).replace(/[^A-Za-zÄÖÜ]/g,'').slice(0,2).toUpperCase()).trim().replace(/[^A-Za-zÄÖÜäöüß0-9. -]/g,'');
   if(mgr.length<2)throw new Error('Bitte einen Manager-Namen eingeben');
-  if(name.length<3)throw new Error('Der Vereinsname braucht mindestens 3 Zeichen');
   if(t.length<2)throw new Error('Die Schrift im Wappen braucht 2–8 Zeichen');
-  if(Object.values(clubs).some(c=>c.name.toLowerCase()===name.toLowerCase()))throw new Error('Diesen Vereinsnamen gibt es schon');
-  const free=lgIds(2).filter(id=>!clubs[id].owner).sort(()=>Math.random()-.5);if(!free.length)throw new Error('Kein Verein frei');
+  const free=lgIds(2).filter(id=>!clubs[id].owner).sort(()=>Math.random()-.5);if(cf.id&&free.includes(cf.id)){free.splice(free.indexOf(cf.id),1);free.unshift(cf.id)}else if(cf.id)throw new Error('Dieser Verein ist inzwischen vergeben');if(!free.length)throw new Error('Kein Verein frei');
   for(const id of free){const ref=db.doc('clubs/'+id);if((await ref.get()).data().owner)continue;
-    await ref.update({owner:me,mgr,name,cr:{a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:t.slice(0,8)}});cf=null;tab='squad';return}
+    await ref.update({owner:me,mgr,name:(RCL[id]||[clubs[id].name])[0],cr:{a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:t.slice(0,8)}});cf=null;tab='squad';return}
   throw new Error('Kein Verein frei')});
 const toggleBench=pid=>guard(async()=>{const cur=await luBase();const sx=new Set(effLineup(cur).filter(x=>x.p).map(x=>x.p.id));let b=(cur.bench||[]).filter(id=>mine().players.some(p=>p.id===id)&&!sx.has(id));if(b.includes(pid))b=b.filter(x=>x!==pid);else{if(b.length>=5)throw new Error('Die Bank hat nur 5 Plätze');b=b.concat(pid)}await luUpd({bench:b})});
 const setStyle=v=>guard(()=>luUpd({style:v}));
@@ -91,7 +89,7 @@ function showC(id){
   const dot=x=>`<div style="text-align:center;width:64px;color:#fff;cursor:pointer" onclick="${x.p?`showP('${x.p.id}')`:''}"><div style="position:relative;width:38px;height:38px;margin:auto;border-radius:50%;background:${x.p?'#555':'rgba(255,255,255,.08)'};box-shadow:0 0 0 2px ${x.p?'#fff':'rgba(255,255,255,.45)'};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">${x.p?face(x.p,38)+`<span style="position:absolute;right:-8px;bottom:-4px;background:${tcol(x.p.s)};border:2px solid #fff;border-radius:9px;padding:0 4px;font-size:10px">${x.p.s}</span>`:'<span style="font-size:20px;font-weight:300;opacity:.75">+</span>'}</div><div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.p?esc(x.p.n.split(' ').pop()):'leer'}</div></div>`;
   const pitch=['FWD','MID','DEF','GK'].map(ps=>`<div style="display:flex;justify-content:space-around;align-items:center;flex:1">${L.filter(x=>x.pos===ps).map(dot).join('')}</div>`).join('');
   const ids=new Set(L.filter(x=>x.p).map(x=>x.p.id)),sq=c.players.slice().sort((x,y)=>O[x.p]-O[y.p]||y.s-x.s);
-  dlg(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div style="font-size:19px;font-weight:700">${esc(c.name)}</div><div class="mut">Manager: ${c.mgr?esc(c.mgr):'Computer'} · Formation ${c.formation.split('').join('-')}</div></div><button onclick="backD()">✕</button></div>
+  dlg(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div style="font-size:19px;font-weight:700">${esc(c.name)}</div><div class="mut">Manager: ${c.mgr?esc(c.mgr):'Computer'} · ${c.stn?esc(c.stn)+' · ':''}Formation ${c.formation.split('').join('-')}</div></div><button onclick="backD()">✕</button></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0"><div style="${tileS}"><div class="mut" style="font-size:11px">Platz</div><div style="font-size:20px;font-weight:700">${pos}.</div></div><div style="${tileS}"><div class="mut" style="font-size:11px">Punkte</div><div style="font-size:20px;font-weight:700">${t?t.pts:0}</div></div><div style="${tileS}"><div class="mut" style="font-size:11px">Ø Startelf</div><div style="font-size:20px;font-weight:700">${avg}</div></div><div style="${tileS}"><div class="mut" style="font-size:11px">Bilanz</div><div style="font-size:16px;font-weight:700;padding:2px 0">${t?t.s+'-'+t.u+'-'+t.n:'–'}</div></div><div style="${tileS}"><div class="mut" style="font-size:11px">Tore</div><div style="font-size:16px;font-weight:700;padding:2px 0">${t?t.tp+':'+t.tg:'–'}</div></div><div style="${tileS}"><div class="mut" style="font-size:11px">Kaderwert</div><div style="font-size:14px;font-weight:700;padding:4px 0">${eur(tot)}</div></div></div>
   ${(()=>{const m=mine();if(!m||m.id===id)return'';const t=h2hTxt(m.id,id);return t?`<div class="card" style="margin:0 0 10px"><b>Duelle mit dir</b><div class="mut" style="margin-top:2px">${t}</div></div>`:''})()}<div style="background:repeating-linear-gradient(0deg,#1f8a4f 0 40px,#1b7f48 40px 80px);border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:inset 0 0 0 7px rgba(255,255,255,.05);height:320px;display:flex;flex-direction:column;padding:6px 0;margin-bottom:10px">${pitch}</div>
   <div class="lst">${sq.map(p=>prow(p,'',ids.has(p.id)?'Start':'')).join('')}</div><div class="mut" style="font-size:12px;margin-top:6px">Tippe auf einen Spieler für Details oder ein Angebot.</div>`);
