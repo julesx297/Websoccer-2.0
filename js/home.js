@@ -70,7 +70,7 @@ const accT=(k,el)=>{ACCS[k]=el.open;try{localStorage.setItem('ws_acc',JSON.strin
 const acc=(k,t,h,sub)=>`<details class="card" ${ACCS[k]?'open':''} ontoggle="accT('${k}',this)"><summary>${t}${sub?`<span class="mut">${sub}</span>`:''}</summary><div class="accb">${h}</div></details>`;
 
 /* Akzentfarbe nach Wappen */
-function clubTheme(c){try{const R=document.documentElement.style,cr=crOf(c);let hs=null;
+function clubTheme(c){try{if(1){const R0=document.documentElement.style;R0.removeProperty("--y");R0.removeProperty("--ony");return}const R=document.documentElement.style,cr=crOf(c);let hs=null;
   for(const k of [cr.a,cr.b]){const col=PAL[(k||0)%PAL.length],n=parseInt(col.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;
     if(d<.12||l>.9||l<.1)continue;const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hs=[h*60,s];break}
   if(!hs){R.removeProperty('--y');R.removeProperty('--ony');return}
