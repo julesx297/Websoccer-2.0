@@ -26,7 +26,7 @@ const LN=['Becker','Keller','Brandt','Vogel','Hartmann','Lang','Fuchs','Roth','K
 const NC=48,LSZ=16,NMD=(LSZ-1)*2,IDS=Array.from({length:NC},(_,i)=>'c'+String(i+1).padStart(2,'0'));
 const ROUNDS=(()=>{const a=Array.from({length:LSZ},(_,i)=>i),r=[];for(let i=0;i<LSZ-1;i++){const x=[];for(let j=0;j<LSZ/2;j++){const h=a[j],b=a[LSZ-1-j];x.push(i%2?[b,h]:[h,b])}r.push(x);a.splice(1,0,a.pop())}return r.concat(r.map(x=>x.map(([h,b])=>[b,h])))})();
 /* Ligen: Liga 1 (stärkste), Liga 2 (Draft-Liga), Liga 3. Ohne Eintrag im Verein gilt die Standardverteilung. */
-const LG1=new Set(["c02","c03","c08","c12","c13","c17","c18","c19","c20","c21","c22","c23","c24","c27","c28","c30"]),LG3=new Set(["c05","c11","c15","c16","c34","c35","c37","c38","c39","c41","c43","c44","c45","c46","c47","c48"]);
+const LG1=new Set(["c01","c17","c18","c19","c20","c21","c22","c23","c24","c25","c26","c27","c28","c29","c30","c31"]),LG3=new Set(["c13","c14","c33","c34","c35","c36","c37","c38","c39","c40","c41","c43","c45","c46","c47","c48"]);
 const defLg=id=>LG1.has(id)?1:LG3.has(id)?3:2;
 const lgOf=id=>{const c=typeof clubs!=='undefined'&&clubs[id];return(c&&+c.lg)||defLg(id)};
 const lgIds=lg=>IDS.filter(id=>lgOf(id)===lg);
