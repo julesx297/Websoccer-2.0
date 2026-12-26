@@ -52,5 +52,5 @@ const RCL={
 function rcApply(cs){for(const id in cs){const r=RCL[id];if(r&&cs[id]){cs[id].name=r[0];cs[id].stn=r[1]}}return cs}
 const stadOf=c=>c&&c.stn||'';
 const stadPic=(id,h)=>RCL[id]?`<img src="img/stadien/${id}.jpg" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:100%;height:${h||150}px;object-fit:cover;border-radius:10px;margin:8px 0 2px">`:'';
-const KITS=new Set(["c01", "c02", "c04", "c05", "c06", "c08", "c09", "c10", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40"]);
+const KITS=new Set(["c47", "c01", "c02", "c04", "c05", "c06", "c08", "c09", "c10", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40"]);
 const kitPic=(id,h)=>KITS.has(id)?['home','away'].map(k=>`<img src="img/trikots/${id}_${k}.webp" alt="" onerror="this.remove()" style="height:${h||56}px;width:auto;flex:0 0 auto">`).join(''):'';
