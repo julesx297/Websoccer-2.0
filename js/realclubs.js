@@ -1,6 +1,6 @@
 /* Echte Vereine: Name und Stadion je Vereinsplatz (Liga 1 = c17–c32, Liga 2 = c01–c16, Liga 3 = c33–c48), nach Kaderwert */
 const RCL={
-  c01:["AFC Bournemouth", "Vitality Stadium"],
+  c01:["Crystal Palace F.C.", "Selhurst Park"],
   c02:["Borussia Dortmund", "Signal Iduna Park"],
   c03:["Juventus F.C.", "Allianz Stadium (Turin)"],
   c04:["Brentford F.C.", "Gtech Community Stadium"],
@@ -12,8 +12,8 @@ const RCL={
   c10:["A.C. Milan", "Stadio Giuseppe Meazza (San Siro)"],
   c11:["Olympique Lyonnais", "Groupama Stadium"],
   c12:["Atalanta B.C.", "Gewiss Stadium"],
-  c13:["S.S.C. Napoli", "Stadio Diego Armando Maradona"],
-  c14:["Fulham F.C.", "Craven Cottage"],
+  c13:["FC Porto", "Estádio do Dragão"],
+  c14:["SL Benfica", "Estádio da Luz"],
   c15:["Real Betis Balompié", "Estadio Benito Villamarín"],
   c16:["Everton F.C.", "Hill Dickinson Stadium"],
   c17:["Manchester City F.C.", "Etihad Stadium"],
@@ -31,7 +31,7 @@ const RCL={
   c29:["Brighton & Hove Albion F.C.", "American Express Stadium"],
   c30:["Club Atlético de Madrid", "Estadio Riyadh Air Metropolitano"],
   c31:["Aston Villa F.C.", "Villa Park"],
-  c32:["Crystal Palace F.C.", "Selhurst Park"],
+  c32:["AFC Bournemouth", "Vitality Stadium"],
   c33:["Villarreal C.F.", "Estadio de la Cerámica"],
   c34:["Lille OSC", "Decathlon Arena – Stade Pierre-Mauroy"],
   c35:["AS Monaco FC", "Stade Louis-II"],
@@ -41,9 +41,9 @@ const RCL={
   c39:["Real Sociedad de Fútbol", "Reale Arena"],
   c40:["Eintracht Frankfurt", "Deutsche Bank Park"],
   c41:["RC Strasbourg Alsace", "Stade de la Meinau"],
-  c42:["FC Porto", "Estádio do Dragão"],
+  c42:["S.S.C. Napoli", "Stadio Diego Armando Maradona"],
   c43:["AFC Ajax", "Johan Cruijff ArenA"],
-  c44:["SL Benfica", "Estádio da Luz"],
+  c44:["Fulham F.C.", "Craven Cottage"],
   c45:["Sporting Clube de Portugal", "Estádio José Alvalade"],
   c46:["Galatasaray SK", "RAMS Park"],
   c47:["S.S. Lazio", "Stadio Olimpico"],
@@ -52,5 +52,5 @@ const RCL={
 function rcApply(cs){for(const id in cs){const r=RCL[id];if(r&&cs[id]){cs[id].name=r[0];cs[id].stn=r[1]}}return cs}
 const stadOf=c=>c&&c.stn||'';
 const stadPic=(id,h)=>RCL[id]?`<img src="img/stadien/${id}.jpg" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:100%;height:${h||150}px;object-fit:cover;border-radius:10px;margin:8px 0 2px">`:'';
-const KITS=new Set(["c47", "c01", "c02", "c04", "c05", "c06", "c08", "c09", "c10", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40"]);
+const KITS=new Set(["c01", "c02", "c04", "c05", "c06", "c08", "c09", "c10", "c12", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40", "c42", "c44", "c47"]);
 const kitPic=(id,h)=>KITS.has(id)?['home','away'].map(k=>`<img src="img/trikots/${id}_${k}.webp" alt="" onerror="this.remove()" style="height:${h||56}px;width:auto;flex:0 0 auto">`).join(''):'';
