@@ -2,18 +2,17 @@ const go=t=>{if(String(t).includes(':')){const p=t.split(':');tab=p[0];mgT=p[1]}
 const mdGo=d=>{mdSel=cl((mdSel||Math.max(1,S.md-1))+d,1,NMD);render()};
 async function guard(fn){try{await fn()}catch(e){toast(e.message||'Fehler')}}
 let cf=null;
-const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crestSvg({a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:cf.t||((RCL[cf.id]||['??'])[0]).replace(/[^A-Za-zÄÖÜ]/g,'').slice(0,2).toUpperCase()},96)};
+const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crest(cf.id,96)};
 const cfReset=()=>{Object.assign(cf,{tx:0,ty:0,ts:100,ex:0,ey:0,es:100});render()};
 const cfSet=(k,v)=>{cf[k]=v;try{document.activeElement.blur()}catch(e){}render()};
 const claimClub=()=>guard(async()=>{
   if(D&&D.status==='running')throw new Error('Der Draft läuft schon – alle Plätze sind vergeben');
   if(mine())throw new Error('Du hast schon einen Verein');
-  const mgr=(cf.m||'').trim(),name='',t=(cf.t||((RCL[cf.id]||[''])[0]).replace(/[^A-Za-zÄÖÜ]/g,'').slice(0,2).toUpperCase()).trim().replace(/[^A-Za-zÄÖÜäöüß0-9. -]/g,'');
+  const mgr=(cf.m||'').trim();
   if(mgr.length<2)throw new Error('Bitte einen Manager-Namen eingeben');
-  if(t.length<2)throw new Error('Die Schrift im Wappen braucht 2–8 Zeichen');
   const free=lgIds(2).filter(id=>!clubs[id].owner).sort(()=>Math.random()-.5);if(cf.id&&free.includes(cf.id)){free.splice(free.indexOf(cf.id),1);free.unshift(cf.id)}else if(cf.id)throw new Error('Dieser Verein ist inzwischen vergeben');if(!free.length)throw new Error('Kein Verein frei');
   for(const id of free){const ref=db.doc('clubs/'+id);if((await ref.get()).data().owner)continue;
-    await ref.update({owner:me,mgr,name:(RCL[id]||[clubs[id].name])[0],cr:{a:cf.a,b:cf.b,c:cf.c,s:cf.s,p:cf.p,e:cf.e,m:cf.tm,t2:cf.t2,tx:cf.tx,ty:cf.ty,ts:cf.ts,ex:cf.ex,ey:cf.ey,es:cf.es,t:t.slice(0,8)}});cf=null;tab='squad';return}
+    await ref.update({owner:me,mgr,name:(RCL[id]||[clubs[id].name])[0]});cf=null;tab='squad';return}
   throw new Error('Kein Verein frei')});
 const toggleBench=pid=>guard(async()=>{const cur=await luBase();const sx=new Set(effLineup(cur).filter(x=>x.p).map(x=>x.p.id));let b=(cur.bench||[]).filter(id=>mine().players.some(p=>p.id===id)&&!sx.has(id));if(b.includes(pid))b=b.filter(x=>x!==pid);else{if(b.length>=5)throw new Error('Die Bank hat nur 5 Plätze');b=b.concat(pid)}await luUpd({bench:b})});
 const setStyle=v=>guard(()=>luUpd({style:v}));
