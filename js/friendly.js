@@ -20,7 +20,7 @@ const frHTML=c=>{
    opp=f=>f.from===c.id?f.tn:f.fn;
   return`<div class="card"><div class="row" style="justify-content:space-between"><b class="ct">🤝 Freundschaftsspiele</b><button class="pri" onclick="frNew()">＋ Einladen</button></div><div class="mut" style="margin-top:4px">Lade einen Verein zu einem Testspiel ein. Kein Einfluss auf Fitness, Form, Verletzungen, Statistik oder Tabelle. Aufstellung unter Kader → Freundschaft.</div>`
   +(inv.length?`<div class="sec" style="margin-top:12px">Einladungen an dich</div>`+inv.map(f=>`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${esc(f.fn)}</div><div class="ps">${frDT(f.ko)} Uhr</div></div><div class="row"><button class="pri" onclick="frAns('${f.id}',1)">Annehmen</button><button onclick="frAns('${f.id}',0)">Ablehnen</button></div></div>`).join(''):'')
-  +(mineAct.length?`<div class="sec" style="margin-top:12px">Geplant</div>`+mineAct.map(f=>{const ready=f.r&&now>=f.ko-PRE;return`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${f.sc?'🏆 Supercup · ':''}${f.from===c.id?esc(c.name)+' – '+esc(f.tn):esc(f.fn)+' – '+esc(c.name)}</div><div class="ps">${frDT(f.ko)} Uhr · ${f.st==='open'?'wartet auf Antwort':now>=f.ko?'läuft':'zugesagt'}</div></div><div class="row">${f.r&&now>=f.ko?`<button onclick="showF('${f.id}')">Live ansehen</button>`:f.st==='played'?'':`<button onclick="frCancel('${f.id}')">Absagen</button>`}</div></div>`}).join(''):'')
+  +(mineAct.length?`<div class="sec" style="margin-top:12px">Geplant</div>`+mineAct.map(f=>{const ready=f.r&&now>=f.ko-PRE;return`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${f.sc?'🏆 Supercup · ':''}${f.from===c.id?esc(c.name)+' – '+esc(f.tn):esc(f.fn)+' – '+esc(c.name)}</div><div class="ps">${frDT(f.ko)} Uhr · ${f.st==='open'?'wartet auf Antwort':f.err&&!f.r?'Fehler beim Berechnen':!f.r&&now>=f.ko-PRE?'wird berechnet …':now>=f.ko?'läuft':'zugesagt'}</div></div><div class="row">${f.r&&now>=f.ko-3*6e4?`<button class="pri" onclick="showF('${f.id}')">${now>=f.ko?'Live ansehen':'Zum Ticker'}</button>`:f.st==='accepted'&&!f.r&&now>=f.ko-PRE?`<button onclick="frRun()">Jetzt berechnen</button>`:''}${f.st==='played'?'':`<button onclick="frCancel('${f.id}')">Absagen</button>`}</div></div>`}).join(''):'')
   +(done.length?`<div class="sec" style="margin-top:12px">Gespielt</div>`+done.map(f=>{const r=f.r&&f.r[0];return`<div class="match" style="cursor:pointer" onclick="showF('${f.id}')"><span>${cn(f.from)}</span><b>${r?r[2]+' : '+r[3]:'–'}</b><span>${cn(f.to)}</span></div>`}).join(''):'')
   +`</div>`};
 const frNew=()=>{
@@ -41,6 +41,7 @@ const frSend=()=>guard(async()=>{
   closeD();toast(o.owner?'Einladung gesendet':'Der Computer-Verein hat zugesagt')});
 const frAns=(id,yes)=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||f.st!=='open')return;if(yes&&f.ko<Date.now()+60000)throw new Error('Der Anpfiff ist zu nah, das Spiel kann nicht mehr angenommen werden');await db.doc('friendlies/'+id).update({st:yes?'accepted':'declined'});toast(yes?'Zugesagt':'Abgelehnt')});
 const frCancel=id=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||(f.st!=='open'&&f.st!=='accepted'))return;if(f.sc)throw new Error('Der Supercup kann nicht abgesagt werden');await db.doc('friendlies/'+id).update({st:'cancelled'});toast('Abgesagt')});
+const frRun=()=>guard(async()=>{await maybeFriendly();toast('Wird berechnet …')});
 const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]={md:'Freundschaftsspiel',ko:f.ko,r:f.r};showM(frKey(f),f.from,f.to)};
 
 /* ---- Simulation (verändert keine Vereinsdaten) ---- */
@@ -51,8 +52,8 @@ const frSim=(ca,cb)=>{
   finally{PEND=P0;AUTOF=false}};
 let frBusy=false;
 async function maybeFriendly(){
-  if(frBusy||!db||!FRS.length||(S&&S.paused))return;
-  const now=Date.now(),due=FRS.filter(f=>(f.st==='accepted'&&!f.r&&now>=f.ko-PRE)||(f.st==='open'&&now>=f.ko));
+  if(frBusy||!db||!FRS.length)return;
+  const now=Date.now(),pz=!!(S&&S.paused),due=FRS.filter(f=>!(pz&&f.sc)&&((f.st==='accepted'&&!f.r&&now>=f.ko-PRE)||(f.st==='open'&&now>=f.ko)));
   if(!due.length)return;
   frBusy=true;
   try{
@@ -62,7 +63,7 @@ async function maybeFriendly(){
       if(cur.st==='open'&&Date.now()>=cur.ko){await db.doc('friendlies/'+f.id).update({st:'expired'});continue}
       if(cur.st!=='accepted'||cur.r)continue;
       const ca=cp((await db.doc('clubs/'+cur.from).get()).data()),cb=cp((await db.doc('clubs/'+cur.to).get()).data());ca.id=cur.from;cb.id=cur.to;
-      const r=frSim(ca,cb);
+      let r;try{r=frSim(ca,cb)}catch(e){console.error('Freundschaft Sim',e);await db.doc('friendlies/'+f.id).update({err:String(e&&e.message||e).slice(0,120),errAt:Date.now()});continue}
       if(cur.sc){let w=r[2]>r[3]?cur.from:r[2]<r[3]?cur.to:null,pen=null;if(!w){pen=cupShoot();w=pen[0]>pen[1]?cur.from:cur.to}const wc=w===cur.from?ca:cb,l=w===cur.from?cb:ca;await db.doc('friendlies/'+f.id).update({st:'played',r:[r],w,pen});wc.budget+=1500000;lgAdd(wc,'Supercup: Prämie',1500000);await db.doc('clubs/'+w).update({budget:wc.budget,led:wc.led||[]});feed('🏆 Supercup: '+wc.name+' schlägt '+l.name+' '+Math.max(r[2],r[3])+':'+Math.min(r[2],r[3])+(pen?' ('+Math.max(...pen)+':'+Math.min(...pen)+' i. E.)':'')+'.','c',cur.ko+LIVE)}
       else await db.doc('friendlies/'+f.id).update({st:'played',r:[r]})}
   }catch(e){console.error('Freundschaft',e)}finally{frBusy=false}
@@ -70,7 +71,7 @@ async function maybeFriendly(){
 
 /* Laufende Freundschaftsspiele im Live-Tab */
 const frLiveHTML=()=>{
-  const now=Date.now(),L=FRS.filter(f=>f.st==='played'&&f.r&&f.r[0]&&now>=f.ko-3*60000&&now<f.ko+LIVE+60000).sort((a,b)=>a.ko-b.ko);
+  const now=Date.now(),L=FRS.filter(f=>f.st==='played'&&f.r&&f.r[0]&&now>=f.ko-PRE&&now<f.ko+LIVE+60000).sort((a,b)=>a.ko-b.ko);
   if(!L.length)return'';
   return`<div class="card"><b>🤝 Freundschaftsspiele</b>`+L.map(f=>{const r=f.r[0],s=mstate({ko:f.ko},r),st=s.st==='pre'?'Anpfiff um '+new Date(f.ko).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):s.st==='live'?`<span style="color:var(--bad)">●</span> LIVE ${s.min}'`:'beendet';
     const evs=(r[4]||[]).filter(e=>(e[1]==='g'||e[1]==='r')&&(s.st==='fin'||e[0]<=s.min)).sort((a,b)=>b[0]-a[0]).slice(0,3);
