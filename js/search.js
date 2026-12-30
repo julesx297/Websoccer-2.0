@@ -30,7 +30,8 @@ function splRes(){
   const where=x=>x.src==='club'?esc(x.club.name)+(x.p.ls?' · 📣 auf dem Markt':''):x.src==='auc'?'In Auktion':x.src==='star'?'Star, wartet auf Auktion':'Vereinslos';
   const rows=sh.map(x=>prow(x.p,'',where(x)+' · Pot. '+x.pt)).join('');
   return`<div class="mut" style="margin:6px 0">${L.length} Treffer${L.length>sh.length?', die ersten '+sh.length:''}</div><div class="card lst">${rows||'<div class="mut" style="padding:14px 0">Kein Spieler passt zu diesen Filtern.</div>'}</div>${L.length>sh.length?'<button style="width:100%;margin-top:8px" onclick="splMore()">Mehr anzeigen</button>':''}`}
-const splDraw=()=>{const e=document.getElementById('splRes');if(e)e.innerHTML=splRes()};
+const splAdvancedCount=()=>['smin','smax','amin','amax','vmin','vmax','pmin'].filter(k=>PSF[k]!=='').length;
+const splDraw=()=>{const e=document.getElementById('splRes');if(e)e.innerHTML=splRes();const label=document.querySelector('details[ontoggle*="hud-player-filters"] summary .mut');if(label)label.textContent=splAdvancedCount()+' aktiv'};
 const splSet=(k,v)=>{PSF[k]=v;PSF.n=30;splDraw()},splMore=()=>{PSF.n+=30;splDraw()};
 const splPos=v=>{PSF.pos=v;PSF.dp='';PSF.n=30;render()},splDp=v=>{PSF.dp=PSF.dp===v?'':v;PSF.n=30;render()},splSrc=v=>{PSF.src=v;PSF.n=30;render()},splSort=v=>{PSF.sort=v;PSF.n=30;render()};
 const splReset=()=>{PSF={q:'',pos:'ALL',dp:'',src:'all',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30};render()};
@@ -42,7 +43,7 @@ function searchHTML(){
    +chips([['ALL','Alle'],['GK','Torwart'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Sturm']],PSF.pos,'splPos')
    +(SPD2[PSF.pos]?chips([['','Alle']].concat(SPD2[PSF.pos].map(k=>[k,PD[k]])),PSF.dp,'splDp'):'')
    +chips([['all','Überall'],['free','Vereinslos, Auktion'],['mkt','Auf dem Markt'],['club','In Vereinen']],PSF.src,'splSrc')
-   +rng('Stärke','smin','smax','von','bis')+rng('Alter','amin','amax','von','bis')+rng('Wert (Mio. €)','vmin','vmax','von','bis')
-   +`<div style="margin-top:8px"><div class="mut" style="font-size:12px;margin-bottom:3px">Potenzial mindestens</div>${inp('pmin','z. B. 85')}</div>`
-   +`<div class="mut" style="font-size:12px;margin-top:8px">Sortieren nach</div>`+chips([['s','Stärke'],['v','Marktwert'],['a','Alter'],['pt','Potenzial'],['n','Name']],PSF.sort,'splSort')
-   +`<div style="margin-top:8px"><button onclick="splReset()">Filter zurücksetzen</button></div></div><div id="splRes">${splRes()}</div>`}
+   +`<div class="hud-search-sort"><label>Sortieren nach <select aria-label="Sortieren nach" onchange="splSort(this.value)">${[['s','Stärke'],['v','Marktwert'],['a','Alter'],['pt','Potenzial'],['n','Name']].map(([k,t])=>`<option value="${k}" ${PSF.sort===k?'selected':''}>${t}</option>`).join('')}</select></label><button onclick="splReset()">Zurücksetzen</button></div></div>`
+   +acc('hud-player-filters','Weitere Filter',rng('Stärke','smin','smax','von','bis')+rng('Alter','amin','amax','von','bis')+rng('Wert (Mio. €)','vmin','vmax','von','bis')
+      +`<div style="margin-top:8px"><div class="mut" style="font-size:12px;margin-bottom:3px">Potenzial mindestens</div>${inp('pmin','z. B. 85')}</div>`,splAdvancedCount()+' aktiv')
+   +`<div id="splRes">${splRes()}</div>`}
