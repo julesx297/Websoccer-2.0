@@ -1,11 +1,12 @@
 /* Finanzen, Stadion-Ausbauten, Merchandise, Kredite, Scouting, Gehaltsverhandlung */
 const SCU=[0,2e6,6e6,12e6],SCK=[0,40e3,90e3,160e3];
 const VIPI=[0,250e3,550e3,900e3],FOODI=[0,8,13,18];
-const EXN={gs:'Geschäftsstelle',shop:'Fanshop',vip:'VIP-Logen',food:'Gastronomie',lf:'Flutlicht',hz:'Rasenheizung'};
-const EXM={gs:3,shop:3,vip:3,food:3,lf:1,hz:1};
-const EXC={gs:[0,.8e6,1.6e6,3.2e6],shop:[0,1.5e6,3e6,6e6],vip:[0,3e6,6e6,12e6],food:[0,2e6,4e6,8e6],lf:[0,4e6],hz:[0,5e6]};
-const EXU={gs:[0,6e3,10e3,16e3],shop:[0,15e3,30e3,55e3],vip:[0,25e3,55e3,90e3],food:[0,15e3,30e3,50e3],lf:[0,30e3],hz:[0,25e3]};
-const EXD={gs:'Grundlage für alle Mitarbeiter: Limit 6 / 10 / 20 Mitarbeiter',shop:'Mehr Merchandise-Einnahmen pro Spieltag (bis +180 %)',vip:'Zusatzeinnahmen bei Heimspielen, besonders mit guter Stimmung',food:'Einnahmen pro Zuschauer bei Heimspielen',lf:'+4 % Auslastung des Stadions',hz:'−10 % Verletzungsrisiko'};
+const EXN={gs:'Geschäftsstelle',shop:'Fanshop',pk:'Parkplatz',bh:'Bahnhof',bg:'Biergarten',ra:'Rechtsabteilung',wz:'Wellness-Zentrum',vip:'VIP-Logen',food:'Gastronomie',lf:'Flutlicht',hz:'Rasenheizung'};
+const NSX=['gs','shop','pk','bh','bg','ra','wz'],NSN2=['gs','pk','bh','bg','ra','wz'];
+const EXM={gs:3,pk:4,bh:1,bg:1,ra:1,wz:1,shop:3,vip:3,food:3,lf:1,hz:1};
+const EXC={gs:[0,.8e6,1.6e6,3.2e6],pk:[0,.4e6,.8e6,1.4e6,2.2e6],bh:[0,.8e6],bg:[0,.45e6],ra:[0,3.5e6],wz:[0,2.5e6],shop:[0,1.5e6,3e6,6e6],vip:[0,3e6,6e6,12e6],food:[0,2e6,4e6,8e6],lf:[0,4e6],hz:[0,5e6]};
+const EXU={gs:[0,6e3,10e3,16e3],pk:[0,4e3,7e3,10e3,14e3],bh:[0,9e3],bg:[0,5e3],ra:[0,15e3],wz:[0,20e3],shop:[0,15e3,30e3,55e3],vip:[0,25e3,55e3,90e3],food:[0,15e3,30e3,50e3],lf:[0,30e3],hz:[0,25e3]};
+const EXD={pk:'Auslastung +5 / +10 / +15 / +20 Prozentpunkte, ab Stufe 2 höhere Preisobergrenze (+5 / +10 / +15 %)',bh:'Auslastung +10 Prozentpunkte, Fanfest',bg:'Fanfest, Catering +1 € je Zuschauer',ra:'Einspruch gegen Sperren: 3 je Saison, je 1 Spiel kürzer, 100.000 € je Einspruch',wz:'Nach jedem Pflichtspiel +2 Frische für jeden eingesetzten Spieler',gs:'Grundlage für alle Mitarbeiter: Limit 6 / 10 / 20 Mitarbeiter',shop:'Mehr Merchandise-Einnahmen pro Spieltag (bis +180 %)',vip:'Zusatzeinnahmen bei Heimspielen, besonders mit guter Stimmung',food:'Einnahmen pro Zuschauer bei Heimspielen',lf:'+4 % Auslastung des Stadions',hz:'−10 % Verletzungsrisiko'};
 const exUp=ex=>Object.keys(EXU).reduce((s,k)=>s+EXU[k][(ex&&ex[k])||0],0);
 const lgAdd=(o,label,amt)=>{if(!o||!o.owner)return;o.led=(o.led||[]).concat([[Date.now(),String(label).slice(0,60),Math.round(amt)]]).slice(-100)};
 function ledDay(cur,c,o,st){
@@ -27,11 +28,11 @@ const mgLoan=amt=>mgTx((c,m)=>{if(m.loan)throw new Error('Du hast schon einen Kr
 const mgRepay=()=>mgTx((c,m)=>{if(!m.loan)return;const rest=Math.round(m.loan.amt*m.loan.left/NMD/1000)*1000;if(c.budget<rest)throw new Error('Nicht genug Budget (Restschuld '+eur(rest)+')');c.budget-=rest;m.loan=null;return'Kredit vorzeitig getilgt: '+eur(rest)});
 
 /* ---- Ausbauten ---- */
-const mgEx=k=>mgTx((c,m)=>{if(ns(m)&&k!=='shop'&&k!=='gs')throw new Error('Diesen Ausbau gibt es im neuen Stadion-System nicht mehr');const lv=m.st.ex[k]||0;if(lv>=EXM[k])throw new Error('Schon voll ausgebaut');if(m.bd[k])throw new Error('Hier wird schon gebaut');const cost=EXC[k][lv+1];if(c.budget<cost)throw new Error('Nicht genug Budget');c.budget-=cost;m.bd[k]=bdNew(lv+1,BDU[k][lv+1]);return EXN[k]+': Bau gestartet für '+eur(cost)+', dauert '+bdDur(BDU[k][lv+1])});
+const mgEx=k=>mgTx((c,m)=>{if(!ns(m)&&NSN2.includes(k))throw new Error('Dieses Gebäude gibt es nur im neuen Stadion-System');if(ns(m)&&!NSX.includes(k))throw new Error('Diesen Ausbau gibt es im neuen Stadion-System nicht mehr');const lv=m.st.ex[k]||0;if(lv>=EXM[k])throw new Error('Schon voll ausgebaut');if(m.bd[k])throw new Error('Hier wird schon gebaut');const cost=EXC[k][lv+1];if(c.budget<cost)throw new Error('Nicht genug Budget');c.budget-=cost;m.bd[k]=bdNew(lv+1,BDU[k][lv+1]);return EXN[k]+': Bau gestartet für '+eur(cost)+', dauert '+bdDur(BDU[k][lv+1])});
 const stExtra=(c,m)=>{
   const ex=m.st.ex;
-  return`<div class="card"><b>Umfeld</b><div class="mut" style="margin:4px 0 6px">Jeder Ausbau braucht Bauzeit in echten Tagen. Pro Ausbau wird immer nur eine Stufe gebaut, die nächste startet erst nach der Fertigstellung. Der Unterhalt gilt ab Fertigstellung.</div>`+Object.keys(EXN).filter(k=>ns(m)?(k==='shop'||k==='gs'):k!=='gs').map(k=>{const lv=ex[k]||0,mx=EXM[k];
-    return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${EXN[k]}</b><span class="chip">${mx>1?'Stufe '+lv+'/'+mx:lv?'gebaut':'nicht gebaut'}</span></div><div class="mut" style="font-size:13px">${EXD[k]}${lv?' · Unterhalt '+eur(EXU[k][lv])+'/Spieltag':''}</div>${m.bd[k]?bdProg('Stufe '+m.bd[k].lv+' wird gebaut',m.bd[k]):lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen auf Stufe '+(lv+1):'Bauen'} · ${eur(EXC[k][lv+1])}</button><div class="mut" style="font-size:12.5px;margin-top:5px">Bauzeit ${bdDur(BDU[k][lv+1])} · Unterhalt danach ${eur(EXU[k][lv+1])}</div>`:''}</div>`}).join('')+`</div>`};
+  return`<div class="card"><b>Umfeld</b><div class="mut" style="margin:4px 0 6px">Jeder Ausbau braucht Bauzeit in echten Tagen. Pro Ausbau wird immer nur eine Stufe gebaut, die nächste startet erst nach der Fertigstellung. Der Unterhalt gilt ab Fertigstellung.</div>`+Object.keys(EXN).filter(k=>ns(m)?NSX.includes(k):!NSN2.includes(k)).map(k=>{const lv=ex[k]||0,mx=EXM[k];
+    return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${EXN[k]}</b><span class="chip">${mx>1?'Stufe '+lv+'/'+mx:lv?'gebaut':'nicht gebaut'}</span></div><div class="mut" style="font-size:13px">${EXD[k]}${lv?' · Unterhalt '+eur(EXU[k][lv])+'/Spieltag':''}</div>${ns(m)&&BRL[k]?`<div class="mut" style="font-size:12.5px">Mitarbeiter: ${ROL[BRL[k]].n} ${(m.em&&m.em[BRL[k]])||0} von ${ROL[BRL[k]].mx(m)}${lv&&!(m.em&&m.em[BRL[k]])?' · <b>nicht besetzt, keine Wirkung</b>':''}</div>`:''}${m.bd[k]?bdProg('Stufe '+m.bd[k].lv+' wird gebaut',m.bd[k]):lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen auf Stufe '+(lv+1):'Bauen'} · ${eur(EXC[k][lv+1])}</button><div class="mut" style="font-size:12.5px;margin-top:5px">Bauzeit ${bdDur(BDU[k][lv+1])} · Unterhalt danach ${eur(EXU[k][lv+1])}</div>`:''}</div>`}).join('')+`</div>`};
 
 /* ---- Finanzen: Kredit, Kontoauszug, Bilanz ---- */
 const finExtra=(c,m)=>{
