@@ -1,25 +1,41 @@
-/* Start-Seite und Navigation in 5 Bereichen */
+/* Clean App: four permanent destinations, existing game routes unchanged. */
 const GR=[
-  ['home','Start',[['home','Übersicht']]],
-  ['team','Team',[['squad','Aufstellung'],['kader','Kader'],['tmore','Mehr']]],
-  ['games','Spiele',[['matches','Spieltag'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaft']]],
-  ['market','Markt',[['market','Transfers'],['auction','Auktion'],['offers','Angebote'],['search','Suche'],['wl','Beobachtet']]],
-  ['club','Verein',[['mgr:ov','Übersicht'],['mgr:fin','Finanzen'],['cbuild','Ausbau'],['cmore','Mehr']]]
+  ['home','Start',[['home','Start'],['inbox','Mitteilungen']]],
+  ['team','Team',[['teamhub','Team'],['squad','Aufstellung'],['kader','Kader'],['tak','Taktik'],['mgr:tr','Training'],['mgr:ct','Verträge'],['transferhub','Transfers'],['market','Transfermarkt'],['auction','Auktionen'],['offers','Angebote'],['search','Spielersuche'],['wl','Beobachtungsliste'],['tmore','Weitere Teamfunktionen']]],
+  ['games','Spiele',[['gameshub','Spiele'],['matches','Spielplan'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaftsspiele'],['stats','Statistiken']]],
+  ['club','Verein',[['clubhub','Verein'],['mgr:ov','Vereinsübersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['cbuild','Ausbau'],['hist','Historie'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin'],['cmore','Weitere Vereinsfunktionen']]]
 ];
-const GIC={home:'claim',team:'squad',games:'table',market:'market',club:'mgr'};
-const LASTSUB={};
+const GIC={home:'claim',team:'squad',games:'matches',club:'mgr'};
 const subKey0=()=>tab==='mgr'?'mgr:'+mgT:tab;
-const subKey=()=>{const k=subKey0();return typeof CH!=='undefined'&&CH[k]?CH[k]:k};
-const goG=g=>{const G=GR.find(x=>x[0]===g);go(LASTSUB[g]||G[2][0][0])};
+const subKey=()=>subKey0();
+const cleanGroup=k=>GR.find(g=>g[2].some(s=>s[0]===k))||GR[0];
+const cleanParent=k=>['market','auction','offers','search','wl'].includes(k)?'transferhub':cleanGroup(k)[2][0][0];
+const goG=g=>{const G=GR.find(x=>x[0]===g);if(G)go(G[2][0][0])};
 const OSEEN=()=>{try{return JSON.parse(localStorage.getItem('ws_oseen')||'null')}catch(e){return null}};
 const onew=()=>{const c=mine(),s=OSEEN();if(!c||!s)return 0;return offers.filter(o=>o.from===c.id&&['accepted','rejected','failed','counter'].includes(o.st)&&s[o.id]!==o.st).length};
 const oMark=()=>{const s={};offers.forEach(o=>{s[o.id]=o.st});try{localStorage.setItem('ws_oseen',JSON.stringify(s))}catch(e){}};
-function groupNav(c,inc){const on=onew();
-  const sk=subKey();let ag=GR.find(g=>g[2].some(s=>s[0]===sk))||GR[0];LASTSUB[ag[0]]=sk;
-  setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='market'&&(inc||on)?'<i class="bdg"></i>':''}</button>`).join(''));
-  const subs=ag[2].filter(s=>s[0]!=='admin'||isAdm()||!ADM);
-  {const cu=subs.find(s=>s[0]===sk),hm=sk==='home',rk=subKey0(),ttl=TN[rk]||(cu?cu[1]:ag[1]);setH('#pgt',`<h1>${hm?'Spieltag '+S.md:esc(ttl)}</h1><div class="s">Saison ${S.season} · ${LGN[lgOf(c.id)]}</div>`)}
-  setH('#sub',subs.length>1?subs.map(([k,l])=>`<button class="${k===sk?'on':''}" onclick="go('${k}')">${l+(k==='offers'&&inc?' ('+inc+')':'')}${k==='offers'&&on&&sk!=='offers'?' <i class="bdg2"></i>':''}${k==='squad'&&sk!=='squad'&&lineWarn(c)?' <i class="bdg2"></i>':''}</button>`).join(''):'');
+function groupNav(c,inc){
+  const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
+  setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" ${id===ag[0]?'aria-current="page"':''} onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='team'&&(inc||on)?'<i class="bdg"></i>':''}</button>`).join(''));
+  setH('#ttl',crest(c.id,34)+`<div class="tn"><b>${esc(c.name)}</b><small>${LGN[lgOf(c.id)]} · Saison ${S.season}</small></div>`);
+  setH('#top',`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on?'<i class="bdg"></i>':''}</button>`);
+  setH('#pgt',`<div class="clean-title"><h1>${sk==='home'?'Spieltag '+S.md:esc(label)}</h1>${sk==='home'||sk==='clubhub'?'<button class="clean-budget" onclick="go(\'mgr:fin\')">'+mio(c.budget)+'</button>':''}</div>`);
+  setH('#sub',sk===main?'':`<button class="clean-back" onclick="go('${cleanParent(sk)}')">${hcI('back')} ${cleanParent(sk)==='transferhub'?'Transfers':ag[1]}</button>`);
+}
+const cleanRow=(k,t,desc,icon='arrow',badge='')=>`<button class="clean-row" onclick="go('${k}')"><span class="clean-row-icon">${hcI(icon)}</span><span class="clean-row-copy"><b>${esc(t)}</b><small>${esc(desc)}</small></span>${badge?'<span class="clean-count">'+esc(String(badge))+'</span>':''}${hcI('arrow')}</button>`;
+const cleanList=(title,rows)=>`<section class="clean-section"><h2>${title}</h2><div class="clean-list">${rows.join('')}</div></section>`;
+function cleanHub(k,c,inc){
+  const on=onew(),r=cleanRow,L=cleanList;
+  if(k==='teamhub')return L('Mannschaft',[
+    r('squad','Aufstellung',effLineup(c).filter(x=>x.p).length+' von 11 besetzt','pitch'),
+    r('kader','Kader',c.players.length+' Spieler','people'),r('tak','Taktik','Spielstil, Wechsel und Standards','pitch'),
+    r('mgr:tr','Training','Spieler entwickeln und Positionen lernen','training'),r('mgr:ct','Verträge','Gehälter und Laufzeiten','file')
+  ])+L('Transfermanagement',[r('transferhub','Transfers','Markt, Auktionen und Angebote','transfer',inc||on),r('search','Spielersuche','Alle verfügbaren Spieler','search'),r('wl','Beobachtungsliste','Vorgemerkte Spieler','star')]);
+  if(k==='transferhub')return L('Transfermanagement',[r('offers','Angebote','Ein- und ausgehende Anfragen','transfer',inc||on),r('market','Transfermarkt','Spieler kaufen und verkaufen','cash'),r('auction','Auktionen','Aktuelle Gebote verfolgen','clock'),r('search','Spielersuche','Spieler finden und vergleichen','search'),r('wl','Beobachtungsliste','Vorgemerkte Spieler','star')]);
+  if(k==='gameshub')return L('Wettbewerbe',[r('matches','Spielplan','Spieltage und Ergebnisse','calendar'),r('live','Live','Partien und Ticker','live'),r('table','Tabelle','Platzierungen in deiner Liga','chart'),r('cup','Pokal','Runden und Ergebnisse','trophy'),r('fr','Freundschaftsspiele','Termine und Einladungen','people'),r('stats','Statistiken','Tore, Noten und Bestleistungen','trend')]);
+  if(k==='clubhub')return `<button class="clean-feature" onclick="go('mgr:fin')">${hcI('cash')}<span><small>Vereinsbudget</small><strong>${hcMoney(c.budget)}</strong></span>${hcI('arrow')}</button>`+L('Vereinsführung',[r('mgr:ov','Vereinsübersicht','Ziele, Fans und Überblick','chart'),r('mgr:st','Stadion','Kapazität, Preise und Ausbau','stadium'),r('cbuild','Ausbau','Laufende Bauprojekte','training'),r('mgr:sp','Sponsoren','Verträge und Einnahmen','star'),r('mgr:ac','Jugend & Stab','Nachwuchs, Scouting und Personal','people')])+L('Liga & App',[r('news','News','Meldungen der Liga','file'),r('chat','Chat','Mit deinen Mitspielern','chat'),r('hist','Historie','Saisons und Rekorde','trophy'),r('set','Einstellungen','Konto, Hilfe und Mitteilungen','settings'),...(isAdm()||!ADM?[r('admin','Admin','Liga verwalten','settings')]:[])]);
+  if(k==='inbox')return noticeHTML()+cleanTasks(c,Date.now())+L('Weitere Mitteilungen',[r('offers','Transferangebote','Anfragen und Antworten','transfer',inc||on),r('fr','Freundschaftsspiele','Einladungen','calendar'),r('news','News','Aktuelle Ligameldungen','file'),r('set','Benachrichtigungen','Push-Einstellungen','bell')]);
+  return '';
 }
 /* Querverweise: am Ende jeder Seite Links zu passenden anderen Bereichen */
 const XL={squad:['mgr:tr','mgr:ct','stats','market'],'mgr:tr':['squad','stats','mgr:ac'],'mgr:ct':['squad','market','offers','mgr:fin'],'mgr:fin':['mgr:sp','mgr:st','mgr:ct','market'],'mgr:st':['mgr:fin','mgr:sp'],'mgr:sp':['mgr:fin','mgr:st'],'mgr:ac':['mgr:tr','squad'],'mgr:ov':['mgr:fin','squad','table','hist'],matches:['table','live','squad','cup'],live:['table','matches'],table:['matches','cup','squad','stats'],cup:['table','matches','fr'],fr:['squad','matches'],market:['auction','offers','wl','mgr:ct','mgr:fin'],auction:['market','offers','mgr:fin'],offers:['market','squad','mgr:fin'],wl:['market','auction'],stats:['squad','table'],news:['matches','table','chat'],hist:['table','cup'],home:[]};
@@ -27,9 +43,17 @@ const lineWarn=c=>{try{return effLineup(c).some(x=>!x.p)}catch(e){return false}}
 const XLN=k=>{if(typeof TN!=='undefined'&&TN[k])return TN[k];for(const g of GR){const s=g[2].find(x=>x[0]===k);if(s)return s[1]==='Übersicht'&&k.startsWith('mgr')?'Verein':s[1]}return k};
 function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
   const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
-const VALIDTAB=['home','squad','kader','tmore','tak','cbuild','cmore','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
-/* Neon Stadium HUD: presentation only; all values derive from existing game state. */
+const VALIDTAB=['teamhub','gameshub','clubhub','transferhub','inbox','home','squad','kader','tmore','tak','cbuild','cmore','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
+/* Match and dashboard data remain derived from the existing game state. */
 const hcIcons={
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  back:'<path d="m15 6-6 6 6 6"/>',
+  people:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v3"/>',
+  file:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/>',
+  search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+  live:'<circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10m10-10a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16m16-16a11 11 0 0 1 0 16"/>',
+  chat:'<path d="M3 4h18v13H9l-6 4z"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
   transfer:'<path d="M3 7h17l-4-4M21 17H4l4 4M20 7l-4 4M4 17l4-4"/>',
   training:'<path d="M2 9v6m4-8v10m12-10v10m4-8v6M6 12h12"/><rect x="3" y="6" width="3" height="12" rx="1"/><rect x="18" y="6" width="3" height="12" rx="1"/>',
   stadium:'<path d="M3 11v7c0 2 4 4 9 4s9-2 9-4v-7M3 11c0-2 4-4 9-4s9 2 9 4-4 4-9 4-9-2-9-4zM7 3v5m10-5v5M7 3h4m6 0h4M8 21v-6m8 6v-6"/>',
@@ -66,7 +90,7 @@ function hcFinance(c,m){
   const points=values.concat(budget).slice(-20),change=delta===null?'':(delta>=0?'+':'−')+eur(Math.abs(delta));
   const last=Array.isArray(c.fin)&&Number.isFinite(c.fin[0])&&Number.isFinite(c.fin[1])?c.fin[0]-c.fin[1]:null;
   const lastHTML=last===null?'':'<div class="hc-delta '+(last<0?'negative':'')+'">'+(last>=0?'+':'−')+eur(Math.abs(last))+' <small>letzter Spieltag</small></div>';
-  return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',hcLink('mgr:fin','Finanzen'))+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-delta '+(delta<0?'negative':'')+'">'+change+' <small>seit erster Saisonbuchung</small></div><div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+spark(points,'#28ead4')+'</div>')+'</section>';
+  return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',hcLink('mgr:fin','Finanzen'))+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-delta '+(delta<0?'negative':'')+'">'+change+' <small>seit erster Saisonbuchung</small></div><div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+spark(points,'var(--acc)')+'</div>')+'</section>';
 }
 function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
@@ -86,20 +110,7 @@ function homeHTML(c){introMaybe();
     const wx=wxOf(S.season,S.md,pair[0]),hc=clubs[pair[0]],stad=hc?stName(MGD(hc),hc):'Stadion';
     hero='<section class="hc-panel hc-match"><div class="hc-match-k">'+comp+' <span>· '+(pair[0]===c.id?'Heimspiel':'Auswärtsspiel')+' · Spieltag '+S.md+'</span></div><div class="hc-versus">'+team(pair[0])+'<div class="hc-center"><strong>VS</strong><small class="acd" data-e="'+S.nextSim+'">'+cdh(S.nextSim-now)+'</small></div>'+team(pair[1])+'</div><div class="hc-meta"><span title="'+esc(WXN[wx][2])+'">'+esc(wxTxt(wx))+'</span><span>'+hcI('stadium')+stad+'</span><span>'+hcI('clock')+kickoff(S.nextSim)+' Uhr</span></div><button class="hc-primary" onclick="go(\'squad\')">'+hcI('pitch')+' Aufstellung festlegen '+hcI('arrow')+'</button><div class="hc-deadline">Aufstellung bis '+tm(S.nextSim-PRE)+' · '+esc(WXN[wx][2])+'</div></section>';
   }else hero='<section class="hc-panel hc-match">'+banner('Spieltag '+S.md,'Spielfrei')+'<button class="hc-primary" onclick="go(\'matches\')">Zum Spielplan '+hcI('arrow')+'</button></section>';
-  const quick='<div class="hc-quick">'+[['transfer','Transfers','market'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([icon,label,k])=>'<button class="hc-panel" onclick="go(\''+k+'\')">'+hcI(icon)+'<span>'+label+'</span></button>').join('')+'</div>';
-  // Hinweise
-  const nt=[];
-  const e=effLineup(c).filter(x=>!x.p).length;
-  if(e)nt.push(['⚠️',`${e} Platz${e>1?'e':''} in der Aufstellung leer`,'squad']);
-  if(started&&!(c.bench||[]).length)nt.push(['🪑','Keine Bank gewählt','squad']);
-  if(started&&m.tk!==trKey())nt.push(['🏋️','Training noch offen','mgr:tr']);
-  const inc=offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now).length;
-  if(inc)nt.push(['💶',`${inc} neue Anfrage${inc>1?'n':''}`,'offers']);
-  const ex=c.players.filter(p=>ctOf(p)<=1).length;if(ex)nt.push(['📝',`${ex} Verträge laufen aus`,'mgr:ct']);
-  if(m.yt&&m.yt.length)nt.push(['🌱','Jugendspieler zur Auswahl','mgr:ac']);
-  if(m.scr&&m.scr.length&&!m.scm)nt.push(['🔭','Scouting-Bericht liegt vor','mgr:ac']);
-  if(c.budget<0)nt.push(['🔴','Konto im Minus, Sponsoren gesperrt','mgr:fin']);
-  const hint=`<div class="card"><b>Vor dem Spiel</b>${nt.length?nt.map(([i,t,k])=>`<div class="note" onclick="${k.startsWith('fn:')?k.slice(3):"go('"+k+"')"}" style="cursor:pointer"><span>${i}</span><span style="flex:1">${t}</span><span class="mut">›</span></div>`).join(''):`<div class="mut" style="margin-top:4px">✓ Alles bereit.</div>`}</div>`;
+  const hint=cleanTasks(c,now);
   // Form
   const fm=[];Object.values(md).filter(x=>x.season===S.season).sort((a,b)=>b.md-a.md).forEach(x=>{if(fm.length>=5)return;const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);if(!r||mstate(x,r).st!=='fin')return;const g=r[0]===c.id?r[2]-r[3]:r[3]-r[2];fm.push(g>0?'S':g<0?'N':'U')});
   const own=Math.round(effLineup(c).reduce((s_,x)=>s_+(x.p?x.p.s:30),0)/11),gd=row.tp-row.tg;
@@ -109,9 +120,28 @@ function homeHTML(c){introMaybe();
   // letztes Spiel
   let last='';const lx=Object.entries(md).filter(([k,x])=>x.season===S.season).sort((a,b)=>b[1].md-a[1].md).find(([k,x])=>{const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);return r&&mstate(x,r).st==='fin'});
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><div class="row" style="justify-content:space-between"><b>Letztes Spiel</b><a class="mut" onclick="go('matches')" style="cursor:pointer">Alle Spiele ›</a></div><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
-  const news=paperHTML(4,false);
-  const lk=started?`<div class="row" style="gap:6px;margin:0 0 10px"><button class="pri" onclick="go('squad')">Aufstellung ›</button><button onclick="go('matches')">Spieltag ›</button><button onclick="go('table')">Tabelle ›</button></div>`:'';
-  const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;return '<div class="hc-hud">'+noticeHTML()+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+'<div class="hc-extra">'+hint+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+last+news+'</div></div>'}
+  const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;
+  return '<div class="hc-hud">'+noticeHTML()+hero+hint+stat+last+
+    acc('clean-home-more','Weitere Vereinsinfos',hcWeek(c,now)+hcFinance(c,m)+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false))+'</div>';
+}
+function cleanTasks(c,now){
+  const m=MGD(c),started=S.nextSim<8e15;
+  const nt=[];
+  const e=effLineup(c).filter(x=>!x.p).length;
+  if(e)nt.push(['⚠️',`${e} Platz${e>1?'e':''} in der Aufstellung leer`,'squad']);
+  if(started&&!(c.bench||[]).length)nt.push(['🪑','Keine Bank gewählt','squad']);
+  if(started&&m.tk!==trKey())nt.push(['🏋️','Training noch offen','mgr:tr']);
+  const inc=offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length;
+  if(inc)nt.push(['💶',`${inc} neue Transferanfrage${inc>1?'n':''}`,'offers']);
+  const friendly=FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now).length;
+  if(friendly)nt.push(['📅',`${friendly} Einladung${friendly>1?'en':''} zum Freundschaftsspiel`,'fr']);
+  const ex=c.players.filter(p=>ctOf(p)<=1).length;if(ex)nt.push(['📝',`${ex} Verträge laufen aus`,'mgr:ct']);
+  if(m.yt&&m.yt.length)nt.push(['🌱','Jugendspieler zur Auswahl','mgr:ac']);
+  if(m.scr&&m.scr.length&&!m.scm)nt.push(['🔭','Scouting-Bericht liegt vor','mgr:ac']);
+  if(c.budget<0)nt.push(['🔴','Konto im Minus, Sponsoren gesperrt','mgr:fin']);
+  const icons={squad:'pitch','mgr:tr':'training',offers:'transfer',fr:'calendar','mgr:ct':'file','mgr:ac':'people','mgr:fin':'cash'};
+  return cleanList('Zu erledigen',nt.length?nt.map(([,t,k])=>cleanRow(k,t,'',icons[k]||'arrow')):['<div class="clean-done">✓ Alles bereit.</div>']);
+}
 
 /* Einklappbare Bereiche, Zustand wird gemerkt */
 const ACCS=(()=>{try{return JSON.parse(localStorage.getItem('ws_acc')||'{}')}catch(e){return{}}})();
