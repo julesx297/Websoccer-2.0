@@ -1,6 +1,6 @@
 /* ===== Cockpit-Design (Variante C): dunkles Blau, Kacheln, Mint-Akzent, schwebende Navigation ===== */
 :root,:root[data-theme="light"],:root:not([data-theme="dark"]){--bg:#0a0e1a!important;--card:#141a2e;--card2:#1b2442;--line:rgba(255,255,255,.07);--txt:#eaf0ff;--mut:#8e9bbd;--acc:#46f0c0;--onacc:#0a0e1a;--y:#46f0c0!important;--ony:#0a0e1a!important;--bad:#ff6b7a;--chip:#1b2442;--amb:#ffb347;--blue:#7a8cff;--hc:#46f0c0;--ac:#7a8cff;--r:20px;--cs:"Sora",-apple-system,system-ui,sans-serif;--disp:"Sora",-apple-system,system-ui,sans-serif;color-scheme:dark}
-body{background:var(--bg)!important;background-image:none!important;font-family:var(--cs)!important;font-size:14px;letter-spacing:0}
+body{background:var(--bg)!important;background-image:none!important;font-family:var(--cs)!important;font-size:var(--fs,14px);letter-spacing:0}
 body *{font-family:inherit}
 .em,.ei,.i{font-family:inherit}
 main{padding-bottom:112px!important}
@@ -11,23 +11,23 @@ header:before,header:after{display:none!important}
 .ttl{font:600 15px/1.2 var(--cs)!important;color:var(--txt);gap:10px}
 #top{margin-top:2px}
 .chip{font:400 12px/1.2 var(--cs);color:var(--mut)}
-.chip.g{background:var(--card);border:0;border-radius:20px;padding:8px 14px;color:var(--y);font-weight:600;font-size:14px}
+.chip.g{background:var(--card);border:0;border-radius:var(--rb,20px);padding:8px 14px;color:var(--y);font-weight:600;font-size:14px}
 .pgt{margin:10px 0 4px}
 .pgt h1{font:700 26px/1.15 var(--cs)!important;letter-spacing:0;text-shadow:none;color:var(--txt)}
 .pgt .s{color:var(--mut);font-size:13px}
 header .cats{margin:10px -16px 0!important;padding:0 16px 4px;gap:8px}
-.cats button,main>.cats button,#main .cats button,#dlg .cats button{font:600 13px/1 var(--cs);padding:9px 14px;border:0;border-radius:20px;background:var(--card);color:var(--mut);text-shadow:none}
+.cats button,main>.cats button,#main .cats button,#dlg .cats button{font:600 13px/1 var(--cs);padding:9px 14px;border:0;border-radius:var(--rb,20px);background:var(--card);color:var(--mut);text-shadow:none}
 .cats button.on,main>.cats button.on,#main .cats button.on,#dlg .cats button.on{background:var(--y);color:var(--ony);border:0}
-main>.row:first-child button,main>.cats button{border-radius:20px}
+main>.row:first-child button,main>.cats button{border-radius:var(--rb,20px)}
 main .cats button.on,main .row>button.on{background:var(--y)!important;color:var(--ony)!important;border:0!important}
 
 /* Kacheln statt Listen */
-.card,main>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc),main>div>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc){background:var(--card)!important;border:0!important;border-radius:22px!important;padding:16px!important;margin:0 0 10px!important;box-shadow:none!important}
+.card,main>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc),main>div>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc){background:var(--card)!important;border:0!important;border-radius:var(--rc,22px)!important;padding:16px!important;margin:0 0 10px!important;box-shadow:none!important}
 .card>b:first-child,main>.card:not(.next):not(.warn):not(.frm):not(.tw):not(.auc)>b:first-child{font:600 15px/1.2 var(--cs);color:var(--txt);margin-bottom:8px;display:block}
 .card>b:first-child::before{display:none}
 .sec{font:500 12px/1.2 var(--cs);color:var(--mut)}
 .warn{background:color-mix(in srgb,var(--amb) 10%,var(--card))!important}
-.card.tw{border-radius:22px!important;padding:8px 10px!important}
+.card.tw{border-radius:var(--rc,22px)!important;padding:8px 10px!important}
 .mut{color:var(--mut)}
 #main>.mut{background:var(--card);border:0;border-radius:18px;color:var(--mut)}
 
@@ -39,7 +39,7 @@ main .cats button.on,main .row>button.on{background:var(--y)!important;color:var
 
 /* Zahlen-Kacheln der Startseite */
 .t4{border:0!important;gap:8px!important}
-.t4>div,.stat3>div,.tiles div{background:var(--card)!important;border:0!important;border-radius:20px!important;padding:12px 4px 10px!important}
+.t4>div,.stat3>div,.tiles div{background:var(--card)!important;border:0!important;border-radius:var(--rb,20px)!important;padding:12px 4px 10px!important}
 .t4 b,.stat3 b,.tiles b{font:700 24px/1.1 var(--cs);color:var(--txt)}
 .t4 span,.stat3 span{color:var(--mut);font-size:11.5px}
 .card.frm{padding:12px 14px!important}
@@ -48,8 +48,8 @@ main .cats button.on,main .row>button.on{background:var(--y)!important;color:var
 .form .U{color:var(--txt)!important}
 
 /* Knoepfe */
-button{border-radius:20px;border:0;background:var(--card2);color:var(--txt);font-family:var(--cs)}
-button.pri,.pri{background:var(--y)!important;color:var(--ony)!important;border:0!important;border-radius:20px!important;font-weight:700;box-shadow:none!important}
+button{border-radius:var(--rb,20px);border:0;background:var(--card2);color:var(--txt);font-family:var(--cs)}
+button.pri,.pri{background:var(--y)!important;color:var(--ony)!important;border:0!important;border-radius:var(--rb,20px)!important;font-weight:700;box-shadow:none!important}
 button.on{background:var(--y);color:var(--ony);border:0}
 button.ghost,.ghost{background:var(--card2);color:var(--y);border:0}
 button.bad,button.danger{background:color-mix(in srgb,var(--bad) 18%,var(--card));color:var(--bad)}
@@ -78,7 +78,7 @@ tr.me td:first-child{border-radius:12px 0 0 12px}tr.me td:last-child{border-radi
 .tw td:nth-child(n+3):not(:last-child){color:var(--mut);font-size:12.5px}
 
 /* Admin- und Auswahl-Kacheln */
-.atl{background:var(--card)!important;border:0!important;border-radius:20px!important}
+.atl{background:var(--card)!important;border:0!important;border-radius:var(--rb,20px)!important}
 .atl .atn{font:600 13px/1.15 var(--cs)}
 .atl .ats{color:var(--mut)}
 
@@ -114,11 +114,11 @@ details.card>*:last-child{margin-bottom:14px}
 .next .act{display:flex;gap:8px;margin-top:14px}
 .next .act button{flex:1;padding:15px 12px;font-size:15px}
 .qa{display:flex;gap:8px;margin:0 0 10px}
-.qa>div{flex:1;background:var(--card);border-radius:20px;padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);cursor:pointer;min-width:0}
+.qa>div{flex:1;background:var(--card);border-radius:var(--rb,20px);padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);cursor:pointer;min-width:0}
 .qa>div span{color:var(--y);display:flex}.qa .i{width:24px;height:24px}
 .qa>div:active{background:var(--card2)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
-.tl2{background:var(--card);border-radius:22px;padding:14px;cursor:pointer;min-width:0}
+.tl2{background:var(--card);border-radius:var(--rc,22px);padding:14px;cursor:pointer;min-width:0}
 .tl2.wide{grid-column:span 2}
 .tl2 .k{font-size:12px;color:var(--mut)}
 .tl2 .big{display:block;font:700 34px/1.15 var(--cs);margin:4px 0}
@@ -141,7 +141,7 @@ header .pgt,header .cats{grid-column:1/-1}
 /* ===== Kader als Spielerkarten (2 Spalten) ===== */
 .card.lst:has(#sqrows){background:none!important;padding:0!important}
 #sqrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#sqrows>.pr{position:relative;display:grid!important;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;background:var(--card)!important;border-radius:22px!important;padding:10px!important;margin:0!important;box-shadow:none!important;min-width:0}
+#sqrows>.pr{position:relative;display:grid!important;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;background:var(--card)!important;border-radius:var(--rc,22px)!important;padding:10px!important;margin:0!important;box-shadow:none!important;min-width:0}
 #sqrows>.pr .av{grid-column:1/-1;width:100%;height:96px;border-radius:16px;background:var(--card2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-bottom:6px}
 #sqrows>.pr .av>*{width:72px;height:72px}
 #sqrows>.pr .pm{grid-column:1/-1;min-width:0}
@@ -158,8 +158,8 @@ header .pgt,header .cats{grid-column:1/-1}
 .fch button{flex:0 0 auto;padding:9px 14px;font:600 13px/1 var(--cs);background:var(--card);color:var(--mut)}
 .fch button.on{background:var(--y);color:var(--ony)}
 .fch button.pri{margin-left:auto}
-div[style*="repeating-linear-gradient(0deg,#1f8a4f"]{background:var(--card)!important;border:0!important;border-radius:22px!important;box-shadow:none!important;height:420px!important}
-div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{inset:0!important;border:2px solid var(--card2)!important;border-radius:22px!important;background:linear-gradient(var(--card2),var(--card2)) 0 50%/100% 2px no-repeat,radial-gradient(circle at 50% 50%,transparent 0 34px,var(--card2) 34px 36px,transparent 36px) 0 0/100% 100% no-repeat!important;opacity:1!important}
+div[style*="repeating-linear-gradient(0deg,#1f8a4f"]{background:var(--card)!important;border:0!important;border-radius:var(--rc,22px)!important;box-shadow:none!important;height:420px!important}
+div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{inset:0!important;border:2px solid var(--card2)!important;border-radius:var(--rc,22px)!important;background:linear-gradient(var(--card2),var(--card2)) 0 50%/100% 2px no-repeat,radial-gradient(circle at 50% 50%,transparent 0 34px,var(--card2) 34px 36px,transparent 36px) 0 0/100% 100% no-repeat!important;opacity:1!important}
 .dtc{position:relative;width:46px;height:46px;margin:auto;border-radius:50%;background:var(--card2);box-shadow:0 0 0 2px var(--y);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .dtc.em0{box-shadow:0 0 0 2px var(--mut);opacity:.8;overflow:visible}
 .dtc.sl{box-shadow:0 0 0 3px #fff}
@@ -169,7 +169,7 @@ div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{inset:0!important;b
 
 /* ===== Tabelle: Podest ===== */
 .pod3{display:flex;gap:8px;margin:0 0 10px}
-.pod3>div{flex:1;background:var(--card);border-radius:22px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;cursor:pointer}
+.pod3>div{flex:1;background:var(--card);border-radius:var(--rc,22px);padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;cursor:pointer}
 .pod3>div.me{background:var(--card2)}
 .pod3 span{font:600 12px/1.2 var(--cs);text-align:center;height:29px;overflow:hidden}
 .pod3 b{font:700 20px/1 var(--cs)}.pod3 .me b{color:var(--y)}
@@ -183,3 +183,25 @@ div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{inset:0!important;b
 .card.ring .lg span{flex:1;color:var(--mut)}
 .big3{display:block;font:700 20px/1.2 var(--cs);margin-top:6px}
 .potw{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--card2);flex:none}
+
+/* Kader als Liste (umschaltbar) */
+body.kl #sqrows{grid-template-columns:1fr}
+body.kl #sqrows>.pr{grid-template-columns:52px 1fr auto;column-gap:12px;padding:10px 12px!important}
+body.kl #sqrows>.pr .av{grid-column:1;grid-row:1/3;width:48px;height:48px;margin:0;border-radius:14px}
+body.kl #sqrows>.pr .av>*{width:40px;height:40px}
+body.kl #sqrows>.pr .pm{grid-column:2;grid-row:1}
+body.kl #sqrows>.pr .pv>.ps{grid-column:2;grid-row:2}
+body.kl #sqrows>.pr .pv .sb{position:static;grid-column:3;grid-row:1/3}
+
+/* ===== Baukasten: eigene Seiten ===== */
+.cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cpb{min-width:0}
+.cpb>.card{margin:0!important}
+.cph{font:700 22px/1.2 var(--cs);margin:8px 2px 0;color:var(--txt)}
+.cpimg{display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:var(--rc,22px);color:var(--mut);font-size:13px;text-align:center;padding:12px}
+nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+.cpb .tl2 .big{font-size:26px;white-space:nowrap}
+
+.next .k .acs{color:var(--amb);font-weight:600}
+.next .vs .vsx{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 18px/1 var(--cs)}
+.next .vs .vsx small{font:500 12px/1 var(--cs);color:var(--mut)}
