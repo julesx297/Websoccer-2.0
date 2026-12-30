@@ -205,3 +205,53 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 .next .k .acs{color:var(--amb);font-weight:600}
 .next .vs .vsx{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 18px/1 var(--cs)}
 .next .vs .vsx small{font:500 12px/1 var(--cs);color:var(--mut)}
+
+/* ===== Look: futuristisches Dashboard ===== */
+body{background:radial-gradient(120% 60% at 50% -10%,#14223f 0%,#0a0e1a 60%)!important}
+main{padding-bottom:118px!important}
+.hb{background:none!important;border:0!important;color:var(--txt)!important;font-size:24px;padding:4px 8px 4px 0!important;min-width:0;box-shadow:none!important}
+.ttl{align-items:center}
+.chip.g{border:1px solid rgba(70,240,192,.35);background:rgba(20,26,46,.9);color:var(--txt);font-weight:500;font-size:13px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px}
+.chip.g b{color:var(--y)}.chip.g .cal{display:inline-flex;color:var(--y)}.chip.g .cal svg{width:18px;height:18px}
+.tl2,.qa>div,.next{border:1px solid rgba(70,240,192,.18)!important;box-shadow:0 0 0 1px rgba(255,255,255,.02) inset,0 8px 24px rgba(0,0,0,.25)!important;background:linear-gradient(150deg,rgba(27,36,66,.85),rgba(15,21,38,.95) 70%)!important}
+.qa>div{border-radius:20px!important}.qa>div span{color:var(--y)}
+.next.hero2{position:relative;overflow:hidden;background:radial-gradient(60% 40% at 18% 0,rgba(180,210,255,.35),transparent 70%),radial-gradient(60% 40% at 85% 0,rgba(180,210,255,.3),transparent 70%),linear-gradient(180deg,#0f1a33 0%,#0b1426 45%,#0d3a2a 100%)!important;border:1px solid rgba(70,240,192,.35)!important;padding:16px 16px 14px!important}
+.next.hero2:before{content:"";position:absolute;left:-30px;top:-10px;width:120px;height:60px;background:linear-gradient(120deg,rgba(70,240,192,.5),transparent 70%);transform:skewX(-35deg)}
+.next.hero2:after{content:"";position:absolute;right:-30px;bottom:-10px;width:120px;height:60px;background:linear-gradient(300deg,rgba(70,240,192,.5),transparent 70%);transform:skewX(-35deg)}
+.next.hero2>*{position:relative;z-index:1}
+.next.hero2 .k{justify-content:center;color:var(--txt);font:500 15px/1 var(--cs)}
+.next.hero2 .vsx{font:italic 800 44px/1 var(--cs);background:linear-gradient(180deg,#8bffe0,#23c8a0);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-1px}
+.next.hero2 .vs>div span{font-size:15px;font-weight:700}
+.inf{display:flex;justify-content:space-between;gap:8px;font:500 12px/1.2 var(--cs);color:var(--txt);margin:2px 0 4px;flex-wrap:wrap}
+.inf span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.inf svg{width:15px;height:15px;color:var(--y)}
+.next.hero2 .act button{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:30px!important;padding:14px!important;font-size:16px;background:linear-gradient(90deg,#46f0c0,#1fd8b0)!important;box-shadow:0 0 24px rgba(70,240,192,.35)}
+.next.hero2 .act .bi svg{width:20px;height:20px}.next.hero2 .act .ar{margin-left:auto;font-size:22px;line-height:1}
+.th{display:flex;align-items:center;gap:8px;font:500 15px/1 var(--cs);color:var(--txt);margin-bottom:10px}
+.th .ti{display:inline-flex;color:var(--y)}.th .ti svg{width:20px;height:20px}
+.th .tr{margin-left:auto;font:400 12px/1 var(--cs);color:var(--mut)}.th .tr.up{color:var(--y)}
+.tab2 .tb2{display:flex;align-items:center;gap:14px}.tab2 .big{font-size:44px;line-height:1}
+.tab2 .dv{width:1px;align-self:stretch;background:rgba(255,255,255,.15)}
+.tab2 .t1{font:600 16px/1.3 var(--cs)}.tab2 .t2{color:var(--mut);font-size:14px}
+.pbar{height:3px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:12px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--y);border-radius:3px}
+.frm2 .form{justify-content:space-between;gap:4px;margin-top:14px}
+.frm2 .form i{width:34px;height:34px;border-radius:50%!important;font:700 15px/34px var(--cs);color:#06100a}
+.frm2 .form .S{background:#1fb56a}.frm2 .form .N{background:#f5b82e}.frm2 .form .U{background:#8a94a8;color:#06100a!important}
+.potw2 .pb{display:flex;align-items:center;gap:14px}
+.potw2 .pf{flex:0 0 88px;height:88px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,rgba(70,240,192,.35),rgba(20,26,46,.2));display:flex;align-items:flex-end;justify-content:center}
+.potw2 .pn{font:700 20px/1.2 var(--cs)}.potw2 .ps{color:var(--mut);font-size:13px;margin:3px 0 8px}
+.potw2 .pr{display:flex;align-items:center;gap:8px;font:700 24px/1 var(--cs)}.potw2 .star{color:var(--y)}
+.potw2 .pbtn{margin-left:auto;align-self:flex-end;border:1px solid var(--y);color:var(--y);border-radius:20px;padding:9px 14px;font-size:13px;white-space:nowrap}
+.kas .big2{font:700 30px/1.1 var(--cs);display:block}
+.kas .dl{font-size:13px;margin-top:6px}.kas .dl.up{color:var(--y)}.kas .dl.dn{color:var(--bad)}
+/* untere Leiste */
+nav{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;border-radius:22px 22px 0 0!important;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))!important;justify-content:space-around;gap:0;background:rgba(14,19,36,.96)!important;border-top:1px solid rgba(70,240,192,.25)!important;box-shadow:0 -10px 30px rgba(0,0,0,.4)!important;overflow:visible}
+nav button{flex:1 1 0!important;height:auto!important;min-width:0;flex-direction:column!important;gap:4px!important;padding:6px 2px!important;border-radius:14px!important;background:none!important;color:var(--mut)!important;font-size:11px!important}
+nav button span:not(.ic){display:inline!important}
+nav button.on{background:none!important;color:var(--y)!important;padding:6px 2px!important}
+nav button.on:after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:3px;border-radius:3px;background:var(--y);box-shadow:0 0 10px var(--y)}
+
+body[data-tab=home] .pgt{display:none!important}
+.ttl .tn b{font-size:14px}.ttl .tn small{font-size:11px;white-space:nowrap}
+.hb{font-size:22px;padding:4px 4px 4px 0!important}
+header #top{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.chip.g{padding:8px 10px;font-size:12px;gap:6px;white-space:nowrap}

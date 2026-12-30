@@ -52,6 +52,7 @@ function showM(key,h,a){
 }
 const NR=16,DRAFT_H=6,DRAFT_MS=DRAFT_H*3600000,MIND={GK:2,DEF:4,MID:4,FWD:2},MAXD={GK:3,DEF:7,MID:7,FWD:5},POSO={GK:0,DEF:1,MID:2,FWD:3};
 const cds=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60);return d>0?'in '+d+(d===1?' Tag, ':' Tagen, ')+h+' Std.':h>0?'in '+h+' Std., '+mi+' Min.':'in '+mi+' Min.'};
+const cdsm=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60);return d>0?d+(d===1?' Tag':' Tage'):h>0?h+' Std.':mi+' Min.'};
 const cdh=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const setH=(s,x)=>{const e=$(s);if(e&&e.innerHTML!==x)e.innerHTML=x};
 function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--txt);color:var(--bg);padding:12px 14px;border-radius:10px;z-index:100;text-align:center;font-weight:600';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},4500)}
