@@ -99,3 +99,9 @@ body:not([data-tab="home"]) #main #sqrows.hud-grid>.pr .pv{max-width:none}
 #dlg .hud-profile-head>button{flex:none}
 #dlg .hud-profile-attrs>div{min-width:0}
 #dlg .hud-profile-attrs .row span{overflow-wrap:anywhere;line-height:1.2}
+/* Full-width dialog action cards must retain every price and explanatory line. */
+#dlg .sheet>button{white-space:normal!important;overflow-wrap:break-word;line-height:1.35;max-width:100%}
+#dlg .sheet>button>.mut{white-space:normal!important;overflow-wrap:break-word;line-height:1.35}
+#dlg .sheet>.row:first-child:has(>b):has(>button){flex-wrap:nowrap!important;align-items:flex-start}
+#dlg .sheet>.row:first-child:has(>b):has(>button)>b{flex:1;min-width:0;overflow-wrap:break-word}
+#dlg .sheet>.row:first-child:has(>b):has(>button)>button{flex:none}
