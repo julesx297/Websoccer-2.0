@@ -17,22 +17,25 @@ const oMark=()=>{const s={};offers.forEach(o=>{s[o.id]=o.st});try{localStorage.s
 function groupNav(c,inc){
   const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
   setH('#nav',GR.map(([id,l])=>`<button class="${id===ag[0]?'on':''}" ${id===ag[0]?'aria-current="page"':''} onclick="goG('${id}')"><span class="ic">${IC[GIC[id]]||''}</span><span>${l}</span>${id==='team'&&(inc||on)?'<i class="bdg"></i>':''}</button>`).join(''));
-  setH('#ttl',crest(c.id,34)+`<div class="tn"><b>${esc(c.name)}</b><small>${LGN[lgOf(c.id)]} · Saison ${S.season}</small></div>`);
-  setH('#top',`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on?'<i class="bdg"></i>':''}</button>`);
-  setH('#pgt',`<div class="clean-title"><h1>${sk==='home'?'Spieltag '+S.md:esc(label)}</h1>${sk==='home'||sk==='clubhub'?'<button class="clean-budget" onclick="go(\'mgr:fin\')">'+mio(c.budget)+'</button>':''}</div>`);
+  setH('#ttl',crest(c.id,40)+`<div class="tn"><b>${esc(c.name)}</b><small>${LGN[lgOf(c.id)]} · Saison ${S.season}</small></div>`);
+  const clock=sk==='home'&&!S.paused&&S.nextSim<8e15?`<button class="hud-kickoff" onclick="go('matches')" aria-label="Nächster Spieltag">${hcI('calendar')}<span><small>Spieltag ${S.md}</small><b class="acd" data-e="${S.nextSim}">${cdh(S.nextSim-Date.now())}</b></span></button>`:'';
+  setH('#top',clock+`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on?'<i class="bdg"></i>':''}</button>`);
+  setH('#pgt',`<div class="clean-title"><h1>${sk==='home'?'Spieltag '+S.md:esc(label)}</h1></div>`);
   setH('#sub',sk===main?'':`<button class="clean-back" onclick="go('${cleanParent(sk)}')">${hcI('back')} ${cleanParent(sk)==='transferhub'?'Transfers':ag[1]}</button>`);
 }
 const cleanRow=(k,t,desc,icon='arrow',badge='')=>`<button class="clean-row" onclick="go('${k}')"><span class="clean-row-icon">${hcI(icon)}</span><span class="clean-row-copy"><b>${esc(t)}</b><small>${esc(desc)}</small></span>${badge?'<span class="clean-count">'+esc(String(badge))+'</span>':''}${hcI('arrow')}</button>`;
 const cleanList=(title,rows)=>`<section class="clean-section"><h2>${title}</h2><div class="clean-list">${rows.join('')}</div></section>`;
 function cleanHub(k,c,inc){
   const on=onew(),r=cleanRow,L=cleanList;
-  if(k==='teamhub')return L('Mannschaft',[
-    r('squad','Aufstellung',effLineup(c).filter(x=>x.p).length+' von 11 besetzt','pitch'),
+  if(k==='teamhub')return `<button class="hud-feature hud-team-feature" onclick="go('squad')"><span class="hud-feature-icon">${hcI('pitch')}</span><span class="hud-feature-copy"><small>Startelf</small><strong>${effLineup(c).filter(x=>x.p).length} / 11</strong><span>Aufstellung bearbeiten</span></span>${hcI('arrow')}</button>`+L('Mannschaft',[
     r('kader','Kader',c.players.length+' Spieler','people'),r('tak','Taktik','Spielstil, Wechsel und Standards','pitch'),
     r('mgr:tr','Training','Spieler entwickeln und Positionen lernen','training'),r('mgr:ct','Verträge','Gehälter und Laufzeiten','file')
   ])+L('Transfermanagement',[r('transferhub','Transfers','Markt, Auktionen und Angebote','transfer',inc||on),r('search','Spielersuche','Alle verfügbaren Spieler','search'),r('wl','Beobachtungsliste','Vorgemerkte Spieler','star')]);
   if(k==='transferhub')return L('Transfermanagement',[r('offers','Angebote','Ein- und ausgehende Anfragen','transfer',inc||on),r('market','Transfermarkt','Spieler kaufen und verkaufen','cash'),r('auction','Auktionen','Aktuelle Gebote verfolgen','clock'),r('search','Spielersuche','Spieler finden und vergleichen','search'),r('wl','Beobachtungsliste','Vorgemerkte Spieler','star')]);
-  if(k==='gameshub')return L('Wettbewerbe',[r('matches','Spielplan','Spieltage und Ergebnisse','calendar'),r('live','Live','Partien und Ticker','live'),r('table','Tabelle','Platzierungen in deiner Liga','chart'),r('cup','Pokal','Runden und Ergebnisse','trophy'),r('fr','Freundschaftsspiele','Termine und Einladungen','people'),r('stats','Statistiken','Tore, Noten und Bestleistungen','trend')]);
+  if(k==='gameshub'){
+    const next=S.nextSim<8e15&&!S.paused?new Date(S.nextSim).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):S.paused?'Liga pausiert':'Noch kein Termin';
+    return `<button class="hud-feature hud-games-feature" onclick="go('matches')"><span class="hud-feature-icon">${hcI('calendar')}</span><span class="hud-feature-copy"><small>Nächster Spieltag</small><strong>Spieltag ${S.md}</strong><span>${esc(next)}</span></span>${hcI('arrow')}</button>`+L('Wettbewerbe',[r('matches','Spielplan','Spieltage und Ergebnisse','calendar'),r('live','Live','Partien und Ticker','live'),r('table','Tabelle','Platzierungen in deiner Liga','chart'),r('cup','Pokal','Runden und Ergebnisse','trophy'),r('fr','Freundschaftsspiele','Termine und Einladungen','people'),r('stats','Statistiken','Tore, Noten und Bestleistungen','trend')]);
+  }
   if(k==='clubhub')return `<button class="clean-feature" onclick="go('mgr:fin')">${hcI('cash')}<span><small>Vereinsbudget</small><strong>${hcMoney(c.budget)}</strong></span>${hcI('arrow')}</button>`+L('Vereinsführung',[r('mgr:ov','Vereinsübersicht','Ziele, Fans und Überblick','chart'),r('mgr:st','Stadion','Kapazität, Preise und Ausbau','stadium'),r('cbuild','Ausbau','Laufende Bauprojekte','training'),r('mgr:sp','Sponsoren','Verträge und Einnahmen','star'),r('mgr:ac','Jugend & Stab','Nachwuchs, Scouting und Personal','people')])+L('Liga & App',[r('news','News','Meldungen der Liga','file'),r('chat','Chat','Mit deinen Mitspielern','chat'),r('hist','Historie','Saisons und Rekorde','trophy'),r('set','Einstellungen','Konto, Hilfe und Mitteilungen','settings'),...(isAdm()||!ADM?[r('admin','Admin','Liga verwalten','settings')]:[])]);
   if(k==='inbox')return noticeHTML()+cleanTasks(c,Date.now())+L('Weitere Mitteilungen',[r('offers','Transferangebote','Anfragen und Antworten','transfer',inc||on),r('fr','Freundschaftsspiele','Einladungen','calendar'),r('news','News','Aktuelle Ligameldungen','file'),r('set','Benachrichtigungen','Push-Einstellungen','bell')]);
   return '';
@@ -90,7 +93,7 @@ function hcFinance(c,m){
   const points=values.concat(budget).slice(-20),change=delta===null?'':(delta>=0?'+':'−')+eur(Math.abs(delta));
   const last=Array.isArray(c.fin)&&Number.isFinite(c.fin[0])&&Number.isFinite(c.fin[1])?c.fin[0]-c.fin[1]:null;
   const lastHTML=last===null?'':'<div class="hc-delta '+(last<0?'negative':'')+'">'+(last>=0?'+':'−')+eur(Math.abs(last))+' <small>letzter Spieltag</small></div>';
-  return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',hcLink('mgr:fin','Finanzen'))+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-delta '+(delta<0?'negative':'')+'">'+change+' <small>seit erster Saisonbuchung</small></div><div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+spark(points,'var(--acc)')+'</div>')+'</section>';
+  return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',hcLink('mgr:fin','Finanzen'))+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-delta '+(delta<0?'negative':'')+'">'+change+' <small>seit erster Saisonbuchung</small></div><div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+spark(points,'#32e5d2')+'</div>')+'</section>';
 }
 function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
@@ -110,7 +113,7 @@ function homeHTML(c){introMaybe();
     const wx=wxOf(S.season,S.md,pair[0]),hc=clubs[pair[0]],stad=hc?stName(MGD(hc),hc):'Stadion';
     hero='<section class="hc-panel hc-match"><div class="hc-match-k">'+comp+' <span>· '+(pair[0]===c.id?'Heimspiel':'Auswärtsspiel')+' · Spieltag '+S.md+'</span></div><div class="hc-versus">'+team(pair[0])+'<div class="hc-center"><strong>VS</strong><small class="acd" data-e="'+S.nextSim+'">'+cdh(S.nextSim-now)+'</small></div>'+team(pair[1])+'</div><div class="hc-meta"><span title="'+esc(WXN[wx][2])+'">'+esc(wxTxt(wx))+'</span><span>'+hcI('stadium')+stad+'</span><span>'+hcI('clock')+kickoff(S.nextSim)+' Uhr</span></div><button class="hc-primary" onclick="go(\'squad\')">'+hcI('pitch')+' Aufstellung festlegen '+hcI('arrow')+'</button><div class="hc-deadline">Aufstellung bis '+tm(S.nextSim-PRE)+' · '+esc(WXN[wx][2])+'</div></section>';
   }else hero='<section class="hc-panel hc-match">'+banner('Spieltag '+S.md,'Spielfrei')+'<button class="hc-primary" onclick="go(\'matches\')">Zum Spielplan '+hcI('arrow')+'</button></section>';
-  const hint=cleanTasks(c,now);
+  const taskItems=cleanTaskItems(c,now),hint=cleanTasks(c,now,taskItems);
   // Form
   const fm=[];Object.values(md).filter(x=>x.season===S.season).sort((a,b)=>b.md-a.md).forEach(x=>{if(fm.length>=5)return;const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);if(!r||mstate(x,r).st!=='fin')return;const g=r[0]===c.id?r[2]-r[3]:r[3]-r[2];fm.push(g>0?'S':g<0?'N':'U')});
   const own=Math.round(effLineup(c).reduce((s_,x)=>s_+(x.p?x.p.s:30),0)/11),gd=row.tp-row.tg;
@@ -121,10 +124,11 @@ function homeHTML(c){introMaybe();
   let last='';const lx=Object.entries(md).filter(([k,x])=>x.season===S.season).sort((a,b)=>b[1].md-a[1].md).find(([k,x])=>{const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);return r&&mstate(x,r).st==='fin'});
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><div class="row" style="justify-content:space-between"><b>Letztes Spiel</b><a class="mut" onclick="go('matches')" style="cursor:pointer">Alle Spiele ›</a></div><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
   const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;
-  return '<div class="hc-hud">'+noticeHTML()+hero+hint+stat+last+
-    acc('clean-home-more','Weitere Vereinsinfos',hcWeek(c,now)+hcFinance(c,m)+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false))+'</div>';
+  const quick='<div class="hud-shortcuts">'+[['transfer','Transfers','transferhub'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([ic,t,k])=>`<button onclick="go('${k}')">${hcI(ic)}<span>${t}</span></button>`).join('')+'</div>';
+  return '<div class="hc-hud">'+noticeHTML()+hero+quick+(taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+stat+hcWeek(c,now)+hcFinance(c,m)+last+
+    acc('clean-home-more','Weitere Vereinsinfos',(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false))+'</div>';
 }
-function cleanTasks(c,now){
+function cleanTaskItems(c,now){
   const m=MGD(c),started=S.nextSim<8e15;
   const nt=[];
   const e=effLineup(c).filter(x=>!x.p).length;
@@ -139,6 +143,9 @@ function cleanTasks(c,now){
   if(m.yt&&m.yt.length)nt.push(['🌱','Jugendspieler zur Auswahl','mgr:ac']);
   if(m.scr&&m.scr.length&&!m.scm)nt.push(['🔭','Scouting-Bericht liegt vor','mgr:ac']);
   if(c.budget<0)nt.push(['🔴','Konto im Minus, Sponsoren gesperrt','mgr:fin']);
+  return nt;
+}
+function cleanTasks(c,now,nt=cleanTaskItems(c,now)){
   const icons={squad:'pitch','mgr:tr':'training',offers:'transfer',fr:'calendar','mgr:ct':'file','mgr:ac':'people','mgr:fin':'cash'};
   return cleanList('Zu erledigen',nt.length?nt.map(([,t,k])=>cleanRow(k,t,'',icons[k]||'arrow')):['<div class="clean-done">✓ Alles bereit.</div>']);
 }
