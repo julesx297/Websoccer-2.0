@@ -28,17 +28,65 @@ const XLN=k=>{if(typeof TN!=='undefined'&&TN[k])return TN[k];for(const g of GR){
 function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
   const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
 const VALIDTAB=['home','squad','kader','tmore','tak','cbuild','cmore','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
+/* Neon Stadium HUD: presentation only; all values derive from existing game state. */
+const hcIcons={
+  transfer:'<path d="M3 7h17l-4-4M21 17H4l4 4M20 7l-4 4M4 17l4-4"/>',
+  training:'<path d="M2 9v6m4-8v10m12-10v10m4-8v6M6 12h12"/><rect x="3" y="6" width="3" height="12" rx="1"/><rect x="18" y="6" width="3" height="12" rx="1"/>',
+  stadium:'<path d="M3 11v7c0 2 4 4 9 4s9-2 9-4v-7M3 11c0-2 4-4 9-4s9 2 9 4-4 4-9 4-9-2-9-4zM7 3v5m10-5v5M7 3h4m6 0h4M8 21v-6m8 6v-6"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>',
+  trophy:'<path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4"/>',
+  chart:'<path d="M4 20v-6m5 6V9m5 11V4m5 16V7"/>',
+  trend:'<path d="m3 17 6-6 4 4 7-9m-6 0h6v6"/>',
+  cash:'<ellipse cx="9" cy="5" rx="6" ry="3"/><path d="M3 5v5c0 1.7 2.7 3 6 3m-6-3v5c0 1.7 2.7 3 6 3m0-10c3.3 0 6-1.3 6-3"/><ellipse cx="17" cy="13" rx="4" ry="2.5"/><path d="M13 13v6c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-6m-8 3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  pitch:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 8h4v8H3m18-8h-4v8h4"/><circle cx="12" cy="12" r="3"/>',
+  arrow:'<path d="m9 6 6 6-6 6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/>'
+};
+const hcI=k=>'<svg class="hc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+hcIcons[k]+'</svg>';
+const hcHeading=(icon,title,extra='')=>'<div class="hc-heading"><span>'+hcI(icon)+title+'</span>'+extra+'</div>';
+const hcLink=(tab,label)=>'<button class="hc-textlink" onclick="go(\''+tab+'\')">'+label+hcI('arrow')+'</button>';
+const hcMoney=n=>(n<0?'−':'')+eur(Math.abs(n));
+function hcWeek(c,now){
+  // Best actual individual match rating in the last seven days, own club only.
+  const list=[];
+  Object.values(md).filter(x=>x.season===S.season&&x.ko&&x.ko+LIVE<=now&&x.ko>=now-7*864e5&&Array.isArray(x.r)).forEach(x=>{
+    const pairs=x.r.filter(r=>(r[0]===c.id||r[1]===c.id)).map(r=>[r[0],r[1]]);
+    list.push(...hlData(x,pairs).P.filter(p=>p.c===c.id&&Number.isFinite(p.nt)));
+  });
+  const w=list.sort(hlCmp)[0];
+  const head=hcHeading('trophy','Spieler der Woche',hcLink('stats','Statistik'));
+  if(!w)return '<section class="hc-panel hc-week">'+head+'<p class="hc-empty">Noch keine abgeschlossene Partie mit Spielernoten in den letzten 7 Tagen.</p></section>';
+  const f=findP(w.id),club=clubs[w.c],person=f?f.p:{id:w.id,n:w.n,p:w.p};
+  return '<section class="hc-panel hc-week">'+head+'<div class="hc-week-body"><div class="hc-portrait">'+face(person,84)+'</div><div class="hc-week-info"><strong>'+esc(w.n)+'</strong><span>'+esc(PN[w.p]||w.p)+' · '+esc(club?club.name:'')+'</span><div class="hc-rating">'+hcI('star')+w.nt.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+'</div><small>Beste Einzelnote · letzte 7 Tage</small></div>'+(f?'<button class="hc-profile" onclick="showP('+esc(JSON.stringify(w.id))+')">Profil '+hcI('arrow')+'</button>':'')+'</div></section>';
+}
+function hcFinance(c,m){
+  const values=(m.hist||[]).filter(x=>Array.isArray(x)&&x[0]===S.season&&Number.isFinite(x[2])).map(x=>x[2]);
+  const budget=Number(c.budget)||0,delta=values.length?budget-values[0]:null;
+  const points=values.concat(budget).slice(-20),change=delta===null?'':(delta>=0?'+':'−')+eur(Math.abs(delta));
+  const last=Array.isArray(c.fin)&&Number.isFinite(c.fin[0])&&Number.isFinite(c.fin[1])?c.fin[0]-c.fin[1]:null;
+  const lastHTML=last===null?'':'<div class="hc-delta '+(last<0?'negative':'')+'">'+(last>=0?'+':'−')+eur(Math.abs(last))+' <small>letzter Spieltag</small></div>';
+  return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',hcLink('mgr:fin','Finanzen'))+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-delta '+(delta<0?'negative':'')+'">'+change+' <small>seit erster Saisonbuchung</small></div><div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+spark(points,'#28ead4')+'</div>')+'</section>';
+}
 function homeHTML(c){introMaybe();
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
-  const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null,home=pair&&pair[0]===c.id;
+  const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null;
+  const kickoff=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+  const team=id=>'<div class="hc-team">'+crest(id,72)+'<span>'+esc((clubs[id]||{}).name||'Spielfrei')+'</span></div>';
+  const banner=(title,body)=>'<div class="hc-status"><span>'+hcI('calendar')+title+'</span><strong>'+body+'</strong></div>';
+  const comp=hcI('trophy')+' '+esc(LGN[lgOf(c.id)]);
   let hero,cur_;
-  if(S.paused)hero=`<div class="next"><div class="k">Pause</div><div class="cd" style="font-size:34px;color:var(--txt);text-shadow:none">Liga pausiert</div><div class="sub">Der Admin hat den Spielbetrieb angehalten.</div></div>`;
-  else if(!started)hero=`<div class="next"><div class="k">Saisonstart</div><div class="cd" style="font-size:32px;color:var(--txt);text-shadow:none">Nach dem Draft</div><div class="sub">Sobald alle Kader stehen, geht es los.</div></div>`;
+  if(S.paused)hero='<section class="hc-panel hc-match">'+banner('Spielbetrieb','Liga pausiert')+'<p>Der Admin hat den Spielbetrieb angehalten.</p></section>';
+  else if(!started)hero='<section class="hc-panel hc-match">'+banner('Saisonstart','Nach dem Draft')+'<p>Sobald alle Kader stehen, geht es los.</p></section>';
   else if((cur_=Object.values(md).filter(x=>x&&x.ko&&now<x.ko+LIVE&&x.r&&x.r.some(q=>q[0]===c.id||q[1]===c.id)).sort((p,q)=>q.ko-p.ko)[0])){
-    const r=cur_.r.find(q=>q[0]===c.id||q[1]===c.id),st_=mstate(cur_,r),ch=r[0]===c.id,op=ch?r[1]:r[0],kt=new Date(cur_.ko).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
-    const lv_=st_.st==='live',ktt=kt.replace(/[.,]/g,''),stad_=(()=>{try{const hc=clubs[r[0]];return stName(MGD(hc),hc)}catch(e){return 'Stadion'}})();
-    hero=`<div class="next hero2" id="hlv"><div class="k"><span>${lv_?'🔴 Live · '+st_.min+'. Minute':'🏆 '+LGN[lgOf(c.id)]}</span></div><div class="vs"><div>${crest(r[0],76)}<span>${esc(clubs[r[0]].name)}</span></div><span class="vsx"${lv_?' style="font-size:38px"':''}>${lv_?st_.hg+' : '+st_.ag:'VS'}</span><div>${crest(r[1],76)}<span>${esc(clubs[r[1]].name)}</span></div></div><div class="inf"><span>${ICO('<path d="M3 10c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5zM3 10v5c0 3 4 5 9 5s9-2 9-5v-5"/>')}${esc(stad_)}</span><span>${ICO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}${ktt}</span>${lv_?'':`<span class="acs" data-e="${cur_.ko}">${cds(cur_.ko-now)}</span>`}</div><div class="act"><button class="pri" onclick="go('live')"><span class="bi">${ICO('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18"/>')}</span>${lv_?'Zum Livespiel':'Zum Spiel'}<span class="ar">›</span></button></div><div class="sub" style="margin-top:10px">Danach: Spieltag ${S.md} · ${new Date(S.nextSim).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} Uhr</div></div>`}  else{let stad='';try{const hc=clubs[pair[0]];stad=stName(MGD(hc),hc)}catch(e){stad='Stadion'}const wxv=WXN[wxOf(S.season,S.md,pair[0])];
-    hero=`<div class="next hero2"><div class="k"><span>🏆 ${LGN[lgOf(c.id)]}</span></div><div class="vs"><div>${crest(c.id,76)}<span>${esc(c.name)}</span></div><span class="vsx">VS</span><div>${crest(opp,76)}<span>${esc((clubs[opp]||{}).name||"Spielfrei")}</span></div></div><div class="inf"><span title="${wxv[2]}">${wxTxt(wxOf(S.season,S.md,pair[0]))}</span><span>${ICO('<path d="M3 10c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5zM3 10v5c0 3 4 5 9 5s9-2 9-5v-5"/>')}${esc(stad)}</span><span>${ICO('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}${new Date(S.nextSim).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}).replace(/[.,]/g,'')}</span></div><div class="act"><button class="pri" onclick="go('squad')"><span class="bi">${ICO('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18"/>')}</span>Aufstellung festlegen<span class="ar">›</span></button></div><div class="sub" style="margin-top:10px">${home?'Heimspiel':'Auswärtsspiel'} · Aufstellung bis ${tm(S.nextSim-PRE)}</div></div>`}
+    const r=cur_.r.find(q=>q[0]===c.id||q[1]===c.id),st_=mstate(cur_,r),live=st_.st==='live';
+    const hc=clubs[r[0]],stad=hc?stName(MGD(hc),hc):'Stadion';
+    hero='<section class="hc-panel hc-match" id="hlv"><div class="hc-match-k">'+comp+' <span>· Spieltag '+cur_.md+'</span></div><div class="hc-versus">'+team(r[0])+'<div class="hc-center">'+(live?'<span class="hc-live">● LIVE</span><strong>'+st_.hg+' : '+st_.ag+'</strong><small>'+st_.min+'. Minute</small>':'<strong>VS</strong><small class="acd" data-e="'+cur_.ko+'">'+cdh(cur_.ko-now)+'</small>')+'</div>'+team(r[1])+'</div><div class="hc-meta"><span>'+hcI('stadium')+stad+'</span><span>'+hcI('clock')+' '+(live?'Aufstellung gesperrt':'Anpfiff '+kickoff(cur_.ko)+' Uhr · Aufstellung gesperrt')+'</span></div><button class="hc-primary" onclick="go(\'live\')">'+(live?'Zum Livespiel':'Zum Spiel')+hcI('arrow')+'</button><div class="hc-deadline">Danach: Spieltag '+S.md+' · '+kickoff(S.nextSim)+' Uhr</div></section>';
+  }else if(pair){
+    const wx=wxOf(S.season,S.md,pair[0]),hc=clubs[pair[0]],stad=hc?stName(MGD(hc),hc):'Stadion';
+    hero='<section class="hc-panel hc-match"><div class="hc-match-k">'+comp+' <span>· '+(pair[0]===c.id?'Heimspiel':'Auswärtsspiel')+' · Spieltag '+S.md+'</span></div><div class="hc-versus">'+team(pair[0])+'<div class="hc-center"><strong>VS</strong><small class="acd" data-e="'+S.nextSim+'">'+cdh(S.nextSim-now)+'</small></div>'+team(pair[1])+'</div><div class="hc-meta"><span title="'+esc(WXN[wx][2])+'">'+esc(wxTxt(wx))+'</span><span>'+hcI('stadium')+stad+'</span><span>'+hcI('clock')+kickoff(S.nextSim)+' Uhr</span></div><button class="hc-primary" onclick="go(\'squad\')">'+hcI('pitch')+' Aufstellung festlegen '+hcI('arrow')+'</button><div class="hc-deadline">Aufstellung bis '+tm(S.nextSim-PRE)+' · '+esc(WXN[wx][2])+'</div></section>';
+  }else hero='<section class="hc-panel hc-match">'+banner('Spieltag '+S.md,'Spielfrei')+'<button class="hc-primary" onclick="go(\'matches\')">Zum Spielplan '+hcI('arrow')+'</button></section>';
+  const quick='<div class="hc-quick">'+[['transfer','Transfers','market'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([icon,label,k])=>'<button class="hc-panel" onclick="go(\''+k+'\')">'+hcI(icon)+'<span>'+label+'</span></button>').join('')+'</div>';
   // Hinweise
   const nt=[];
   const e=effLineup(c).filter(x=>!x.p).length;
@@ -55,22 +103,15 @@ function homeHTML(c){introMaybe();
   // Form
   const fm=[];Object.values(md).filter(x=>x.season===S.season).sort((a,b)=>b.md-a.md).forEach(x=>{if(fm.length>=5)return;const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);if(!r||mstate(x,r).st!=='fin')return;const g=r[0]===c.id?r[2]-r[3]:r[3]-r[2];fm.push(g>0?'S':g<0?'N':'U')});
   const own=Math.round(effLineup(c).reduce((s_,x)=>s_+(x.p?x.p.s:30),0)/11),gd=row.tp-row.tg;
-  const fmH=fm.length?fm.slice().reverse().map(x=>`<i class="${x}">${x}</i>`).join(''):'<span class="mut">noch keine</span>';
-  const wins=fm.filter(x=>x==='S').length;
-  const qa=started?`<div class="qa">${[['Transfers','market',ICO('<path d="M7 7h13l-3-3M17 17H4l3 3"/>'),0],['Training','mgr:tr',ICO('<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>'),1],['Stadion','mgr:st',ICO('<path d="M3 20V9l9-5 9 5v11M3 20h18M9 20v-6h6v6"/>'),2],['Sponsoren','mgr:sp',ICO('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'),3]].map(([t,k,ic])=>`<div onclick="go('${k}')"><span>${ic}</span>${t}</div>`).join('')}</div>`:'';
-  const hi=(m.hist||[]).slice(-20),spk=hi.length>1?(()=>{const mn=Math.min(...hi.map(x=>x[2])),mx=Math.max(...hi.map(x=>x[2])),w=300,ht=80,P=hi.map((x,i)=>[i*(w-12)/(hi.length-1)+6,ht-10-(x[2]-mn)/(mx-mn||1)*(ht-24)]);return`<svg viewBox="0 0 ${w} ${ht}" style="width:100%;height:auto;margin-top:10px;display:block"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46f0c0" stop-opacity=".35"/><stop offset="1" stop-color="#46f0c0" stop-opacity="0"/></linearGradient></defs><polygon points="${P.map(p=>p.join(',')).join(' ')} ${P[P.length-1][0]},${ht} ${P[0][0]},${ht}" fill="url(#kg)"/><polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#46f0c0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#46f0c0"/>`).join('')}</svg>`})():'';
-  const bp=started?c.players.filter(p=>p.nh&&p.nh.length&&p.xg!==undefined).sort((x,y)=>y.nh[y.nh.length-1]-x.nh[x.nh.length-1])[0]:null;
-  const POSDE={GK:'Torwart',DEF:'Abwehr',MID:'Mittelfeld',FWD:'Sturm'},fmt=v=>(v>=0?'+':'')+eur(v),lgn=LGN[lgOf(c.id)],TI=p=>`<span class="ti">${ICO(p)}</span>`;
-  const potw=bp?`<div class="tl2 wide potw2" onclick="showP('${bp.id}')"><div class="th">${TI('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>')}Spieler der Woche</div><div class="pb"><div class="pf">${face(bp,84)}</div><div class="pi"><div class="pn">${esc(bp.n)}</div><div class="ps">${POSDE[bp.p]||''} | ${esc(c.name)}</div><div class="pr"><span class="star">★</span><b>${bp.nh[bp.nh.length-1].toFixed(1).replace('.',',')}</b></div></div><span class="pbtn">Zum Profil ›</span></div></div>`:'';
-  const delta=c.fin&&c.fin[0]!=null?c.fin[0]-c.fin[1]:null,since=hi.length>1?c.budget-hi[0][2]:null,pct=Math.round((1-(pos-1)/Math.max(1,tb.length-1))*100);
-  const stat=qa+`<div class="g2"><div class="tl2 tab2" onclick="go('table')"><div class="th">${TI('<path d="M5 20V12M12 20V5M19 20v-9"/>')}Tabelle<span class="tr">${lgn} ›</span></div><div class="tb2"><b class="big">${pos}.</b><i class="dv"></i><div><div class="t1">${row.pts} Punkte</div><div class="t2">${gd>0?'+':''}${gd} Tore</div></div></div><div class="pbar"><i style="width:${pct}%"></i></div></div><div class="tl2 frm2"><div class="th">${TI('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>')}Form<span class="tr">Letzte 5 ›</span></div><div class="form">${fmH}</div></div>${potw}<div class="tl2 wide kas" onclick="go('mgr:fin')"><div class="th">${TI('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')}Kasse${since!=null?`<span class="tr up">${fmt(since)} im Verlauf ›</span>`:''}</div><b class="big2">${eur(c.budget)}</b>${delta!=null?`<div class="dl ${delta>=0?'up':'dn'}">${delta>=0?'▲':'▼'} ${fmt(delta)} (letzter Spieltag)</div>`:''}${spk}</div></div>`;
-  const tx='';
+  const stat='<div class="hc-stats"><section class="hc-panel hc-table">'+hcHeading('chart','Tabelle',hcLink('table',esc(LGN[lgOf(c.id)])))+'<div class="hc-standing"><strong>'+pos+'.</strong><div><b>'+row.pts+' Punkte</b><span>'+ (gd>0?'+':'')+gd+' Tore</span></div></div><small>Ø Stärke '+own+'</small></section><section class="hc-panel hc-form">'+hcHeading('trend','Form',hcLink('matches','Spiele'))+'<div class="form">'+(fm.length?fm.slice().reverse().map(x=>'<i class="'+x+'" title="'+({S:'Sieg',U:'Unentschieden',N:'Niederlage'}[x])+'">'+x+'</i>').join(''):'<span class="hc-empty">Noch keine Spiele</span>')+'</div><small>Letzte '+(fm.length||5)+' Spiele</small></section></div>';
+  // Tabellenausschnitt
+  const lgn=lgOf(c.id),i0=Math.min(Math.max(0,pos-3),Math.max(0,tb.length-5)),tx=`<div class="card tw"><b>Tabelle ${LGN[lgn]}</b><table>${tb.slice(i0,i0+5).map((r,i)=>`<tr class="${r.id===c.id?'me':''}" onclick="go('table')"><td>${i0+i+1}</td><td>${cn(r.id)}</td><td>${r.sp}</td><td>${r.tp-r.tg>0?'+':''}${r.tp-r.tg}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table></div>`;
   // letztes Spiel
   let last='';const lx=Object.entries(md).filter(([k,x])=>x.season===S.season).sort((a,b)=>b[1].md-a[1].md).find(([k,x])=>{const r=x.r.find(q=>q[0]===c.id||q[1]===c.id);return r&&mstate(x,r).st==='fin'});
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><div class="row" style="justify-content:space-between"><b>Letztes Spiel</b><a class="mut" onclick="go('matches')" style="cursor:pointer">Alle Spiele ›</a></div><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
   const news=paperHTML(4,false);
   const lk=started?`<div class="row" style="gap:6px;margin:0 0 10px"><button class="pri" onclick="go('squad')">Aufstellung ›</button><button onclick="go('matches')">Spieltag ›</button><button onclick="go('table')">Tabelle ›</button></div>`:'';
-  const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;return noticeHTML()+hero+stat+hint+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+last+news}
+  const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;return '<div class="hc-hud">'+noticeHTML()+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+'<div class="hc-extra">'+hint+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+last+news+'</div></div>'}
 
 /* Einklappbare Bereiche, Zustand wird gemerkt */
 const ACCS=(()=>{try{return JSON.parse(localStorage.getItem('ws_acc')||'{}')}catch(e){return{}}})();
