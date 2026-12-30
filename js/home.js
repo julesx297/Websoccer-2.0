@@ -1,6 +1,6 @@
 /* Clean App: four permanent destinations, existing game routes unchanged. */
 const GR=[
-  ['home','Start',[['home','Start'],['inbox','Mitteilungen']]],
+  ['home','Start',[['home','Start'],['inbox','Mitteilungen'],['homeinfo','Weitere Vereinsinfos']]],
   ['team','Team',[['teamhub','Team'],['squad','Aufstellung'],['kader','Kader'],['tak','Taktik'],['mgr:tr','Training'],['mgr:ct','Verträge'],['transferhub','Transfers'],['market','Transfermarkt'],['auction','Auktionen'],['offers','Angebote'],['search','Spielersuche'],['wl','Beobachtungsliste'],['tmore','Weitere Teamfunktionen']]],
   ['games','Spiele',[['gameshub','Spiele'],['matches','Spielplan'],['live','Live'],['table','Tabelle'],['cup','Pokal'],['fr','Freundschaftsspiele'],['stats','Statistiken']]],
   ['club','Verein',[['clubhub','Verein'],['mgr:ov','Vereinsübersicht'],['mgr:fin','Finanzen'],['mgr:st','Stadion'],['mgr:sp','Sponsoren'],['mgr:ac','Jugend & Stab'],['cbuild','Ausbau'],['hist','Historie'],['news','News'],['chat','Chat'],['set','Einstellungen'],['admin','Admin'],['cmore','Weitere Vereinsfunktionen']]]
@@ -20,6 +20,7 @@ function hudMenu(){
   const c=mine();if(!c)return;
   const item=(k,t,icon)=>`<button class="hud-menu-row" onclick="closeD();go('${k}')">${hcI(icon)}<span>${esc(t)}</span>${hcI('arrow')}</button>`;
   const groups=[
+    ['Start',[['homeinfo','Weitere Vereinsinfos','file'],['inbox','Mitteilungen','bell']]],
     ['Team',[['teamhub','Teamübersicht','people'],['squad','Aufstellung','pitch'],['kader','Kader','people'],['tak','Taktik','pitch'],['mgr:tr','Training','training'],['mgr:ct','Verträge','file'],['transferhub','Transfers','transfer']]],
     ['Wettbewerbe',[['gameshub','Spielübersicht','calendar'],['matches','Spielplan','calendar'],['live','Live','live'],['table','Tabelle','chart'],['cup','Pokal','trophy'],['fr','Freundschaftsspiele','people'],['stats','Statistiken','trend']]],
     ['Verein & Liga',[['clubhub','Verein','trophy'],['mgr:fin','Finanzen','cash'],['mgr:st','Stadion','stadium'],['mgr:sp','Sponsoren','star'],['news','News','file'],['chat','Chat','chat'],['set','Einstellungen','settings'],...(isAdm()||!ADM?[['admin','Admin','settings']]:[])]]
@@ -50,7 +51,7 @@ function cleanHub(k,c,inc){
     return `<button class="hud-feature hud-games-feature" onclick="go('matches')"><span class="hud-feature-icon">${hcI('calendar')}</span><span class="hud-feature-copy"><small>Nächster Spieltag</small><strong>Spieltag ${S.md}</strong><span>${esc(next)}</span></span>${hcI('arrow')}</button>`+L('Wettbewerbe',[r('matches','Spielplan','Spieltage und Ergebnisse','calendar'),r('live','Live','Partien und Ticker','live'),r('table','Tabelle','Platzierungen in deiner Liga','chart'),r('cup','Pokal','Runden und Ergebnisse','trophy'),r('fr','Freundschaftsspiele','Termine und Einladungen','people'),r('stats','Statistiken','Tore, Noten und Bestleistungen','trend')]);
   }
   if(k==='clubhub')return `<button class="clean-feature" onclick="go('mgr:fin')">${hcI('cash')}<span><small>Vereinsbudget</small><strong>${hcMoney(c.budget)}</strong></span>${hcI('arrow')}</button>`+L('Vereinsführung',[r('mgr:ov','Vereinsübersicht','Ziele, Fans und Überblick','chart'),r('mgr:st','Stadion','Kapazität, Preise und Ausbau','stadium'),r('cbuild','Ausbau','Laufende Bauprojekte','training'),r('mgr:sp','Sponsoren','Verträge und Einnahmen','star'),r('mgr:ac','Jugend & Stab','Nachwuchs, Scouting und Personal','people')])+L('Liga & App',[r('news','News','Meldungen der Liga','file'),r('chat','Chat','Mit deinen Mitspielern','chat'),r('hist','Historie','Saisons und Rekorde','trophy'),r('set','Einstellungen','Konto, Hilfe und Mitteilungen','settings'),...(isAdm()||!ADM?[r('admin','Admin','Liga verwalten','settings')]:[])]);
-  if(k==='inbox')return noticeHTML()+cleanTasks(c,Date.now())+L('Weitere Mitteilungen',[r('offers','Transferangebote','Anfragen und Antworten','transfer',inc||on),r('fr','Freundschaftsspiele','Einladungen','calendar'),r('news','News','Aktuelle Ligameldungen','file'),r('set','Benachrichtigungen','Push-Einstellungen','bell')]);
+  if(k==='inbox')return noticeHTML()+cleanTasks(c,Date.now())+L('Weitere Mitteilungen',[r('offers','Transferangebote','Anfragen und Antworten','transfer',inc||on),r('fr','Freundschaftsspiele','Einladungen','calendar'),r('news','News','Aktuelle Ligameldungen','file'),r('set','Benachrichtigungen','Push-Einstellungen','bell'),r('homeinfo','Weitere Vereinsinfos','Letztes Spiel und Vereinsdaten','file')]);
   return '';
 }
 /* Querverweise: am Ende jeder Seite Links zu passenden anderen Bereichen */
@@ -59,7 +60,7 @@ const lineWarn=c=>{try{return effLineup(c).some(x=>!x.p)}catch(e){return false}}
 const XLN=k=>{if(typeof TN!=='undefined'&&TN[k])return TN[k];for(const g of GR){const s=g[2].find(x=>x[0]===k);if(s)return s[1]==='Übersicht'&&k.startsWith('mgr')?'Verein':s[1]}return k};
 function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
   const d=document.createElement('div');d.id='xl';d.className='card';d.innerHTML='<b>Weiter zu</b><div class="row" style="gap:6px;margin-top:8px">'+L.map(k=>"<button onclick=\"go('"+k+"')\">"+XLN(k)+' ›</button>').join('')+'</div>';mn.appendChild(d)}
-const VALIDTAB=['teamhub','gameshub','clubhub','transferhub','inbox','home','squad','kader','tmore','tak','cbuild','cmore','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
+const VALIDTAB=['teamhub','gameshub','clubhub','transferhub','inbox','homeinfo','home','squad','kader','tmore','tak','cbuild','cmore','mgr','stats','matches','live','table','cup','fr','market','auction','offers','news','chat','admin','wl','set','hist','search'];
 /* Match and dashboard data remain derived from the existing game state. */
 const hcIcons={
   menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',
@@ -123,7 +124,7 @@ function hcFinance(c,m){
   const financeLink=delta===null?hcLink('mgr:fin','Finanzen'):'<button class="hc-textlink hc-season-change" onclick="go(\'mgr:fin\')" title="Änderung seit erster Saisonbuchung"><b class="'+(delta<0?'negative':'')+'">'+change+'</b><span>seit Saisonbuchung</span>'+hcI('arrow')+'</button>';
   return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',financeLink)+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+hcSpark(points)+'</div>')+'</section>';
 }
-function homeHTML(c){introMaybe();
+function homeHTML(c,extra=false){if(!extra)introMaybe();
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null;
   const kickoff=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
@@ -154,8 +155,9 @@ function homeHTML(c){introMaybe();
   if(lx){const[k,x]=lx,r=x.r.find(q=>q[0]===c.id||q[1]===c.id);last=`<div class="card"><div class="row" style="justify-content:space-between"><b>Letztes Spiel</b><a class="mut" onclick="go('matches')" style="cursor:pointer">Alle Spiele ›</a></div><div class="match" style="cursor:pointer" onclick="showM('${k}','${r[0]}','${r[1]}')"><span>${cn(r[0])}</span><b>${r[2]}:${r[3]}</b><span>${cn(r[1])}</span></div></div>`}
   const oppV=cur_?(r_=>r_[0]===c.id?r_[1]:r_[0])(cur_.r.find(q=>q[0]===c.id||q[1]===c.id)):opp;
   const quick='<div class="hud-shortcuts">'+[['handshake','Transfers','transferhub'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([ic,t,k])=>`<button onclick="go('${k}')">${hcI(ic)}<span>${t}</span></button>`).join('')+'</div>';
-  return '<div class="hc-hud">'+noticeHTML()+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+(taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+last+
-    acc('clean-home-more','Weitere Vereinsinfos',matchDetails+'<div class="mut">Ø Stärke '+own+'</div>'+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false))+'</div>';
+  if(extra)return (taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+last+
+    acc('clean-home-more','Weitere Vereinsinfos',matchDetails+'<div class="mut">Ø Stärke '+own+'</div>'+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false));
+  return '<div class="hc-hud">'+noticeHTML()+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+'</div>';
 }
 function cleanTaskItems(c,now){
   const m=MGD(c),started=S.nextSim<8e15;
