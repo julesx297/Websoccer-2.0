@@ -99,7 +99,7 @@ const mgSyNeg=(t,key,dp,dh,dg)=>mgTx((c,m)=>{if(c.budget<0)throw new Error('Mit 
   const k=ask<=o.fl?1:.5;m.sy.neg[key]={pm:syR(o.pm*(1+dp/100*k),500),hz:syR(o.hz*(1+dh/100*k),100),gf:syR(o.gf*(1+dg/100*k),500),nr,fin:ask<=o.fl?1:0};
   return ask<=o.fl?o.n+' sagt zu. Das neue Angebot steht.':o.n+' trifft sich in der Mitte. Du kannst noch einmal verhandeln.'});
 /* Computer-Vereine: Pyramide füllen, bestes Angebot je Platz */
-function syAuto(c,m){if(!m.sy)return;for(const t of SYK){let g=0;while(m.sy.sl[t].some(x=>!x)&&g++<9){const o=syOffers(c,m,t).sort((a,b)=>b.pm-a.pm)[0];if(!o)break;try{sySign(c,m,t,o.key,t==='h'?(m.cpk||'N'):0)}catch(e){break}}}}
+function syAuto(c,m){if(!m.sy)return;for(const t of SYK){let g=0;while(m.sy.sl[t].some(x=>!x)&&g++<9){const o=syOffers(c,m,t).sort((a,b)=>b.pm-a.pm)[0];if(!o)break;try{sySign(c,m,t,o.key,t==='h'?cpuType(c,m):0)}catch(e){break}}}}
 /* Tageseinnahmen */
 function syDay(c,m,fx,home){const inc=syInc(m,home);fx.sp=inc;const h=m.sy&&m.sy.sl.h[0];if(h)h.pd=(h.pd||0)+h.pm;return inc}
 /* Pokal: Prämie je Spiel, Heimzuschlag, beim Hauptsponsor Pokalprämien */

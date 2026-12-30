@@ -35,7 +35,7 @@ async function cpuMarket(st){
   let nFeed=0;
   for(const id of cpu.slice().sort(()=>Math.random()-.5)){
     const c=cs[id],n=c.players.length;if(n>=24)continue;const must=n<18;if(!must&&Math.random()>.33)continue;
-    const bud=c.budget,lim=mkAvg(c);
+    const bud=cpuBud(c),lim=mkAvg(c);
     const fits=p=>!used.has(p.id)&&!p.ln&&(mkFit(c,p)||(must&&mkLvl(c,p.p).length<MKT_TG[p.p]))&&p.s<=lim+7;
     const cand=[];
     listed.forEach(([from,p])=>{if(from!==id&&fits(p)&&p.ls.ask<=bud*.85&&!lossErr(cs[from].players,p))cand.push({from,p,price:p.ls.ask,w:p.s})});
@@ -68,15 +68,16 @@ async function cpuMarket(st){
     const ask=mkK(p.v*(.95+Math.random()*.3));setLs(id,p,{ask,md:nm,s:ns,cp:1});
     if(p.s>=68&&posts.length<9)posts.push('📣 '+c.name+' bietet '+p.n+' (Stärke '+p.s+') ab '+eur(ask)+' an.')}
   /* 5) Unverlangte Angebote der Computervereine für Spieler der Manager */
+  const NSM=nsOn(),bidded=new Set(),lastP={};allO.filter(o=>o.fc).sort((x,y)=>x.ts-y.ts).forEach(o=>lastP[o.from]=o.pid);
   for(const h of hum){
     const hc=cs[h];let cnt=open.filter(o=>o.to===h).length;if(cnt>=4)continue;
     const mine_=hc.players.filter(p=>!p.ln&&!used.has(p.id));
     for(const id of cpu.slice().sort(()=>Math.random()-.5)){
-      if(cnt>=4)break;if(Math.random()>.2)continue;
+      if(cnt>=4)break;if(Math.random()>.2)continue;if(NSM&&bidded.has(id))continue;
       const c=cs[id];if(c.players.length>=24)continue;const lim=mkAvg(c);
-      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.35<=c.budget*.85&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
+      const cand=mine_.filter(p=>{p.v=p.v||vOf(p);return mkFit(c,p,-2)&&p.s>=lim-6&&p.s<=lim+9&&p.v*1.35<=(NSM?cpuBud(c):c.budget)*.85&&(!NSM||lastP[id]!==p.id)&&!open.some(o=>o.pid===p.id&&(o.from===id||!o.ls))&&!used.has(p.id)});
       if(!cand.length)continue;const p=mkR(cand),amt=mkK(p.v*(.75+Math.random()*.6));
-      const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm};await db.collection('offers').add(o);open.push(o);cnt++}}
+      const o={from:id,fn:c.name,to:h,pid:p.id,pn:p.n,amt,st:'open',ts:Date.now(),fc:1,fs:ns,fm:nm};await db.collection('offers').add(o);open.push(o);cnt++;bidded.add(id);lastP[id]=p.id}}
   /* 5b) Leihanfragen der Computervereine für Ersatzspieler der Manager */
   if(st.md<NMD-2)for(const h of hum){
     if(open.filter(o=>o.to===h).length>=4)continue;
