@@ -34,8 +34,10 @@ ready={s:1,c:1,p:1,m:1};tab='home';window._ini=1;render();`);
 const snapshots={};
 const initial=el('#main').innerHTML;
 for(const t of ['hc-hud','8,4','14,27','hc-spark','Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','hc-match','Aufstellung festlegen','Weitere Vereinsinfos'])assert(initial.includes(t),t);
-assert.equal((el('#nav').innerHTML.match(/goG\('/g)||[]).length,4);
+assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5);
 assert(el('#top').innerHTML.includes("go('inbox')"));
+assert(el('#ttl').innerHTML.includes('hudMenu()'));
+run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));run('closeD()');
 assert(el('#sub').innerHTML==='');
 if(process.env.HC_PREVIEW_DATA)fs.writeFileSync(process.env.HC_PREVIEW_DATA,JSON.stringify({main:initial,ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,nav:el('#nav').innerHTML}));console.log('normal state, ratings, finance, preserved sections: OK');
 for(const [expr,result] of [
@@ -48,7 +50,7 @@ const keys=run("GR.flatMap(g=>g[2].map(x=>x[0]))");
 for(const t of keys){
  run("go("+JSON.stringify(t)+")");assert.equal(run("tab+(tab==='mgr'?':'+mgT:'')"),t);
  assert(el('#main').innerHTML.length>0,t);
- assert.equal((el('#nav').innerHTML.match(/goG\('/g)||[]).length,4,t);
+ assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5,t);
  snapshots[t]=el('#main').innerHTML+el('#nav').innerHTML+el('#pgt').innerHTML+el('#sub').innerHTML+el('#top').innerHTML;
  console.log('route',t,'OK');
 }
