@@ -103,8 +103,8 @@ async function cpuBuild(cpu,posts){
     if(n>=2)break;if(Math.random()>.06)continue;
     const ref=db.doc('clubs/'+id),cur=(await ref.get()).data();if(!cur||cur.owner)continue;
     const m=MGD(cur),lv=m.st.lv,opts=[];
-    if(!m.st.up&&lv<5&&cur.budget>=UPC[lv+1]*2.5)opts.push(['st',UPC[lv+1],lv+1]);
-    [['co',COU],['ac',ACU],['dr',COU]].forEach(([k,A])=>{const l=m[k]||0;if(l<3&&!m.bd[k]&&cur.budget>=A[l+1]*2.5)opts.push([k,A[l+1],l+1])});
+    if(!ns(m)&&!m.st.up&&lv<5&&cur.budget>=UPC[lv+1]*2.5)opts.push(['st',UPC[lv+1],lv+1]);
+    [['co',COU],['ac',ACU],['dr',COU]].filter(([k])=>!ns(m)||k==='ac').forEach(([k,A])=>{const l=m[k]||0;if(l<3&&!m.bd[k]&&cur.budget>=A[l+1]*2.5)opts.push([k,A[l+1],l+1])});
     if(!opts.length)continue;
     const [k,cost,to]=mkR(opts),left=Math.max(2,Math.ceil((BDU[k][to]||7)*3/7));
     if(k==='st')m.st.up={lv:to,left,len:left};else m.bd[k]={lv:to,left,len:left};
