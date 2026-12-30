@@ -9,7 +9,7 @@ function atmoCard(c,m){const hv=homeAdv(c,S),on=m.fs===S.season+'_'+S.md;
   return`<div class="card"><b>Stimmung im Stadion</b><div class="mut" style="margin:4px 0 8px">Die Fans geben deinem Team bei Heimspielen Rückenwind. Je besser die Fan-Stimmung (zurzeit ${Math.round(m.fans)} %), desto stärker.</div><div class="row" style="justify-content:space-between"><span class="mut">Heimvorteil</span><b>${hv>=.025?'groß':hv>=.012?'mittel':hv>=.003?'klein':'kaum'}</b></div><div style="margin-top:8px"><button ${on?'disabled':''} onclick="mgAtmo()">${on?'Aktion läuft (nächster Spieltag)':'Fan-Aktion starten · 300 Tsd. €'}</button></div><div class="mut" style="font-size:12px;margin-top:4px">Choreo und Fanaktion: mehr Heimvorteil am nächsten Spieltag und etwas mehr Fans. Nur alle paar Spieltage möglich.</div></div>`}
 /* Gegner-Analyse */
 function oppReport(c,opp){
-  const o=clubs[opp],m=MGD(c),lv=m.sc||0,L=effLineup(o),by=k=>L.filter(x=>x.pos===k&&x.p),av=(a,i)=>a.length?a.reduce((t,x)=>t+A1(x.p,i),0)/a.length:60,ef_=a=>a.length?a.reduce((t,x)=>t+efs(x.p,x.role),0)/a.length:30;
+  const o=clubs[opp],m=MGD(c),lv=eLv(m,'sc'),L=effLineup(o),by=k=>L.filter(x=>x.pos===k&&x.p),av=(a,i)=>a.length?a.reduce((t,x)=>t+A1(x.p,i),0)/a.length:60,ef_=a=>a.length?a.reduce((t,x)=>t+efs(x.p,x.role),0)/a.length:30;
   const G=by('GK'),D=by('DEF'),M=by('MID'),F=by('FWD'),parts=[['Torwart',ef_(G)],['Abwehr',ef_(D)],['Mittelfeld',ef_(M)],['Sturm',ef_(F)]].sort((a,b)=>b[1]-a[1]);
   const out=[];
   out.push('Formation '+(o.formation||'442').split('').join('-')+', Spielstil '+({O:'offensiv',D:'defensiv'}[o.style]||'ausgewogen'));

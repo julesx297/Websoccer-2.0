@@ -17,7 +17,7 @@ function engTeam(c,side){
   T.ck=T.on.find(o=>o.id===c.ck)||T.on.filter(o=>o.p.p!=='GK').sort((a,b)=>CKV(b.p)-CKV(a.p))[0]||T.on[0];
   // Auswechslungen und Verletzungen vorplanen
   T.sch=[];(c.sp||[]).forEach(s=>T.sch.push({m:s.m,k:'plan',out:s.o,inn:s.i}));
-  T.on.forEach(o=>{if(Math.random()<.015*(1+(100-(o.p.ft??100))/100*1.5)*(o.p.p==='GK'?1:cl(1-(egv(o,19)-65)*.006,.6,1.4))*(1-.15*((c.mg&&c.mg.dr)||0))*(1-.1*((c.mg&&c.mg.st&&c.mg.st.ex&&c.mg.st.ex.hz)||0)))T.sch.push({m:rnd(5,89),k:'inj',out:o.id})});
+  T.on.forEach(o=>{if(Math.random()<.015*(1+(100-(o.p.ft??100))/100*1.5)*(o.p.p==='GK'?1:cl(1-(egv(o,19)-65)*.006,.6,1.4))*(1-.15*eLv(c.mg,'dr'))*(1-.1*((c.mg&&c.mg.st&&c.mg.st.ex&&c.mg.st.ex.hz)||0)))T.sch.push({m:rnd(5,89),k:'inj',out:o.id})});
   T.on.filter(o=>(o.p.ft??100)<80).sort((a,b)=>(a.p.ft??100)-(b.p.ft??100)).slice(0,3).forEach(o=>T.sch.push({m:rnd(55,80),k:'fit',out:o.id}));
   T.sch.sort((a,b)=>a.m-b.m);
   return T}
