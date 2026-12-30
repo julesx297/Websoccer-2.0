@@ -59,7 +59,7 @@ function startPlayerPhotos(){
   document.addEventListener('visibilitychange',refresh);
 }
 function face(p,sz){const im=playerPhoto(p);if(!im)return face0(p,sz);
-  return `<img src="${esc(im)}" width="${sz}" height="${sz}" alt="" style="display:block;border-radius:50%;object-fit:cover;width:${sz}px;height:${sz}px" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;width:${sz}px;height:${sz}px">${face0(p,sz)}</span>`
+  return `<img class="player-photo" src="${esc(im)}" width="${sz}" height="${sz}" alt="" style="display:block;width:${sz}px;height:${sz}px;object-fit:contain" onerror="this.hidden=true;this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;width:${sz}px;height:${sz}px">${face0(p,sz)}</span>`
 }
 function face0(p,sz){const kn=OWN[p.id]||p.rc||p.n,u=hue(kn),k=Math.abs(u*7+kn.length)%4,gk=p.p==='GK',h1=gk?(u+95)%360:u,c1=`hsl(${h1},${gk?66:56}%,${gk?44:38}%)`,c2=`hsl(${(h1+180)%360},18%,93%)`,
   pt=k===1?[11,17,23].map(x=>`<rect x="${x}" y="10" width="3.2" height="24" fill="${c2}" opacity=".9"/>`).join(''):k===2?[15,21,27].map(y=>`<rect x="11" y="${y}" width="18" height="2.8" fill="${c2}" opacity=".9"/>`).join(''):k===3?`<path d="M11 17 29 27.5V31.5L11 21z" fill="${c2}" opacity=".9"/>`:'';

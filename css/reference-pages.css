@@ -105,3 +105,29 @@ body:not([data-tab="home"]) #main #sqrows.hud-grid>.pr .pv{max-width:none}
 #dlg .sheet>.row:first-child:has(>b):has(>button){flex-wrap:nowrap!important;align-items:flex-start}
 #dlg .sheet>.row:first-child:has(>b):has(>button)>b{flex:1;min-width:0;overflow-wrap:break-word}
 #dlg .sheet>.row:first-child:has(>b):has(>button)>button{flex:none}
+
+/* Freigestellte Spielerporträts: nur die unmittelbare Bildhülle entfernen,
+   nicht die Spielerkarte, Positionsmarkierung oder Platzhalter ohne Foto. */
+div:not(.row):has(>img.player-photo:not([hidden])){
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+img.player-photo{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+  max-width:100%;
+  max-height:100%;
+}
+img.player-photo[hidden]{display:none!important}
+/* Aufstellungs-Auswahl bleibt am Foto erkennbar, ohne umschließende Kachel. */
+.dtc.sl>img.player-photo,.dtb.dz .dtc>img.player-photo{
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #29efd1);
+}
+#dgh>img.player-photo{filter:drop-shadow(0 3px 4px #0009)}
