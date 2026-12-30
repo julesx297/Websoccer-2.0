@@ -38,6 +38,13 @@ run(`clubs.c06.players.push(...['MID','DEF','FWD','GK'].map((pos,i)=>({...newP(p
 const baseline=run("JSON.stringify({md,hist:clubs.c06.mg.hist})");capture('home');
 const initial=el('#main').innerHTML;
 for(const t of ['hc-hud','8,4','14,27','hc-spark','hc-match','Aufstellung festlegen'])assert(initial.includes(t),t);
+// Each registered club has an actual stadium asset; use the fixture's home team.
+for(const id of run('Object.keys(RCL)'))assert(fs.existsSync('img/stadien/'+id+'.jpg'),id);
+const host=run("fixt(S.md).find(p=>p.includes('c06'))[0]");
+assert(initial.includes('url(img/stadien/'+host+'.jpg)'), 'upcoming fixture home venue');
+assert.equal(run("stadUrl('unknown')"),'');
+assert.equal(run("stadUrl('toString')"),'');
+assert(run("stadPic('c06',170)").includes('img/stadien/c06.jpg'));
 assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5);
 assert(el('#top').innerHTML.includes("go('inbox')"));
 assert(el('#ttl').innerHTML.includes('hudMenu()'));
@@ -47,7 +54,7 @@ assert(el('#sub').innerHTML==='');
 if(process.env.HC_PREVIEW_DATA)fs.writeFileSync(process.env.HC_PREVIEW_DATA,JSON.stringify({main:initial,ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,nav:el('#nav').innerHTML}));console.log('normal state, ratings, finance, preserved sections: OK');
 for(const [expr,result] of [
 ["S.paused=true;render()",'Liga pausiert'],["S.paused=false;S.nextSim=9e15;render()",'Nach dem Draft'],["S.nextSim=Date.now()+3600000;md={};clubs.c06.mg.hist=[];render()",'Noch keine abgeschlossene Partie'],["md={test:{season:1,md:5,ko:Date.now()+60000,r:[['c06','c05',1,0,[],[[],[]]]]}};render()",'Aufstellung gesperrt'],["md.test.ko=Date.now()-40000;md.test.r[0][4]=[[1,'g',0,'test10']];render()",'LIVE'],["md={};S.md=0;render()",'Spielfrei']]){
- run(expr);assert(el('#main').innerHTML.includes(result),result);console.log('state',result,'OK')
+ run(expr);assert(el('#main').innerHTML.includes(result),result);if(result==='Aufstellung gesperrt'||result==='LIVE')assert(el('#main').innerHTML.includes('url(img/stadien/c06.jpg)'),result+' venue');console.log('state',result,'OK')
 }
 run("S.md=6;S.nextSim=Date.now()+3600000;md=JSON.parse("+JSON.stringify(baseline)+").md;clubs.c06.mg.hist=JSON.parse("+JSON.stringify(baseline)+").hist;render()");
 
@@ -91,7 +98,7 @@ for(const [route,key,count] of [['mgr:fin','mgfin',5],['mgr:st','mgst',4],['mgr:
  run(`TV['${key}']=null`);
 }
 run("go('mgr:ac');stDlg('co')");capture('Trainer – Ausbau');run("closeD()");
-run("go('matches');showM('s1_5','c01','c12')");capture('Spielbericht');run("closeD()");
+run("go('matches');showM('s1_5','c01','c12')");assert((els.get('#dlg')?.innerHTML||'').includes('img/stadien/c01.jpg'),'match report home venue');capture('Spielbericht');run("closeD()");
 run("go('mgr:ct');renewDlg('test10')");capture('Vertragsverlängerung');run("closeD()");
 run("ADM=me;go('admin')");capture('Admin – berechtigt');run("ADM=null");
 run("clubs.c06.owner='';go('claim')");capture('Verein wählen');
