@@ -127,3 +127,28 @@ details.card>*:last-child{margin-bottom:14px}
 .tl2 .form i{width:26px;height:26px;border-radius:8px;font:700 12px/26px var(--cs)}
 .next .vs{align-items:center}
 .next .vs>div{justify-content:flex-start}
+
+/* ===== Kopfzeile wie im Entwurf: Wappen, Name, Liga, Kontostand ===== */
+header{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:8px;padding:10px 16px 6px!important}
+header .ttl{grid-column:1;min-width:0}
+header #top{grid-column:2;margin:0}
+header .pgt,header .cats{grid-column:1/-1}
+.ttl .tn{display:flex;flex-direction:column;min-width:0}
+.ttl .tn b{font:600 15px/1.2 var(--cs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl .tn small{font:400 12px/1.3 var(--cs);color:var(--mut)}
+.chip.g{background:var(--card);padding:10px 14px;font-size:14px;white-space:nowrap}
+
+/* ===== Kader als Spielerkarten (2 Spalten) ===== */
+.card.lst:has(#sqrows){background:none!important;padding:0!important}
+#sqrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sqrows>.pr{position:relative;display:grid!important;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;background:var(--card)!important;border-radius:22px!important;padding:10px!important;margin:0!important;box-shadow:none!important;min-width:0}
+#sqrows>.pr .av{grid-column:1/-1;width:100%;height:96px;border-radius:16px;background:var(--card2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-bottom:6px}
+#sqrows>.pr .av>*{width:72px;height:72px}
+#sqrows>.pr .pm{grid-column:1/-1;min-width:0}
+#sqrows>.pr .pn{font:600 14px/1.25 var(--cs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sqrows>.pr .psl{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+#sqrows>.pr .psl .pf{display:none}
+#sqrows>.pr .pv{display:contents}
+#sqrows>.pr .pv .sb{position:absolute;left:18px;top:18px;min-width:36px;padding:8px 0;border-radius:12px;font-size:16px}
+#sqrows>.pr .pv>.ps{grid-column:1;font-size:12px;color:var(--mut)}
+#sqrows>.pr .av{border:0!important;box-shadow:none!important}
