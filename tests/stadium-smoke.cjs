@@ -1,0 +1,80 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const cwd=path.resolve(__dirname,'..'); process.chdir(cwd); const index=fs.readFileSync('index.html','utf8');
+// Run: node tests/stadium-smoke.cjs (Node.js + Python 3 with lxml).
+// Isolated VM smoke test: no database, networking, timers or browser required.
+// Tests app script loading, generated markup and navigation state; not a DOM/layout test.
+const els=new Map();
+const {execFileSync}=require('child_process');
+const parseCode=`import sys,json
+from lxml import html,etree
+r=html.fragment_fromstring(sys.stdin.read(),create_parent=True)
+def cv(e):
+ if not isinstance(e.tag,str): return None
+ return dict(tag=e.tag.upper(),attrs=dict(e.attrib),html=etree.tostring(e,encoding='unicode',method='html',with_tail=False),inner=(e.text or '')+''.join(etree.tostring(c,encoding='unicode',method='html') for c in e),text=e.text_content(),children=[cv(c) for c in e if isinstance(c.tag,str)])
+print(json.dumps([cv(c) for c in r if isinstance(c.tag,str)]))`
+function parsed(o,parent){const n={tagName:o.tag,outerHTML:o.html,innerHTML:o.inner,textContent:o.text,parentElement:parent,classList:{contains:k=>(o.attrs.class||'').split(' ').includes(k)},firstChild:{textContent:o.text}};n.children=o.children.map(x=>parsed(x,n));n.querySelectorAll=q=>{const out=[];function visit(e){for(const x of e.children){if(q===x.tagName.toLowerCase()||(q.startsWith('.')&&x.classList.contains(q.slice(1))))out.push(x);visit(x)}}visit(n);return out};n.querySelector=q=>n.querySelectorAll(q)[0]||null;return n}
+function makeEl(detached=false){let html='';const node={textContent:'',style:{setProperty(){},removeProperty(){}},dataset:{},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},remove(){if(this.id)els.delete('#'+this.id)},appendChild(n){if(n.id)els.set('#'+n.id,n)},insertAdjacentHTML(pos,v){html=pos==='afterbegin'?v+html:html+v},querySelector(q){if(q==='.sheet'&&html.includes('class="card sheet"')){return {innerHTML:html,insertAdjacentHTML(pos,v){html=v+html},parentNode:this}}return null},querySelectorAll(){return []},scrollTop:0};
+Object.defineProperty(node,'innerHTML',{get:()=>html,set:v=>{html=v}});Object.defineProperty(node,'children',{get(){if(!detached||!html)return[];return JSON.parse(execFileSync('python',['-c',parseCode],{input:html,encoding:'utf8'})).map(o=>parsed(o,node))}});return node}
+function el(s){if(!els.has(s))els.set(s,makeEl());return els.get(s)}
+const roots=new Set(['body','html','#main','#ttl','#top','#pgt','#sub','#nav']);
+function query(s){if(roots.has(s))return el(s);if(s==='#dlg .sheet')return els.get('#dlg')?.querySelector('.sheet')||null;if(/^#[\w-]+$/.test(s)){if(els.has(s)&&s==='#dlg')return els.get(s);if(el('#main').innerHTML.includes('id="'+s.slice(1)+'"'))return el(s)}return null}
+const document={body:el('body'),documentElement:el('html'),querySelector:query,getElementById:s=>query('#'+s),querySelectorAll:()=>[],addEventListener(){},createElement:()=>makeEl(true),activeElement:null};
+const local=new Map([['ws_intro','1']]);const localStorage={getItem:k=>local.get(k)||null,setItem(k,v){local.set(k,String(v))},removeItem(k){local.delete(k)}};
+const context={console,document,localStorage,navigator:{userAgent:'test',platform:'test'},location:{protocol:'http:'},matchMedia:()=>({matches:false}),setTimeout:()=>0,setInterval:()=>0,clearTimeout(){},clearInterval(){},requestAnimationFrame:()=>0,MutationObserver:class{observe(){}},HTMLInputElement:class{},claude:{use:()=>new Promise(()=>{})},scrollTo(){},addEventListener(){},Notification:{permission:'denied'},alert(){},confirm(){return false},prompt(){return null},Date,Math,JSON};
+Object.defineProperty(context.HTMLInputElement.prototype,'value',{get(){return ''},set(v){}});
+context.window=context;context.globalThis=context;vm.createContext(context);
+const run=(s,name='test')=>vm.runInContext(s,context,{filename:name});
+for(const [,file] of index.matchAll(/<script src="([^"]+)"/g)){if(file.startsWith('http')||file==='sb.js')continue;const p=file.split('?')[0];try{run(fs.readFileSync(p,'utf8'),p)}catch(e){console.error('Script load:',p,e);throw e}}
+run(`me='test_manager'; S={season:1,md:6,nextSim:Date.now()+3600000,interval:60,tmp:1};
+clubs=Object.fromEntries(IDS.map(id=>[id,{id,name:id,owner:id==='c06'?me:'',mgr:id==='c06'?'Testmanager':'',budget:14270000,formation:'442',lineup:{},players:[],mg:{hist:[[1,1,12800000],[1,2,13200000],[1,3,13000000],[1,4,15000000],[1,5,14600000]]}}]));
+rcApply(clubs);
+const c=clubs.c06; c.players=slotsOf(c).map((sl,i)=>({...newP(sl.pos,72,22,28),id:'test'+i,n:i===10?'Ange-Yoan Bonny':'Testspieler '+i,dp:sl.role})); c.players.forEach((p,i)=>{ensure(p);p.no=i+1});slotsOf(c).forEach((sl,i)=>c.lineup[sl.key]=c.players[i].id);
+for(let i=1;i<=5;i++){const rs=fixt(i).map(([h,a])=>[h,a,h==='c06'?3:1,a==='c06'?3:0,[],[h==='c06'?[['test10','Ange-Yoan Bonny','FWD',8.4]]:[],a==='c06'?[['test10','Ange-Yoan Bonny','FWD',8.4]]:[]]]);md['s1_'+i]={season:1,md:i,ko:Date.now()-(6-i)*864e5,r:rs};}
+ready={s:1,c:1,p:1,m:1};tab='home';window._ini=1;render();`);
+const snapshots={};
+const initial=el('#main').innerHTML;
+for(const t of ['hc-hud','8,4','14,27','hc-spark','Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','hc-match','Aufstellung festlegen','Weitere Vereinsinfos'])assert(initial.includes(t),t);
+assert.equal((el('#nav').innerHTML.match(/goG\('/g)||[]).length,4);
+assert(el('#top').innerHTML.includes("go('inbox')"));
+assert(el('#sub').innerHTML==='');
+if(process.env.HC_PREVIEW_DATA)fs.writeFileSync(process.env.HC_PREVIEW_DATA,JSON.stringify({main:initial,ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,nav:el('#nav').innerHTML}));console.log('normal state, ratings, finance, preserved sections: OK');
+for(const [expr,result] of [
+["S.paused=true;render()",'Liga pausiert'],["S.paused=false;S.nextSim=9e15;render()",'Nach dem Draft'],["S.nextSim=Date.now()+3600000;md={};clubs.c06.mg.hist=[];render()",'Noch keine abgeschlossene Partie'],["md={test:{season:1,md:5,ko:Date.now()+60000,r:[['c06','c05',1,0,[],[[],[]]]]}};render()",'Aufstellung gesperrt'],["md.test.ko=Date.now()-40000;md.test.r[0][4]=[[1,'g',0,'test10']];render()",'LIVE'],["md={};S.md=0;render()",'Spielfrei']]){
+ run(expr);assert(el('#main').innerHTML.includes(result),result);console.log('state',result,'OK')
+}
+run("S.md=6;S.nextSim=Date.now()+3600000;render()");
+
+const keys=run("GR.flatMap(g=>g[2].map(x=>x[0]))");
+for(const t of keys){
+ run("go("+JSON.stringify(t)+")");assert.equal(run("tab+(tab==='mgr'?':'+mgT:'')"),t);
+ assert(el('#main').innerHTML.length>0,t);
+ assert.equal((el('#nav').innerHTML.match(/goG\('/g)||[]).length,4,t);
+ snapshots[t]=el('#main').innerHTML+el('#nav').innerHTML+el('#pgt').innerHTML+el('#sub').innerHTML+el('#top').innerHTML;
+ console.log('route',t,'OK');
+}
+for(const [g,k] of [['home','home'],['team','teamhub'],['games','gameshub'],['club','clubhub']]){
+ run("goG("+JSON.stringify(g)+")");assert.equal(run("tab"),k);
+ assert.equal(el('#sub').innerHTML,'');
+}
+for(const [t,k] of [['market','transferhub'],['mgr:tr','teamhub'],['stats','gameshub'],['mgr:ac','clubhub'],['inbox','home']]){
+ run("go("+JSON.stringify(t)+")");assert(el('#sub').innerHTML.includes("go('"+k+"')"),t);
+}
+run("go('teamhub')");assert(el('#main').innerHTML.includes("go('transferhub')"));
+run("go('transferhub')");for(const t of ['offers','market','auction','search','wl'])assert(el('#main').innerHTML.includes("go('"+t+"')"),t);
+run("go('clubhub')");assert(el('#main').innerHTML.includes("go('set')"));assert(el('#main').innerHTML.includes("go('chat')"));
+console.log('all application scripts loaded in isolated VM (no Supabase, no timers)');
+
+run("go('squad')");assert(el('#main').innerHTML.includes('class="hud-pitch"'));assert(el('#main').innerHTML.includes('onchange="setForm(this.value)"'));assert.equal((el('#main').innerHTML.match(/data-ds=/g)||[]).length,11);assert(el('#main').innerHTML.includes('bestElf()'));
+run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
+run("go('search')");assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");
+run("go('market')");assert(el('#main').innerHTML.indexOf("mp='ALL'")<el('#main').innerHTML.indexOf('Von Computervereinen angeboten'));
+run("go('table');tbSet('form')");assert(el('#main').innerHTML.includes('hud-form-table'));assert(el('#main').innerHTML.includes('Serie'));run("tbSet('all')");assert(el('#main').innerHTML.includes('Alle Spalten'));
+run("go('home')");assert(el('#main').innerHTML.includes('hud-shortcuts'));assert(el('#top').innerHTML.includes('hud-kickoff'));
+run("D={status:'lobby'};go('draft')");assert.equal(run("tab"),'draft');assert(!el('#nav').innerHTML.includes("goG("));run("D=null;go('home')");
+run("ADM='someone_else';go('admin')");assert.equal(run("tab"),'home');run("ADM=null");
+console.log('Stadium: formation, 11 slots, roster views, search filters, table modes, market, dashboard, draft & admin gate OK');
+
+run("showP('test10')");const pd=els.get('#dlg')?.innerHTML||'';assert(pd.includes('Ange-Yoan Bonny'));assert(pd.includes('Attribute'));assert(pd.includes('listP'));snapshots.player=pd;run("closeD()");
+run("showC('c06')");const cd=els.get('#dlg')?.innerHTML||'';assert(cd.length>100);snapshots.club=cd;run("closeD()");
+if(process.env.HC_ROUTE_SNAPSHOTS)fs.writeFileSync(process.env.HC_ROUTE_SNAPSHOTS,JSON.stringify(snapshots));
+console.log('Player and club details rendered');
