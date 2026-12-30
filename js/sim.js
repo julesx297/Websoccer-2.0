@@ -156,8 +156,8 @@ function render(){
     m.innerHTML=wlHTML(c);
   }else if(tab==='set'){
     m.innerHTML=setHTML()+xlogHTML();
-  }else if(tab==='home'){
-    m.innerHTML=homeHTML(c);
+  }else if(tab==='home'||tab==='homeinfo'){
+    m.innerHTML=homeHTML(c,tab==='homeinfo');
   }else if(tab==='fr'){
     m.innerHTML=frHTML(c);
   }else if(tab==='cup'){
