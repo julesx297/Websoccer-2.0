@@ -41,11 +41,11 @@ function admTiles(){
   const used=new Set(gr.flatMap(g=>g.cs)),rest=cs.filter(c=>!used.has(c));if(rest.length)gr.push({k:'rest',ic:'🧰',nm:'Weiteres',cs:rest});
   const G=gr.filter(g=>g.cs.length);
   if(ADMV!==null){const g=G.find(x=>x.k===ADMV);if(g)return`<div class="row" style="margin-bottom:8px"><button onclick="admBack()">‹ Admin</button></div>`+g.cs.map(c=>c.outerHTML).join('');ADMV=null}
-  return`<div class="atg atg2">${G.map(g=>`<button class="atl" onclick="admOpen('${g.k}')"><span class="ati">${g.ic}</span><span class="atn">${g.nm}</span><span class="ats">${g.cs.length} Bereiche</span></button>`).join('')}</div>`}
+  return`<div class="atg atg2">${G.map(g=>`<button class="atl" onclick="admOpen('${g.k}')"><span class="ati">${hcI(({liga:"trophy",vereine:"stadium",spieler:"people",markt:"transfer",daten:"file",rest:"settings"})[g.k]||"settings")}</span><span class="atn">${g.nm}</span><span class="ats">${g.cs.length} Bereiche</span></button>`).join('')}</div>`}
 
 /* Kachel-Übersicht für Verein-Seiten (Sponsoren, Stadion, Finanzen): jede Karte wird eine Kachel */
 const TV={},tvBack=k=>{TV[k]=null;render()},tvOpen=(k,i)=>{TV[k]=i;render();window.scrollTo(0,0)};
-const TIC=[[/vorstand|ziel/i,'🎯'],[/rival/i,'⚔️'],[/neuig/i,'📰'],[/trikot/i,'👕'],[/ärmel/i,'🧥'],[/bande/i,'📺'],[/ausrüster/i,'👟'],[/sponsor/i,'🤝'],[/ticket/i,'🎟️'],[/fan/i,'📣'],[/ausbau/i,'🏗️'],[/stadion/i,'🏟️'],[/konto/i,'💰'],[/letzter/i,'🧾'],[/prognose/i,'📈'],[/gehalt/i,'💶'],[/kredit/i,'🏦'],[/auszug/i,'📒']];
+const TIC=[[/vorstand|ziel/i,'trophy'],[/rival/i,'people'],[/neuig/i,'file'],[/trikot|ärmel|bande|ausrüster|sponsor/i,'star'],[/ticket|fan/i,'people'],[/ausbau|stadion/i,'stadium'],[/konto|gehalt|kredit/i,'cash'],[/letzter|auszug/i,'file'],[/prognose/i,'trend']];
 function ovHub(h){const d=document.createElement('div');d.innerHTML=h;const k=[...d.children];let n=1;if(k[1]&&!k[1].querySelector('b'))n=2;
   const head=k.slice(0,n).map(e=>e.outerHTML).join('');
   return head+k.slice(n).map((e,i)=>{const b=e.querySelector('b'),t=(b?b.textContent:'Ziele festlegen').replace(/^Vorstand · /,'').replace(/^Ziel: /,'Ziel ').trim();
@@ -65,8 +65,8 @@ function tileHub(h,key){
   if(cur!=null&&cs[cur]){const c=cs[cur];if(c.tagName==='DETAILS')c.open=true;return`<div class="row" style="margin-bottom:8px"><button onclick="tvBack('${key}')">‹ Zurück</button></div>`+c.outerHTML.replace('<details','<details open')}
   TV[key]=null;
   const umf=[];
-  const grid=cs.map((c,i)=>{const{t,s}=info(c);if(key==='mgst'&&t==='Umfeld'){umf.push(umfTile(i));return''}const ic=(TIC.find(([r])=>r.test(t))||[0,'📄'])[1];return`<button class="atl" onclick="tvOpen('${key}',${i})"><span class="ati">${ic}</span><span class="atn">${esc(t)}</span><span class="ats">${esc(s)}</span></button>`}).join('');
+  const grid=cs.map((c,i)=>{const{t,s}=info(c);if(key==='mgst'&&t==='Umfeld'){umf.push(umfTile(i));return''}const ic=hcI((TIC.find(([r])=>r.test(t))||[0,'file'])[1]);return`<button class="atl" onclick="tvOpen('${key}',${i})"><span class="ati">${ic}</span><span class="atn">${esc(t)}</span><span class="ats">${esc(s)}</span></button>`}).join('');
   return (key==='mgfin'?(window._finTop||''):'')+intro.map(e=>e.outerHTML).join('')+`<div class="atg">${grid}</div>`+(umf.length?`<div class="stg" style="margin-top:9px">${umf.join('')}</div>`:'')}
 function umfTile(i){const c=mine(),m=MGD(c),ex=m.st.ex,ks=Object.keys(EXM),tot=ks.reduce((a,k)=>a+EXM[k],0),have=ks.reduce((a,k)=>a+(ex[k]||0),0),bs=ks.filter(k=>m.bd[k]).map(k=>m.bd[k]);
   const seg=[];for(let n=1;n<=tot;n++)seg.push(`<i class="${n<=have?'on':''}"></i>`);
-  return`<div class="stt" onclick="tvOpen('mgst',${i})"><div class="sti">🏗️</div><b>Umfeld</b><div class="mut" style="font-size:12.5px">Stufe ${have}/${tot}</div><div class="stp">${seg.join('')}</div>${bs.length?`<div class="stb">🏗 ${bs.length>1?bs.length+' Bauten, '+bdLeft(bs.sort((a,b)=>(a.end||0)-(b.end||0))[0]).replace('noch ','erster in '):bdLeft(bs[0])}</div>`:''}</div>`}
+  return`<div class="stt" onclick="tvOpen('mgst',${i})"><div class="sti">${hcI("stadium")}</div><b>Umfeld</b><div class="mut" style="font-size:12.5px">Stufe ${have}/${tot}</div><div class="stp">${seg.join('')}</div>${bs.length?`<div class="stb">🏗 ${bs.length>1?bs.length+' Bauten, '+bdLeft(bs.sort((a,b)=>(a.end||0)-(b.end||0))[0]).replace('noch ','erster in '):bdLeft(bs[0])}</div>`:''}</div>`}

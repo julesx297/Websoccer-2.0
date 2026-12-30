@@ -31,13 +31,17 @@ rcApply(clubs);
 const c=clubs.c06; c.players=slotsOf(c).map((sl,i)=>({...newP(sl.pos,72,22,28),id:'test'+i,n:i===10?'Ange-Yoan Bonny':'Testspieler '+i,dp:sl.role})); c.players.forEach((p,i)=>{ensure(p);p.no=i+1});slotsOf(c).forEach((sl,i)=>c.lineup[sl.key]=c.players[i].id);
 for(let i=1;i<=5;i++){const rs=fixt(i).map(([h,a])=>[h,a,h==='c06'?3:1,a==='c06'?3:0,[],[h==='c06'?[['test10','Ange-Yoan Bonny','FWD',8.4]]:[],a==='c06'?[['test10','Ange-Yoan Bonny','FWD',8.4]]:[]]]);md['s1_'+i]={season:1,md:i,ko:Date.now()-(6-i)*864e5,r:rs};}
 ready={s:1,c:1,p:1,m:1};tab='home';window._ini=1;render();`);
-const snapshots={};
+const snapshots={},screens={};
+const capture=(name)=>{const d=els.get('#dlg');screens[name]={main:el('#main').innerHTML.replace(/<div([^>]* id="(lvfr|lvh|lvg|lvf)"[^>]*)><\/div>/g,(_,a,id)=>'<div'+a+'>'+el('#'+id).innerHTML+'</div>'),ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,sub:el('#sub').innerHTML,nav:el('#nav').innerHTML,tab:document.body.dataset.tab,view:document.body.dataset.view,dlg:d?{html:d.innerHTML,style:d.style.cssText,k:d.dataset.k}:null}};
+// Populate non-empty market and bench states with fictional test data only.
+run(`clubs.c06.players.push(...['MID','DEF','FWD','GK'].map((pos,i)=>({...newP(pos,68,22,28),id:'bench'+i,n:'Maximilian Testspieler '+(i+1)})));clubs.c06.players.forEach(p=>ensure(p));clubs.c06.bench=['bench0','bench1'];clubs.c05.players=[{...newP('FWD',69,22,28),id:'market1',n:'Alexander Beispielspieler',ls:{ask:1200000,md:6,s:1}}];ensure(clubs.c05.players[0]);pool=[{...newP('MID',65,22,28),id:'free1',n:'Freier Testspieler'}];ensure(pool[0]);render()`);
+const baseline=run("JSON.stringify({md,hist:clubs.c06.mg.hist})");capture('home');
 const initial=el('#main').innerHTML;
 for(const t of ['hc-hud','8,4','14,27','hc-spark','hc-match','Aufstellung festlegen'])assert(initial.includes(t),t);
 assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5);
 assert(el('#top').innerHTML.includes("go('inbox')"));
 assert(el('#ttl').innerHTML.includes('hudMenu()'));
-run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));assert((els.get('#dlg')?.innerHTML||'').includes("go('homeinfo')"));run('closeD()');
+run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));assert((els.get('#dlg')?.innerHTML||'').includes("go('homeinfo')"));capture('Menü');run('closeD()');
 run("go('homeinfo')");for(const t of ['Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','Weitere Vereinsinfos','Aufstellung bis'])assert(el('#main').innerHTML.includes(t),t);run("go('home')");
 assert(el('#sub').innerHTML==='');
 if(process.env.HC_PREVIEW_DATA)fs.writeFileSync(process.env.HC_PREVIEW_DATA,JSON.stringify({main:initial,ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,nav:el('#nav').innerHTML}));console.log('normal state, ratings, finance, preserved sections: OK');
@@ -45,7 +49,7 @@ for(const [expr,result] of [
 ["S.paused=true;render()",'Liga pausiert'],["S.paused=false;S.nextSim=9e15;render()",'Nach dem Draft'],["S.nextSim=Date.now()+3600000;md={};clubs.c06.mg.hist=[];render()",'Noch keine abgeschlossene Partie'],["md={test:{season:1,md:5,ko:Date.now()+60000,r:[['c06','c05',1,0,[],[[],[]]]]}};render()",'Aufstellung gesperrt'],["md.test.ko=Date.now()-40000;md.test.r[0][4]=[[1,'g',0,'test10']];render()",'LIVE'],["md={};S.md=0;render()",'Spielfrei']]){
  run(expr);assert(el('#main').innerHTML.includes(result),result);console.log('state',result,'OK')
 }
-run("S.md=6;S.nextSim=Date.now()+3600000;render()");
+run("S.md=6;S.nextSim=Date.now()+3600000;md=JSON.parse("+JSON.stringify(baseline)+").md;clubs.c06.mg.hist=JSON.parse("+JSON.stringify(baseline)+").hist;render()");
 
 const keys=run("GR.flatMap(g=>g[2].map(x=>x[0]))");
 for(const t of keys){
@@ -53,6 +57,7 @@ for(const t of keys){
  assert(el('#main').innerHTML.length>0,t);
  assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5,t);
  snapshots[t]=el('#main').innerHTML+el('#nav').innerHTML+el('#pgt').innerHTML+el('#sub').innerHTML+el('#top').innerHTML;
+ capture(t);
  console.log('route',t,'OK');
 }
 for(const [g,k] of [['home','home'],['team','teamhub'],['games','gameshub'],['club','clubhub']]){
@@ -68,16 +73,27 @@ run("go('clubhub')");assert(el('#main').innerHTML.includes("go('set')"));assert(
 console.log('all application scripts loaded in isolated VM (no Supabase, no timers)');
 
 run("go('squad')");assert(el('#main').innerHTML.includes('class="hud-pitch"'));assert(el('#main').innerHTML.includes('onchange="setForm(this.value)"'));assert.equal((el('#main').innerHTML.match(/data-ds=/g)||[]).length,11);assert(el('#main').innerHTML.includes('bestElf()'));
-run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
+run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));capture('Kader – Kacheln');run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
 run("go('search')");assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");
 run("go('market')");assert(el('#main').innerHTML.indexOf("mp='ALL'")<el('#main').innerHTML.indexOf('Von Computervereinen angeboten'));
-run("go('table');tbSet('form')");assert(el('#main').innerHTML.includes('hud-form-table'));assert(el('#main').innerHTML.includes('Serie'));run("tbSet('all')");assert(el('#main').innerHTML.includes('Alle Spalten'));
+run("go('table');tbSet('form')");assert(el('#main').innerHTML.includes('hud-form-table'));assert(el('#main').innerHTML.includes('Serie'));run("tbSet('all')");assert(el('#main').innerHTML.includes('Alle Spalten'));capture('Tabelle – alle Spalten');
 run("go('home')");assert(el('#main').innerHTML.includes('hud-shortcuts'));assert(el('#top').innerHTML.includes('hud-kickoff'));
-run("D={status:'lobby'};go('draft')");assert.equal(run("tab"),'draft');assert(!el('#nav').innerHTML.includes("goG("));run("D=null;go('home')");
+run("D={status:'lobby'};go('draft')");assert.equal(run("tab"),'draft');assert(!el('#nav').innerHTML.includes("goG("));capture('Draft');run("D=null;go('home')");
 run("ADM='someone_else';go('admin')");assert.equal(run("tab"),'home');run("ADM=null");
 console.log('Stadium: formation, 11 slots, roster views, search filters, table modes, market, dashboard, draft & admin gate OK');
 
-run("showP('test10')");const pd=els.get('#dlg')?.innerHTML||'';assert(pd.includes('Ange-Yoan Bonny'));assert(pd.includes('Attribute'));assert(pd.includes('listP'));snapshots.player=pd;run("closeD()");
-run("showC('c06')");const cd=els.get('#dlg')?.innerHTML||'';assert(cd.length>100);snapshots.club=cd;run("closeD()");
+run("showP('test10')");const pd=els.get('#dlg')?.innerHTML||'';assert(pd.includes('Ange-Yoan Bonny'));assert(pd.includes('Attribute'));assert(pd.includes('listP'));snapshots.player=pd;capture("Spielerprofil");run("closeD()");
+run("showC('c06')");const cd=els.get('#dlg')?.innerHTML||'';assert(cd.length>100);snapshots.club=cd;capture("Vereinsprofil");run("closeD()");
 if(process.env.HC_ROUTE_SNAPSHOTS)fs.writeFileSync(process.env.HC_ROUTE_SNAPSHOTS,JSON.stringify(snapshots));
 console.log('Player and club details rendered');
+for(const [route,key,count] of [['mgr:fin','mgfin',5],['mgr:st','mgst',4],['mgr:sp','mgsp',5]]){
+ for(let i=0;i<count;i++){run(`go('${route}');TV['${key}']=${i};render()`);capture(route+' – Detail '+(i+1))}
+ run(`TV['${key}']=null`);
+}
+run("go('mgr:ac');stDlg('co')");capture('Trainer – Ausbau');run("closeD()");
+run("go('matches');showM('s1_5','c01','c12')");capture('Spielbericht');run("closeD()");
+run("go('mgr:ct');renewDlg('test10')");capture('Vertragsverlängerung');run("closeD()");
+run("ADM=me;go('admin')");capture('Admin – berechtigt');run("ADM=null");
+run("clubs.c06.owner='';go('claim')");capture('Verein wählen');
+
+if(process.env.HC_APP_PREVIEW_DATA)fs.writeFileSync(process.env.HC_APP_PREVIEW_DATA,JSON.stringify(screens));
