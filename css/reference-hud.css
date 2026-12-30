@@ -130,3 +130,22 @@ body[data-tab=home] .hc-hud{container-type:inline-size;display:grid;gap:clamp(8p
  .hc-hud .hc-week-info strong{font-size:12px}
  .hc-hud .hc-season-change span{display:none}
 }
+/* On long phone screens use the available height in the same proportions as the
+   reference image, without extra cards beyond the finance panel. Short screens
+   retain the compact, scrollable content-sized variant. */
+@media(max-width:500px) and (min-height:700px){
+ body[data-tab=home] .hc-hud:not(:has(>.card)):has(.hc-versus):has(.hc-week-body):has(.hc-spark){
+  min-height:calc(100dvh - 132px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  grid-template-rows:minmax(min-content,2.41fr) minmax(min-content,.76fr) minmax(min-content,1.05fr) minmax(min-content,1.55fr) minmax(min-content,1.4fr);
+ }
+ body[data-tab=home] .hc-hud:not(:has(>.card)):has(.hc-versus):has(.hc-week-body):has(.hc-spark) .hc-match{display:flex;flex-direction:column;justify-content:space-between}
+ body[data-tab=home] .hc-hud:not(:has(>.card)):has(.hc-versus):has(.hc-week-body):has(.hc-spark) .hc-team .cr{width:clamp(42px,6.8dvh,67px)}
+ body[data-tab=home] .hc-hud .hc-stats>.hc-panel{display:flex;flex-direction:column;justify-content:space-between}
+ body[data-tab=home] .hc-hud .hc-week:has(.hc-week-body){display:flex;flex-direction:column}
+ body[data-tab=home] .hc-hud .hc-week-body{flex:1}
+ body[data-tab=home] .hc-hud .hc-portrait{align-self:stretch}
+ body[data-tab=home] .hc-hud .hc-portrait img,body[data-tab=home] .hc-hud .hc-portrait svg{height:100%!important;max-height:clamp(77px,12dvh,120px)}
+ body[data-tab=home] .hc-hud .hc-finance:has(.hc-spark){display:flex;flex-direction:column}
+ body[data-tab=home] .hc-hud .hc-finance .hc-spark{flex:1;display:flex;align-items:end;min-height:40px}
+ body[data-tab=home] .hc-hud .hc-spark svg{height:100%;max-height:75px}
+}
