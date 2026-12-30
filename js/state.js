@@ -6,6 +6,7 @@ async function init(){
   try{user=await claude.use('user');db=await claude.use('db')}catch(e){}
   if(!db||!user){$('#main').innerHTML='<div class="card">Verbindung zur Datenbank fehlgeschlagen. Bitte lade die Seite neu.</div>';$('#top').textContent='';return}
   me=await user.id();
+  startPlayerPhotos();
   const err=e=>{$('#main').innerHTML='<div class="card">Fehler beim Laden: '+esc(e.message||e.code)+'</div>'};
   db.doc('game/state').onSnapshot(s=>{S=s.exists?s.data():{season:1,md:1,nextSim:9e15,interval:60,tmp:1};ready.s=1;render();maybeSim()},err);
   db.doc('config/extra').onSnapshot(s=>{EXTRA=s.exists?(s.data().list||[]):[]},()=>{});

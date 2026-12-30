@@ -108,6 +108,13 @@ async function seed(){
     }
   }catch(e){console.error('Seed',e)}
 }
+/* Private player portraits: only signed, time-limited URLs leave Storage. */
+window.sbPlayerPhotos=async(paths,ttl)=>{
+  if(!paths.length)return [];
+  const {data,error}=await mk().storage.from('Spielerbilder').createSignedUrls(paths,ttl);
+  if(error)throw E(error);
+  return data||[];
+};
 window.claude={use:async k=>{
   if(k==='db'){return dbObj}
   if(k==='user'){const s=await ensureSession();await seed();return userObj(s)}

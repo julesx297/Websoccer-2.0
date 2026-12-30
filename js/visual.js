@@ -23,7 +23,44 @@ const crestSvg=(cr,s=26)=>{const L=PAL.length,c1=PAL[cr.a%L],c2=PAL[cr.b%L],c3=P
 const CLUB_LOGOS={"c01":"IMG_9743.png","c02":"IMG_9718.webp","c03":"IMG_9738.webp","c04":"IMG_9751.webp","c05":"IMG_9731.webp","c06":"IMG_9720.png","c07":"IMG_9755.png","c08":"IMG_9721.webp","c09":"IMG_9736.webp","c10":"IMG_9733.webp","c11":"IMG_9756.png","c12":"IMG_9730.png","c13":"IMG_9763.webp","c14":"IMG_9765.png","c15":"Real_Betis.svg.webp","c16":"IMG_9752.png","c17":"IMG_9746.webp","c18":"IMG_9724.webp","c19":"IMG_9757.png","c20":"IMG_9739.webp","c21":"IMG_9725.webp","c22":"IMG_9742.webp","c23":"IMG_9745.webp","c24":"IMG_9722.webp","c25":"IMG_9747.webp","c26":"IMG_9749.webp","c27":"IMG_9734.webp","c28":"IMG_9748.webp","c29":"IMG_9741.webp","c30":"IMG_9726.webp","c31":"IMG_9740.webp","c32":"IMG_9750.webp","c33":"IMG_9729.webp","c34":"IMG_9754.png","c35":"IMG_9758.webp","c36":"IMG_9723.webp","c37":"IMG_9732.webp","c38":"IMG_9753.png","c39":"IMG_9728.webp","c40":"IMG_9719.webp","c41":"IMG_9759.webp","c42":"IMG_9735.webp","c43":"IMG_9760.jpeg","c44":"IMG_9744.webp","c45":"IMG_9764.webp","c46":"IMG_9762.webp","c47":"IMG_9737.webp","c48":"IMG_9761.webp"};
 const crest=(id,s=26)=>{const c=clubs[id];if(!c)return '';const url=CLUB_LOGOS[id];if(!url)return crestSvg(crOf(c),s);return `<img class="cr club-logo" src="${url}" alt="${esc(c.name)}" width="${s}" height="${Math.round(s*1.1)}" style="width:${s}px;height:${Math.round(s*1.1)}px;object-fit:contain;flex-shrink:0;vertical-align:middle" decoding="async">`};
 let OWN={};
-function face(p,sz){const im=PICS[p.id];return im?`<img src="${im}" width="${sz}" height="${sz}" alt="" style="display:block;border-radius:50%;object-fit:cover;width:${sz}px;height:${sz}px">`:face0(p,sz)}
+/* Stable Websoccer IDs -> FM UID file names, independent of club/transfer. */
+const FM_PLAYER_PHOTOS=Object.freeze({
+  r7:'face_28049320.png', // Harry Kane
+  r35:'face_92039023.png', // Joshua Kimmich
+  r58:'face_8718372.png', // Manuel Neuer
+  r350:'face_14110660.png', // Lautaro Martínez
+  r452:'face_85139014.png', // Kylian Mbappé
+  r575:'face_18106083.png', // Jérémy Doku
+  r657:'face_67228634.png', // Achraf Hakimi
+  r750:'face_18026122.png' // Thibaut Courtois
+});
+const OSIMHEN_PHOTO='face_13158205.png'; // Not in the current roster; ready if added.
+let storagePlayerPhotos=Object.create(null),photoRefreshAt=0,photoRefreshBusy=false,photoLoaderStarted=false;
+const playerPhotoPath=p=>FM_PLAYER_PHOTOS[p.id]||((p.n||'').trim().toLowerCase()==='victor osimhen'?OSIMHEN_PHOTO:'');
+const playerPhoto=p=>PICS[p.id]||storagePlayerPhotos[playerPhotoPath(p)]||'';
+async function refreshPlayerPhotos(){
+  if(photoRefreshBusy||typeof window.sbPlayerPhotos!=='function')return;
+  photoRefreshBusy=true;
+  const paths=[...Object.values(FM_PLAYER_PHOTOS),OSIMHEN_PHOTO];
+  try{
+    const rows=await window.sbPlayerPhotos(paths,7200);
+    const next=Object.create(null);
+    for(const row of rows)if(paths.includes(row.path)&&!row.error&&typeof row.signedUrl==='string'&&row.signedUrl.startsWith('https://xewbfpaufqenztvclxyq.supabase.co/storage/v1/object/sign/Spielerbilder/'))next[row.path]=row.signedUrl;
+    storagePlayerPhotos=next;photoRefreshAt=Date.now()+3600000;
+    render();
+  }catch(e){photoRefreshAt=Date.now()+60000;console.warn('Spielerbilder konnten nicht geladen werden.',e.message)}
+  finally{photoRefreshBusy=false}
+}
+function startPlayerPhotos(){
+  if(photoLoaderStarted||typeof window.sbPlayerPhotos!=='function')return;
+  photoLoaderStarted=true;void refreshPlayerPhotos();
+  const refresh=()=>{if(!document.hidden&&Date.now()>=photoRefreshAt)void refreshPlayerPhotos()};
+  setInterval(refresh,60000);
+  document.addEventListener('visibilitychange',refresh);
+}
+function face(p,sz){const im=playerPhoto(p);if(!im)return face0(p,sz);
+  return `<img src="${esc(im)}" width="${sz}" height="${sz}" alt="" style="display:block;border-radius:50%;object-fit:cover;width:${sz}px;height:${sz}px" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;width:${sz}px;height:${sz}px">${face0(p,sz)}</span>`
+}
 function face0(p,sz){const kn=OWN[p.id]||p.rc||p.n,u=hue(kn),k=Math.abs(u*7+kn.length)%4,gk=p.p==='GK',h1=gk?(u+95)%360:u,c1=`hsl(${h1},${gk?66:56}%,${gk?44:38}%)`,c2=`hsl(${(h1+180)%360},18%,93%)`,
   pt=k===1?[11,17,23].map(x=>`<rect x="${x}" y="10" width="3.2" height="24" fill="${c2}" opacity=".9"/>`).join(''):k===2?[15,21,27].map(y=>`<rect x="11" y="${y}" width="18" height="2.8" fill="${c2}" opacity=".9"/>`).join(''):k===3?`<path d="M11 17 29 27.5V31.5L11 21z" fill="${c2}" opacity=".9"/>`:'';
   return`<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" style="display:block;border-radius:50%"><rect width="40" height="40" fill="hsl(${u},16%,13%)"/><path d="M13 6 6.5 9.5 2.5 18l6 2.5L11 17v17h18V17l2.5 3.5 6-2.5-4-8.5L27 6c-2 3-4.500 4-7 4s-5-1-7-4z" fill="${c1}"/>${pt}${p.no&&sz>=36?`<text x="20" y="28.5" text-anchor="middle" font-size="${String(p.no).length>1?12:14}" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="2.4" paint-order="stroke" style="font-family:var(--disp,inherit)">${p.no}</text>`:''}<path d="M13 6c2 3 4.500 4 7 4s5-1 7-4" fill="none" stroke="${c2}" stroke-width="1.5" stroke-linecap="round"/></svg>`}

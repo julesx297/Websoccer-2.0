@@ -106,7 +106,7 @@ function hcWeek(c,now){
   const head=hcHeading('trophy','Spieler der Woche');
   if(!w)return '<section class="hc-panel hc-week">'+head+'<p class="hc-empty">Noch keine abgeschlossene Partie mit Spielernoten in den letzten 7 Tagen.</p></section>';
   const f=findP(w.id),club=clubs[w.c],person=f?f.p:{id:w.id,n:w.n,p:w.p};
-  const pic=PICS[person.id]?face(person,160):club&&typeof KITS!=='undefined'&&KITS.has(club.id)?'<img class="hc-kit" src="img/trikots/'+club.id+'_home.webp" alt="Vereinstrikot (kein Spielerfoto)">':face(person,84);
+  const pic=playerPhoto(person)?face(person,160):club&&typeof KITS!=='undefined'&&KITS.has(club.id)?'<img class="hc-kit" src="img/trikots/'+club.id+'_home.webp" alt="Vereinstrikot (kein Spielerfoto)">':face(person,84);
   return '<section class="hc-panel hc-week">'+head+'<div class="hc-week-body"><div class="hc-portrait">'+pic+'</div><div class="hc-week-info"><strong>'+esc(w.n)+'</strong><span>'+esc(PN[w.p]||w.p)+' &nbsp;|&nbsp; '+esc(club?club.name:'')+'</span><div class="hc-rating" title="Beste Einzelnote der letzten 7 Tage">'+hcI('star')+w.nt.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+'</div></div>'+(f?'<button class="hc-profile" onclick="showP('+esc(JSON.stringify(w.id))+')">Zum Profil '+hcI('arrow')+'</button>':'')+'</div></section>';
 }
 function hcSpark(values){
