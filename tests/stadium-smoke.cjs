@@ -33,11 +33,12 @@ for(let i=1;i<=5;i++){const rs=fixt(i).map(([h,a])=>[h,a,h==='c06'?3:1,a==='c06'
 ready={s:1,c:1,p:1,m:1};tab='home';window._ini=1;render();`);
 const snapshots={};
 const initial=el('#main').innerHTML;
-for(const t of ['hc-hud','8,4','14,27','hc-spark','Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','hc-match','Aufstellung festlegen','Weitere Vereinsinfos'])assert(initial.includes(t),t);
+for(const t of ['hc-hud','8,4','14,27','hc-spark','hc-match','Aufstellung festlegen'])assert(initial.includes(t),t);
 assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5);
 assert(el('#top').innerHTML.includes("go('inbox')"));
 assert(el('#ttl').innerHTML.includes('hudMenu()'));
-run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));run('closeD()');
+run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));assert((els.get('#dlg')?.innerHTML||'').includes("go('homeinfo')"));run('closeD()');
+run("go('homeinfo')");for(const t of ['Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','Weitere Vereinsinfos','Aufstellung bis'])assert(el('#main').innerHTML.includes(t),t);run("go('home')");
 assert(el('#sub').innerHTML==='');
 if(process.env.HC_PREVIEW_DATA)fs.writeFileSync(process.env.HC_PREVIEW_DATA,JSON.stringify({main:initial,ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,nav:el('#nav').innerHTML}));console.log('normal state, ratings, finance, preserved sections: OK');
 for(const [expr,result] of [
