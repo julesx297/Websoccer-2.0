@@ -67,7 +67,7 @@ async function runDraft(){
 async function finishDraft(rem){
   const rsv=cp(((await db.doc('market/reserve').get()).data()||{}).list||[]);
   await W(()=>db.doc('market/pool').set({list:(rem||[]).concat(rsv).map(p=>{const q=Object.assign({},p);delete q.ls;return q})}));try{await db.doc('market/reserve').set({list:[]})}catch(e){}
-  await W(()=>db.doc('game/state').set({season:1,md:1,nextSim:nextKO(Date.now()+12*3600000),interval:60}));
+  await W(()=>db.doc('game/state').set({season:1,md:1,nextSim:nextKO(Date.now()+12*3600000),interval:60,nst:!!(S&&S.nst)}));
   await W(()=>db.doc('draft/state').update({status:'done'}));
 }
 /* Spielerverteilung: Liga 1 bekommt je Position die stärksten, Liga 3 die schwächsten, der Draft (Liga 2) den Rest */
