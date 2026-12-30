@@ -6,7 +6,7 @@ body:not([data-tab="home"]) header:has(.hud-hamburger) #pgt{grid-column:1;grid-r
 body:not([data-tab="home"]) header:has(.hud-hamburger):has(#sub:empty) #pgt{grid-column:1/-1}
 body:not([data-tab="home"]) header:has(.hud-hamburger) #sub{grid-column:2;grid-row:2;justify-content:flex-end;align-items:center;margin:6px 0 0!important;padding:0;min-width:0}
 body:not([data-tab="home"]) header:has(.hud-hamburger) #sub:empty{display:none}
-body:not([data-tab="home"]) .clean-title{display:flex;align-items:center;gap:8px;min-width:0}
+body:not([data-tab="home"]) .clean-title{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
 body:not([data-tab="home"]) .clean-title>.hc-icon{width:22px;height:22px;flex:none;color:var(--rp-accent)}
 body:not([data-tab="home"]) .clean-title h1{font-size:clamp(17px,4.7vw,23px)!important;line-height:1.16;white-space:normal;overflow-wrap:break-word;margin:0}
 body:not([data-tab="home"]) header:has(.hud-hamburger) #sub .clean-back{min-height:36px;border:1px solid var(--rp-line);border-radius:999px;padding:5px 9px;background:#0b1522!important;color:var(--rp-muted);font-size:12px;white-space:nowrap}
@@ -92,3 +92,10 @@ body:not([data-tab="home"]) #main #xl{margin-top:12px}
 
 :is(body:not([data-tab="home"]) #main,#dlg) :is(.ati,.sti)>.hc-icon{width:24px;height:24px;stroke-width:2.1;color:var(--rp-accent)}
 body:not([data-tab="home"]) #main #sqrows.hud-grid>.pr .pv{max-width:none}
+
+#dlg .hud-transfer-panel{margin:12px 0;background:var(--rp-surface);border:1px solid var(--rp-line);border-radius:12px;padding:12px}
+#dlg .hud-transfer-panel>b{display:block;color:var(--rp-accent);margin-bottom:5px}
+#dlg .hud-transfer-panel button.bad{max-width:100%;white-space:normal;overflow-wrap:break-word}
+#dlg .hud-profile-head>button{flex:none}
+#dlg .hud-profile-attrs>div{min-width:0}
+#dlg .hud-profile-attrs .row span{overflow-wrap:anywhere;line-height:1.2}
