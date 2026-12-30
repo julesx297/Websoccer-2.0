@@ -182,3 +182,4 @@ div[style*="repeating-linear-gradient(0deg,#1f8a4f"]::before{inset:0!important;b
 .card.ring .lg i{width:10px;height:10px;border-radius:5px;flex:none}
 .card.ring .lg span{flex:1;color:var(--mut)}
 .big3{display:block;font:700 20px/1.2 var(--cs);margin-top:6px}
+.potw{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--card2);flex:none}
