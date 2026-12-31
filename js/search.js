@@ -10,13 +10,13 @@ function splAll(){
   (pool||[]).forEach(p=>add(p,'pool',null));
   (STARQ||[]).forEach(p=>add(p,'star',null));
   return out}
-const SPD2={DEF:['IV','LV','RV'],MID:['DM','ZM','OM','LM','RM'],FWD:['LA','RA','MS']};
+const SPD2={DEF:['IV','LV','RV'],MID:['DM','ZM','OM','LM','RM'],FWD:['LA','RA','MS','HS']};
 function splFilter(){
   const q=splNorm(PSF.q),smin=splNum(PSF.smin),smax=splNum(PSF.smax),amin=splNum(PSF.amin),amax=splNum(PSF.amax),vmin=splNum(PSF.vmin),vmax=splNum(PSF.vmax),pmin=splNum(PSF.pmin);
   let L=splAll().filter(x=>{const p=x.p;
     if(q&&!splNorm(p.n).includes(q))return false;
-    if(PSF.pos!=='ALL'&&p.p!==PSF.pos)return false;
-    if(PSF.dp&&dpOf(p)!==PSF.dp&&p.dp2!==PSF.dp)return false;
+    if(PSF.pos!=='ALL'&&!hasPositionGroup(p,PSF.pos))return false;
+    if(PSF.dp&&!hasRole(p,PSF.dp))return false;
     if(PSF.src==='free'&&x.src==='club')return false;
     if(PSF.src==='club'&&x.src!=='club')return false;if(PSF.src==='mkt'&&!x.p.ls)return false;
     if(smin!==null&&p.s<smin)return false;if(smax!==null&&p.s>smax)return false;
@@ -41,7 +41,7 @@ function searchHTML(){
   const chips=(arr,cur,fn)=>`<div class="cats" style="margin-top:8px">${arr.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
   return`<div class="card"><b>🔎 Spielersuche</b><input type="search" placeholder="Name suchen" value="${esc(PSF.q)}" oninput="splSet('q',this.value)" style="width:100%;box-sizing:border-box;margin-top:8px">`
    +chips([['ALL','Alle'],['GK','Torwart'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Sturm']],PSF.pos,'splPos')
-   +(SPD2[PSF.pos]?chips([['','Alle']].concat(SPD2[PSF.pos].map(k=>[k,PD[k]])),PSF.dp,'splDp'):'')
+   +(SPD2[PSF.pos]?chips([['','Alle']].concat(SPD2[PSF.pos].map(k=>[k,PD[k]])),PSF.dp,'splDp')+'<div class="mut" style="font-size:11px;margin-top:3px">Nebenpositionen werden bei der Suche berücksichtigt.</div>':'')
    +chips([['all','Überall'],['free','Vereinslos, Auktion'],['mkt','Auf dem Markt'],['club','In Vereinen']],PSF.src,'splSrc')
    +`<div class="hud-search-sort"><label>Sortieren nach <select aria-label="Sortieren nach" onchange="splSort(this.value)">${[['s','Stärke'],['v','Marktwert'],['a','Alter'],['pt','Potenzial'],['n','Name']].map(([k,t])=>`<option value="${k}" ${PSF.sort===k?'selected':''}>${t}</option>`).join('')}</select></label><button onclick="splReset()">Zurücksetzen</button></div></div>`
    +acc('hud-player-filters','Weitere Filter',rng('Stärke','smin','smax','von','bis')+rng('Alter','amin','amax','von','bis')+rng('Wert (Mio. €)','vmin','vmax','von','bis')

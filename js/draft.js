@@ -38,8 +38,8 @@ function roundSet(r,all,picks){
   out.push(...sh(left).slice(0,SETN-out.length));return out.slice(0,SETN)}
 /* Computer-Wahl: zuerst die Positionen, die im Kader noch fehlen, dann die Stärke. */
 const TGT={GK:2,DEF:5,MID:5,FWD:4};
-function autoPickS(club,offer){const c=cntOf(club.players),fc={};club.players.forEach(p=>{const f=PX(p);fc[f]=(fc[f]||0)+1});let best=null,bs=-1e9;
-  for(const p of offer){const k=p.p,need=Math.max(0,TGT[k]-c[k]),over=Math.max(0,c[k]+1-TGT[k]),f=PX(p),dup=Math.max(0,(fc[f]||0)+1-(f==='GK'?2:3));
+function autoPickS(club,offer){const c=cntOf(club.players),fc={};club.players.forEach(p=>{const f=dpOf(p);fc[f]=(fc[f]||0)+1});let best=null,bs=-1e9;
+  for(const p of offer){const k=p.p,need=Math.max(0,TGT[k]-c[k]),over=Math.max(0,c[k]+1-TGT[k]),f=dpOf(p),dup=Math.max(0,(fc[f]||0)+1-(f==='GK'?2:3));
     const sc=p.s+(need>0?10+5*need:0)-over*12-dup*3+Math.random()*3;if(sc>bs){bs=sc;best=p}}return best}
 function maybeDraft(){
   if((drafting&&Date.now()-draftT<20000)||!D||D.status!=='running'||!ready.c||D.pick===undefined)return;

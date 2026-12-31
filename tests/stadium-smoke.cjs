@@ -79,6 +79,26 @@ run("go('transferhub')");for(const t of ['offers','market','auction','search','w
 run("go('clubhub')");assert(el('#main').innerHTML.includes("go('set')"));assert(el('#main').innerHTML.includes("go('chat')"));
 console.log('all application scripts loaded in isolated VM (no Supabase, no timers)');
 
+// Verified real secondary positions: stable identities and market values, with legacy learned positions.
+assert.equal(run('mkReal().length'),1534);assert.equal(run('Object.keys(REAL_SECONDARY).length'),1189);
+assert.equal(run('mkReal().filter(p=>secondaryOf(p).length).length'),1188);
+assert.equal(run('mkReal().reduce((n,p)=>n+secondaryOf(p).length,0)'),1949);
+assert.equal(run("PX(mkReal().find(p=>p.id==='r16'))"),'OM/ZM/LA');
+assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'ZM')"),.97);
+assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'LA')"),.97);
+assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'OM')"),1);
+assert.equal(run("fit(mkReal().find(p=>p.id==='r7'),'HS')"),.97);
+assert(run("slotsOf({formation:'442',rl:{FWD0:'HS'}}).find(x=>x.key==='FWD0').role==='HS'"));
+assert(run("engOn(mkReal().find(p=>p.id==='r7'),'HS','FWD').hy===69"));
+assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16');p.dp2='DM';return secondaryOf(p).join('/')==='ZM/LA/DM'&&tSess(p,'p:LA','N',0)===null&&p.dp2==='DM'})()"));
+assert(run("hasPositionGroup(mkReal().find(p=>p.id==='r17'),'MID')"));
+run("window._npPool=pool;pool=mkReal().filter(p=>['r16','r17','r7'].includes(p.id));PSF={q:'',pos:'MID',dp:'OM',src:'free',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30}");
+assert(run("splFilter().some(x=>x.p.id==='r17')"),'cross-group secondary search includes defender at OM');
+run("showP('r16')");assert((els.get('#dlg')?.innerHTML||'').includes('Nebenpositionen:'));assert((els.get('#dlg')?.innerHTML||'').includes('Zentrales Mittelfeld, Linksaußen'));
+run("closeD();pool=_npPool;splReset()");
+console.log('Secondary positions: 1,189 verified profiles, 1,949 distinct extra roles, cross-group search, HS simulation, and legacy training: OK');
+
+
 run("go('squad')");assert(el('#main').innerHTML.includes('class="hud-pitch"'));assert(el('#main').innerHTML.includes('onchange="setForm(this.value)"'));assert.equal((el('#main').innerHTML.match(/data-ds=/g)||[]).length,11);assert(el('#main').innerHTML.includes('bestElf()'));
 run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));capture('Kader – Kacheln');run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
 run("go('search')");assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");
