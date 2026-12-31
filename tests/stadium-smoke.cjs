@@ -84,10 +84,14 @@ assert.equal(run('mkReal().length'),1534);assert.equal(run('Object.keys(REAL_SEC
 assert.equal(run('mkReal().filter(p=>secondaryOf(p).length).length'),1188);
 assert.equal(run('mkReal().reduce((n,p)=>n+secondaryOf(p).length,0)'),1949);
 assert.equal(run("PX(mkReal().find(p=>p.id==='r16'))"),'OM/ZM/LA');
-assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'ZM')"),.97);
-assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'LA')"),.97);
+assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'ZM')"),1);
+assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'LA')"),1);
 assert.equal(run("fit(mkReal().find(p=>p.id==='r16'),'OM')"),1);
-assert.equal(run("fit(mkReal().find(p=>p.id==='r7'),'HS')"),.97);
+assert.equal(run("fit(mkReal().find(p=>p.id==='r7'),'HS')"),1);
+assert(run("mkReal().every(p=>[dpOf(p),...secondaryOf(p)].every(r=>fit(p,r)===1&&efs(p,r)===ef(p)))"),'all known roles have full effective strength');
+assert(run("(()=>{const p={id:'test-role',p:'FWD',dp:'LA',dp2:'LM',dps:['OM']};return fit(p,'LM')===1&&fit(p,'OM')===1&&fit(p,'GK')===.4&&fit(p,'IV')<1})()"),'learned, custom and adjacent listed roles have full strength, unsuitable roles retain penalties');
+assert(run("fit({id:'test-role',p:'FWD',dp:'LA'},'LM')===.985"),'unlisted adjacent roles retain the existing penalty');
+assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16');const a=engOn(p,'OM','MID').a,b=engOn(p,'LA','FWD').a;return a.every((v,i)=>v===b[i])})()"),'engine attributes match on a listed secondary role');
 assert(run("slotsOf({formation:'442',rl:{FWD0:'HS'}}).find(x=>x.key==='FWD0').role==='HS'"));
 assert(run("engOn(mkReal().find(p=>p.id==='r7'),'HS','FWD').hy===69"));
 assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16');p.dp2='DM';return secondaryOf(p).join('/')==='ZM/LA/DM'&&tSess(p,'p:LA','N',0)===null&&p.dp2==='DM'})()"));
