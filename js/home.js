@@ -134,25 +134,44 @@ function hcFinance(c,m){
   const financeLink=delta===null?hcLink('mgr:fin','Finanzen'):'<button class="hc-textlink hc-season-change" onclick="go(\'mgr:fin\')" title="Änderung seit erster Saisonbuchung"><b class="'+(delta<0?'negative':'')+'">'+change+'</b><span>seit Saisonbuchung</span>'+hcI('arrow')+'</button>';
   return '<section class="hc-panel hc-finance">'+hcHeading('cash','Kasse',financeLink)+'<strong class="hc-balance">'+hcMoney(budget)+'</strong>'+lastHTML+(delta===null?'<p class="hc-empty">Noch kein Kontoverlauf für diese Saison.</p>':'<div class="hc-spark" role="img" aria-label="Kontoverlauf der letzten '+points.length+' Kontostände">'+hcSpark(points)+'</div>')+'</section>';
 }
+// Matchday cockpit. An actual stadium belongs to the home team, never the viewer by default.
+const hcKickoff=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
+function hcMatchHero(c,pair,day,now,cur=null){
+  const home=pair[0],away=pair[1],ownHome=home===c.id,opp=ownHome?away:home,hc=clubs[home];
+  const paused=!!S.paused,liveState=cur&&!paused?mstate(cur,pair):null,live=liveState?.st==='live',pre=!!liveState&&!live;
+  const time=cur?cur.ko:S.nextSim,cutoff=time-PRE,closed=now>=cutoff;
+  const stadium=hc?stName(MGD(hc),hc):'Stadion',url=stadUrl(home);
+  const bg=url?' style="background-image:linear-gradient(180deg,#071421bb 0%,#07142173 32%,#0a1c2bb0 57%,#081724ed 80%,#081724 100%),url('+url+'),url(img/neon-stadium.webp)!important"':'';
+  const wx=WXN[wxOf(cur?cur.season:S.season,day,home)];
+  const team=(id,side)=>'<div class="hc-team"><small class="hc-match-side">'+side+(id===c.id?' · DEIN VEREIN':'')+'</small>'+crest(id,72)+'<span>'+esc(clubs[id]?.name||'–')+'</span></div>';
+  const badge=paused?'Liga pausiert':live?'● LIVE':pre?'Anstoß in Kürze':'Nächstes Spiel';
+  const center=live?'<strong>'+liveState.hg+' : '+liveState.ag+'</strong><small>'+liveState.min+'. Minute</small>':'<strong>VS</strong>'+(pre?'<small class="acd" data-e="'+time+'">'+cdh(time-now)+'</small>':'<small>'+(ownHome?'Heimspiel':'Auswärtsspiel')+'</small>');
+  const status=paused?'Anstoß noch offen':'Anstoß '+hcKickoff(time)+' Uhr';
+  const hint=paused?'Aufstellung kann vorbereitet werden.':live||pre?'Aufstellung gesperrt':closed?'Aufstellungsfrist erreicht':'Aufstellung bis '+hcKickoff(cutoff)+' Uhr';
+  const action=live?'Zum Livespiel':pre?'Zum Spiel':paused?'Aufstellung vorbereiten':closed?'Aufstellung ansehen':'Aufstellung festlegen';
+  const oppTable=table(lgOf(opp)),index=oppTable.findIndex(r=>r.id===opp),opRow=oppTable[index];
+  const oppLabel=opRow&&opRow.sp>0?'Platz '+(index+1)+' · '+opRow.pts+' Pkt.':'Profil ansehen';
+  return '<section class="hc-panel hc-match hc-match-cockpit'+(paused?' is-paused':live?' is-live':'')+'"'+(cur&&!paused?' id="hlv"':'')+bg+' data-hc-match-state="'+(paused?'paused':live?'live':pre?'pre':'upcoming')+'">'+
+    '<div class="hc-match-top"><div class="hc-match-k">'+hcI('trophy')+' '+esc(LGN[lgOf(c.id)])+' <span>· Spieltag '+day+'</span></div><b class="hc-match-badge">'+badge+'</b></div>'+
+    '<div class="hc-versus">'+team(home,'HEIM')+'<div class="hc-center">'+center+'</div>'+team(away,'GAST')+'</div>'+
+    '<div class="hc-match-info"><div class="hc-match-venue">'+hcI('stadium')+'<span><small>STADION</small><b>'+stadium+'</b></span></div><div class="hc-match-metadata"><span>'+hcI('clock')+status+'</span>'+(paused||live?'':'<span title="'+esc(wx[2])+'">'+esc(wx[0])+' '+esc(wx[1])+'</span>')+'</div><div class="hc-match-hint">'+hint+'</div></div>'+
+    '<div class="hc-match-actions"><button class="hc-primary" onclick="go(\''+(live||pre?'live':'squad')+'\')">'+hcI(live||pre?'live':'pitch')+'<span>'+action+'</span>'+hcI('arrow')+'</button><button class="hc-match-opponent" onclick="showC('+esc(JSON.stringify(opp))+')" aria-label="Gegner ansehen">'+hcI('people')+'<span><small>GEGNER</small><b>'+oppLabel+'</b></span>'+hcI('arrow')+'</button></div>'+
+    (cur&&!paused&&S.nextSim<8e15?'<div class="hc-deadline">Danach: Spieltag '+S.md+' · '+hcKickoff(S.nextSim)+' Uhr</div>':'')+'</section>';
+}
 function homeHTML(c,extra=false){if(!extra)introMaybe();
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null;
-  const kickoff=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
-  const team=id=>'<div class="hc-team">'+crest(id,72)+'<span>'+esc((clubs[id]||{}).name||'Spielfrei')+'</span></div>';
-  const stadiumAttr=id=>stadUrl(id)?' style="background-image:linear-gradient(180deg,#041321a6 0%,#081723a6 54%,#061620b8 80%,#04101bdc 100%),url('+stadUrl(id)+'),url(img/neon-stadium.webp)!important"':'';
   const banner=(title,body)=>'<div class="hc-status"><span>'+hcI('calendar')+title+'</span><strong>'+body+'</strong></div>';
-  const comp=hcI('trophy')+' '+esc(LGN[lgOf(c.id)]);
   let hero,cur_,matchDetails='';
-  if(S.paused)hero='<section class="hc-panel hc-match">'+banner('Spielbetrieb','Liga pausiert')+'<p>Der Admin hat den Spielbetrieb angehalten.</p></section>';
+  if(S.paused&&!pair)hero='<section class="hc-panel hc-match">'+banner('Spielbetrieb','Liga pausiert')+'<p>Der Admin hat den Spielbetrieb angehalten. Noch keine nächste Partie.</p></section>';
   else if(!started)hero='<section class="hc-panel hc-match">'+banner('Saisonstart','Nach dem Draft')+'<p>Sobald alle Kader stehen, geht es los.</p></section>';
-  else if((cur_=Object.values(md).filter(x=>x&&x.ko&&now<x.ko+LIVE&&x.r&&x.r.some(q=>q[0]===c.id||q[1]===c.id)).sort((p,q)=>q.ko-p.ko)[0])){
-    const r=cur_.r.find(q=>q[0]===c.id||q[1]===c.id),st_=mstate(cur_,r),live=st_.st==='live';
-    const hc=clubs[r[0]],stad=hc?stName(MGD(hc),hc):'Stadion';
-    hero='<section class="hc-panel hc-match" id="hlv"'+stadiumAttr(r[0])+'><div class="hc-match-k">'+comp+' <span>· Spieltag '+cur_.md+'</span></div><div class="hc-versus">'+team(r[0])+'<div class="hc-center">'+(live?'<span class="hc-live">● LIVE</span><strong>'+st_.hg+' : '+st_.ag+'</strong><small>'+st_.min+'. Minute</small>':'<strong>VS</strong><small class="acd" data-e="'+cur_.ko+'">'+cdh(cur_.ko-now)+'</small>')+'</div>'+team(r[1])+'</div><div class="hc-meta"><span>'+hcI('stadium')+stad+'</span><span>'+hcI('clock')+' '+(live?'Aufstellung gesperrt':'Anpfiff '+kickoff(cur_.ko)+' Uhr · Aufstellung gesperrt')+'</span></div><button class="hc-primary" onclick="go(\'live\')">'+'<span>'+(live?'Zum Livespiel':'Zum Spiel')+'</span>'+hcI('arrow')+'</button><div class="hc-deadline">Danach: Spieltag '+S.md+' · '+kickoff(S.nextSim)+' Uhr</div></section>';
+  else if(!S.paused&&(cur_=Object.values(md).filter(x=>x&&x.season===S.season&&x.ko&&now<x.ko+LIVE&&x.r&&x.r.some(q=>q[0]===c.id||q[1]===c.id)).sort((p,q)=>q.ko-p.ko)[0])){
+    const r=cur_.r.find(q=>q[0]===c.id||q[1]===c.id);
+    hero=hcMatchHero(c,r,cur_.md,now,cur_);
   }else if(pair){
-    const wx=wxOf(S.season,S.md,pair[0]),hc=clubs[pair[0]],stad=hc?stName(MGD(hc),hc):'Stadion';
-    hero='<section class="hc-panel hc-match"'+stadiumAttr(pair[0])+'><div class="hc-match-k">' +comp+'</div><div class="hc-versus">'+team(pair[0])+'<div class="hc-center"><strong>VS</strong></div>'+team(pair[1])+'</div><div class="hc-meta"><span title="'+esc(WXN[wx][2])+'">'+(wx==='sun'?hcI('sun'):esc(WXN[wx][0]))+' <span>'+esc(WXN[wx][1])+'</span>'+'</span><span>'+hcI('stadium')+stad+'</span><span>'+hcI('clock')+kickoff(S.nextSim)+' Uhr</span></div><button class="hc-primary" onclick="go(\'squad\')">'+hcI('pitch')+'<span>Aufstellung festlegen</span>'+hcI('arrow')+'</button></section>';
-    matchDetails='<div class="card"><b>Spielinformationen</b><div class="mut">'+(pair[0]===c.id?'Heimspiel':'Auswärtsspiel')+' · Spieltag '+S.md+' · Aufstellung bis '+tm(S.nextSim-PRE)+' · '+esc(WXN[wx][2])+'</div></div>';
+    const wx=wxOf(S.season,S.md,pair[0]);
+    hero=hcMatchHero(c,pair,S.md,now);
+    matchDetails='<div class="card"><b>Spielinformationen</b><div class="mut">'+(pair[0]===c.id?'Heimspiel':'Auswärtsspiel')+' · Spieltag '+S.md+' · '+(S.paused?'Liga pausiert · Anstoß noch offen':'Aufstellung bis '+hcKickoff(S.nextSim-PRE)+' Uhr · '+esc(WXN[wx][2]))+'</div></div>';
   }else hero='<section class="hc-panel hc-match">'+banner('Spieltag '+S.md,'Spielfrei')+'<button class="hc-primary" onclick="go(\'matches\')"><span>Zum Spielplan</span>'+hcI('arrow')+'</button></section>';
   const taskItems=cleanTaskItems(c,now),hint=cleanTasks(c,now,taskItems);
   // Form
