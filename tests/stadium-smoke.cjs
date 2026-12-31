@@ -133,6 +133,46 @@ run("go('mgr:stadenv')");assert(el('#main').innerHTML.includes('Geschäftsstelle
 // Sponsor overview and detail, including pagination, safe main sponsor goal choices, and legacy compatibility.
 run("go('mgr:sp')");assert.equal((el('#main').innerHTML.match(/data-sp-tier=/g)||[]).length,7);assert(!el('#main').innerHTML.includes('mgSySign('));assert(el('#main').innerHTML.includes('0 / 28'));capture('Sponsoren – Pyramide');
 run("spOpen('b')");assert.equal(run('mgT'),'spdetail');assert(el('#sub').innerHTML.includes("go('mgr:sp')"));assert.equal((el('#main').innerHTML.match(/data-sp-offer=/g)||[]).length,6);assert(el('#main').innerHTML.includes('Weitere Angebote anzeigen'));const allB=run("spData(mine(),MGD(mine())).tiers.find(x=>x.t==='b').offers.length");run('spMore()');assert.equal((el('#main').innerHTML.match(/data-sp-offer=/g)||[]).length,Math.min(allB,12));run("spSort('name')");assert.equal(run('SP_SORT'),'name');assert.equal((el('#main').innerHTML.match(/data-sp-offer=/g)||[]).length,6);capture('Sponsoren – Bandenangebote');
+// New sponsor names, AI brand marks and diverse contracts: all bonus types are
+// tested against actual per-match statistics, without touching live data.
+assert.equal(run('SYBRANDS.length'),64);
+assert.equal(run('new Set(SYBRANDS.map(b=>b[0])).size'),64);
+assert.equal(run('new Set(SYBRANDS.map(b=>SPC[b[0]].logo)).size'),64);
+assert.equal(run('new Set(SYBRANDS.map(b=>b[2])).size'),8);
+assert(el('#main').innerHTML.includes('hc-brand-logo'));
+assert(el('#main').innerHTML.includes('Bonuslimit:'));
+run(`window._syTest=(()=>{const c=cp(mine()),m=MGD(c);m.sy=syNew(S.season);c.budget=1e9;c.mg=m;const old=cp(m.sy);syAuto(c,m);
+ return{c,m,old,contracts:sySlots(m).filter(Boolean)}})()`);
+assert.equal(run('_syTest.contracts.length'),28);assert.equal(run('new Set(_syTest.contracts.map(x=>x.n)).size'),28);
+assert(run('_syTest.contracts.every(x=>x.bt&&x.bonus>0&&x.max>0&&x.hz===0)'));
+assert(run(`SYBRANDS.every(([n])=>{const si=SPC[n],b=100000,x=syTerms(b,si,_syTest.m);return Math.abs(syExpected(x)-115000)<=600&&x.gf===300000})`));
+assert(run(`(()=>{const a=syOffers(mine(),MGD(mine()),'b'),b=syOffers(mine(),MGD(mine()),'p');return a.every(x=>!b.some(y=>x.key===y.key))})()`));
+// Event data uses actual minutes, not roster membership or lifetime cards.
+const facts=JSON.parse(run(`JSON.stringify(syFacts(4,0,Object.assign([],{played:[{id:'y',a:20}],mins:{y:44}}),true))`));assert.equal(facts.youth,false);assert.equal(facts.fair,true);
+assert(run(`syFacts(1,1,Object.assign([[1,'y',0,'p']],{played:[{id:'y',a:20}],mins:{y:45}}),false).youth`));
+assert.equal(run(`syFacts(1,1,[[1,'y',0,'p']],false).fair`),false);
+assert.equal(run(`syFacts(1,1,[[1,'r',0,'p']],false).fair`),false);
+assert.equal(run(`syFacts(1,1,Object.assign([],{played:[{id:'p',a:21}],mins:{p:90}}),false).youth`),false);
+const types=['win','goal','clean','crowd','cup','youth','fair','target'];
+const cases=[
+ ['win',{won:true},1],['win',{won:false},0],['goal',{gf:7},3],['goal',{gf:0},0],['clean',{ga:0},1],['clean',{ga:1},0],
+ ['crowd',{home:true,att:22500,cap:30000},1],['crowd',{home:true,att:22499,cap:30000},0],['crowd',{home:false,att:30000,cap:30000},0],['crowd',{cup:true,home:true,att:30000,cap:30000},0],
+ ['cup',{won:true,cup:true},1],['cup',{won:true,cup:false},0],['youth',{youth:true},1],['youth',{youth:false},0],
+ ['fair',{known:true,fair:true},1],['fair',{known:true,fair:false},0],['fair',{known:false,fair:true},0],
+ ['target',{pos:6},1],['target',{pos:7},0],['target',{won:true},0]
+];
+for(const [bt,f,n] of cases)assert.equal(run(`syUnits({bt:${JSON.stringify(bt)},target:6},${JSON.stringify(f)})`),n,bt);
+run(`window._syPayout=(()=>{const c=cp(mine()),m=MGD(c);m.sy=syNew(S.season);m.sy.sl.b[0]={n:'Old',pm:10000,hz:3000,gf:30000};m.sy.sl.b[1]={n:'STRYDE Sports',bt:'goal',pm:5000,hz:0,gf:10000,bonus:1000,max:4000,earned:0};c.mg=m;return{c,m}})()`);
+assert.equal(run(`(()=>{const {c,m}=_syPayout,fx={att:0};syDay(c,m,fx,true,{gf:5});return fx.sp+fx.bn})()`),21000);
+assert.equal(run(`(()=>{const {c,m}=_syPayout,fx={att:0};syDay(c,m,fx,false,{gf:5});return fx.sp+fx.bn})()`),16000);
+assert.equal(run('_syPayout.m.sy.sl.b[1].earned'),4000);
+assert.equal(run(`(()=>{const {c,m}=_syPayout,fx={att:0};syDay(c,m,fx,false,{gf:8});return fx.bn})()`),0);
+assert.equal(run('_syPayout.m.sy.sl.b[0].hz'),3000);assert.equal(run('_syPayout.m.sy.sl.b[0].bt'),undefined);
+assert(run(`(()=>{const c=cp(mine()),m=MGD(c);m.sy=syNew(S.season);m.sy.sl.b[0]={n:'FALKEN Finanz',bt:'target',target:6,pm:10000,hz:0,bonus:100000,max:100000,earned:0};c.mg=m;let b=c.budget;syEnd(c,6,0,8,false);if(c.budget!==b+100000)return false;syEnd(c,6,0,8,false);return c.budget===b+100000})()`));
+assert(run(`(()=>{const c=cp(mine()),m=MGD(c);m.sy=syNew(S.season);m.sy.sl.b[0]={n:'PULSE Media',bt:'cup',pm:10000,hz:0,bonus:100000,max:100000,earned:0};c.mg=m;const b=c.budget;syCup(c,1,true,false,{gf:1,ga:0});return c.budget===b+110000&&c.mg.sy.sl.b[0].earned===100000&&syCup(c,2,true,false,{gf:2,ga:1})===10000})()`));
+assert(run(`(()=>{const old=syNew(1);old.sl.h[0]={n:'A',bt:'win',max:1000,earned:0,pd:5};const sim=cp(old);sim.sl.h[0].earned=100;sim.sl.h[0].pd=25;const now=cp(old);now.sl.t[0]={n:'B',bt:'goal',earned:0};const merged=syMergeProgress(now,sim,old);return merged.sl.h[0].earned===100&&merged.sl.h[0].pd===25&&merged.sl.t[0].n==='B'})()`));
+delete context._syTest;delete context._syPayout;
+console.log('64 fictional marks, all 8 bonus types, balanced expected revenue, all 28 slots, payouts, caps, season/cup accounting, and concurrent signature preservation: OK');
 run("spOpen('h')");assert(el('#main').innerHTML.includes('Vertrag wählen'));assert(!el('#main').innerHTML.includes('Sicher annehmen'));const hKey=run("syOffers(mine(),MGD(mine()),'h')[0].key");run(`spHauptDlg(${JSON.stringify(hKey)})`);assert((els.get('#dlg')?.innerHTML||'').includes('Sicher annehmen'));assert((els.get('#dlg')?.innerHTML||'').includes('Normal annehmen'));assert((els.get('#dlg')?.innerHTML||'').includes('Ambitioniert annehmen'));capture('Sponsoren – Hauptsponsor Vertragsziel');run('closeD()');run(`syCtr('h',${JSON.stringify(hKey)})`);assert((els.get('#dlg')?.innerHTML||'').includes('Gegenangebot senden'));run("syStep('pm',5)");assert.equal(run('SYC.pm'),5);capture('Sponsoren – Gegenangebot');run('closeD()');
 run(`let sample=syOffers(mine(),MGD(mine()),'h')[0];mine().mg=MGD(mine());mine().mg.sy.sl.h[0]=syHaupt(mine(),mine().mg,sample,'N');render()`);assert(el('#main').innerHTML.includes('Laufende Verträge'));assert(el('#main').innerHTML.includes('25 % Rückzahlung'));assert(el('#main').innerHTML.includes('Alle Plätze dieser Kategorie sind belegt.'));capture('Sponsoren – aktiver Hauptsponsor');
 run('S=_stadS0;clubs.c06=_stadC0;go("mgr:sp")');assert.equal((el('#main').innerHTML.match(/data-sp-tier=/g)||[]).length,5);run("spOpen('shirt')");assert(el('#main').innerHTML.includes('mgSign('));assert(el('#main').innerHTML.includes('mgNeg('));capture('Sponsoren – vorheriges System');console.log('Sponsor overview, seven tiers, paginated offers, negotiation and contract-goal modal, and legacy display: OK');
