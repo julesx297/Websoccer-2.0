@@ -117,10 +117,20 @@ run("showP('test10')");const pd=els.get('#dlg')?.innerHTML||'';assert(pd.include
 run("showC('c06')");const cd=els.get('#dlg')?.innerHTML||'';assert(cd.length>100);snapshots.club=cd;capture("Vereinsprofil");run("closeD()");
 if(process.env.HC_ROUTE_SNAPSHOTS)fs.writeFileSync(process.env.HC_ROUTE_SNAPSHOTS,JSON.stringify(snapshots));
 console.log('Player and club details rendered');
-for(const [route,key,count] of [['mgr:fin','mgfin',5],['mgr:st','mgst',4],['mgr:sp','mgsp',5]]){
+for(const [route,key,count] of [['mgr:fin','mgfin',5],['mgr:sp','mgsp',5]]){
  for(let i=0;i<count;i++){run(`go('${route}');TV['${key}']=${i};render()`);capture(route+' – Detail '+(i+1))}
  run(`TV['${key}']=null`);
 }
+// Dedicated manager and stadium views with both historic and current stadium systems.
+run("go('mgr:ov')");assert.equal((el('#main').innerHTML.match(/class="clean-row"/g)||[]).length,4);for(const r of ['fin','goals','board','fans'])assert(el('#main').innerHTML.includes("go('mgr:"+r+"')"));
+run("go('mgr:goals')");assert(el('#main').innerHTML.includes('mgGoal('));assert(el('#main').innerHTML.includes('Ziel: Finanzen'));assert(el('#sub').innerHTML.includes("go('mgr:ov')"));
+run("go('mgr:board')");assert(el('#main').innerHTML.includes('Vorstand'));assert(!el('#main').innerHTML.includes('mgGoal('));run("go('mgr:fans')");assert(el('#main').innerHTML.includes('mgAtmo()'));assert(el('#main').innerHTML.includes('rvSet('));
+run("go('mgr:st')");assert.equal((el('#main').innerHTML.match(/class="clean-row"/g)||[]).length,3);run("go('mgr:stadium')");assert.equal((el('#main').innerHTML.match(/class="clean-row"/g)||[]).length,2);run("go('mgr:stadexp')");assert(el('#main').innerHTML.includes('mgStad()'));assert(el('#main').innerHTML.includes('mgPrice(5)'));assert(el('#sub').innerHTML.includes("go('mgr:stadium')"));run("go('mgr:stadrepair')");assert(el('#main').innerHTML.includes('nur im neuen Stadion-System'));run("go('mgr:stadenv')");assert(el('#main').innerHTML.includes('Umfeld'));
+run(`window._stadS0=cp(S);window._stadC0=cp(clubs.c06);S.nst=true;clubs.c06.mg=MGD(clubs.c06);clubs.c06.mg.st2.z=93;go('mgr:stadexp')`);
+for(const r of ['s','t','v'])assert(el('#main').innerHTML.includes("mgNsBuild('"+r+"')"));assert(!el('#main').innerHTML.includes('mgNsRepair('));assert(el('#main').innerHTML.includes('Rückbau beantragen'));capture('Stadionausbau – neu');
+run("go('mgr:stadrepair')");assert(el('#main').innerHTML.includes('mgNsRepair(100)'));assert(el('#main').innerHTML.includes('+7 ·'));assert(!el('#main').innerHTML.includes('mgNsBuild('));capture('Stadion reparieren – neu');
+run("go('mgr:stadenv')");assert(el('#main').innerHTML.includes('Geschäftsstelle'));assert(el('#main').innerHTML.includes('mgEx('));capture('Stadionumfeld – neu');run("go('mgr:stadstaff')");assert(el('#main').innerHTML.includes('Mitarbeiter'));assert(el('#main').innerHTML.includes('mgFire('));capture('Stadionpersonal – neu');
+run('S=_stadS0;clubs.c06=_stadC0');console.log('Manager hierarchy: four overview tiles, three stadium tiles, separate expansion and repair, all stadium categories and legacy fallback: OK');
 run("go('mgr:ac');stDlg('co')");capture('Trainer – Ausbau');run("closeD()");
 run("go('matches');showM('s1_5','c01','c12')");assert((els.get('#dlg')?.innerHTML||'').includes('img/stadien/c01.jpg'),'match report home venue');capture('Spielbericht');run("closeD()");
 run("go('mgr:ct');renewDlg('test10')");capture('Vertragsverlängerung');run("closeD()");
@@ -170,6 +180,11 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
  assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16'),z=dPreview({players:[p]},'442');return z.filter(s=>s.p).length===1&&z.some(s=>s.p===p&&hasRole(p,s.role))})()"),'secondary position fills exactly one native slot');
  run(`window._doneDraft=cp(D);_doneDraft.status='done';D=_doneDraft;clubs.c40.players=mkReal().slice(0,NR);render()`);assert((els.get('#dlg')?.innerHTML||'').includes('Dein Team steht!'));assert((els.get('#dlg')?.innerHTML||'').includes('Wertvollster Spieler'));run('closeD()');
  run(`window._lobbyStore=_liveOriginal;db.collection=_oldCollection;dsets={};dpicks={};dPanel='players';dView='tile';dpf='ALL';D={status:'lobby'}`);
+ run(`window._stadActionStore=cp(_lobbyStore);window._stadActionClubs=cp(clubs);window._stadActionState=cp(S);window._stadActionWrites=_lobbyWrites.slice();S.nst=true;D=null;clubs=Object.fromEntries(IDS.map(id=>[id,cp(_lobbyStore['clubs/'+id])]));_lobbyStore['clubs/c40'].mg=MGD(_lobbyStore['clubs/c40']);_lobbyStore['clubs/c40'].mg.st2.z=93;_lobbyStore['clubs/c40'].budget=80e6;clubs.c40=cp(_lobbyStore['clubs/c40'])`);
+ for(const role of ['s','t','v']){const pre=run(`_lobbyStore['clubs/c40'].mg.st2.${role}`),cost=run(`nsCost(_lobbyStore['clubs/c40'].mg,'${role}')`),cash=run("_lobbyStore['clubs/c40'].budget");await run(`mgNsBuild('${role}')`);assert.equal(run(`_lobbyStore['clubs/c40'].mg.st2.${role}`),pre+1000);assert.equal(run("_lobbyStore['clubs/c40'].budget"),cash-cost)}
+ const costRepair=run("nsRep(_lobbyStore['clubs/c40'].mg,7)"),cashRepair=run("_lobbyStore['clubs/c40'].budget");await run('mgNsRepair(10)');assert.equal(run("_lobbyStore['clubs/c40'].mg.st2.z"),100);assert.equal(run("_lobbyStore['clubs/c40'].budget"),cashRepair-costRepair);
+ run(`_lobbyStore=_stadActionStore;clubs=_stadActionClubs;S=_stadActionState;_lobbyWrites=_stadActionWrites;D={status:'lobby'}`);console.log('All three stadium builds and actual partial repair cost passed against the isolated mock database');
+
  console.log('Live draft: 16 cards and picks, filters, mobile tabs, persistent wishes, unique native-role preview, manual pick, duplicate/stale guard, completion summary: OK');
 
   run(`clubs=Object.fromEntries(IDS.map(id=>[id,cp(_lobbyStore['clubs/'+id])]));D={status:'lobby'};ADM=me;go('set')`);
