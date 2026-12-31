@@ -76,7 +76,7 @@ for(const [t,k] of [['market','transferhub'],['mgr:tr','teamhub'],['stats','game
 }
 run("go('teamhub')");assert(el('#main').innerHTML.includes("go('transferhub')"));
 run("go('transferhub')");for(const t of ['offers','market','auction','search','wl'])assert(el('#main').innerHTML.includes("go('"+t+"')"),t);
-run("go('clubhub')");assert(el('#main').innerHTML.includes("go('set')"));assert(el('#main').innerHTML.includes("go('chat')"));assert(el('#main').innerHTML.includes('hc-club-team-links'));assert(el('#main').innerHTML.includes("go('squad')"));assert(el('#main').innerHTML.includes("go('kader')"));run("go('squad')");assert(el('#main').innerHTML.includes('hud-pitch'));run("go('clubhub');go('kader')");assert(el('#main').innerHTML.includes('hud-kader'));
+run("go('clubhub')");assert(!el('#main').innerHTML.includes("go('set')"));assert(!el('#main').innerHTML.includes("go('admin')"));assert(el('#main').innerHTML.includes("go('chat')"));assert(el('#main').innerHTML.includes('hc-club-team-links'));assert(el('#main').innerHTML.includes("go('squad')"));assert(el('#main').innerHTML.includes("go('kader')"));run("go('squad')");assert(el('#main').innerHTML.includes('hud-pitch'));run("go('clubhub');go('kader')");assert(el('#main').innerHTML.includes('hud-kader'));
 console.log('all application scripts loaded in isolated VM (no Supabase, no timers)');
 
 // Verified real secondary positions: stable identities and market values, with legacy learned positions.
@@ -110,7 +110,7 @@ run("go('market')");assert(el('#main').innerHTML.indexOf("mp='ALL'")<el('#main')
 run("go('table');tbSet('form')");assert(el('#main').innerHTML.includes('hud-form-table'));assert(el('#main').innerHTML.includes('Serie'));run("tbSet('all')");assert(el('#main').innerHTML.includes('Alle Spalten'));capture('Tabelle – alle Spalten');
 run("go('home')");assert(el('#main').innerHTML.includes('hud-shortcuts'));assert(el('#top').innerHTML.includes('hud-kickoff'));
 run("D={status:'lobby'};go('draft')");assert.equal(run("tab"),'draft');assert(!el('#nav').innerHTML.includes("goG("));capture('Draft');run("D=null;go('home')");
-run("ADM='someone_else';go('admin')");assert.equal(run("tab"),'home');run("ADM=null");
+run("ADM='someone_else';go('admin')");assert.equal(run("tab"),'home');run("ADM=null");run("ADM=me;go('set')");assert(el('#main').innerHTML.includes('settings-admin'));assert(el('#main').innerHTML.includes("go('admin')"));run("go('admin')");assert.equal(run('tab'),'admin');assert(el('#sub').innerHTML.includes("go('set')"));assert(el('#nav').innerHTML.includes('hud-nav-item on')&&run("cleanGroup('admin')[0]")==='settings');run("go('clubhub');go('cmore')");assert(!el('#main').innerHTML.includes("go('admin')"));assert(!el('#main').innerHTML.includes("go('set')"));run("ADM='someone_else';go('set')");assert(!el('#main').innerHTML.includes('settings-admin'));run("go('admin')");assert.equal(run('tab'),'home');run("ADM=null");
 console.log('Stadium: formation, 11 slots, roster views, search filters, table modes, market, dashboard, draft & admin gate OK');
 
 run("showP('test10')");const pd=els.get('#dlg')?.innerHTML||'';assert(pd.includes('Ange-Yoan Bonny'));assert(pd.includes('Attribute'));assert(pd.includes('listP'));snapshots.player=pd;capture("Spielerprofil");run("closeD()");
