@@ -6,6 +6,7 @@ L.forEach(x=>{if(!ev.some(e=>e[1]==='r'&&e[3]===x.p.id)&&Math.random()<.015*(1+(
 async function playDay(st){
   const cs={};(await db.collection('clubs').get()).docs.forEach(d=>{cs[d.id]=cp(d.data())});rcApply(cs);
   const pl=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),PL0=new Set(pl.map(p=>p.id)),ORIG={};IDS.forEach(k=>{if(cs[k])ORIG[k]=cp(cs[k])});
+  IDS.forEach(id=>{const c=cs[id];if(!c)return;devNormalizeClub(c,st.nextSim);c.players.forEach(p=>{ensure(p);if(devBirthday(p,st.nextSim)){const mm=MGD(c);mm.news.unshift('🌟 Talentdurchbruch: '+p.n+' – Potenzial +1');c.mg=mm}})});pl.forEach(p=>{ensure(p);devBirthday(p,st.nextSim)});
   PEND=[];INC={};CURS=st.season;CURMD=st.md;const res=[];const POS={};[1,2,3].forEach(l=>table(l).forEach((r,i)=>POS[r.id]=i+1));const RES={},SPFACT={};
   AUTOF=true;
   for(const[h,a]of fixt(st.md)){
@@ -24,7 +25,7 @@ async function playDay(st){
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');if(!c.owner)runTrain(c,co0);c.players.forEach(p=>train(p,null,co0));const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id])});pl.forEach(p=>train(p,'L'));
+  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.mg?.tf));devDecline(p,st.nextSim)});const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
     season++;m=1;
@@ -37,21 +38,21 @@ async function playDay(st){
         const rel=c.players.filter(p=>(p.ct??3)-1<=0);
         if(rel.length){rel.forEach(p=>ROLE.push(p));c.players=c.players.filter(p=>(p.ct??3)-1>0);mm.news.unshift(rel.length+' Spieler sind ablösefrei gegangen: '+rel.slice(0,4).map(p=>p.n).join(', ')+(rel.length>4?' …':''))}
         c.players.forEach(p=>{p.ct=(p.ct??3)-1});
-        mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).');
-      }else{c.players.forEach(p=>{if(!p.ln)p.ct=(p.ct??3)-1});
+        mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;if(!mm.yt?.length&&c.players.length<24&&devYouthDue(mm,st.nextSim)){mm.ygen=devDay(st.nextSim);mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).')}
+      }else{let retired=0;c.players.forEach(p=>{if(!p.ln)p.ct=(p.ct??3)-1});
         {const avg=mkAvg(c);c.players.filter(p=>!p.ln&&p.ct<=0).sort((a,b)=>a.s-b.s).forEach(p=>{
-          const old=p.a>=34,weak=p.a>=29&&p.s<avg-8;
-          if((old||weak)&&c.players.length>16&&!lossErr(c.players,p)){c.players=c.players.filter(q=>q.id!==p.id);if(!old){const q=Object.assign({},p);delete q.ct;delete q.ls;ROLE.push(q)}}
+          const old=devRetired(p),weak=p.a>=29&&p.s<avg-8;
+          if((old||weak)&&c.players.length>16&&!lossErr(c.players,p)){c.players=c.players.filter(q=>q.id!==p.id);if(old)retired++;if(!old){const q=Object.assign({},p);delete q.ct;delete q.ls;ROLE.push(q)}}
           else p.ct=rnd(1,3)})}
-        if(c.players.length<24){const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
+        if(c.players.length<24&&(retired||devYouthDue(mm,st.nextSim))){mm.ygen=devDay(st.nextSim);const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
     IDS.forEach(id=>{const c=cs[id],l=lgOf(id),ps=FP[id]||LSZ;let nl=l;if(l>1&&ps<=2)nl=l-1;else if(l<3&&ps>=LSZ-1)nl=l+1;if(nl!==l){c._lg=nl;if(c.owner)c.mg.news.unshift(nl<l?'⬆️ Aufstieg in die '+LGN[nl]+'! Platz '+ps+' in der '+LGN[l]+'.':'⬇️ Abstieg in die '+LGN[nl]+'. Platz '+ps+' in der '+LGN[l]+'.')}else if(c.owner&&l===1&&ps===1)c.mg.news.unshift('Du bleibst in der Liga 1.')});
     try{const kv=id=>cs[id].players.reduce((a,p)=>a+p.v,0);IDS.forEach(id=>{const c=cs[id],l=lgOf(id),rk=IDS.filter(x=>lgOf(x)===l).sort((a,b)=>kv(b)-kv(a)).indexOf(id)+1;syEnd(c,FP[id]||LSZ,cupReach(id,st.season),rk,c._lg>l)})}catch(e){}
     {const ch=IDS.find(id=>FP[id]===1&&lgOf(id)===1);if(ch){try{const cw=((CUPS['s'+st.season]||{}).win)||'',b=cw&&cw!==ch&&cs[cw]?cw:IDS.find(id=>FP[id]===2&&lgOf(id)===1);if(b){const nk=nextKO(st.nextSim),su=sunKO(st.nextSim),ko=su<nk-2*3600e3?su:nk-3*3600e3;await db.collection('friendlies').add({from:ch,to:b,fn:cs[ch].name,tn:cs[b].name,ko,st:'accepted',sc:1,ts:Date.now()})}}catch(e){}window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}
     try{const all=[];IDS.forEach(id=>cs[id].players.forEach(p=>all.push([p,id])));const top=k=>all.filter(([p])=>p[k]>0).sort((a,b)=>b[0][k]-a[0][k]).slice(0,5).map(([p,id])=>({n:p.n,c:cs[id].name,v:p[k]}));const T={};IDS.forEach(id=>T[id]={pts:0,gf:0,ga:0});const ad=r=>r.forEach(([h,a,hg,ag])=>{if(!T[h]||!T[a])return;T[h].gf+=hg;T[h].ga+=ag;T[a].gf+=ag;T[a].ga+=hg;if(hg>ag)T[h].pts+=3;else if(hg<ag)T[a].pts+=3;else{T[h].pts++;T[a].pts++}});Object.values(md).filter(x=>x.season===st.season).forEach(x=>ad(x.r));ad(res);const mvp=all.slice().sort((a,b)=>b[0].v-a[0].v)[0];window._arc={season:st.season,mv:mvp?{n:mvp[0].n,c:cs[mvp[1]].name,v:mvp[0].v}:null,tab:IDS.filter(id=>lgOf(id)===1).sort((a,b)=>(FP[a]||99)-(FP[b]||99)).map(id=>({id,n:cs[id].name,pos:FP[id],pts:T[id].pts,gf:T[id].gf,ga:T[id].ga})),gl:top('gl'),as:top('as'),cup:((CUPS['s'+st.season]||{}).win)||''}}catch(e){}
     window._rel=ROLE}
-    IDS.forEach(id=>cs[id].players.forEach(p=>{p.a++;p.v=vOf(p);p.gp=p.gl=p.as=p.mn=p.ys=p.rs=p.ij=p.yc=p.zn=0;p.nt=p.nn=0;p.ft=100;p.fm=70}));
-    list=pl.filter(p=>p.a<34).concat((window._rel||[]).filter(p=>p.a<33));list.forEach(p=>{p.a++;p.v=vOf(p)});window._rel=[];
+    IDS.forEach(id=>cs[id].players.forEach(p=>{p.v=vOf(p);p.gp=p.gl=p.as=p.mn=p.ys=p.rs=p.ij=p.yc=p.zn=0;p.nt=p.nn=0;p.ft=100;p.fm=70}));
+    list=pl.filter(p=>!devRetired(p)).concat((window._rel||[]).filter(p=>!devRetired(p)));list.forEach(p=>{p.v=vOf(p)});window._rel=[];
   }
   const at={};IDS.forEach(id=>{const f=cs[id].fx;if(f&&f.home&&f.att)at[id]=f.att});
   IDS.forEach(id=>{const o=ORIG[id];if(!o||!cs[id])return;const om={};o.players.forEach(q=>om[q.id]=q);cs[id].players.forEach(q=>{const w=om[q.id];if(!w)return;const a=pvSnap(w),b=pvSnap(q);if(JSON.stringify(a)!==JSON.stringify(b)){q.xs=a;q.xk=st.nextSim}})});
