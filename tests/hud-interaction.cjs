@@ -16,7 +16,7 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
     await p.getByRole('button',{name:'Filter entfernen: Wert ≤ 10 Mio. €'}).click();assert.equal(await p.evaluate(()=>PSF.vmax),'');
     await p.getByLabel('Position',{exact:true}).selectOption('MID');await p.getByLabel('Genaue Position').selectOption('OM');assert(await p.evaluate(()=>splFilter().every(x=>hasRole(x.p,'OM'))));
     await p.getByRole('button',{name:'Filter leeren'}).click();await p.getByLabel('Verfügbarkeit').selectOption('pool');assert(await p.evaluate(()=>splFilter().every(x=>x.src==='pool')));
-    await p.locator('.hc-search-sidebar details summary').click();await p.getByLabel('Wert (Mio. €) bis').fill('10');assert(await p.evaluate(()=>splFilter().every(x=>x.p.v<=1e7)));
+    if(!await p.locator('.hc-search-sidebar details').evaluate(e=>e.open))await p.locator('.hc-search-sidebar details summary').click();await p.getByLabel('Wert (Mio. €) bis').fill('10');assert(await p.evaluate(()=>splFilter().every(x=>x.p.v<=1e7)));
     await p.getByLabel('Sortieren nach').selectOption('cheap');assert(await p.evaluate(()=>splFilter().every((x,i,a)=>!i||a[i-1].p.v<=x.p.v)));
     await p.getByRole('button',{name:'Filter leeren'}).click();assert.equal(await p.evaluate(()=>PSF.src),'all');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);
     if(process.env.HC_SEARCH_SHOTS){fs.mkdirSync(process.env.HC_SEARCH_SHOTS,{recursive:true});await p.locator('.hc-search-sidebar details').evaluate(e=>e.open=false);await p.screenshot({path:path.join(process.env.HC_SEARCH_SHOTS,w+'-search.png')});}
