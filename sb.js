@@ -41,7 +41,7 @@ const docRef=path=>{
   };
 };
 const collRef=(c,ord,lim)=>{
-  const load=async()=>{let q=mk().from('docs').select('id,data').eq('col',c);if(ord)q=q.order('data->'+ord[0],{ascending:ord[1]!=='desc'});if(lim)q=q.limit(lim);const{data,error}=await q;if(error)throw E(error);return qsnap(data||[])};
+  const load=async()=>{let q=mk().from('docs').select('id,data').eq('col',c);/* Chat-Limit zählt nur echte Nachrichten, nicht alte Liga-Ticker. */if(c==='chat')q=q.neq('data->>uid','sys').neq('data->>uid','u_serverbot');if(ord)q=q.order('data->'+ord[0],{ascending:ord[1]!=='desc'});if(lim)q=q.limit(lim);const{data,error}=await q;if(error)throw E(error);return qsnap(data||[])};
   const q={
     get:load,
     orderBy:(f,d)=>collRef(c,[f,d||'asc'],lim),
