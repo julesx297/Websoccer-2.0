@@ -104,7 +104,7 @@ function render(){
   }else if(tab==='matches'){
     const d=mdSel||Math.max(1,S.md-1),key='s'+S.season+'_'+d,x=md[key],pl=fixt(d,mdLg());
     m.innerHTML=lgBar()+`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><button onclick="mdGo(-1)">◀</button><b>Spieltag ${d}</b><button onclick="mdGo(1)">▶</button></div>`+pl.map(([h,a])=>{const r=x&&x.r.find(q=>q[0]===h&&q[1]===a),s=r?mstate(x,r):null;return`<div class="match" ${r?`onclick="showM('${key}','${h}','${a}')" style="cursor:pointer"`:''}><span>${cn(h)}</span><b>${scoreTxt(x,s)}</b><span>${cn(a)}</span></div>${r&&x.at&&x.at[h]?`<div class="mut" style="font-size:11px;text-align:center;margin:-2px 0 6px">${x.at[h].toLocaleString('de-DE')} Zuschauer</div>`:''}`}).join('')+`<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für Spielbericht und Ticker. Spieltage: Montag 20:00, Mittwoch 20:00 und Samstag 18:00 Uhr. Aufstellung und Transfers sind bis 15 Minuten vor Anpfiff wirksam.</div>`+`</div>`+(x?hlHTML(key,x,pl):'');
-  }else if(c&&['teamhub','gameshub','clubhub','transferhub','inbox'].includes(tab)){m.innerHTML=cleanHub(tab,c,inc);
+  }else if(c&&['teamhub','gameshub','clubhub','clubteam','transferhub','inbox'].includes(tab)){m.innerHTML=cleanHub(tab,c,inc);
   }else if(tab==='mgr'&&c){m.innerHTML=mgrHTML(c);
   }else if(tab==='squad'){
     ((c)=>{
