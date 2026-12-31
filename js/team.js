@@ -1,9 +1,9 @@
 /* Team in drei Reitern: Aufstellung, Kader, Mehr (Training, Verträge, Taktik, Statistik) */
 const TN={'mgr:tr':'Training','mgr:ct':'Verträge',stats:'Statistik',tak:'Taktik','mgr:st':'Stadion','mgr:sp':'Sponsoren','mgr:ac':'Jugend & Stab',hist:'Historie',news:'News',chat:'Chat',set:'Einstellungen',admin:'Admin'};
-const CH={'mgr:tr':'tmore','mgr:ct':'tmore',stats:'tmore',tak:'tmore','mgr:st':'cbuild','mgr:sp':'cbuild','mgr:ac':'cbuild',hist:'cmore',news:'cmore',chat:'cmore',set:'cmore',admin:'cmore'};
+const CH={'mgr:tr':'tmore','mgr:ct':'tmore',stats:'tmore',tak:'tmore','mgr:st':'cbuild','mgr:sp':'cbuild','mgr:ac':'cbuild',hist:'cmore',news:'cmore',chat:'cmore',admin:'set'};
 const TSUB=k=>!!CH[k];
 const HUBS={cbuild:[['mgr:st','Stadion','Ausbau, Ticketpreise, Kapazität'],['mgr:sp','Sponsoren','Verträge und Einnahmen'],['mgr:ac','Jugend & Stab','Nachwuchs und Trainerstab']],
- cmore:[['hist','Historie','Saisons, Rekorde, Rückennummern'],['news','News','Das Tagesblatt der Liga'],['chat','Chat','Mit deinen Mitspielern'],['set','Einstellungen','Benachrichtigungen und Konto'],['admin','Admin','Verwaltung der Liga']]};
+ cmore:[['hist','Historie','Saisons, Rekorde, Rückennummern'],['news','News','Das Tagesblatt der Liga'],['chat','Chat','Mit deinen Mitspielern']]};
 function buildsHTML(){const c=mine();if(!c)return'';const m=MGD(c),L=[];
 if(m.st.up)L.push(['mgr:st','🏟 Stadion-Ausbau auf Stufe '+(m.st.up.lv-2),m.st.up]);
 for(const k of Object.keys(m.bd||{}))L.push([EXN[k]?'mgr:st':'mgr:ac',(EXN[k]?'🏗 ':(STI[k]||'🏗')+' ')+bdN(k)+' auf Stufe '+(m.bd[k].lv),m.bd[k]]);
