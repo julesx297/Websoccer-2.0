@@ -32,7 +32,7 @@ const admHTML=()=>{
 /* Admin als Kacheln: Karten in 5 Gruppen zusammengefasst, Antippen öffnet die Gruppe */
 let ADMV=null;
 const admBack=()=>{ADMV=null;render()},admOpen=k=>{ADMV=k;render();window.scrollTo(0,0)};
-const ADG=[['liga','🏆','Liga',['Admin','Spieltag','Neue Runde starten','Ankündigung an alle','Stadion-System']],['vereine','🏟️','Vereine',['Vereine','Rückbau-Anträge','Verein freigeben','Verwarnen und sperren','Geld korrigieren']],['spieler','⚽','Spieler',['Spieler eintragen','Spieler bearbeiten oder löschen','Porträts','Potenziale und Marktwerte']],['markt','🛒','Markt',['Transfermarkt','Mindestgebot','Auktion starten']],['daten','💾','Daten',['Datensicherung','Spielstand wiederherstellen','Draft zurücksetzen']]];
+const ADG=[['liga','🏆','Liga',['Admin','Spieltag','Neue Runde starten','Ankündigung an alle','Stadion-System']],['vereine','🏟️','Vereine',['Vereine','Managername ändern','Rückbau-Anträge','Verein freigeben','Verwarnen und sperren','Geld korrigieren']],['spieler','⚽','Spieler',['Spieler eintragen','Spieler bearbeiten oder löschen','Porträts','Potenziale und Marktwerte']],['markt','🛒','Markt',['Transfermarkt','Mindestgebot','Auktion starten']],['daten','💾','Daten',['Datensicherung','Spielstand wiederherstellen','Draft zurücksetzen']]];
 function admTiles(){
   const h=admHTML();if(!ADM||!isAdm())return h;
   const d=document.createElement('div');d.innerHTML=h;
