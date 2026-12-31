@@ -530,3 +530,64 @@ body:not([data-draft-live="true"]) #main .hc-tr-filter-fields :is(input,select){
   .hc-transfer-tile .hc-transfer-photo{width:66px}
   #main .hc-sp-tier{gap:4px}
 }
+
+/* Matchday cockpit: true home venue, readable details and state badges even during a pause. */
+body:not([data-draft-live="true"]) .hc-hud .hc-match-cockpit{display:grid;align-content:space-between;gap:8px;min-width:0;padding:10px!important;background-position:center,center 37%,center!important;overflow:hidden}
+.hc-hud .hc-match-cockpit::before{display:none}
+.hc-match-top{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;min-width:0}
+.hc-hud .hc-match-cockpit .hc-match-k{justify-content:flex-start;white-space:normal;flex-wrap:wrap;font:700 12px/1.2 var(--cs);gap:4px;color:#dbe8f1}
+.hc-hud .hc-match-cockpit .hc-match-k>span{font-size:11px;color:#c7d7e1}
+.hc-match-badge{font:800 10px/1.15 var(--cs);border-radius:5px;padding:5px 7px;background:#0b373be8;border:1px solid #3c8b82;color:#92fff1;letter-spacing:.2px;text-shadow:none}
+.hc-match-cockpit.is-paused .hc-match-badge{border-color:#a88b4a;background:#3c3020;color:#ffdc91}
+.hc-match-cockpit.is-live .hc-match-badge{border-color:#ad5761;background:#48242e;color:#ffc2cb}
+.hc-hud .hc-match-cockpit .hc-versus{margin:0;gap:5px;align-items:start;padding:5px 0}
+.hc-hud .hc-match-cockpit .hc-team{font:750 13px/1.18 var(--cs)!important;gap:3px;text-shadow:0 2px 6px #000,0 1px 5px #000;text-align:center}
+.hc-hud .hc-match-cockpit .hc-team .cr{width:clamp(48px,16vw,73px)!important;height:clamp(53px,17vw,80px)!important;object-fit:contain;filter:drop-shadow(0 3px 4px #000b)}
+.hc-hud .hc-match-cockpit .hc-team>span{width:100%;overflow-wrap:anywhere}
+.hc-match-side{color:#d7e6f0;font:750 8.5px/1.1 var(--cs);letter-spacing:.3px}
+.hc-hud .hc-match-cockpit .hc-center{align-self:center;gap:5px}
+.hc-hud .hc-match-cockpit .hc-center strong{font-size:34px!important;text-shadow:0 2px 7px #000}
+.hc-hud .hc-match-cockpit .hc-center small{color:#c6f7ee;background:#071e2be8;border:1px solid #31566a;padding:3px 5px;border-radius:4px;font:700 10px/1.1 var(--cs)}
+.hc-match-info{display:grid;gap:5px;padding:7px 8px;border:1px solid #3e5a6b;border-radius:8px;background:#071824e3;min-width:0}
+.hc-match-venue{display:flex;align-items:center;gap:8px;min-width:0}
+.hc-match-venue>.hc-icon{width:21px;height:21px;flex:none;color:#44e8d1}
+.hc-match-venue>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.hc-match-venue small{color:#96b6c8;font:750 9px/1.15 var(--cs);letter-spacing:.7px}
+.hc-match-venue b{font:800 14px/1.15 var(--cs);color:#f1f8fb}
+.hc-match-metadata{display:flex;align-items:center;gap:4px 10px;justify-content:space-between;flex-wrap:wrap;min-width:0;color:#d2e3ee;font:650 11px/1.25 var(--cs)}
+.hc-match-metadata>span{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
+.hc-match-metadata .hc-icon{width:13px;height:13px;flex:none;color:#99cfcc}
+.hc-match-hint{border-top:1px solid #304b5c;padding-top:5px;color:#abc4d3;font:550 10.5px/1.2 var(--cs);overflow-wrap:anywhere}
+.hc-match-cockpit.is-paused .hc-match-hint{color:#efcc89}
+.hc-match-actions{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px;min-width:0}
+.hc-hud .hc-match-actions .hc-primary{display:grid;grid-template-columns:16px minmax(0,1fr) 13px;gap:4px;padding:7px 6px!important;min-height:44px;font:800 12px/1.15 var(--cs);text-align:left}
+.hc-hud .hc-match-actions .hc-primary .hc-icon{width:15px;height:15px}
+#main .hc-match-opponent{display:grid;grid-template-columns:16px minmax(0,1fr) 12px;align-items:center;gap:5px;min-width:0;padding:6px!important;border:1px solid #456a7c!important;border-radius:8px!important;background:#102936!important;color:#edf6fb;text-align:left;white-space:normal!important;margin:0!important;min-height:44px;box-shadow:none!important}
+.hc-match-opponent .hc-icon{width:15px;height:15px;color:#29efd1}
+.hc-match-opponent>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.hc-match-opponent small{font:700 8px/1.1 var(--cs);letter-spacing:.5px;color:#acd0d8}
+.hc-match-opponent b{font:750 11px/1.15 var(--cs)}
+.hc-match-cockpit .hc-deadline{margin:0;font:550 10px/1.2 var(--cs);color:#b4cad8}
+@media(min-width:960px){
+  body:not([data-draft-live="true"]) .hc-hud .hc-match-cockpit{padding:14px!important;gap:9px}
+  .hc-hud .hc-match-cockpit .hc-team .cr{width:clamp(80px,7vw,107px)!important;height:clamp(85px,8vw,116px)!important}
+  .hc-hud .hc-match-cockpit .hc-team{font-size:17px!important}
+  .hc-hud .hc-match-cockpit .hc-center strong{font-size:44px!important}
+  .hc-match-side{font-size:10px}
+  .hc-hud .hc-match-cockpit .hc-match-k{font-size:14px}
+  .hc-match-badge{font-size:12px}
+  .hc-match-venue b{font-size:16px}
+  .hc-match-metadata{font-size:12px}
+  .hc-match-hint{font-size:11px}
+  .hc-hud .hc-match-actions .hc-primary{font-size:14px;text-align:center}
+  .hc-match-opponent b{font-size:13px}
+}
+@media(max-width:360px){.hc-match-side{font-size:8px;letter-spacing:0}.hc-hud .hc-match-cockpit .hc-team{font-size:12px!important}.hc-hud .hc-match-cockpit .hc-center strong{font-size:28px!important}.hc-hud .hc-match-actions .hc-primary{font-size:11px;grid-template-columns:14px minmax(0,1fr) 11px}.hc-match-opponent b{font-size:10px}#main .hc-match-opponent{grid-template-columns:13px minmax(0,1fr) 10px;gap:4px}}
+/* Avoid empty auto-grid space on narrow screens and align the cockpit to its full column. */
+body:not([data-draft-live="true"]) .hc-hud .hc-match-cockpit{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+@media(min-width:960px){.hc-match-cockpit .hc-versus{width:100%;max-width:620px;justify-self:center}.hc-match-cockpit .hc-match-info,.hc-match-cockpit .hc-match-actions{width:100%;max-width:620px;justify-self:center}.hc-dashboard-grid>.hud-shortcuts button{min-height:84px}}
+@media(max-width:500px){
+  body[data-tab=home] .hc-hud:not(:has(>.card)):has(.hc-match-cockpit){min-height:0!important;grid-template-rows:none!important;grid-auto-rows:auto;align-content:start}
+  body[data-tab=home] .hc-hud:has(.hc-match-cockpit) .hc-stats>.hc-panel{justify-content:flex-start;gap:7px;min-height:72px}
+  body[data-tab=home] .hc-hud:has(.hc-match-cockpit) .hud-shortcuts button{min-height:55px;padding:6px 2px!important}
+}

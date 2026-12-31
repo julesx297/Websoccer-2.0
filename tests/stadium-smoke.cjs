@@ -51,10 +51,25 @@ assert(el('#ttl').innerHTML.includes('hudMenu()'));assert(el('#ttl').innerHTML.i
 run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));assert((els.get('#dlg')?.innerHTML||'').includes("go('homeinfo')"));capture('Menü');run('closeD()');
 run("go('homeinfo')");for(const t of ['Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','Weitere Vereinsinfos','Aufstellung bis'])assert(el('#main').innerHTML.includes(t),t);run("go('home')");
 assert(el('#sub').innerHTML==='');
+// Matchday cockpit retains the real fixture while paused; no stale kickoff deadline or timer.
+const expectedPair=run("fixt(S.md).find(p=>p.includes('c06'))"),expectedOpp=expectedPair.find(id=>id!=='c06');
+assert(initial.includes('data-hc-match-state="upcoming"'));assert(initial.includes('aria-label="Gegner ansehen"'));
+assert(initial.includes('Aufstellung bis'));assert(initial.includes(expectedPair[0]==='c06'?'Heimspiel':'Auswärtsspiel'));
+run("S.paused=true;render()");const pausedHome=el('#main').innerHTML;
+assert(pausedHome.includes('data-hc-match-state="paused"'));assert(pausedHome.includes('Anstoß noch offen'));
+assert(pausedHome.includes('url(img/stadien/'+host+'.jpg)'));assert(pausedHome.includes('Aufstellung vorbereiten'));assert(pausedHome.includes(run('clubs.'+expectedOpp+'.name')));
+assert(!pausedHome.includes('class="acd"'));assert(!pausedHome.includes('Aufstellung bis'));assert(!pausedHome.includes('Uhr'));assert(!el('#top').innerHTML.includes('hud-cd'));capture('home – pausiert');
+run("go('homeinfo')");assert(el('#main').innerHTML.includes('Anstoß noch offen'));assert(!el('#main').innerHTML.includes('Aufstellung bis'));run("go('home')");
+run("S.paused=false;S.nextSim=Date.now()+60000;render()");assert(el('#main').innerHTML.includes('Aufstellungsfrist erreicht'));capture('home – Aufstellungsschluss');
+run("S.nextSim=Date.now()+3600000;S.md=Array.from({length:30},(_,i)=>i+1).find(n=>fixt(n).some(p=>p[1]==='c06'));render()");
+const awayHost=run("fixt(S.md).find(p=>p[1]==='c06')[0]");assert(el('#main').innerHTML.includes('Auswärtsspiel'));assert(el('#main').innerHTML.includes('url(img/stadien/'+awayHost+'.jpg)'));capture('home – auswärts');
+run("S.md=Array.from({length:30},(_,i)=>i+1).find(n=>fixt(n).some(p=>p[0]==='c06'));render()");assert(el('#main').innerHTML.includes('Heimspiel'));assert(el('#main').innerHTML.includes('url(img/stadien/c06.jpg)'));capture('home – heim');
+run("S.paused=true;render()");const longSample=run("hcMatchHero(clubs.c06,['c34','c06'],1,Date.now())");assert(longSample.includes('Decathlon Arena – Stade Pierre-Mauroy'));assert(longSample.includes('url(img/stadien/c34.jpg)'));assert(longSample.includes('Auswärtsspiel'));el('#main').innerHTML=el('#main').innerHTML.replace(/<section class="hc-panel hc-match hc-match-cockpit[\s\S]*?<\/section>/,longSample);capture('home – langer Stadionname');
+run("S.md=6;S.nextSim=Date.now()+3600000;S.paused=false;render()");
 if(process.env.HC_PREVIEW_DATA)fs.writeFileSync(process.env.HC_PREVIEW_DATA,JSON.stringify({main:initial,ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,nav:el('#nav').innerHTML}));console.log('normal state, ratings, finance, preserved sections: OK');
 for(const [expr,result] of [
 ["S.paused=true;render()",'Liga pausiert'],["S.paused=false;S.nextSim=9e15;render()",'Nach dem Draft'],["S.nextSim=Date.now()+3600000;md={};clubs.c06.mg.hist=[];render()",'Noch keine abgeschlossene Partie'],["md={test:{season:1,md:5,ko:Date.now()+60000,r:[['c06','c05',1,0,[],[[],[]]]]}};render()",'Aufstellung gesperrt'],["md.test.ko=Date.now()-40000;md.test.r[0][4]=[[1,'g',0,'test10']];render()",'LIVE'],["md={};S.md=0;render()",'Spielfrei']]){
- run(expr);assert(el('#main').innerHTML.includes(result),result);if(result==='Aufstellung gesperrt'||result==='LIVE')assert(el('#main').innerHTML.includes('url(img/stadien/c06.jpg)'),result+' venue');console.log('state',result,'OK')
+ run(expr);assert(el('#main').innerHTML.includes(result),result);if(result==='Aufstellung gesperrt'||result==='LIVE')assert(el('#main').innerHTML.includes('url(img/stadien/c06.jpg)'),result+' venue');capture('home – '+result);console.log('state',result,'OK')
 }
 run("S.md=6;S.nextSim=Date.now()+3600000;md=JSON.parse("+JSON.stringify(baseline)+").md;clubs.c06.mg.hist=JSON.parse("+JSON.stringify(baseline)+").hist;render()");
 
