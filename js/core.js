@@ -30,6 +30,41 @@ const defLg=id=>{const n=+String(id).slice(1);return n<=16?2:n<=32?1:3};
 const lgOf=id=>{const c=typeof clubs!=='undefined'&&clubs[id];return(c&&+c.lg)||defLg(id)};
 const lgIds=lg=>IDS.filter(id=>lgOf(id)===lg);
 const LGN={1:'Liga 1',2:'Liga 2',3:'Liga 3'};
+/* Before the draft: any of the 48 clubs can be chosen, up to 16 managers.
+   After the draft, keep the existing League 2 joining rules. */
+function freeClaimIds(cs=clubs,st=D){
+  if(st&&st.status==='running')return [];
+  const lobby=st&&st.status==='lobby';
+  if(lobby&&IDS.filter(id=>cs[id]&&cs[id].owner).length>=LSZ)return [];
+  return IDS.filter(id=>cs[id]&&!cs[id].owner&&(lobby||((+cs[id].lg)||defLg(id))===2));
+}
+function draftShuffle(ids,rand=Math.random){
+  const a=ids.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+function drawDraftLeagues(cs,rand=Math.random){
+  if(!IDS.every(id=>cs[id]))throw new Error('Nicht alle Vereine sind verfügbar');
+  const managers=IDS.filter(id=>cs[id].owner);
+  if(managers.length>LSZ)throw new Error('Zu viele Manager für Liga 2 (maximal '+LSZ+')');
+  const rest=draftShuffle(IDS.filter(id=>!cs[id].owner),rand),lg={};
+  managers.concat(rest.splice(0,LSZ-managers.length)).forEach(id=>lg[id]=2);
+  rest.splice(0,LSZ).forEach(id=>lg[id]=1);
+  rest.forEach(id=>lg[id]=3);
+  return lg;
+}
+/* Serialize club claims and draft startup, and reread the authoritative
+   lobby under the lock. The short expiry also recovers disconnected clients. */
+async function withLobbyLock(fn,ttlMs=15000){
+  const ref=db.doc('game/lobbylock'),holder=me+':lobby:'+Date.now()+':'+Math.random().toString(36).slice(2);
+  let ok=false;
+  for(let i=0;i<10&&!ok;i++){ok=(await ref.acquire({holder,ttlMs})).acquired;if(!ok)await new Promise(r=>setTimeout(r,350))}
+  if(!ok)throw new Error('Die Vereinswahl oder Auslosung läuft gerade. Bitte kurz erneut versuchen.');
+  const renew=async()=>{if(!(await ref.acquire({holder,ttlMs})).acquired)throw new Error('Die Auslosung wurde unterbrochen. Bitte erneut versuchen.')};
+  try{return await fn(renew)}finally{try{await ref.acquire({holder,ttlMs:1})}catch(e){console.warn('Lobby-Sperre läuft automatisch ab.',e.message)}}
+}
+async function freshLobbyClubs(){
+  const fresh={};(await db.collection('clubs').get()).docs.forEach(d=>{fresh[d.id]=Object.assign({id:d.id},d.data())});return fresh;
+}
+
 /* Spielpaarungen eines Spieltags: für alle Ligen (ohne lg) oder nur für eine Liga */
 function fixt(m,lg){const R=ROUNDS[(m-1)%NMD];if(!R)return[];const out=[];(lg?[lg]:[1,2,3]).forEach(l=>{const L=lgIds(l);if(L.length!==LSZ)return;R.forEach(([i,j])=>out.push([L[i],L[j]]))});return out}
 const newP=(pos,mean,a1,a2)=>{const a=rnd(a1,a2),s=cl(Math.round(mean+(Math.random()+Math.random()+Math.random()-1.5)*12),35,90);return{id:Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos)}};

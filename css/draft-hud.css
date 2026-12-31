@@ -163,3 +163,14 @@ body[data-draft-mode="true"] #nav button.on::after{left:10%;right:10%;background
   .dh-clock .hc-icon{width:16px;height:16px}
 }
 @media(prefers-reduced-motion:reduce){.dh-last{animation:none!important}}
+
+/* Club selection uses the same compact grid as the lobby. */
+#main .claim-grid .claim-tile{width:100%;white-space:normal!important;text-align:left!important;min-height:56px;padding:7px 6px!important;display:grid!important;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;box-shadow:none!important;text-transform:none!important}
+#main .claim-grid .claim-tile.claim-selected{border:2px solid #29efd1!important;background:#14343b!important}
+#main .claim-grid .claim-tile:disabled{opacity:.55;cursor:not-allowed}
+.claim-confirm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:8px}
+.claim-selection{display:flex;align-items:center;gap:8px;min-width:0}
+.claim-selection strong{min-width:0;overflow-wrap:anywhere;font-size:13px}
+#main .claim-confirm button{white-space:normal!important;min-width:0}
+#main .claim-bottom{width:100%;margin-top:10px}
+@media(max-width:350px){.claim-confirm{grid-template-columns:1fr}.claim-confirm button{width:100%}}
