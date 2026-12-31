@@ -6,14 +6,22 @@ const cfPrev=()=>{const e=$('#cpv');if(e)e.innerHTML=crest(cf.id,96)};
 const cfReset=()=>{Object.assign(cf,{tx:0,ty:0,ts:100,ex:0,ey:0,es:100});render()};
 const cfSet=(k,v)=>{cf[k]=v;try{document.activeElement.blur()}catch(e){}render()};
 const claimClub=()=>guard(async()=>{
-  if(D&&D.status==='running')throw new Error('Der Draft läuft schon – alle Plätze sind vergeben');
   if(mine())throw new Error('Du hast schon einen Verein');
-  const mgr=(cf.m||'').trim();
+  const mgr=(cf?.m||'').trim(),id=cf?.id;
   if(mgr.length<2)throw new Error('Bitte einen Manager-Namen eingeben');
-  const free=lgIds(2).filter(id=>!clubs[id].owner).sort(()=>Math.random()-.5);if(cf.id&&free.includes(cf.id)){free.splice(free.indexOf(cf.id),1);free.unshift(cf.id)}else if(cf.id)throw new Error('Dieser Verein ist inzwischen vergeben');if(!free.length)throw new Error('Kein Verein frei');
-  for(const id of free){const ref=db.doc('clubs/'+id);if((await ref.get()).data().owner)continue;
-    await ref.update({owner:me,mgr,name:(RCL[id]||[clubs[id].name])[0]});cf=null;tab='squad';return}
-  throw new Error('Kein Verein frei')});
+  if(!id)throw new Error('Bitte einen Verein auswählen');
+  await withLobbyLock(async renew=>{
+    const st=(await db.doc('draft/state').get()).data(),fresh=await freshLobbyClubs();
+    if(st&&st.status==='running')throw new Error('Der Draft läuft bereits. Die Vereinswahl ist geschlossen.');
+    if(IDS.some(k=>fresh[k]&&fresh[k].owner===me))throw new Error('Du hast schon einen Verein');
+    const free=freeClaimIds(fresh,st);
+    if(!free.length)throw new Error('Alle 16 Managerplätze sind vergeben.');
+    if(!free.includes(id))throw new Error('Dieser Verein ist inzwischen vergeben. Bitte wähle einen anderen.');
+    await renew();
+    await db.doc('clubs/'+id).update({owner:me,mgr,name:(RCL[id]||[fresh[id].name])[0]});
+    cf=null;tab=st&&st.status==='lobby'?'draft':'squad';
+  });
+});
 const toggleBench=pid=>guard(async()=>{const cur=await luBase();const sx=new Set(effLineup(cur).filter(x=>x.p).map(x=>x.p.id));let b=(cur.bench||[]).filter(id=>mine().players.some(p=>p.id===id)&&!sx.has(id));if(b.includes(pid))b=b.filter(x=>x!==pid);else{if(b.length>=5)throw new Error('Die Bank hat nur 5 Plätze');b=b.concat(pid)}await luUpd({bench:b})});
 const setStyle=v=>guard(()=>luUpd({style:v}));
 const benchCard=(c,ids)=>{const b=(c.bench||[]).filter(id=>c.players.some(p=>p.id===id&&!ids.has(p.id))),O={GK:0,DEF:1,MID:2,FWD:3},rest=c.players.filter(p=>!ids.has(p.id)).sort((x,y)=>O[x.p]-O[y.p]||y.s-x.s);
