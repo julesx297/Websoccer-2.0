@@ -52,7 +52,10 @@ const collRef=(c,ord,lim)=>{
   };
   return q;
 };
-const dbObj={doc:docRef,collection:c=>collRef(c)};
+const dbObj={doc:docRef,collection:c=>collRef(c),
+  adminLogAdd:async entry=>{const{error}=await mk().from('admin_action_log').insert(cp(entry));if(error)throw E(error)},
+  adminLogList:async()=>{const{data,error}=await mk().from('admin_action_log').select('ts,action,target,detail').order('ts',{ascending:false}).limit(100);if(error)throw E(error);return data||[]}
+};
 
 /* ---------- Login ---------- */
 const uname=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
