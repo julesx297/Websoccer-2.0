@@ -168,7 +168,12 @@ run("ADM='someone_else';go('admin')");assert.equal(run("tab"),'home');run("ADM=n
 console.log('Stadium: formation, 11 slots, roster views, search filters, table modes, market, dashboard, draft & admin gate OK');
 
 run("showP('test10')");const pd=els.get('#dlg')?.innerHTML||'';assert(pd.includes('Ange-Yoan Bonny'));assert(pd.includes('Attribute'));assert(pd.includes('listP'));snapshots.player=pd;capture("Spielerprofil");run("closeD()");
-run("showC('c06')");const cd=els.get('#dlg')?.innerHTML||'';assert(cd.length>100);snapshots.club=cd;capture("Vereinsprofil");run("closeD()");
+run("showC('c06')");const cd=els.get('#dlg')?.innerHTML||'';assert(cd.includes('data-club-detail="c06"'));assert(cd.includes('data-club-tab="lineup"'));assert(cd.includes('data-club-tab="roster"'));assert(cd.includes('data-club-brief="c06"'));assert.equal((cd.match(/class="hc-cd-roster-row"/g)||[]).length,15);assert.equal((cd.match(/class="hc-cd-dot"/g)||[]).length,11);snapshots.club=cd;capture("Vereinsprofil");
+for(const [kind,label] of [['lineup','Aufstellung'],['roster','Kader']]){els.get('#dlg').innerHTML=cd.replace('data-club-panel="overview"','data-club-panel="overview" hidden').replace('data-club-panel="'+kind+'" hidden','data-club-panel="'+kind+'"');capture('Vereinsdetails – '+label)}
+run("closeD()");run("showC('c29')");capture('Vereinsdetails – langer Name');run('closeD()');
+for(const [id,label,keys] of [['market1','Transferangebot',['id="oa"','sendOffer','id="tw"','sendTrade','Vormerken']],['free1','Vereinslos',['id="oa"','sendOffer','Vereinslos']],['test0','Torwart',['Attribute','Potenzial','Spielerprofil']],['test10','Eigener Spieler',['id="la"','listP','sell(','noSet','cmpPick','ntSave']]]){run("showP("+JSON.stringify(id)+")");const h=els.get('#dlg').innerHTML;for(const k of keys)assert(h.toLowerCase().includes(k.toLowerCase()),id+' '+k);assert(h.includes('data-player-profile="'+id+'"'));capture('Spielerprofil – '+label);run('closeD()')}
+run("const _ownHistory=JSON.stringify(mine().players.find(p=>p.id==='test10'));let _pr=mine().players.find(p=>p.id==='test10');_pr.h=[10000000,12000000,14000000];_pr.q=[65,67,69];_pr.nh=[6.5,7.2,8.4];_pr.th=[{s:1,m:1,f:'Verein A',t:'Verein B',a:12000000}];showP('test10')");assert(els.get('#dlg').innerHTML.includes('Transferhistorie (1)'));assert(els.get('#dlg').innerHTML.includes('Entwicklung'));capture('Spielerprofil – Entwicklung');run("closeD();Object.assign(_pr,JSON.parse(_ownHistory));for(const k of ['h','q','nh','th'])if(!(k in JSON.parse(_ownHistory)))delete _pr[k]");
+
 if(process.env.HC_ROUTE_SNAPSHOTS)fs.writeFileSync(process.env.HC_ROUTE_SNAPSHOTS,JSON.stringify(snapshots));
 console.log('Player and club details rendered');
 for(const [route,key,count] of [['mgr:fin','mgfin',5]]){
