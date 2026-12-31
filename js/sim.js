@@ -6,7 +6,7 @@ L.forEach(x=>{if(!ev.some(e=>e[1]==='r'&&e[3]===x.p.id)&&Math.random()<.015*(1+(
 async function playDay(st){
   const cs={};(await db.collection('clubs').get()).docs.forEach(d=>{cs[d.id]=cp(d.data())});rcApply(cs);
   const pl=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),PL0=new Set(pl.map(p=>p.id)),ORIG={};IDS.forEach(k=>{if(cs[k])ORIG[k]=cp(cs[k])});
-  PEND=[];INC={};CURS=st.season;CURMD=st.md;const res=[];const POS={};[1,2,3].forEach(l=>table(l).forEach((r,i)=>POS[r.id]=i+1));const RES={};
+  PEND=[];INC={};CURS=st.season;CURMD=st.md;const res=[];const POS={};[1,2,3].forEach(l=>table(l).forEach((r,i)=>POS[r.id]=i+1));const RES={},SPFACT={};
   AUTOF=true;
   for(const[h,a]of fixt(st.md)){
     cs[h]._wx=cs[a]._wx=wxOf(st.season,st.md,h);const H=rate(cs[h]),A=rate(cs[a]);H.att*=1+homeAdv(cs[h],st);
@@ -19,12 +19,12 @@ async function playDay(st){
     const gmk=(n1,n2)=>[...Array(n1)].map(()=>rnd(1,45)).concat([...Array(n2)].map(()=>rnd(46,90)));
     e1=stat(cs[h],hg,0,gmk(hg1,hg2));e2=stat(cs[a],ag,1,gmk(ag1,ag2))}
     const n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);res.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],cs[h]._wx,ms]);delete cs[h]._wx;delete cs[a]._wx;
-    RES[h]=hg>ag?'S':hg<ag?'N':'U';RES[a]=ag>hg?'S':ag<hg?'N':'U';
+    RES[h]=hg>ag?'S':hg<ag?'N':'U';RES[a]=ag>hg?'S':ag<hg?'N':'U';SPFACT[h]=syFacts(hg,ag,e1,hg>ag);SPFACT[a]=syFacts(ag,hg,e2,ag>hg);
     [[e1,ag],[e2,hg]].forEach(([e,cg])=>{if(cg===0)(e.played||[]).forEach(q=>{if(q&&q.p==='GK'){q.zn=(q.zn||0)+1;q.Zn=(q.Zn||0)+1}})});
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');if(!c.owner)runTrain(c,co0);c.players.forEach(p=>train(p,null,co0));const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season)});pl.forEach(p=>train(p,'L'));
+  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');if(!c.owner)runTrain(c,co0);c.players.forEach(p=>train(p,null,co0));const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id])});pl.forEach(p=>train(p,'L'));
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
     season++;m=1;
@@ -59,7 +59,7 @@ async function playDay(st){
   for(const id of IDS){const cur=cp((await db.doc('clubs/'+id).get()).data()),o=ORIG[id],c=cs[id],oids=new Set(o.players.map(p=>p.id)),cids=new Set(cur.players.map(p=>p.id));
     let players=c.players.filter(p=>!(oids.has(p.id)&&!cids.has(p.id)));cur.players.forEach(p=>{if(!oids.has(p.id)&&!players.some(q=>q.id===p.id))players.push(p)});
     players.forEach(p=>{const a=cur.players.find(q=>q.id===p.id),b=o.players.find(q=>q.id===p.id);if(a&&b&&a.ct!==b.ct)p.ct=a.ct});
-    const budget=cur.budget+(c.budget-o.budget);let mg=c.mg;if(mg&&cur.mg){mg=cp(mg);const om=o.mg||{};Object.keys(cur.mg).forEach(k=>{if(k==='news'||k==='hist')return;if(JSON.stringify(cur.mg[k])!==JSON.stringify(om[k]))mg[k]=cur.mg[k]})}
+    const budget=cur.budget+(c.budget-o.budget);let mg=c.mg;if(mg&&cur.mg){mg=cp(mg);const om=o.mg||{};Object.keys(cur.mg).forEach(k=>{if(k==='news'||k==='hist')return;if(JSON.stringify(cur.mg[k])!==JSON.stringify(om[k]))mg[k]=k==='sy'?syMergeProgress(cur.mg.sy,mg.sy,om.sy):cur.mg[k]})}
     await db.doc('clubs/'+id).update(Object.assign({budget,players,fin:c.fin,mg,fx:c.fx||null},c._lg?{lg:c._lg}:{},c.owner?{led:ledDay(cur,c,o,st)}:{}))}
   {const cl_=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),ci=new Set(cl_.map(p=>p.id)),rem=new Set([...PL0].filter(i=>!ci.has(i)));list=list.filter(p=>!rem.has(p.id));const have=new Set(list.map(p=>p.id));cl_.forEach(p=>{if(!PL0.has(p.id)&&!have.has(p.id))list.push(p)})}
   await db.doc('market/pool').set({list});
