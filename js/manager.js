@@ -122,6 +122,10 @@ const evCard=c=>{const m=MGD(c),e=m.ev;if(!e||!EVD[e.id])return'';const d=EVD[e.
 
 /* ===== Saisonziele 2 und 3 ===== */
 let ctSo='ct';
+/* Compact photo-led overview; all displayed figures and routes are live. */
+function hcOverviewTile(route,img,title,value,label,progress=null,negative=false){
+  return `<button class="clean-row hc-overview-tile" data-overview="${img}" onclick="go('${route}')"><img class="hc-overview-photo" src="img/club-overview/${img}.webp" alt="" width="420" height="315" loading="eager" decoding="async"><span class="clean-row-copy hc-overview-copy"><b>${esc(title)}</b><span class="${progress!=null||img==='finance'?'hc-overview-value':'hc-overview-text'}${negative?' is-negative':''}">${esc(value)}</span><small>${esc(label)}</small>${progress!=null?`<span class="hc-overview-meter" aria-hidden="true"><i style="width:${cl(progress,0,100)}%"></i></span>`:''}</span>${hcI('arrow')}</button>`
+}
 function mgrHTML(c){
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),L=['Übersicht','Training','Finanzen','Sponsoren','Stadion','Verträge','Jugend & Stab'],K=['ov','tr','fin','sp','st','ct','ac'];
   const bar=(v,col)=>`<div style="height:8px;border-radius:6px;background:var(--chip);overflow:hidden"><div style="height:100%;width:${cl(v,0,100)}%;background:${col||'var(--acc)'}"></div></div>`;
@@ -131,7 +135,12 @@ function mgrHTML(c){
   const nav='';
   let h='';
   if(mgT==='ov'){
-    h=cleanList('Vereinsübersicht',[cleanRow('mgr:fin','Finanzen',hcMoney(c.budget)+' Kontostand','cash'),cleanRow('mgr:goals','Ziele',gLock(m)?'Saisonziele · festgelegt':'Saisonziele bearbeiten','trophy'),cleanRow('mgr:board','Vorstand','Vertrauen '+Math.round(m.trust)+' %','people'),cleanRow('mgr:fans','Fans','Fanbeliebtheit '+Math.round(m.fans)+' %','people')],'hc-manager-submenu');
+    h=`<section class="hc-manager-submenu hc-overview-menu" aria-label="Vereinsübersicht"><div class="clean-list">${[
+      hcOverviewTile('mgr:fin','finance','Finanzen',hcMoney(c.budget),'Kontostand',null,c.budget<0),
+      hcOverviewTile('mgr:goals','goals','Ziele',gLock(m)?'Saisonziele · festgelegt':'Saisonziele bearbeiten','Tabellenplatz & Vereinsziele'),
+      hcOverviewTile('mgr:board','board','Vorstand',Math.round(m.trust)+' %','Vertrauen',m.trust),
+      hcOverviewTile('mgr:fans','fans','Fans',Math.round(m.fans)+' %','Fanbeliebtheit',m.fans)
+    ].join('')}</div></section>`;
   }else if(mgT==='goals'){
     const goal=+m.goal,gOk=pos<=goal;
     h=`<div class="card"><b>Ziel 1: Tabellenplatz</b><div class="mut" style="margin:4px 0 8px">Saisonziel (Platz ${pos} aktuell)</div><div class="row">${[['1','Meister',10],['2','Aufstieg / Top 2',7],['3','Top 3',6],['6','Top 6',3],['9','Top 9',1.5],['12','Top 12',.6],['14','Klassenerhalt',.3]].map(([g,t,b])=>[g,t+' · '+(Math.round(b*PZL[lgOf(c.id)]*10)/10).toString().replace('.',',')+' Mio. €']).map(([g,l])=>`<button class="${m.goal===g?'on':''}" ${gLock(m)?'disabled':''} onclick="mgGoal('${g}')">${l}</button>`).join('')}</div><div style="margin:10px 0 4px">Aktuell: ${gOk?'✅ Ziel liegt in Reichweite':'⚠️ Ziel zurzeit verfehlt'}</div><div class="mut" style="font-size:12px;margin-top:6px">Die Prämie gibt es am Saisonende, wenn das Ziel erreicht ist. Verfehlen kostet Vertrauen und Fans.</div></div>`+goalsHTML(c,m,false);
