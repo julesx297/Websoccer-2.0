@@ -142,11 +142,11 @@ function hcClubBriefData(c){
   const lg=lgOf(c.id),list=table(lg),i=list.findIndex(r=>r.id===c.id),row=list[i];
   return {count:ps.length,strength:mean('s'),age:mean('a'),value:ps.reduce((a,p)=>a+(Number.isFinite(p.v)?p.v:0),0),lg,rank:row&&row.sp>0?i+1:null,points:row?.pts||0,played:row?.sp||0};
 }
-function hcClubBriefHTML(c){
+function hcClubBriefHTML(c,embedded=false){
   const d=hcClubBriefData(c),m=MGD(c),fmt=x=>x===null?'–':x.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),pic=stadUrl(c.id);
   const metric=(icon,label,val,cls='')=>`<div class="hc-brief-metric ${cls}">${hcI(icon)}<div><small>${label}</small><b>${val}</b></div></div>`;
   return `<section class="hc-club-brief" data-club-brief="${esc(c.id)}" aria-label="Vereinsübersicht ${esc(c.name)}">
-    <div class="hc-brief-title"><span>${hcI('trophy')} VEREINSÜBERSICHT</span><button class="hc-brief-close" aria-label="Vereinsübersicht schließen" onclick="backD()">✕</button></div>
+    ${embedded?'':`<div class="hc-brief-title"><span>${hcI('trophy')} VEREINSÜBERSICHT</span><button class="hc-brief-close" aria-label="Vereinsübersicht schließen" onclick="backD()">✕</button></div>`}
     <div class="hc-brief-hero">${pic?`<img class="hc-brief-stadium" src="${pic}" alt="${esc(stadOf(c)||'Stadion')}" decoding="async">`:''}<div class="hc-brief-identity">${crest(c.id,82)}<div><small>${esc(LGN[d.lg]||'Liga')}${mine()?.id===c.id?' · DEIN VEREIN':''}</small><h2>${esc(c.name)}</h2><span>${esc(c.mgr||'Computerverein')}</span></div></div><div class="hc-brief-location">${hcI('stadium')}<span>${stName(m,c)}</span><small>${capOf(m).toLocaleString('de-DE')} Plätze im Spiel</small></div></div>
     <div class="hc-brief-season"><div>${hcI('chart')} <b>${esc(LGN[d.lg]||'Liga')} · Saison ${S.season}</b></div>${d.played?`<span><b>${d.rank===null?'–':d.rank+'. Platz'}</b> · ${d.points} Pkt.</span>`:'<span>Noch keine Ligaspiele</span>'}</div>
     <div class="hc-brief-metrics" aria-label="Kader-Kennzahlen">${metric('trend','Ø Kaderstärke',fmt(d.strength),'strength')}${metric('cash','Kaderwert',eur(d.value),'value')}${metric('people','Spieler',d.count)}${metric('calendar','Ø Alter',d.age===null?'–':fmt(d.age)+' J.')}</div>
@@ -278,19 +278,24 @@ ${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und A
 const PO_={GK:0,DEF:1,MID:2,FWD:3};
 const sqOf=club=>club.players.slice().sort((x,y)=>PO_[x.p]-PO_[y.p]||y.s-x.s);
 function showP(id){
-  showP0(id);
-  const f=findP(id);if(!f)return;const sh=document.querySelector('#dlg .sheet');if(!sh)return;
-  const {p,club}=f;let nav='';
+  const f=findP(id);if(!f)return;
+  const {p,club}=f;let nav='',navIds=null;
   if(club){const L=sqOf(club),i=L.findIndex(x=>x.id===id),pv=L[(i-1+L.length)%L.length],nx=L[(i+1)%L.length];
-    sh._nav=[pv.id,nx.id];
-    nav=`<div class="pnav"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
+    navIds=[pv.id,nx.id];
+    nav=`<div class="pnav" data-prev-player="${pv.id}" data-next-player="${nx.id}"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
   const mc=mine();let ctl='';
   if(club&&mc&&club.id===mc.id)ctl+=`<label class="nrs"><span>Nr.</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></label>`;
   if(mc&&!(club&&club.id===mc.id))ctl+=`<button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button>`;
   if(mc)ctl+=`<button onclick="cmpPick('${id}')">⚖ Vergleichen</button>`;
   if(ctl)nav+=`<div class="pctl">${ctl}</div>`;
-  if(mc){nav+=`<textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" class="pnote" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea>`}
-  sh.insertAdjacentHTML('afterbegin',nav);
+  if(mc){nav+=`<details class="hc-pp-note" ${(mc.nt||{})[id]?'open':''}><summary>Eigene Notiz</summary><textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" class="pnote" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea></details>`}
+  showP0(id,nav?'<div class="hc-pp-actions">'+nav+'</div>':'');
+  const sh=document.querySelector('#dlg .sheet');if(sh)hcBindPlayerSwipe(sh,navIds);
+}
+function hcBindPlayerSwipe(sh,ids){
+  const n=sh.querySelector?.('.pnav');sh._nav=ids||(n?[n.dataset.prevPlayer,n.dataset.nextPlayer]:null);
+  sh.ontouchstart=null;sh.ontouchend=null;
+  if(!sh._nav)return;
   let x0=0,y0=0;
   sh.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
   sh.ontouchend=e=>{if(!sh._nav)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)showP(sh._nav[dx<0?1:0])};
