@@ -1,0 +1,527 @@
+head_coach_id,spieler,verein_in_head_coach,alt_mio_eur,neu_mio_eur,transfermarkt_spieler_id,wettbewerb,marktwert_update_am
+r325,Gianluigi Donnarumma,Manchester City,45,40,315858,Premier League,2026-12-17
+r326,Bart Verbruggen,Brighton & Hove Albion,40,45,565093,Premier League,2026-12-17
+r327,James Trafford,Manchester City,35,40,566799,Premier League,2026-12-17
+r328,Senne Lammens,Manchester United,35,30,503883,Premier League,2026-12-17
+r331,Zion Suzuki,Aston Villa,30,35,432298,Premier League,2026-12-17
+r332,David Raya,FC Arsenal,30,28,262749,Premier League,2026-12-17
+r333,Giorgi Mamardashvili,FC Liverpool,28,25,502676,Premier League,2026-12-17
+r335,Dean Henderson,Crystal Palace,28,25,258919,Premier League,2026-12-17
+r336,Lukáš Horníček,Newcastle United,27,25,629773,Premier League,2026-12-17
+r338,Konstantinos Tzolakis,Hull City,22,30,554389,Premier League,2026-12-17
+r339,Carl Rushworth,Coventry City,22,24,646353,Premier League,2026-12-17
+r341,Antonín Kinský,Tottenham Hotspur,18,27,725912,Premier League,2026-12-17
+r342,Alisson,FC Liverpool,15,12,105470,Premier League,2026-12-17
+r343,Jordan Pickford,FC Everton,13,12,130164,Premier League,2026-12-17
+r344,Kjell Scherpen,Ipswich Town,12,10,463527,Premier League,2026-12-17
+r345,Emiliano Martínez,FC Chelsea,10,8,111873,Premier League,2026-12-17
+r346,Michele Di Gregorio,AFC Bournemouth,8,7,301238,Premier League,2026-12-17
+r347,Illan Meslier,FC Arsenal,6,4,542586,Premier League,2026-12-17
+r348,Bernd Leno,FC Fulham,6,4,72476,Premier League,2026-12-17
+r349,Vitezslav Jaros,FC Liverpool,5,4,486604,Premier League,2026-12-17
+r350,Lautaro Martínez,Inter Mailand,85,80,406625,Serie A,2026-12-22
+r351,Nico Paz,Como 1907,80,100,948294,Serie A,2026-12-22
+r353,Alessandro Bastoni,Inter Mailand,65,60,315853,Serie A,2026-12-22
+r354,Rasmus Højlund,SSC Neapel,60,55,610442,Serie A,2026-12-22
+r357,Donyell Malen,AS Rom,55,65,326029,Serie A,2026-12-22
+r358,Pio Esposito,Inter Mailand,50,70,930781,Serie A,2026-12-22
+r362,Federico Dimarco,Inter Mailand,50,40,198116,Serie A,2026-12-22
+r364,Nicolò Barella,Inter Mailand,50,45,255942,Serie A,2026-12-22
+r365,Franco Mastantuono,AC Florenz,45,40,1057316,Serie A,2026-12-22
+r366,Jacobo Ramón,Como 1907,45,65,948278,Serie A,2026-12-22
+r367,Diego Moreira,AC Mailand,45,60,655006,Serie A,2026-12-22
+r369,Wesley,AS Rom,40,45,964580,Serie A,2026-12-22
+r371,Éderson,Atalanta Bergamo,40,34,607854,Serie A,2026-12-22
+r372,Scott McTominay,SSC Neapel,40,35,315969,Serie A,2026-12-22
+r373,Rodrigo Mora,AS Rom,38,50,957653,Serie A,2026-12-22
+r376,Ange-Yoan Bonny,Inter Mailand,35,33,827734,Serie A,2026-12-22
+r377,Matías Soulé,AS Rom,35,40,668951,Serie A,2026-12-22
+r378,Máximo Perrone,Como 1907,35,40,668547,Serie A,2026-12-22
+r381,Curtis Jones,Inter Mailand,35,30,433188,Serie A,2026-12-22
+r384,Evan Ndicka,AS Rom,35,40,371149,Serie A,2026-12-22
+r387,Bremer,Juventus Turin,35,30,516716,Serie A,2026-12-22
+r388,Jonathan Rowe,Atalanta Bergamo,33,28,672381,Serie A,2026-12-22
+r389,Kerim Alajbegovic,Juventus Turin,32,35,929994,Serie A,2026-12-22
+r392,Pierre Kalulu,Juventus Turin,32,28,585949,Serie A,2026-12-22
+r393,Moise Kean,Como 1907,32,30,364135,Serie A,2026-12-22
+r394,Jesús Rodríguez,Como 1907,30,28,1190411,Serie A,2026-12-22
+r399,Pape Matar Sarr,Juventus Turin,30,26,568693,Serie A,2026-12-22
+r400,Lucas Da Cunha,Como 1907,30,40,495667,Serie A,2026-12-22
+r401,Mario Gila,AC Mailand,30,35,618341,Serie A,2026-12-22
+r403,Nikola Krstović,Atalanta Bergamo,30,35,434433,Serie A,2026-12-22
+r404,Randal Kolo Muani,Juventus Turin,30,28,487969,Serie A,2026-12-22
+r405,Weston McKennie,Juventus Turin,30,25,332697,Serie A,2026-12-22
+r406,Christ Inao Oulaï,AC Florenz,28,26,1279526,Serie A,2026-12-22
+r407,Alisson Santos,SSC Neapel,28,26,830365,Serie A,2026-12-22
+r408,Arthur Atta,AC Florenz,25,24,855308,Serie A,2026-12-22
+r409,Ismaël Koné,US Sassuolo,25,23,921655,Serie A,2026-12-22
+r410,Koni De Winter,AC Mailand,25,30,490384,Serie A,2026-12-22
+r411,Kenneth Taylor,Lazio Rom,25,35,470394,Serie A,2026-12-22
+r412,Anastasios Douvikas,Como 1907,25,35,523318,Serie A,2026-12-22
+r414,Gianluca Scamacca,Atalanta Bergamo,25,20,315867,Serie A,2026-12-22
+r415,Pedro Gonçalves,AC Florenz,25,20,426620,Serie A,2026-12-22
+r416,Manuel Locatelli,Juventus Turin,25,20,265088,Serie A,2026-12-22
+r418,Carlos Augusto,Inter Mailand,23,30,585982,Serie A,2026-12-22
+r419,Lloyd Kelly,Juventus Turin,23,15,480116,Serie A,2026-12-22
+r420,Davide Bartesaghi,AC Mailand,22,18,887638,Serie A,2026-12-22
+r424,Samuele Ricci,Como 1907,22,20,467992,Serie A,2026-12-22
+r425,Giacomo Raspadori,Atalanta Bergamo,22,20,405885,Serie A,2026-12-22
+r426,Davide Frattesi,Inter Mailand,22,30,394300,Serie A,2026-12-22
+r427,Isak Hien,Atalanta Bergamo,22,18,503075,Serie A,2026-12-22
+r428,Jhon Lucumí,Juventus Turin,22,18,413565,Serie A,2026-12-22
+r429,Nico González,Juventus Turin,22,20,486031,Serie A,2026-12-22
+r430,Alphadjo Cisse,AC Mailand,20,40,964087,Serie A,2026-12-22
+r431,Jayden Addai,Como 1907,20,15,747720,Serie A,2026-12-22
+r434,Lorenzo Bernasconi,Atalanta Bergamo,20,18,708635,Serie A,2026-12-22
+r435,Oliver Provstgaard,Lazio Rom,20,35,644408,Serie A,2026-12-22
+r437,Mandela Keita,Parma Calcio,20,24,707844,Serie A,2026-12-22
+r438,Nicola Zalewski,Atalanta Bergamo,20,23,550108,Serie A,2026-12-22
+r439,Luis Henrique,Inter Mailand,20,17,691316,Serie A,2026-12-22
+r441,Lorenzo Lucca,SSC Neapel,20,15,572265,Serie A,2026-12-22
+r442,Oumar Solet,Udinese Calcio,20,18,463665,Serie A,2026-12-22
+r445,Mike Maignan,AC Mailand,20,18,182906,Serie A,2026-12-22
+r446,Armand Laurienté,US Sassuolo,19,15,579930,Serie A,2026-12-22
+r556,Cole Palmer,FC Chelsea,110,100,568177,Premier League,2026-12-17
+r557,Bukayo Saka,FC Arsenal,110,100,433177,Premier League,2026-12-17
+r563,Ayyoub Bouaddi,Manchester City,90,100,1097139,Premier League,2026-12-17
+r565,Alexander Isak,FC Liverpool,90,100,349066,Premier League,2026-12-17
+r566,Florian Wirtz,FC Liverpool,85,100,598577,Premier League,2026-12-17
+r567,Estêvão,FC Chelsea,80,75,1056993,Premier League,2026-12-17
+r568,Hugo Ekitiké,FC Liverpool,80,75,709726,Premier League,2026-12-17
+r572,Kobbie Mainoo,Manchester United,75,70,820374,Premier League,2026-12-17
+r573,Adam Wharton,Crystal Palace,75,70,744149,Premier League,2026-12-17
+r574,Benjamin Šeško,Manchester United,75,65,627442,Premier League,2026-12-17
+r576,Ryan Gravenberch,FC Liverpool,75,65,478573,Premier League,2026-12-17
+r578,Marc Guéhi,Manchester City,75,70,392757,Premier League,2026-12-17
+r579,Bryan Mbeumo,Manchester United,75,65,413039,Premier League,2026-12-17
+r580,Matheus Cunha,Manchester United,75,65,517894,Premier League,2026-12-17
+r583,Bruno Guimarães,FC Arsenal,75,65,520624,Premier League,2026-12-17
+r584,Junior Kroupi,AFC Bournemouth,70,80,955357,Premier League,2026-12-17
+r585,Nico O'Reilly,Manchester City,70,65,743413,Premier League,2026-12-17
+r587,Alex Scott,AFC Bournemouth,70,80,855256,Premier League,2026-12-17
+r590,Luka Vušković,Brighton & Hove Albion,65,75,892160,Premier League,2026-12-17
+r591,Myles Lewis-Skelly,FC Arsenal,65,70,890721,Premier League,2026-12-17
+r593,Jérémy Jacquet,FC Liverpool,65,75,1004301,Premier League,2026-12-17
+r594,Carlos Baleba,Manchester United,65,60,973085,Premier League,2026-12-17
+r595,Riccardo Calafiori,FC Arsenal,65,70,502821,Premier League,2026-12-17
+r596,Igor Thiago,FC Brentford,65,60,739443,Premier League,2026-12-17
+r597,Phil Foden,Manchester City,65,60,406635,Premier League,2026-12-17
+r599,Martín Zubimendi,FC Arsenal,65,60,423440,Premier League,2026-12-17
+r600,Rayan,AFC Bournemouth,60,75,1012564,Premier League,2026-12-17
+r604,Reece James,FC Chelsea,60,50,472423,Premier League,2026-12-17
+r606,Eberechi Eze,FC Arsenal,60,50,479999,Premier League,2026-12-17
+r607,Matias Fernandez-Pardo,Newcastle United,55,45,724129,Premier League,2026-12-17
+r608,Lewis Hall,Newcastle United,55,65,670858,Premier League,2026-12-17
+r609,Yankuba Minteh,Brighton & Hove Albion,55,60,1012534,Premier League,2026-12-17
+r610,Viktor Gyökeres,FC Arsenal,55,50,325443,Premier League,2026-12-17
+r612,Rio Ngumoha,FC Liverpool,50,75,1108466,Premier League,2026-12-17
+r614,Bazoumana Touré,Newcastle United,50,40,1067904,Premier League,2026-12-17
+r615,Sávio,Tottenham Hotspur,50,40,743591,Premier League,2026-12-17
+r616,Abdukodir Khusanov,Manchester City,50,60,763079,Premier League,2026-12-17
+r618,Murillo,Nottingham Forest,50,55,1005649,Premier League,2026-12-17
+r622,Nico González Iglesias,Newcastle United,50,45,466805,Premier League,2026-12-17
+r623,Kevin Schade,FC Brentford,50,55,473050,Premier League,2026-12-17
+r625,Micky van de Ven,Tottenham Hotspur,50,55,557459,Premier League,2026-12-17
+r627,Boubacar Kamara,Aston Villa,50,60,394327,Premier League,2026-12-17
+r628,Omar Marmoush,Tottenham Hotspur,50,45,445939,Premier League,2026-12-17
+r630,Rúben Dias,Manchester City,50,45,258004,Premier League,2026-12-17
+r632,Leny Yoro,Manchester United,45,40,923831,Premier League,2026-12-17
+r633,Marco Palestra,FC Chelsea,45,40,895937,Premier League,2026-12-17
+r634,Andrey Santos,Manchester United,45,40,743600,Premier League,2026-12-17
+r635,Yasin Ayari,Brighton & Hove Albion,45,50,667287,Premier League,2026-12-17
+r636,Tino Livramento,Newcastle United,45,40,503981,Premier League,2026-12-17
+r637,Amad Diallo,Manchester United,45,40,536835,Premier League,2026-12-17
+r638,Jarrad Branthwaite,FC Everton,45,55,661053,Premier League,2026-12-17
+r639,Noni Madueke,FC Arsenal,45,50,503987,Premier League,2026-12-17
+r640,Nicolas Jackson,Aston Villa,45,55,776890,Premier League,2026-12-17
+r642,Pedro Porro,Tottenham Hotspur,45,50,553875,Premier League,2026-12-17
+r643,Matheus Nunes,Manchester City,45,40,601883,Premier League,2026-12-17
+r644,Ismaïla Sarr,Crystal Palace,45,40,410225,Premier League,2026-12-17
+r645,Lisandro Martínez,Manchester United,45,35,480762,Premier League,2026-12-17
+r646,Geovany Quenda,FC Chelsea,42,40,1138758,Premier League,2026-12-17
+r647,Ousmane Diomande,Nottingham Forest,42,40,974982,Premier League,2026-12-17
+r761,Robert Sánchez,Como 1907,15,10,403151,Serie A,2026-12-22
+r762,Vanja Milinković-Savić,SSC Neapel,15,12,257474,Serie A,2026-12-22
+r764,Kamil Grabara,Juventus Turin,12,8.5,346551,Serie A,2026-12-22
+r765,Guglielmo Vicario,Juventus Turin,12,10,286047,Serie A,2026-12-22
+r766,Christos Mandas,Lazio Rom,10,20,481675,Serie A,2026-12-22
+r767,Maduka Okoye,Udinese Calcio,10,8.5,340353,Serie A,2026-12-22
+r769,Lucas Perri,FC Turin,10,8,352041,Serie A,2026-12-22
+r770,Edoardo Motta,Lazio Rom,8,7.5,916430,Serie A,2026-12-22
+r771,Filip Stanković,Venezia FC,8,10,552223,Serie A,2026-12-22
+r774,Arijanet Muric,US Sassuolo,7.5,6.5,371021,Serie A,2026-12-22
+r775,Lorenzo Palmisani,Frosinone Calcio,6,12,705355,Serie A,2026-12-22
+r783,Cristhian Mosquera,FC Arsenal,40,35,646750,Premier League,2026-12-17
+r784,Tarik Muharemovic,Leeds United,40,55,679423,Premier League,2026-12-17
+r786,Sven Botman,Newcastle United,35,30,361093,Premier League,2026-12-17
+r787,Sepp van den Berg,FC Brentford,32,30,541231,Premier League,2026-12-17
+r788,Wesley Fofana,FC Chelsea,32,30,475411,Premier League,2026-12-17
+r789,Ayden Heaven,Manchester United,30,22,1078163,Premier League,2026-12-17
+r790,Josh Acheampong,FC Chelsea,30,40,1004708,Premier League,2026-12-17
+r791,Vitor Reis,Manchester City,30,35,1005575,Premier League,2026-12-17
+r792,António Silva,AFC Bournemouth,30,40,650568,Premier League,2026-12-17
+r793,James Hill,AFC Bournemouth,30,40,611793,Premier League,2026-12-17
+r796,Calvin Bassey,FC Fulham,28,40,461883,Premier League,2026-12-17
+r797,Nikola Milenković,Nottingham Forest,28,23,413507,Premier League,2026-12-17
+r799,Jair Cunha,Nottingham Forest,25,45,984096,Premier League,2026-12-17
+r802,Matthijs de Ligt,Manchester United,25,20,326031,Premier League,2026-12-17
+r803,Ronald Araújo,FC Liverpool,25,35,480267,Premier League,2026-12-17
+r806,Bafodé Diakité,AFC Bournemouth,22,20,463605,Premier League,2026-12-17
+r808,Veljko Milosavljević,AFC Bournemouth,20,18,989112,Premier League,2026-12-17
+r809,Nobel Mendy,Hull City,20,25,1034853,Premier League,2026-12-17
+r810,David Affengruber,FC Fulham,20,25,452483,Premier League,2026-12-17
+r811,Bobby Thomas,Coventry City,20,25,788283,Premier League,2026-12-17
+r813,Jaka Bijol,Leeds United,20,18,371851,Premier League,2026-12-17
+r814,Kevin Danso,AFC Sunderland,20,18,263236,Premier League,2026-12-17
+r816,Marcos Senesi,Tottenham Hotspur,20,18,469781,Premier League,2026-12-17
+r817,Pau Torres,Aston Villa,20,17,399776,Premier League,2026-12-17
+r818,Jake O'Brien,FC Everton,18,20,711544,Premier League,2026-12-17
+r819,Joe Rodon,Leeds United,18,16,297212,Premier League,2026-12-17
+r820,Jacob Greaves,Ipswich Town,17,15,693095,Premier League,2026-12-17
+r821,Joachim Andersen,FC Fulham,16,13,260827,Premier League,2026-12-17
+r822,Lucas Herrington,Hull City,15,18,1279984,Premier League,2026-12-17
+r824,Chadi Riad,Crystal Palace,15,8,689637,Premier League,2026-12-17
+r826,Virgil van Dijk,FC Liverpool,15,12,139208,Premier League,2026-12-17
+r827,Tosin Adarabioyo,Tottenham Hotspur,13,10,258878,Premier League,2026-12-17
+r828,Nico Elvedi,Leeds United,12,10,192635,Premier League,2026-12-17
+r829,Joe Gomez,FC Liverpool,11,10,256178,Premier League,2026-12-17
+r833,Omar Alderete,AFC Sunderland,10,9,353032,Premier League,2026-12-17
+r834,Jorge Cuenca,FC Fulham,8,6,494880,Premier League,2026-12-17
+r835,Harry Maguire,Manchester United,8,6,177907,Premier League,2026-12-17
+r837,Takehiro Tomiyasu,Crystal Palace,5,4,331560,Premier League,2026-12-17
+r840,James Tarkowski,FC Everton,5,4,173504,Premier League,2026-12-17
+r843,Milos Kerkez,FC Liverpool,35,40,730861,Premier League,2026-12-17
+r844,Ian Maatsen,Aston Villa,35,40,485585,Premier League,2026-12-17
+r845,Adrien Truffert,AFC Bournemouth,35,40,654539,Premier League,2026-12-17
+r846,Rayan Aït-Nouri,Manchester City,35,30,578391,Premier League,2026-12-17
+r847,Neco Williams,Nottingham Forest,32,35,503680,Premier League,2026-12-17
+r848,Keane Lewis-Potter,FC Brentford,30,40,644401,Premier League,2026-12-17
+r849,Matteo Ruggeri,Aston Villa,28,23,616631,Premier League,2026-12-17
+r851,Destiny Udogie,Tottenham Hotspur,25,23,556385,Premier League,2026-12-17
+r854,Vitaliy Mykolenko,FC Everton,25,27,404842,Premier League,2026-12-17
+r855,Gabriel Gudmundsson,Leeds United,25,30,362108,Premier League,2026-12-17
+r856,Ryan Sessegnon,FC Fulham,22,20,392775,Premier League,2026-12-17
+r857,Antonee Robinson,FC Fulham,22,20,349701,Premier League,2026-12-17
+r859,Ryan Giles,Hull City,16,18,504581,Premier League,2026-12-17
+r861,Jaouen Hadjam,Brighton & Hove Albion,10,12,750903,Premier League,2026-12-17
+r863,Rico Henry,FC Brentford,10,8,339556,Premier League,2026-12-17
+r864,Ben Chilwell,Crystal Palace,10,5,316125,Premier League,2026-12-17
+r865,Luca Netz,Nottingham Forest,8,7,524285,Premier League,2026-12-17
+r866,Luke Shaw,Manchester United,8,6.5,183288,Premier League,2026-12-17
+r867,Andrew Robertson,Tottenham Hotspur,7,6,234803,Premier League,2026-12-17
+r869,Harry Amass,Manchester United,5,3.5,1011738,Premier League,2026-12-17
+r870,Michael Kayode,FC Brentford,40,50,823486,Premier League,2026-12-17
+r871,Archie Gray,Tottenham Hotspur,35,40,922693,Premier League,2026-12-17
+r872,Malo Gusto,FC Chelsea,35,32,620322,Premier League,2026-12-17
+r873,Ben White,FC Arsenal,35,32,335721,Premier League,2026-12-17
+r874,Amar Dedić,Newcastle United,30,32,519184,Premier League,2026-12-17
+r875,Jeremie Frimpong,FC Liverpool,30,25,484547,Premier League,2026-12-17
+r876,Diogo Dalot,Manchester United,30,23,357147,Premier League,2026-12-17
+r878,Mats Wieffer,Brighton & Hove Albion,25,20,415381,Premier League,2026-12-17
+r880,Trai Hume,AFC Sunderland,22,28,515544,Premier League,2026-12-17
+r882,Matty Cash,Aston Villa,22,20,425334,Premier League,2026-12-17
+r883,Daniel Muñoz,Nottingham Forest,22,20,493003,Premier League,2026-12-17
+r884,Conor Bradley,FC Liverpool,20,17,624258,Premier League,2026-12-17
+r886,Abdoul Ouattara,Ipswich Town,18,23,991487,Premier League,2026-12-17
+r887,Jayden Bogle,Leeds United,18,22,465717,Premier League,2026-12-17
+r888,Noussair Mazraoui,Manchester United,18,15,340456,Premier League,2026-12-17
+r890,Ola Aina,Nottingham Forest,18,14,236490,Premier League,2026-12-17
+r891,James Justin,Leeds United,16,20,413220,Premier League,2026-12-17
+r893,Nicolò Savona,Nottingham Forest,15,13,708072,Premier League,2026-12-17
+r894,Óscar Mingueza,Crystal Palace,15,12,331505,Premier League,2026-12-17
+r897,Costinha,Brighton & Hove Albion,10,15,539252,Premier League,2026-12-17
+r898,Ainsley Maitland-Niles,FC Everton,10,7,285845,Premier League,2026-12-17
+r899,Timothy Castagne,FC Fulham,8,7,262226,Premier League,2026-12-17
+r900,Julián Araujo,AFC Bournemouth,6,5,513970,Premier League,2026-12-17
+r901,Kenny Tete,FC Fulham,6,4,206746,Premier League,2026-12-17
+r903,Ethan Ampadu,Leeds United,35,40,392771,Premier League,2026-12-17
+r904,Hayden Hackney,FC Everton,32,30,538216,Premier League,2026-12-17
+r905,Anton Stach,Leeds United,32,30,344069,Premier League,2026-12-17
+r906,Tyler Adams,AFC Bournemouth,30,35,332705,Premier League,2026-12-17
+r907,Aladji Bamba,Newcastle United,25,22,975347,Premier League,2026-12-17
+r908,Roméo Lavia,FC Chelsea,25,35,628451,Premier League,2026-12-17
+r909,Shea Charles,FC Fulham,25,30,747951,Premier League,2026-12-17
+r911,Chema Andrés,Brighton & Hove Albion,24,30,948279,Premier League,2026-12-17
+r912,Manuel Ugarte,Manchester United,20,18,476701,Premier League,2026-12-17
+r913,Vitaly Janelt,FC Brentford,20,25,270171,Premier League,2026-12-17
+r914,Ibrahim Sangaré,Nottingham Forest,20,18,375885,Premier League,2026-12-17
+r915,Alex Iwobi,FC Fulham,20,17,242631,Premier League,2026-12-17
+r916,Lamare Bogarde,Aston Villa,18,15,645686,Premier League,2026-12-17
+r917,Rodrigo Bentancur,Tottenham Hotspur,17,15,354362,Premier League,2026-12-17
+r919,Ilia Gruev,Leeds United,12,10,381753,Premier League,2026-12-17
+r920,Azor Matusiwa,Ipswich Town,12,9,315145,Premier League,2026-12-17
+r921,Regan Slater,Hull City,10,13,473080,Premier League,2026-12-17
+r922,Lucas Gourna-Douath,Hull City,8,10,620313,Premier League,2026-12-17
+r923,Granit Xhaka,AFC Sunderland,8,7,111455,Premier League,2026-12-17
+r924,Jules Ahoka,AFC Sunderland,7,15,1401779,Premier League,2026-12-17
+r925,Cheick Doucouré,Crystal Palace,7,5,543387,Premier League,2026-12-17
+r926,Jefferson Lerma,Crystal Palace,6,5,262980,Premier League,2026-12-17
+r928,Christian Nørgaard,FC Everton,5,4,148367,Premier League,2026-12-17
+r933,Youri Tielemans,Manchester United,40,35,249565,Premier League,2026-12-17
+r934,Habib Diarra,AFC Sunderland,35,32,876631,Premier League,2026-12-17
+r935,Jacob Ramsey,Newcastle United,35,30,503749,Premier League,2026-12-17
+r936,Yegor Yarmolyuk,FC Brentford,32,35,717411,Premier League,2026-12-17
+r937,Conor Gallagher,Tottenham Hotspur,32,30,488362,Premier League,2026-12-17
+r938,Harrison Armstrong,FC Everton,30,40,1107733,Premier League,2026-12-17
+r939,Lewis Miley,Newcastle United,30,35,922769,Premier League,2026-12-17
+r940,Enzo Le Fée,AFC Sunderland,30,32,633992,Premier League,2026-12-17
+r943,Mikel Merino,FC Arsenal,25,20,338424,Premier League,2026-12-17
+r944,Hugo Larsson,FC Fulham,23,20,931838,Premier League,2026-12-17
+r945,Sean Steur,Newcastle United,22,25,1111063,Premier League,2026-12-17
+r947,Malick Yalcouyé,Brighton & Hove Albion,22,25,1178758,Premier League,2026-12-17
+r948,James McAtee,Nottingham Forest,22,30,583199,Premier League,2026-12-17
+r949,Christos Mouzakitis,Hull City,20,18,964426,Premier League,2026-12-17
+r950,Merlin Röhl,FC Everton,20,22,608832,Premier League,2026-12-17
+r951,Joelinton,Newcastle United,20,17,333241,Premier League,2026-12-17
+r952,Trey Nyoni,FC Liverpool,18,35,1045123,Premier League,2026-12-17
+r953,Matt O'Riley,Brighton & Hove Albion,18,15,406634,Premier League,2026-12-17
+r954,Joe Willock,Newcastle United,18,20,340329,Premier League,2026-12-17
+r956,Charly Alcaraz,FC Everton,15,13,748319,Premier League,2026-12-17
+r957,Ao Tanaka,Leeds United,15,18,489359,Premier League,2026-12-17
+r958,Xaver Schlager,Nottingham Forest,15,18,223979,Premier League,2026-12-17
+r959,Marcelino Núñez,Ipswich Town,14,12,715558,Premier League,2026-12-17
+r961,Nicolás Domínguez,Nottingham Forest,13,11,497291,Premier League,2026-12-17
+r964,Gustavo Hamer,Coventry City,11,8,322985,Premier League,2026-12-17
+r965,Lewis Cook,AFC Bournemouth,11,10,249089,Premier League,2026-12-17
+r967,Saša Lukić,Ipswich Town,10,9,245056,Premier League,2026-12-17
+r968,Daichi Kamada,Crystal Palace,10,8,356141,Premier League,2026-12-17
+r969,Leon Goretzka,Aston Villa,10,8,153084,Premier League,2026-12-17
+r970,Mateo Kovačić,Manchester City,10,8,51471,Premier League,2026-12-17
+r971,Josh Eccles,Coventry City,9,8,618903,Premier League,2026-12-17
+r973,Mathias Jensen,FC Brentford,8,6.5,319859,Premier League,2026-12-17
+r974,Ryan Christie,AFC Bournemouth,8,7,188077,Premier League,2026-12-17
+r975,Ryan Yates,Nottingham Forest,7,6,425902,Premier League,2026-12-17
+r976,Hidemasa Morita,Hull City,6,4,524315,Premier League,2026-12-17
+r977,Manuel Ángel,FC Fulham,5,4,646824,Premier League,2026-12-17
+r978,Will Hughes,Crystal Palace,5,4,207014,Premier League,2026-12-17
+r979,Josh King,FC Fulham,40,50,1011131,Premier League,2026-12-17
+r983,Bruno Fernandes,Manchester United,35,30,240306,Premier League,2026-12-17
+r984,Julio Enciso,Ipswich Town,30,35,660867,Premier League,2026-12-17
+r987,Justin Kluivert,AFC Bournemouth,25,30,330659,Premier League,2026-12-17
+r988,Mason Mount,Manchester United,25,20,346483,Premier League,2026-12-17
+r989,Brenden Aaronson,Leeds United,22,20,393323,Premier League,2026-12-17
+r990,Jack Rudoni,Coventry City,20,25,662476,Premier League,2026-12-17
+r991,Emile Smith Rowe,FC Fulham,17,13,392765,Premier League,2026-12-17
+r993,Emiliano Buendía,Aston Villa,16,15,321247,Premier League,2026-12-17
+r994,Antoni Milambo,FC Brentford,15,12,683620,Premier League,2026-12-17
+r995,Anis Mehmeti,Ipswich Town,13,10,530813,Premier League,2026-12-17
+r997,César Palacios,FC Fulham,12,10,948272,Premier League,2026-12-17
+r999,Luca Williams-Barnett,Tottenham Hotspur,4,25,1108475,Premier League,2026-12-17
+r1000,Diego Gómez,Brighton & Hove Albion,30,40,996897,Premier League,2026-12-17
+r1001,John McGinn,Aston Villa,13,12,193116,Premier League,2026-12-17
+r1002,Maxim De Cuyper,Brighton & Hove Albion,30,40,429915,Premier League,2026-12-17
+r1003,Víctor Muñoz,Newcastle United,40,45,935231,Premier League,2026-12-17
+r1006,Marcus Rashford,Manchester United,35,25,258923,Premier League,2026-12-17
+r1007,Noah Okafor,Leeds United,32,40,346890,Premier League,2026-12-17
+r1008,Malick Fofana,AFC Sunderland,30,27,743386,Premier League,2026-12-17
+r1009,Yéremy Pino,Crystal Palace,30,35,568157,Premier League,2026-12-17
+r1010,Marcus Tavernier,AFC Bournemouth,30,40,399434,Premier League,2026-12-17
+r1011,Tyrique George,FC Everton,25,28,936874,Premier League,2026-12-17
+r1012,Jean-Mattéo Bahoya,Leeds United,25,22,939964,Premier League,2026-12-17
+r1013,Jamie Gittens,FC Chelsea,25,22,670882,Premier League,2026-12-17
+r1014,Kevin,FC Fulham,25,20,900195,Premier League,2026-12-17
+r1015,Callum Hudson-Odoi,Nottingham Forest,25,22,392768,Premier League,2026-12-17
+r1016,Mathys Tel,Tottenham Hotspur,22,20,801734,Premier League,2026-12-17
+r1017,Alejandro Garnacho,Aston Villa,22,15,811779,Premier League,2026-12-17
+r1018,Dwight McNeil,Crystal Palace,22,18,584769,Premier League,2026-12-17
+r1019,Kaoru Mitoma,Brighton & Hove Albion,22,20,504849,Premier League,2026-12-17
+r1021,Jaden Philogene,Ipswich Town,20,18,665390,Premier League,2026-12-17
+r1024,Jaidon Anthony,FC Brentford,20,22,684210,Premier League,2026-12-17
+r1025,Jack Grealish,FC Everton,20,13,203460,Premier League,2026-12-17
+r1027,Ephron Mason-Clark,Coventry City,16,14,466637,Premier League,2026-12-17
+r1029,Yann Gboho,Coventry City,15,12,463613,Premier League,2026-12-17
+r1030,Mykhaylo Mudryk,Tottenham Hotspur,15,10,537860,Premier League,2026-12-17
+r1031,Sorba Thomas,Hull City,14,12,475416,Premier League,2026-12-17
+r1032,Daizen Maeda,Ipswich Town,13,9,420931,Premier League,2026-12-17
+r1033,Ibrahim Osman,Brighton & Hove Albion,12,15,1110406,Premier League,2026-12-17
+r1034,Elliot Stroud,Hull City,8,10,687622,Premier League,2026-12-17
+r1035,Gustavo Nunes,FC Brentford,6,5,1086375,Premier League,2026-12-17
+r1036,Romaine Mundle,AFC Sunderland,5,4,696181,Premier League,2026-12-17
+r1037,Anthony Elanga,Newcastle United,35,30,583189,Premier League,2026-12-17
+r1039,Dan Ndoye,Nottingham Forest,35,32,365108,Premier League,2026-12-17
+r1041,Oscar Bobb,FC Fulham,28,35,661207,Premier League,2026-12-17
+r1044,Brennan Johnson,Crystal Palace,25,20,470607,Premier League,2026-12-17
+r1045,Abdul Fatawu,Ipswich Town,23,20,864121,Premier League,2026-12-17
+r1046,Harry Wilson,Leeds United,22,18,279455,Premier League,2026-12-17
+r1048,Evann Guessand,Crystal Palace,20,15,500689,Premier League,2026-12-17
+r1049,Loum Tchaouna,Coventry City,18,16,607226,Premier League,2026-12-17
+r1050,Mohamed Belloumi,Hull City,18,25,857079,Premier League,2026-12-17
+r1052,Sindre Walle Egeli,Ipswich Town,15,13,923504,Premier League,2026-12-17
+r1053,Alysson,Aston Villa,15,30,1005583,Premier League,2026-12-17
+r1056,Femi Azeez,Brighton & Hove Albion,15,13,703408,Premier League,2026-12-17
+r1057,Shea Lacey,Manchester United,12,15,926309,Premier League,2026-12-17
+r1059,David Brooks,AFC Bournemouth,12,10,277033,Premier League,2026-12-17
+r1060,Kasey McAteer,Ipswich Town,10,8,621193,Premier League,2026-12-17
+r1061,Daniel James,Leeds United,10,8,319301,Premier League,2026-12-17
+r1062,Federico Chiesa,FC Liverpool,10,8,341092,Premier League,2026-12-17
+r1063,Jacob Murphy,Newcastle United,10,8,199527,Premier League,2026-12-17
+r1065,Charalampos Kostoulas,Brighton & Hove Albion,40,50,1060087,Premier League,2026-12-17
+r1067,Jørgen Strand Larsen,Crystal Palace,40,35,429983,Premier League,2026-12-17
+r1068,Gonzalo García,FC Fulham,35,32,935230,Premier League,2026-12-17
+r1069,Thierno Barry,FC Everton,35,40,937941,Premier League,2026-12-17
+r1070,Evanilson,AFC Bournemouth,35,45,711337,Premier League,2026-12-17
+r1071,William Osula,Newcastle United,32,35,609556,Premier League,2026-12-17
+r1073,Jean-Philippe Mateta,Crystal Palace,30,23,420002,Premier League,2026-12-17
+r1076,Dominic Solanke,Tottenham Hotspur,25,22,258889,Premier League,2026-12-17
+r1077,Dominic Calvert-Lewin,Leeds United,25,27,306024,Premier League,2026-12-17
+r1078,Yoane Wissa,Newcastle United,25,18,388165,Premier League,2026-12-17
+r1079,Brian Madjo,Aston Villa,22,35,1226357,Premier League,2026-12-17
+r1082,Emmanuel Emegha,FC Chelsea,20,30,559328,Premier League,2026-12-17
+r1083,Arnaud Kalimuendo,Nottingham Forest,20,17,585959,Premier League,2026-12-17
+r1085,Joshua Zirkzee,Manchester United,20,18,435648,Premier League,2026-12-17
+r1086,Rodrigo Muniz,FC Fulham,20,25,735571,Premier League,2026-12-17
+r1087,Robinio Vaz,Hull City,18,15,1131161,Premier League,2026-12-17
+r1088,Stefanos Tzimas,Brighton & Hove Albion,18,15,950091,Premier League,2026-12-17
+r1090,Zian Flemming,Ipswich Town,18,16,411537,Premier League,2026-12-17
+r1091,Tammy Abraham,Aston Villa,18,16,331726,Premier League,2026-12-17
+r1093,Haji Wright,Coventry City,16,14,315291,Premier League,2026-12-17
+r1095,Evan Ferguson,Brighton & Hove Albion,15,10,648046,Premier League,2026-12-17
+r1096,Richarlison,Tottenham Hotspur,15,10,378710,Premier League,2026-12-17
+r1097,Joe Gelhardt,Hull City,14,10,503980,Premier League,2026-12-17
+r1102,Lewis Koumas,FC Liverpool,8,15,922462,Premier League,2026-12-17
+r1105,Oli McBurnie,Hull City,7,10,298477,Premier League,2026-12-17
+r1106,Jonah Kusi-Asare,FC Fulham,5,4,1069512,Premier League,2026-12-17
+r1262,Leonardo Balerdi,AS Rom,18,22,575998,Serie A,2026-12-22
+r1263,Sam Beukema,SSC Neapel,18,15,433984,Serie A,2026-12-22
+r1264,Matteo Gabbia,AC Mailand,17,15,323167,Serie A,2026-12-22
+r1265,Manuel Akanji,Inter Mailand,17,14,284730,Serie A,2026-12-22
+r1271,Arthur Theate,FC Bologna,15,17,368891,Serie A,2026-12-22
+r1272,Torbjørn Heggem,FC Bologna,15,12,464469,Serie A,2026-12-22
+r1274,Juan Rodríguez,Cagliari Calcio,14,15,1228231,Serie A,2026-12-22
+r1276,Jay Idzes,US Sassuolo,14,12,546926,Serie A,2026-12-22
+r1278,Martin Vitík,FC Bologna,13,12,652054,Serie A,2026-12-22
+r1279,Leo Østigård,FC Genua,13,15,367284,Serie A,2026-12-22
+r1284,Josip Šutalo,Lazio Rom,12,15,371001,Serie A,2026-12-22
+r1285,Diogo Leite,Lazio Rom,12,11,357156,Serie A,2026-12-22
+r1286,Benjamin Pavard,Inter Mailand,12,8,353366,Serie A,2026-12-22
+r1287,John Stones,Inter Mailand,12,7,186590,Serie A,2026-12-22
+r1288,Mariano Troilo,Parma Calcio,10,12,1159864,Serie A,2026-12-22
+r1289,Federico Gatti,Juventus Turin,10,9,509022,Serie A,2026-12-22
+r1290,Fikayo Tomori,AC Mailand,10,9,303254,Serie A,2026-12-22
+r1291,Amir Rrahmani,SSC Neapel,10,7.5,257732,Serie A,2026-12-22
+r1295,Saúl Coco,FC Turin,7.5,7,588426,Serie A,2026-12-22
+r1296,Luca Marianucci,SSC Neapel,7,6,814446,Serie A,2026-12-22
+r1298,Nicolò Bertola,Udinese Calcio,7,6,632831,Serie A,2026-12-22
+r1299,Armel Bella-Kotchap,Venezia FC,7,6,467563,Serie A,2026-12-22
+r1300,Mario Hermoso,AS Rom,7,8,281769,Serie A,2026-12-22
+r1301,Marin Pongračić,AC Florenz,6.5,5,282144,Serie A,2026-12-22
+r1302,Eddy Kouadio,AC Monza,6,10,957822,Serie A,2026-12-22
+r1303,Gabriele Calvani,Frosinone Calcio,6,12,745778,Serie A,2026-12-22
+r1305,Abdoulaye Ndiaye,Parma Calcio,6,5,673514,Serie A,2026-12-22
+r1306,Luca Ranieri,AC Florenz,6,5,346561,Serie A,2026-12-22
+r1307,Raphael Kofler,Cagliari Calcio,5.5,6,1039342,Serie A,2026-12-22
+r1308,Redouane Halhal,Venezia FC,5,7,913660,Serie A,2026-12-22
+r1309,Joël Schingtienne,Venezia FC,5,4.2,707809,Serie A,2026-12-22
+r1310,Alberto Dossena,Como 1907,5,4,385394,Serie A,2026-12-22
+r1311,Ardian Ismajli,FC Turin,5,4.5,435228,Serie A,2026-12-22
+r1312,Andrea Cambiaso,Juventus Turin,15,10,459658,Serie A,2026-12-22
+r1313,Juan Miranda,FC Bologna,15,17,341227,Serie A,2026-12-22
+r1314,Mathías Olivera,SSC Neapel,15,13,376514,Serie A,2026-12-22
+r1315,Kaiki,Como 1907,14,15,879217,Serie A,2026-12-22
+r1316,Álex Valle,Como 1907,12,14,709957,Serie A,2026-12-22
+r1317,Nuno Tavares,Lazio Rom,12,18,535955,Serie A,2026-12-22
+r1318,Pervis Estupiñán,AC Mailand,12,10,349599,Serie A,2026-12-22
+r1323,Fabiano Parisi,AC Florenz,6,5,547985,Serie A,2026-12-22
+r1324,Rafa Obrador,US Sassuolo,5,4.5,646747,Serie A,2026-12-22
+r1325,Yan Couto,Como 1907,17,20,627228,Serie A,2026-12-22
+r1326,Dodô,AC Florenz,16,12,401529,Serie A,2026-12-22
+r1329,Zeki Çelik,Juventus Turin,14,13,251075,Serie A,2026-12-22
+r1330,Sascha Britschgi,Parma Calcio,10,9,932187,Serie A,2026-12-22
+r1331,Emil Holm,FC Bologna,10,8.5,496745,Serie A,2026-12-22
+r1333,Emanuele Lulli,AS Rom,8,20,1175298,Serie A,2026-12-22
+r1336,João Mário,AC Florenz,8,7.5,537602,Serie A,2026-12-22
+r1337,Giovanni Di Lorenzo,SSC Neapel,7.5,6,169880,Serie A,2026-12-22
+r1339,Enrico Delprato,Parma Calcio,6,5.5,392956,Serie A,2026-12-22
+r1340,Yukinari Sugawara,Cagliari Calcio,5.5,4.5,405385,Serie A,2026-12-22
+r1341,Romano Floriani Mussolini,Lazio Rom,5,15,708086,Serie A,2026-12-22
+r1343,Nathan Patterson,FC Turin,5,4.5,424015,Serie A,2026-12-22
+r1344,Sebastian Walukiewicz,US Sassuolo,5,4.5,345458,Serie A,2026-12-22
+r1345,Hakan Çalhanoğlu,Inter Mailand,16,13,126414,Serie A,2026-12-22
+r1349,Stanislav Lobotka,SSC Neapel,10,8,192735,Serie A,2026-12-22
+r1350,Gianluca Busio,Venezia FC,8,7,504209,Serie A,2026-12-22
+r1352,Reda Belahyane,Lazio Rom,7.5,20,982855,Serie A,2026-12-22
+r1353,Rolando Mandragora,FC Turin,7.5,5,308279,Serie A,2026-12-22
+r1354,Nikola Moro,FC Bologna,7,5,316934,Serie A,2026-12-22
+r1356,Emirhan İlkhan,FC Turin,6,5,743091,Serie A,2026-12-22
+r1360,Yunus Musah,AC Mailand,18,22,503991,Serie A,2026-12-22
+r1362,Nicolò Fagioli,AC Florenz,16,14,432090,Serie A,2026-12-22
+r1364,Cesare Casadei,FC Turin,15,14,622380,Serie A,2026-12-22
+r1365,Adrián Bernabé,Parma Calcio,15,12,466802,Serie A,2026-12-22
+r1366,Frank Anguissa,SSC Neapel,15,10,354361,Serie A,2026-12-22
+r1369,Jurgen Ekkelenkamp,Udinese Calcio,13,12,361068,Serie A,2026-12-22
+r1371,Franck Kessié,Atalanta Bergamo,12,10,294808,Serie A,2026-12-22
+r1374,Lennon Miller,Udinese Calcio,10,9,924857,Serie A,2026-12-22
+r1377,Piotr Zieliński,Inter Mailand,10,8,181136,Serie A,2026-12-22
+r1380,Jacopo Fazzini,Cagliari Calcio,8.5,7.5,691482,Serie A,2026-12-22
+r1381,Michel Adopo,Cagliari Calcio,8.5,10,564305,Serie A,2026-12-22
+r1382,Ruben Loftus-Cheek,AC Mailand,8.5,6,202886,Serie A,2026-12-22
+r1383,Amorim,FC Genua,8,7.5,1082774,Serie A,2026-12-22
+r1384,Gvidas Gineitis,FC Turin,8,9,798929,Serie A,2026-12-22
+r1385,Simon Sohm,Venezia FC,8,7,507486,Serie A,2026-12-22
+r1386,Tommaso Pobega,FC Bologna,8,10,392538,Serie A,2026-12-22
+r1388,Djibril Sow,FC Genua,7.5,4,212723,Serie A,2026-12-22
+r1390,Ivan Ilić,US Lecce,7,5,470794,Serie A,2026-12-22
+r1392,Christian Ordóñez,Parma Calcio,6.5,5.5,1043646,Serie A,2026-12-22
+r1393,Mikael Egill Ellertsson,FC Genua,6,10,566615,Serie A,2026-12-22
+r1394,Fisayo Dele-Bashiru,Lazio Rom,6,8.5,530742,Serie A,2026-12-22
+r1395,Mario Pašalić,Atalanta Bergamo,6,4.5,205938,Serie A,2026-12-22
+r1396,Franz-Ethan Meichtry,FC Genua,5,4.5,1172166,Serie A,2026-12-22
+r1397,Medon Berisha,US Lecce,5,4,583046,Serie A,2026-12-22
+r1398,Michael Folorunsho,AC Monza,5,4.5,377042,Serie A,2026-12-22
+r1400,Luis Hasa,Frosinone Calcio,4.5,4,724178,Serie A,2026-12-22
+r1401,Patrizio Masini,Frosinone Calcio,4.5,6,459665,Serie A,2026-12-22
+r1402,Jakub Piotrowski,Udinese Calcio,4.5,3,377243,Serie A,2026-12-22
+r1403,Lazar Samardžić,Atalanta Bergamo,16,14,528833,Serie A,2026-12-22
+r1404,Vasilije Adžić,US Sassuolo,15,14,944570,Serie A,2026-12-22
+r1406,Eljif Elmas,Atalanta Bergamo,13,14,400489,Serie A,2026-12-22
+r1410,Nikola Vlašić,FC Turin,10,8,293200,Serie A,2026-12-22
+r1411,Daniel Maldini,Cagliari Calcio,9,10,539134,Serie A,2026-12-22
+r1412,Tommaso Baldanzi,FC Genua,8.5,8,641537,Serie A,2026-12-22
+r1413,Lorenzo Pellegrini,AS Rom,8,6,286297,Serie A,2026-12-22
+r1414,Kevin De Bruyne,SSC Neapel,8,5,88755,Serie A,2026-12-22
+r1415,Adrian Przyborek,Lazio Rom,6,5,1018395,Serie A,2026-12-22
+r1417,Unai Gómez,Udinese Calcio,5,4,834752,Serie A,2026-12-22
+r1418,Gaetano Oristanio,FC Turin,5,4.5,613393,Serie A,2026-12-22
+r1419,Yanis Massolin,Cagliari Calcio,4.5,4,915849,Serie A,2026-12-22
+r1421,Antoine Hainaut,Venezia FC,4,5,917375,Serie A,2026-12-22
+r1423,Kamaldeen Sulemana,Atalanta Bergamo,17,15,746695,Serie A,2026-12-22
+r1424,Alieu Njie,AC Florenz,15,18,934527,Serie A,2026-12-22
+r1425,Nicolò Cambiaghi,FC Bologna,14,20,459151,Serie A,2026-12-22
+r1426,Benja Domínguez,US Sassuolo,9,7.5,961022,Serie A,2026-12-22
+r1427,Jay Robinson,AC Monza,8,15,1045124,Serie A,2026-12-22
+r1429,Giorgi Kvernadze,Frosinone Calcio,8,15,412758,Serie A,2026-12-22
+r1430,Jérémie Boga,Juventus Turin,8,7,216569,Serie A,2026-12-22
+r1432,Alieu Fadera,Cagliari Calcio,4.5,4,749552,Serie A,2026-12-22
+r1433,David Neres,SSC Neapel,18,15,469822,Serie A,2026-12-22
+r1434,Wilfried Gnonto,AC Florenz,16,12,627626,Serie A,2026-12-22
+r1435,Gustav Isaksen,Lazio Rom,15,30,462823,Serie A,2026-12-22
+r1436,Riccardo Orsolini,FC Bologna,15,12,368482,Serie A,2026-12-22
+r1437,Farès Ghedjemis,Frosinone Calcio,12,15,888738,Serie A,2026-12-22
+r1438,Cristian Volpato,US Sassuolo,10,8,746891,Serie A,2026-12-22
+r1440,Exequiel Zeballos,AC Monza,7,6.5,661132,Serie A,2026-12-22
+r1442,Cyril Ngonge,AC Monza,7,5.5,358032,Serie A,2026-12-22
+r1443,Domenico Berardi,US Sassuolo,7,5,177843,Serie A,2026-12-22
+r1447,Zakaria Aboukhlal,FC Turin,5,4,393238,Serie A,2026-12-22
+r1448,Matteo Politano,SSC Neapel,5,4.5,165895,Serie A,2026-12-22
+r1450,Albert Guðmundsson,Lazio Rom,12,10,305947,Serie A,2026-12-22
+r1451,Simone Lontani,Parma Calcio,6,10,1058366,Serie A,2026-12-22
+r1452,John Yeboah,Venezia FC,5.5,5,439914,Serie A,2026-12-22
+r1453,Paulo Dybala,AS Rom,5,4.5,206050,Serie A,2026-12-22
+r1454,Beto,AC Florenz,18,15,595809,Serie A,2026-12-22
+r1455,Roberto Piccoli,FC Bologna,16,14,432092,Serie A,2026-12-22
+r1457,Sebastiano Esposito,US Sassuolo,15,14,538918,Serie A,2026-12-22
+r1458,Akor Adams,Venezia FC,15,13,607034,Serie A,2026-12-22
+r1459,Andrea Pinamonti,Lazio Rom,15,12,315865,Serie A,2026-12-22
+r1460,Artem Dovbyk,FC Bologna,15,10,343537,Serie A,2026-12-22
+r1461,El Bilal Touré,Parma Calcio,13,9,649016,Serie A,2026-12-22
+r1462,Paul Mendy,Cagliari Calcio,12,18,1371793,Serie A,2026-12-22
+r1464,Lorenzo Colombo,FC Genua,10,8,487843,Serie A,2026-12-22
+r1465,Tomáš Bobček,Frosinone Calcio,10,12,510103,Serie A,2026-12-22
+r1466,Keinan Davis,Udinese Calcio,10,8.5,412660,Serie A,2026-12-22
+r1468,Kieron Bowie,US Sassuolo,8,7.5,647280,Serie A,2026-12-22
+r1469,Tijjani Noslin,Lazio Rom,8,20,457736,Serie A,2026-12-22
+r1470,Antonio Raimondo,Frosinone Calcio,7,15,818888,Serie A,2026-12-22
+r1472,Matija Frigan,Parma Calcio,7,5.5,840149,Serie A,2026-12-22
+r1473,Albion Rrahmani,Venezia FC,7,6.5,903706,Serie A,2026-12-22
+r1476,Gustavo Varela,AC Monza,5,28,931900,Serie A,2026-12-22
+r1479,Vitinha (Genua),FC Genua,8,7,586853,Serie A,2026-12-22
