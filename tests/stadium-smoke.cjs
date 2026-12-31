@@ -104,3 +104,31 @@ run("ADM=me;go('admin')");capture('Admin – berechtigt');run("ADM=null");
 run("clubs.c06.owner='';go('claim')");capture('Verein wählen');
 
 if(process.env.HC_APP_PREVIEW_DATA)fs.writeFileSync(process.env.HC_APP_PREVIEW_DATA,JSON.stringify(screens));
+
+// Draft lobby: free choice across all clubs, then a constrained random draw.
+run(`D={status:'lobby'};me='lobby_test';cf=null;IDS.forEach(id=>{clubs[id].owner='';clubs[id].mgr=''});clubs.c20.owner='other';clubs.c20.mgr='Anderer Manager';go('claim')`);
+assert.equal((el('#main').innerHTML.match(/class="dh-club-row claim-tile/g)||[]).length,48);
+assert(el('#main').innerHTML.includes('Anderer Manager'));
+assert.equal(run('freeClaimIds().length'),47);
+assert(run("freeClaimIds().includes('c40')&&!freeClaimIds().includes('c20')"));
+assert.equal(run(`freeClaimIds(clubs,{status:'running'}).length`),0);
+assert.equal(run(`freeClaimIds(clubs,{status:'done'}).length`),16);
+const lottery=run(`(()=>{const seen=new Set(),roles=new Set();for(let i=0;i<200;i++){const m=drawDraftLeagues(clubs);if(Object.keys(m).length!==48||[1,2,3].some(l=>IDS.filter(id=>m[id]===l).length!==16)||m.c20!==2)return false;seen.add(JSON.stringify(m));roles.add(m.c40)}return seen.size>100&&roles.size===3})()`);
+assert(lottery,'balanced random league draw with fixed manager clubs');
+assert(run(`(()=>{const cs=cp(clubs);IDS.slice(0,16).forEach(id=>cs[id].owner='owner'+id);cs.c20.owner='';if(freeClaimIds(cs,{status:'lobby'}).length!==0)return false;const m=drawDraftLeagues(cs);if(!IDS.slice(0,16).every(id=>m[id]===2))return false;cs.c20.owner='overflow';try{drawDraftLeagues(cs);return false}catch(e){return true}})()`),'16-manager cap');
+run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id])]));_lobbyStore['draft/state']={status:'lobby'};window._lobbyWrites=[];db={doc:p=>({get:async()=>({data:()=>cp(_lobbyStore[p])}),update:async v=>{_lobbyWrites.push(p);_lobbyStore[p]=Object.assign({},_lobbyStore[p],cp(v))},set:async v=>{_lobbyWrites.push(p);_lobbyStore[p]=cp(v)},acquire:async()=>({acquired:true})}),collection:col=>({get:async()=>({docs:IDS.map(id=>({id,data:()=>cp(_lobbyStore['clubs/'+id])}))})})}`);
+(async()=>{
+ run("cf={id:'c20',m:'Mein Manager'}");await run('claimClub()');assert.equal(run('_lobbyWrites.length'),0,'taken club cannot be replaced');
+ run("cf={id:'c40',m:'Mein Manager'}");await run('claimClub()');assert.equal(run("_lobbyStore['clubs/c40'].owner"),'lobby_test');assert.equal(run("_lobbyStore['clubs/c20'].owner"),'other');assert.equal(run("_lobbyStore['draft/state'].status"),'lobby');
+ run("cf={id:'c41',m:'Doppelter Manager'}");await run('claimClub()');assert.equal(run("_lobbyStore['clubs/c41'].owner"),'','one club per manager');
+ run("ADM=me");await run('startDraft(false)');
+ const result=JSON.parse(run(`JSON.stringify({d:_lobbyStore['draft/state'],clubs:IDS.map(id=>_lobbyStore['clubs/'+id]),dp:_lobbyStore['dsets/all'].players.map(p=>p.id),reserve:_lobbyStore['market/reserve'].list.map(p=>p.id)})`));
+ assert.equal(result.d.status,'running');assert.equal(result.d.ring.length,16);assert.equal(new Set(result.d.ring).size,16);assert(result.d.ring.includes('c20')&&result.d.ring.includes('c40'));
+ assert.equal(result.d.total,256);assert.equal(result.d.ord.length,16);assert.equal(new Set(result.d.ord.map(x=>x[0])).size,16);for(const order of result.d.ord)assert.equal(new Set(order).size,16);
+ for(const lg of [1,2,3])assert.equal(result.clubs.filter(c=>c.lg===lg).length,16);
+ const by=Object.fromEntries(result.clubs.map(c=>[c.id,c]));assert.equal(by.c40.owner,'lobby_test');assert.equal(by.c40.mgr,'Mein Manager');assert.equal(by.c20.owner,'other');
+ assert(result.clubs.filter(c=>c.owner).every(c=>c.lg===2));assert(result.clubs.filter(c=>c.lg===2).every(c=>c.players.length===0));
+ assert(result.clubs.filter(c=>c.lg!==2).every(c=>c.players.length>0));assert(result.clubs.every(c=>c.budget===(c.lg===1?80e6:c.lg===2?50e6:30e6)));
+ const ids=result.clubs.flatMap(c=>c.players.map(p=>p.id)).concat(result.dp,result.reserve);assert.equal(new Set(ids).size,ids.length,'players never assigned twice');
+ console.log('Free club selection, 16 manager cap, 200 lottery runs, concurrent-claim guard and full mock draft start: OK');
+})().catch(err=>{console.error(err);process.exitCode=1});
