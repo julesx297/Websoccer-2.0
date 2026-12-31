@@ -22,12 +22,12 @@ async function maybeCup(){
     if(k===1){const a=IDS.slice().sort(()=>Math.random()-.5);const g1=NC-Math.pow(2,Math.floor(Math.log2(NC)));bye=a.slice(0,NC-2*g1);const p=a.slice(NC-2*g1);pairs=[];for(let i=0;i<p.length;i+=2)pairs.push([p[i],p[i+1]]);alive=bye.slice()}
     else{const a=C0.alive.slice().sort(()=>Math.random()-.5);pairs=[];for(let i=0;i<a.length;i+=2)pairs.push([a[i],a[i+1]]);alive=[]}
     const ids=[...new Set(pairs.flat())],cs={};
-    for(const id of ids){cs[id]=cp((await db.doc('clubs/'+id).get()).data());cs[id].id=id}
+    for(const id of ids){cs[id]=cp((await db.doc('clubs/'+id).get()).data());cs[id].id=id;devNormalizeClub(cs[id],C0.kos[k]);cs[id].players.forEach(p=>{ensure(p);devBirthday(p,C0.kos[k])})}
     const oldSy=Object.fromEntries(ids.map(id=>[id,cp(cs[id].mg?.sy||null)])),spfacts={};PEND=[];AUTOF=true;const ms=[];
     try{for(const[h,a]of pairs){
       const H=rate(cs[h]),A=rate(cs[a]),sm=simMatch(cs[h],cs[a],[H,A],null);let hg,ag,e1,e2,cms=null;
       if(sm){hg=sm.hg;ag=sm.ag;e1=sm.eh;e2=sm.ea;cms=sm.ms}else{hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5));ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5));e1=stat(cs[h],hg,0);e2=stat(cs[a],ag,1)}
-      const n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);
+      const n1=upd(cs[h],e1,hg-ag,'cup'),n2=upd(cs[a],e2,ag-hg,'cup');[cs[h],cs[a]].forEach(c=>c.players.forEach(p=>train(p,null,eLv(c.mg,'co'),devFocus(p,c.mg?.tf))));
       let pen=null,w=hg>ag?h:a;if(hg===ag){pen=cupShoot();w=pen[0]>pen[1]?h:a}
       spfacts[h]=syFacts(hg,ag,e1,w===h,true,true);spfacts[a]=syFacts(ag,hg,e2,w===a,true,false);ms.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],pen,cms]);alive.push(w)}
     }finally{AUTOF=false}
