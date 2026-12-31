@@ -292,14 +292,11 @@ body[data-view="mgr:ov"] #main .hc-overview-tile>.hc-icon:last-child{width:17px;
 
 @media(min-width:960px){body[data-tab="hist"] #main{max-width:1000px!important}}
 
-/* Original home and away shirts on one continuous presentation surface. */
+/* Original home and away shirts float on the existing dark HUD card. */
 .hc-kit-history{min-width:0}
-.hc-kit-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.hc-kit-head small,.hc-kit-caption{color:#a7c7d4;font-size:11.5px;line-height:1.35}
-.hc-kit-caption{margin:8px 0 0}
-.hc-kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px;padding:12px 10px 9px;border-radius:9px;background:#fff;overflow:hidden}
-.hc-kit-card{display:grid;gap:3px;margin:0;min-width:0;background:transparent;border:0;text-align:center}
-.hc-kit-frame{display:grid;place-items:center;min-height:145px;background:transparent;overflow:hidden;padding:0 6px}
-.hc-kit-frame img{display:block;width:100%;height:145px;object-fit:contain;object-position:center}
-.hc-kit-card figcaption{font:700 12.5px/1.2 var(--cs);color:#263d50;text-align:center;padding:5px 0 0;overflow-wrap:anywhere}
-@media(max-width:639px){.hc-kit-grid{padding:9px 7px 8px;gap:8px}.hc-kit-frame{min-height:112px}.hc-kit-frame img{height:112px}.hc-kit-card figcaption{font-size:12px}.hc-kit-head small{font-size:10px}}
+.hc-kit-head{display:flex;align-items:baseline;gap:6px}
+.hc-kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;padding:2px 6px;background:transparent;overflow:hidden}
+.hc-kit-card{display:grid;margin:0;min-width:0;background:transparent;border:0;text-align:center}
+.hc-kit-frame{display:grid;place-items:center;min-height:145px;background:transparent;overflow:hidden}
+.hc-kit-frame img{display:block;width:min(100%,145px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center}
+@media(max-width:639px){.hc-kit-grid{padding:1px 5px;gap:8px}.hc-kit-frame{min-height:120px}.hc-kit-frame img{width:min(100%,120px)}}
