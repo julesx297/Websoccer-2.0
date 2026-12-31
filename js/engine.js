@@ -1,6 +1,6 @@
 /* Spielengine: Ballbesitz-Simulation. Das Spiel läuft Aktion für Aktion (Pass, Dribbling, Zweikampf, Schuss, Foul, Ecke).
    Die Teamstärke (rate) setzt den Rahmen, die Attribute der Spieler entscheiden, wer was macht. */
-const EY={GK:4,IV:22,LV:30,RV:30,DM:38,ZM:50,OM:62,LM:54,RM:54,LA:70,RA:70,MS:78},EL={LV:0,LM:0,LA:0,RV:2,RM:2,RA:2};
+const EY={GK:4,IV:22,LV:30,RV:30,DM:38,ZM:50,OM:62,LM:54,RM:54,LA:70,RA:70,MS:78,HS:69},EL={LV:0,LM:0,LA:0,RV:2,RM:2,RA:2};
 const ENG={q:.82,kP:.9,kS:1,kG:2,cH:1.54,cA:1.4,base:1.47};
 const PSF_=['pa','pc','sh','so','g','kp','tk','tw','ic','dr','dw','sv','fl','xg'];
 const egv=(o,i)=>{const v=o.a[i];return v===undefined?60:v};
