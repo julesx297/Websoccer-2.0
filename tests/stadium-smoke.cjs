@@ -135,7 +135,16 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
   assert(el('#main').innerHTML.includes('Klein'));assert(el('#main').innerHTML.includes('Mein Manager'));assert(!el('#main').innerHTML.includes('id="mgn"'));
   run("setZoom('0.9')");assert.equal(run('document.body.style.zoom'),'0.9');assert.equal(run("localStorage.getItem('ws_zoom')"),'0.9');
   run("setZoom('0.3')");assert.equal(run('prefZoom()'),'0.9');run("setZoom('1')");assert.equal(run('document.body.style.zoom'),'');
-  run("go('admin');admOpen('vereine')");assert(el('#main').innerHTML.includes('Managername ändern'));assert(el('#main').innerHTML.includes('id="admMC"'));
+  run("go('admin');admBack()");assert(el('#main').innerHTML.includes('Draft-Lobby'));assert.equal((el('#main').innerHTML.match(/class="admin-tile(?: caution)?"/g)||[]).length,6);
+  const beforeAdmin=run('_lobbyWrites.length');
+  const groups=run('ADG');
+  for(const [key,,, ,titles] of groups){
+    run(`admOpen(${JSON.stringify(key)})`);assert.equal((el('#main').innerHTML.match(/class="admin-action(?: caution)?"/g)||[]).length,titles.length,key);
+    for(const title of titles){run(`admTool(${JSON.stringify(title)})`);assert(el('#main').innerHTML.includes('class="admin-form'),title);assert.equal((el('#main').innerHTML.match(/<div class="admin-form(?: caution)?">/g)||[]).length,1);const ids=[...el('#main').innerHTML.matchAll(/ id="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,title+' unique field ids');}
+  }
+  assert.equal(run('_lobbyWrites.length'),beforeAdmin,'admin browsing never writes game data');
+  run("admOpen('vereine')");assert(el('#main').innerHTML.includes('Managername ändern'));assert(!el('#main').innerHTML.includes('id="admMC"'));run("admTool('Managername ändern')");assert(el('#main').innerHTML.includes('id="admMC"'));
+  console.log('Admin: all 21 actions reachable, isolated forms, unique field IDs, no writes while navigating: OK');
   el('#admMC').value='c20';el('#admMN').value='Neuer Manager';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');assert.equal(run("_lobbyStore['clubs/c20'].owner"),'other');
   run("ADM='other_user'");el('#admMN').value='Nicht erlaubt';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');
   run("go('set')");assert(!el('#main').innerHTML.includes('id="mgn"'));assert(!el('#main').innerHTML.includes('admManagerRename'));
