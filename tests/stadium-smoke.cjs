@@ -121,6 +121,16 @@ for(const [route,key,count] of [['mgr:fin','mgfin',5]]){
  for(let i=0;i<count;i++){run(`go('${route}');TV['${key}']=${i};render()`);capture(route+' – Detail '+(i+1))}
  run(`TV['${key}']=null`);
 }
+// Real trophy count, no duplicate seasons and no premature cup-final spoilers.
+run(`window._histSave={arc:cp(ARC),cups:cp(CUPS),state:cp(S)};ARC=[];CUPS={};S.hof=[];go('hist')`);
+assert.equal((el('#main').innerHTML.match(/class="hc-trophy-card locked"/g)||[]).length,2);
+assert(el('#main').innerHTML.includes('0 Titel gewonnen'));assert(el('#main').innerHTML.includes('Trikots'));assert(el('#main').innerHTML.includes('Rückennummern'));
+for(const k of ['room','league','cup']){assert(el('#main').innerHTML.includes('img/history/'+k+'.webp'));assert(fs.statSync(path.join(cwd,'img/history/'+k+'.webp')).size>1000)}
+capture('Historie – leerer Trophäenraum');
+run(`S.season=4;ARC=[{season:1,tab:[{id:mine().id,pos:1}],cup:mine().id,gl:[{c:mine().name,n:'Test Torjäger',v:25}]},{season:2,tab:[{id:'c01',pos:1},{id:mine().id,pos:4}],cup:'c01'},{season:3,tab:[{id:mine().id,pos:1}],cup:mine().id}];S.hof=[{season:1,id:mine().id},{season:3,id:mine().id},{season:2,id:'c01'}];CUPS={s1:{season:1,win:mine().id},s2:{season:2,win:'c01'},s3:{season:3,win:mine().id},s4:{season:4,win:mine().id,rd:{[CUPK]:{ko:Date.now()+60000}}}};render()`);
+assert.deepEqual(JSON.parse(run('JSON.stringify(hcHistoryData(mine()).league)')),[3,1]);assert.deepEqual(JSON.parse(run('JSON.stringify(hcHistoryData(mine()).cup)')),[3,1]);assert(el('#main').innerHTML.includes('4 Titel gewonnen'));assert(el('#main').innerHTML.includes('Test Torjäger'));assert.equal((el('#main').innerHTML.match(/class="hc-trophy-card won"/g)||[]).length,2);
+run('CUPS.s4.rd[CUPK].ko=Date.now()-LIVE-1000;render()');assert.deepEqual(JSON.parse(run('JSON.stringify(hcHistoryData(mine()).cup)')),[4,3,1]);assert(el('#main').innerHTML.includes('5 Titel gewonnen'));capture('Historie – gewonnene Titel');
+run('ARC=_histSave.arc;CUPS=_histSave.cups;S=_histSave.state;go("clubhub")');console.log('Trophy room: verified champion and cup counts, deduplication, delayed final reveal, archive record and preserved kits/numbers: OK');
 // Dedicated manager and stadium views with both historic and current stadium systems.
 run("go('mgr:ov')");assert.equal((el('#main').innerHTML.match(/class="clean-row hc-overview-tile"/g)||[]).length,4);for(const r of ['fin','goals','board','fans'])assert(el('#main').innerHTML.includes("go('mgr:"+r+"')"));for(const k of ['finance','goals','board','fans']){assert(el('#main').innerHTML.includes('img/club-overview/'+k+'.webp'));assert(fs.statSync(path.join(cwd,'img/club-overview/'+k+'.webp')).size>1000)}assert(el('#main').innerHTML.includes(run('hcMoney(mine().budget)')));assert(el('#main').innerHTML.includes(run('Math.round(MGD(mine()).trust)+" %"')));assert(el('#main').innerHTML.includes(run('Math.round(MGD(mine()).fans)+" %"')));capture('Vereinsübersicht – Bilder');run(`window._ovBudget=mine().budget;mine().budget=-123456;render()`);assert(el('#main').innerHTML.includes('is-negative'));run('mine().budget=_ovBudget;render()');
 run("go('mgr:goals')");assert(el('#main').innerHTML.includes('mgGoal('));assert(el('#main').innerHTML.includes('Ziel: Finanzen'));assert(el('#sub').innerHTML.includes("go('mgr:ov')"));
