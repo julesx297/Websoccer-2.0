@@ -53,5 +53,6 @@ function rcApply(cs){for(const id in cs){const r=RCL[id];if(r&&cs[id]){cs[id].na
 const stadOf=c=>c&&c.stn||'';
 const stadUrl=id=>Object.prototype.hasOwnProperty.call(RCL,id)?'img/stadien/'+id+'.jpg':'';
 const stadPic=(id,h)=>stadUrl(id)?`<img src="${stadUrl(id)}" alt="${esc(RCL[id][1])}" loading="lazy" decoding="async" onerror="this.remove()" style="display:block;width:100%;height:${h||150}px;object-fit:cover;border-radius:10px;margin:8px 0 2px">`:'';
-const KITS=new Set(["c46", "c01", "c02", "c04", "c05", "c06", "c08", "c09", "c10", "c12", "c15", "c16", "c17", "c18", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c36", "c39", "c40", "c42", "c44", "c47"]);
+const KITS=new Set(Object.keys(RCL)); // 48 clubs, both original home and away assets verified.
+const KIT_2526=new Set(['c03','c07','c11','c13','c14','c19','c34','c35','c37','c38','c41','c43','c45','c48']);
 const kitPic=(id,h)=>KITS.has(id)?['home','away'].map(k=>`<img src="img/trikots/${id}_${k}.webp" alt="" onerror="this.remove()" style="height:${h||56}px;width:auto;flex:0 0 auto">`).join(''):'';
