@@ -1632,7 +1632,29 @@ const FM_PLAYER_PHOTOS=Object.freeze({
 const OSIMHEN_PHOTO='face_13158205.png'; // Not in the current roster; ready if added.
 let storagePlayerPhotos=Object.create(null),photoRefreshAt=Object.create(null),photoLastSeen=Object.create(null),photoRefreshBusy=false,photoLoaderStarted=false,photoTimer=null;
 const photoPending=new Set(),PHOTO_BATCH_SIZE=100;
-const playerPhotoPath=p=>FM_PLAYER_PHOTOS[p.id]||((p.n||'').trim().toLowerCase()==='victor osimhen'?OSIMHEN_PHOTO:'');
+/* Only request files which exist, using the original UID with either supported filename format.
+   The private bucket is listed through the signed-in Supabase session. */
+const portraitCanonical=[...new Set([...Object.values(FM_PLAYER_PHOTOS),OSIMHEN_PHOTO])];
+const portraitExpected=new Set(portraitCanonical.flatMap(path=>[path,path.replace(/^face_/,'')]));
+let photoBucketFiles=new Set(["face_28049320.png","face_92039023.png","face_8718372.png","62216198.png","43161669.png","face_14110660.png","face_85139014.png","face_2000077193.png","face_18106083.png","95079228.png","face_67228634.png","face_18026122.png","83320135.png","29217706.png","49038967.png","2000288469.png","49050736.png","2000142045.png","2000027530.png","2000186151.png","29127852.png","61042900.png","face_13158205.png"]),photoListRefreshAt=0,photoListBusy=false;
+const playerPhotoPath=p=>{
+  const canonical=FM_PLAYER_PHOTOS[p.id]||((p.n||'').trim().toLowerCase()==='victor osimhen'?OSIMHEN_PHOTO:'');
+  if(!canonical)return '';
+  if(photoBucketFiles.has(canonical))return canonical;
+  const bare=canonical.replace(/^face_/,'');
+  return photoBucketFiles.has(bare)?bare:'';
+};
+async function refreshPlayerPhotoFiles(){
+  if(photoListBusy||Date.now()<photoListRefreshAt||typeof window.sbPlayerPhotoFiles!=='function')return;
+  photoListBusy=true;
+  try{
+    const rows=await window.sbPlayerPhotoFiles(),next=new Set(rows.filter(path=>portraitExpected.has(path)));
+    const changed=next.size!==photoBucketFiles.size||[...next].some(path=>!photoBucketFiles.has(path));
+    photoBucketFiles=next;photoListRefreshAt=Date.now()+300000;
+    if(changed)render();
+  }catch(e){photoListRefreshAt=Date.now()+60000;console.warn('Spielerbildliste konnte nicht geladen werden.',e.message)}
+  finally{photoListBusy=false}
+}
 function queuePlayerPhoto(path){
   if(!path||!photoLoaderStarted||typeof window.sbPlayerPhotos!=='function')return;
   if(Date.now()<(photoRefreshAt[path]||0)||photoPending.has(path))return;
@@ -1668,8 +1690,8 @@ async function refreshPlayerPhotos(){
 }
 function startPlayerPhotos(){
   if(photoLoaderStarted||typeof window.sbPlayerPhotos!=='function')return;
-  photoLoaderStarted=true;
-  const refresh=()=>{if(!document.hidden){const now=Date.now();for(const path of Object.keys(photoLastSeen))if(now-photoLastSeen[path]<600000)queuePlayerPhoto(path)}};
+  photoLoaderStarted=true;void refreshPlayerPhotoFiles();
+  const refresh=()=>{if(!document.hidden){void refreshPlayerPhotoFiles();const now=Date.now();for(const path of Object.keys(photoLastSeen))if(photoBucketFiles.has(path)&&now-photoLastSeen[path]<600000)queuePlayerPhoto(path)}};
   setInterval(refresh,60000);
   document.addEventListener('visibilitychange',refresh);
 }

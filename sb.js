@@ -109,6 +109,18 @@ async function seed(){
   }catch(e){console.error('Seed',e)}
 }
 /* Private player portraits: only signed, time-limited URLs leave Storage. */
+/* List portrait filenames only; RLS restricts this to known player IDs. */
+window.sbPlayerPhotoFiles=async()=>{
+  const bucket=mk().storage.from('Spielerbilder'),names=[],limit=500;
+  for(let offset=0;;offset+=limit){
+    const {data,error}=await bucket.list('',{limit,offset,sortBy:{column:'name',order:'asc'}});
+    if(error)throw E(error);
+    const rows=data||[];
+    for(const row of rows)if(row.id&&typeof row.name==='string'&&/^(face_)?\d+\.png$/.test(row.name))names.push(row.name);
+    if(rows.length<limit)break;
+  }
+  return names;
+};
 window.sbPlayerPhotos=async(paths,ttl)=>{
   if(!paths.length)return [];
   const {data,error}=await mk().storage.from('Spielerbilder').createSignedUrls(paths,ttl);
