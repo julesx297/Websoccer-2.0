@@ -20,6 +20,17 @@ const admBan=id=>guard(async()=>{admOnly();const c=clubs[id];if(!c||!c.owner)ret
 const admUnban=uid=>guard(async()=>{admOnly();const o=await bansGet();delete o[uid];await bansSave(o);toast('Aufgehoben')});
 /* ---- Verein umbenennen ---- */
 const admRename=()=>guard(async()=>{admOnly();const id=$('#admRC').value,n=($('#admRN').value||'').trim();if(!id||n.length<3||n.length>28)throw new Error('Name mit 3 bis 28 Zeichen eingeben');if(Object.values(clubs).some(c=>c.id!==id&&c.name.toLowerCase()===n.toLowerCase()))throw new Error('Den Namen gibt es schon');await db.doc('clubs/'+id).update({name:n});$('#admRN').value='';toast('Umbenannt')});
+const admManagerSelect=()=>{const id=$('#admMC').value,e=$('#admMN');if(e)e.value=clubs[id]?.mgr||''};
+const admManagerRename=()=>guard(async()=>{
+  admOnly();
+  const select=$('#admMC'),id=select?.value,n=($('#admMN')?.value||'').trim().replace(/\s+/g,' ');
+  if(!id||n.length<2||n.length>20)throw new Error('Managername mit 2 bis 20 Zeichen eingeben');
+  const owner=select.selectedOptions?.[0]?.dataset?.owner||clubs[id]?.owner;
+  const fresh=(await db.doc('clubs/'+id).get()).data();
+  if(!owner||!fresh?.owner||fresh.owner!==owner)throw new Error('Der Manager hat gewechselt. Bitte neu auswählen.');
+  await db.doc('clubs/'+id).update({mgr:n});
+  toast('Managername gespeichert');
+});
 /* ---- Auktion sofort ---- */
 const admStar=()=>guard(async()=>{admOnly();let sl=[];try{sl=cp(((await db.doc('game/stars').get()).data()||{}).list||[])}catch(e){}
   const tk=new Set();Object.values(clubs).forEach(c=>(c.players||[]).forEach(q=>tk.add(q.id)));Object.values(auctions).forEach(a=>{if(a&&a.st==='open'&&a.p)tk.add(a.p.id)});const sid=new Set(sl.map(q=>q.id)),pid=new Set(pool.map(q=>q.id));let exl=[];try{exl=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
@@ -126,5 +137,6 @@ function adm2HTML(){const all=IDS.map(id=>`<option value="${id}">${esc(clubs[id]
   +card('🔨 Auktion starten',m('Startet eine Auktion für 4 Stunden mit geheimen Geboten. Du wählst den Spieler oder nimmst einen Zufallsspieler.')+`<button class="pri" onclick="admStar()">Auktion versteigern</button>`)
   +card('📅 Spieltag',m('Nächster Anpfiff: <b>'+(S&&S.nextSim<8e15?new Date(S.nextSim).toLocaleString('de-DE'):'noch nicht gestartet')+'</b>')+`<div class="row" style="gap:6px"><button onclick="admShift()">Verschieben</button><button onclick="admNow()">Vorziehen</button></div>`)
   +card('🏷 Vereine',m('Verein umbenennen.')+`<select id="admRC" style="width:100%;margin-bottom:6px">${all}</select><input id="admRN" placeholder="Neuer Name" maxlength="28" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="pri" onclick="admRename()">Umbenennen</button>`)
+  +card('👤 Managername ändern',m('Nur der Admin kann den Namen eines Managers ändern.')+(hum.length?`<select id="admMC" aria-label="Manager auswählen" onchange="admManagerSelect()" style="width:100%;margin-bottom:6px">${hum.map(id=>`<option value="${id}" data-owner="${esc(clubs[id].owner)}">${esc(clubs[id].mgr||'Manager')} · ${esc(clubs[id].name)}</option>`).join('')}</select><input id="admMN" aria-label="Neuer Managername" placeholder="Neuer Managername" value="${esc(clubs[hum[0]].mgr||'')}" maxlength="20" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="pri" onclick="admManagerRename()">Speichern</button>`:'<div class="mut">Keine Manager.</div>'))
   +card('⚠️ Verwarnen und sperren',m('Eine Verwarnung erscheint dem Manager auf der Startseite. Eine Sperre sperrt ihn aus und gibt den Verein an den Computer.')+(hum.length?hum.map(id=>`<div class="row" style="justify-content:space-between;padding:6px 0;gap:6px"><span style="flex:1">${esc(clubs[id].mgr||'')} <span class="mut">${esc(clubs[id].name)}</span></span><button onclick="admWarn('${id}')">Verwarnen</button>${clubs[id].owner!==me?`<button class="bad" onclick="admBan('${id}')">Sperren</button>`:''}</div>`).join(''):'<div class="mut">Keine Manager.</div>')+(bl.length?'<div style="margin-top:8px"><b>Gesperrt</b></div>'+bl.map(([u,b])=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${esc(b.name||u)}</span><button onclick="admUnban('${u}')">Aufheben</button></div>`).join(''):''))
   +card('♻️ Spielstand wiederherstellen',m('Wähle eine zuvor heruntergeladene Sicherung. Der aktuelle Stand wird überschrieben.')+`<input id="admF" type="file" accept=".json,application/json" style="margin-bottom:8px;width:100%"><button class="bad" onclick="admRestore()">Wiederherstellen</button>`)}
