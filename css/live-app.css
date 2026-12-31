@@ -161,3 +161,9 @@ body:is([data-tab="clubhub"],[data-tab="clubteam"]) #main .clean-list{grid-templ
 body:is([data-tab="clubhub"],[data-tab="clubteam"]) #main .clean-section{margin:0!important;min-width:0}
 body:is([data-tab="clubhub"],[data-tab="clubteam"]) #main .clean-row{width:100%;min-height:60px}
 @media(min-width:960px){body:is([data-tab="clubhub"],[data-tab="clubteam"]) #main{max-width:860px!important;grid-template-columns:minmax(0,1fr)}body:is([data-tab="clubhub"],[data-tab="clubteam"]) #main .clean-row{min-height:65px}}
+
+/* Club management submenus and stadium views follow the same vertical tile hierarchy. */
+body[data-tab="mgr"] #main .hc-manager-submenu .clean-list{grid-template-columns:minmax(0,1fr)!important;gap:7px}
+body[data-tab="mgr"] #main .hc-manager-submenu{min-width:0;margin:0!important}
+body[data-tab="mgr"] #main .hc-manager-submenu .clean-row{width:100%;min-height:60px}
+@media(min-width:960px){body:is([data-view="mgr:ov"],[data-view="mgr:st"],[data-view="mgr:stadium"],[data-view="mgr:stadexp"],[data-view="mgr:stadrepair"],[data-view="mgr:stadenv"],[data-view="mgr:stadstaff"],[data-view="mgr:goals"],[data-view="mgr:board"],[data-view="mgr:fans"]) #main{max-width:860px!important;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px}body[data-tab="mgr"] #main .hc-manager-submenu .clean-row{min-height:65px}}
