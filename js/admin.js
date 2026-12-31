@@ -29,19 +29,61 @@ const admHTML=()=>{
   +(typeof admRq==='function'?admRq():'')
   +adm2HTML()+`<div class="card"><b>Geld korrigieren</b><div class="mut" style="margin:6px 0">Betrag in Mio. €, negativ zum Abziehen.</div><select id="admC" style="width:100%;margin-bottom:8px">${all}</select><input id="admM" inputmode="decimal" placeholder="z. B. 2 oder -1,5" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="pri" onclick="admMoney()">Buchen</button></div>`};
 
-/* Admin als Kacheln: Karten in 5 Gruppen zusammengefasst, Antippen öffnet die Gruppe */
-let ADMV=null;
-const admBack=()=>{ADMV=null;render()},admOpen=k=>{ADMV=k;render();window.scrollTo(0,0)};
-const ADG=[['liga','🏆','Liga',['Admin','Spieltag','Neue Runde starten','Ankündigung an alle','Stadion-System']],['vereine','🏟️','Vereine',['Vereine','Managername ändern','Rückbau-Anträge','Verein freigeben','Verwarnen und sperren','Geld korrigieren']],['spieler','⚽','Spieler',['Spieler eintragen','Spieler bearbeiten oder löschen','Porträts','Potenziale und Marktwerte']],['markt','🛒','Markt',['Transfermarkt','Mindestgebot','Auktion starten']],['daten','💾','Daten',['Datensicherung','Spielstand wiederherstellen','Draft zurücksetzen']]];
+/* Admin HUD: categories, compact action list, then a single focused form. */
+let ADMV=null,ADMA=null;
+const admScroll=()=>window.scrollTo(0,0);
+const admBack=()=>{ADMV=null;ADMA=null;render();admScroll()},admOpen=k=>{ADMV=k;ADMA=null;render();admScroll()},admTool=t=>{ADMA=t;render();admScroll()};
+const ADG=[
+  ['liga','trophy','Liga & Spielbetrieb','Spieltage, Status und Nachrichten',['Admin','Spieltag','Ankündigung an alle']],
+  ['vereine','people','Vereine & Manager','Namen, Moderation und Freigaben',['Vereine','Managername ändern','Verein freigeben','Verwarnen und sperren']],
+  ['spieler','pitch','Spieler','Daten, Porträts und Potenziale',['Spieler eintragen','Spieler bearbeiten oder löschen','Porträts','Potenziale und Marktwerte']],
+  ['markt','transfer','Transfermarkt & Auktionen','Marktregeln und Auktionen',['Transfermarkt','Mindestgebot','Auktion starten']],
+  ['finanzen','stadium','Stadion & Finanzen','Budget und Stadionverwaltung',['Geld korrigieren','Stadion-System','Rückbau-Anträge']],
+  ['daten','file','Daten & Neustart','Sicherung, Wiederherstellung und Reset',['Datensicherung','Spielstand wiederherstellen','Neue Runde starten','Draft zurücksetzen']]
+];
+const ADINFO={
+  'Admin':['Ligastatus','Liga pausieren oder fortsetzen','live'],
+  'Spieltag':['Spieltag','Anpfiff verschieben oder vorziehen','calendar'],
+  'Ankündigung an alle':['Ankündigungen','Nachricht für alle Manager','bell'],
+  'Vereine':['Verein umbenennen','Vereinsnamen bearbeiten','stadium'],
+  'Managername ändern':['Managername ändern','Namen aktiver Manager','people'],
+  'Verein freigeben':['Verein freigeben','Manager vom Verein lösen','people',' caution'],
+  'Verwarnen und sperren':['Verwarnen & sperren','Manager moderieren','settings',' caution'],
+  'Spieler eintragen':['Spieler eintragen','Neue Spieler erfassen','pitch'],
+  'Spieler bearbeiten oder löschen':['Spieler bearbeiten oder löschen','Spielerdaten korrigieren','search'],
+  'Porträts':['Porträts','Spielerbilder bearbeiten','people'],
+  'Potenziale und Marktwerte':['Potenziale & Marktwerte','Werte neu berechnen','trend',' caution'],
+  'Transfermarkt':['Transfermarkt','Hinweise zum Markt','transfer'],
+  'Mindestgebot':['Mindestgebot','Gebotsschritte festlegen','cash'],
+  'Auktion starten':['Auktion starten','Spieler versteigern','star'],
+  'Geld korrigieren':['Geld korrigieren','Vereinsbudget buchen','cash'],
+  'Stadion-System':['Stadion-System','Stadionmodell und Fanbeliebtheit','stadium'],
+  'Rückbau-Anträge':['Rückbau-Anträge','Anträge bearbeiten','file'],
+  'Datensicherung':['Datensicherung','Spielstand herunterladen','file'],
+  'Spielstand wiederherstellen':['Spielstand wiederherstellen','Aktuellen Stand überschreiben','file',' caution'],
+  'Neue Runde starten':['Neue Runde starten','Geführter Neustart','calendar',' caution'],
+  'Draft zurücksetzen':['Draft zurücksetzen','Kader und Spieldaten leeren','settings',' caution']
+};
 function admTiles(){
-  const h=admHTML();if(!ADM||!isAdm())return h;
+  const h=admHTML();if(!ADM||!isAdm()){ADMV=null;ADMA=null;return h}
   const d=document.createElement('div');d.innerHTML=h;
   const cs=[...d.children],EM=/^(\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Presentation})\s*/u,tt=c=>{const b=c.querySelector('b');return(b?b.textContent.trim():'Weiteres').replace(EM,'')};
-  const gr=ADG.map(([k,ic,nm,ts])=>({k,ic,nm,cs:ts.flatMap(t=>cs.filter(c=>tt(c)===t))}));
-  const used=new Set(gr.flatMap(g=>g.cs)),rest=cs.filter(c=>!used.has(c));if(rest.length)gr.push({k:'rest',ic:'🧰',nm:'Weiteres',cs:rest});
-  const G=gr.filter(g=>g.cs.length);
-  if(ADMV!==null){const g=G.find(x=>x.k===ADMV);if(g)return`<div class="row" style="margin-bottom:8px"><button onclick="admBack()">‹ Admin</button></div>`+g.cs.map(c=>c.outerHTML).join('');ADMV=null}
-  return`<div class="atg atg2">${G.map(g=>`<button class="atl" onclick="admOpen('${g.k}')"><span class="ati">${hcI(({liga:"trophy",vereine:"stadium",spieler:"people",markt:"transfer",daten:"file",rest:"settings"})[g.k]||"settings")}</span><span class="atn">${g.nm}</span><span class="ats">${g.cs.length} Bereiche</span></button>`).join('')}</div>`}
+  const gr=ADG.map(([k,ic,nm,desc,ts])=>({k,ic,nm,desc,cs:ts.flatMap(t=>cs.filter(c=>tt(c)===t))}));
+  const used=new Set(gr.flatMap(g=>g.cs)),rest=cs.filter(c=>!used.has(c));if(rest.length)gr.push({k:'rest',ic:'settings',nm:'Weitere Funktionen',desc:'Sonstige Einstellungen',cs:rest});
+  const G=gr.filter(g=>g.cs.length),g=G.find(x=>x.k===ADMV);
+  const wrap=h=>`<div class="admin-hud">${h}</div>`;
+  const back=(label,action)=>`<button type="button" class="admin-back" onclick="${action}">${hcI('back')} ${esc(label)}</button>`;
+  if(g){
+    const c=g.cs.find(x=>tt(x)===ADMA);
+    if(c){const t=tt(c),[name,desc,ico,caution]=ADINFO[t]||[t,'','settings'];
+      return wrap(`<div class="admin-breadcrumb">${back('Admin','admBack()')}${back(g.nm,`admOpen('${g.k}')`)}</div><div class="admin-section-head"><span class="admin-symbol${caution||''}">${hcI(ico)}</span><div><h2>${esc(name)}</h2><p>${esc(desc)}</p></div></div><div class="admin-form${caution||''}">${c.outerHTML}</div>`)}
+    ADMA=null;
+    return wrap(`<div class="admin-breadcrumb">${back('Admin','admBack()')}</div><div class="admin-section-head"><span class="admin-symbol">${hcI(g.ic)}</span><div><h2>${esc(g.nm)}</h2><p>${esc(g.desc)}</p></div></div><div class="admin-actions">${g.cs.map(c=>{const t=tt(c),[name,desc,ico,caution]=ADINFO[t]||[t,'','settings'];return`<button type="button" class="admin-action${caution||''}" data-action="${esc(t)}" onclick="admTool(this.dataset.action)"><span class="admin-symbol">${hcI(ico)}</span><span class="admin-copy"><strong>${esc(name)}</strong><small>${esc(desc)}</small></span>${hcI('arrow')}</button>`}).join('')}</div>`)}
+  ADMV=null;ADMA=null;
+  const phase=D&&D.status==='lobby'?'Draft-Lobby':D&&D.status==='running'?'Draft läuft':S&&S.paused?'Liga pausiert':S&&S.nextSim<8e15?'Liga läuft':'Nicht gestartet';
+  const humans=Object.values(clubs).filter(c=>c.owner).length;
+  const requests=Object.values(clubs).reduce((n,c)=>n+(c.mg?.rq?.length||0),0);
+  return wrap(`<div class="admin-overview"><div class="admin-eyebrow">${hcI('settings')} LIGAVERWALTUNG</div><div class="admin-metrics"><div><small>Status</small><strong class="admin-status">${esc(phase)}</strong></div><div><small>Manager</small><strong>${humans}</strong></div><div><small>Rückbau-Anträge</small><strong>${requests}</strong></div></div></div><div class="admin-grid">${G.map(g=>`<button type="button" class="admin-tile${g.k==='daten'?' caution':''}" onclick="admOpen('${g.k}')"><span class="admin-tile-top"><span class="admin-symbol">${hcI(g.ic)}</span><small>${g.cs.length} Funktionen</small></span><strong>${esc(g.nm)}</strong><span class="admin-tile-desc">${esc(g.desc)}</span>${hcI('arrow')}</button>`).join('')}</div>`)}
 
 /* Kachel-Übersicht für Verein-Seiten (Sponsoren, Stadion, Finanzen): jede Karte wird eine Kachel */
 const TV={},tvBack=k=>{TV[k]=null;render()},tvOpen=(k,i)=>{TV[k]=i;render();window.scrollTo(0,0)};
