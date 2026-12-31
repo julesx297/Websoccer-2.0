@@ -6,11 +6,6 @@ let _nob=0;
 async function nosPersist(){const c=mine();if(!c||_nob||drafting||(D&&D.status==='running'))return;if(!c.players.some(p=>!p.no))return;_nob=1;try{const cur=cp((await db.doc('clubs/'+c.id).get()).data());if(ensureNos(cur))await db.doc('clubs/'+c.id).update({players:cur.players})}catch(e){}finally{setTimeout(()=>{_nob=0},4000)}}
 const noOf=p=>p.no?'#'+p.no:'';
 const noSet=(pid,v)=>guard(async()=>{const c=mine(),n=Math.round(Number(v));if(!(n>=1&&n<=99))throw new Error('Nummer von 1 bis 99');const cur=cp((await db.doc('clubs/'+c.id).get()).data()),p=cur.players.find(x=>x.id===pid);if(!p)return;const o=cur.players.find(x=>x.no===n&&x.id!==pid);if(o)o.no=p.no||0;p.no=n;if(o&&!o.no)delete o.no;await db.doc('clubs/'+c.id).update({players:cur.players});toast('Nummer '+n+' vergeben'+(o?' (getauscht mit '+o.n+')':''));showP(pid)});
-/* Trikot */
-function jersey(cr,variant,num,nm){const L=PAL.length;let c1=PAL[cr.a%L],c2=PAL[cr.b%L],c3=PAL[(cr.c===undefined?9:cr.c)%L],pi=(cr.p||0)%CPT.length;
-  if(variant==='away'){[c1,c2]=[c2,c1];if(c1===c2)c1='#ffffff'}if(variant==='retro'){pi=8;c2=c3;c3=c1}
-  const id='jc'+variant+(num||'x');
-  return`<svg viewBox="0 0 100 112" style="width:100%;height:auto;display:block"><defs><clipPath id="${id}"><path d="M30 6 42 2c3 6 13 6 16 0l12 4 24 14-9 20-11-6v68H26V34l-11 6L6 20z"/></clipPath></defs><path d="M30 6 42 2c3 6 13 6 16 0l12 4 24 14-9 20-11-6v68H26V34l-11 6L6 20z" fill="${c1}"/><g clip-path="url(#${id})"><g fill="${c2}" transform="translate(5 2) scale(2.3 2.3)">${CPT[pi]}</g></g><path d="M42 2c3 6 13 6 16 0" fill="none" stroke="${c3}" stroke-width="3"/>${num?`<text x="50" y="62" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="700" font-size="30" fill="${c3}" stroke="rgba(0,0,0,.35)" stroke-width=".8" paint-order="stroke">${num}</text>`:''}${nm?`<text x="50" y="40" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="700" font-size="9" fill="${c3}" stroke="rgba(0,0,0,.35)" stroke-width=".5" paint-order="stroke">${esc(nm.toUpperCase().slice(0,10))}</text>`:''}<path d="M30 6 42 2c3 6 13 6 16 0l12 4 24 14-9 20-11-6v68H26V34l-11 6L6 20z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/></svg>`}
 /* Vereinsgeschichte: derive actual achievements from the existing archive,
    champion list and played cup finals. No awards or seasons are invented. */
 function hcHistoryData(c){
@@ -47,9 +42,7 @@ function hcOriginalKits(c){
 }
 function histHTML(c){nosPersist();const data=hcHistoryData(c);
   const lg=c.players.filter(p=>(p.Gp||0)>=40||(p.Gl||0)>=20||(p.As||0)>=20).sort((a,b)=>((b.Gl||0)+(b.As||0))-((a.Gl||0)+(a.As||0))).slice(0,8);
-  const cr=crOf(c),cap=c.players.slice().sort((a,b)=>b.s-a.s)[0];
-  const jr=(v,l)=>`<div style="text-align:center;flex:1;min-width:0">${jersey(cr,v,cap&&cap.no,cap&&cap.n.split(' ').pop())}<div class="mut" style="font-size:12px">${l}</div></div>`;
   return hcHistoryRoom(c,data)+`
-<div class="card hc-kit-history"><div class="hc-kit-head"><b>Trikots</b><small>Originale Vereinsausstattung</small></div>${hcOriginalKits(c)}<details class="hc-kit-own" ${ACCS['history-own-kits']?'open':''} ontoggle="accT('history-own-kits',this)"><summary>Eigene Spieltrikots ${hcI('arrow')}</summary><div class="row" style="flex-wrap:nowrap;gap:10px;margin-top:8px">${jr('home','Heim')}${jr('away','Auswärts')}${jr('retro','Retro')}</div><div class="mut" style="font-size:12px;margin-top:6px">Die Farben und das Muster kommen von deinem Wappen. Du kannst sie im Wappen-Editor ändern.</div></details></div>
+<div class="card hc-kit-history"><div class="hc-kit-head"><b>Trikots</b><small>Originale Vereinsausstattung</small></div>${hcOriginalKits(c)}</div>
 ${lg.length?`<div class="card"><b>Vereinslegenden</b>${lg.map(p=>`<div class="match" style="cursor:pointer" onclick="showP('${p.id}')"><span>${noOf(p)} ${esc(p.n)}</span><span class="mut">${p.Gp||0} Sp · ${p.Gl||0} T · ${p.As||0} V</span></div>`).join('')}</div>`:''}
 ${acc('nos','Rückennummern',c.players.slice().sort((a,b)=>(a.no||99)-(b.no||99)).map(p=>`<div class="match" style="cursor:pointer" onclick="showP('${p.id}')"><span><b>${p.no||'–'}</b> ${esc(p.n)}</span><span class="mut">${PX(p)}</span></div>`).join('')+'<div class="mut" style="font-size:12px;margin-top:6px">Antippen zum Ändern der Nummer.</div>')}`}
