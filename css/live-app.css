@@ -291,3 +291,18 @@ body[data-view="mgr:ov"] #main .hc-overview-tile>.hc-icon:last-child{width:17px;
 @media(max-width:639px){.hc-history-hero{grid-template-columns:36% minmax(0,1fr);min-height:120px}.hc-history-room-photo{min-height:120px;max-height:132px}.hc-history-hero-copy{padding:9px 10px;gap:5px}.hc-history-kicker{font-size:9px}.hc-history-hero-copy strong{font-size:18px}.hc-history-hero-copy small{font-size:11px}.hc-trophy-image img{height:115px}.hc-trophy-count{font-size:19px}.hc-trophy-body{padding:8px}.hc-trophy-body strong{font-size:13px}}
 
 @media(min-width:960px){body[data-tab="hist"] #main{max-width:1000px!important}}
+
+/* Authentic home and away club kits, separate from customizable game designs. */
+.hc-kit-history{min-width:0}
+.hc-kit-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.hc-kit-head small,.hc-kit-caption{color:#a7c7d4;font-size:11.5px;line-height:1.35}
+.hc-kit-caption{margin:8px 0}
+.hc-kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.hc-kit-card{margin:0;min-width:0;overflow:hidden;border:1px solid #37566b;border-radius:9px;background:#102433}
+.hc-kit-frame{display:grid;place-items:center;min-height:145px;background:#f7f7f7;overflow:hidden;padding:7px}
+.hc-kit-frame img{display:block;width:100%;height:130px;object-fit:contain;object-position:center}
+.hc-kit-card figcaption{font:700 12.5px/1.2 var(--cs);color:#eaf3f8;text-align:center;padding:8px;overflow-wrap:anywhere}
+.hc-kit-own{border-top:1px solid #315064;padding-top:5px;margin-top:8px}
+.hc-kit-own summary{display:flex;align-items:center;justify-content:space-between;gap:7px;cursor:pointer;color:#d4e5ef;font-size:13px;font-weight:700;list-style:none;padding:7px 0}
+.hc-kit-own summary::-webkit-details-marker{display:none}.hc-kit-own summary>.hc-icon{width:15px;height:15px;color:#75daca;transition:transform .15s}.hc-kit-own[open] summary>.hc-icon{transform:rotate(90deg)}
+@media(max-width:639px){.hc-kit-frame{min-height:117px}.hc-kit-frame img{height:105px}.hc-kit-card figcaption{font-size:12px}.hc-kit-head small{font-size:10px}}
