@@ -105,7 +105,18 @@ console.log('Secondary positions: 1,189 verified profiles, 1,949 distinct extra 
 
 run("go('squad')");assert(el('#main').innerHTML.includes('class="hud-pitch"'));assert(el('#main').innerHTML.includes('class="hc-lineup-board"'));assert(el('#main').innerHTML.includes('onchange="setForm(this.value)"'));assert.equal((el('#main').innerHTML.match(/data-ds=/g)||[]).length,11);assert(el('#main').innerHTML.includes('bestElf()'));
 run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-grid"'));assert(el('#main').innerHTML.includes('hc-player-tile'));run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));capture('Kader – Kacheln');run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
-run("go('search')");assert(el('#main').innerHTML.includes('hc-player-grid'));assert(el('#main').innerHTML.includes('hc-player-tile'));run("splSetView('list')");assert(el('#main').innerHTML.includes('class="card lst"'));run("splSetView('grid')");assert(el('#main').innerHTML.includes('hc-player-grid'));assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");
+run("go('search')");assert(el('#main').innerHTML.includes('hc-player-grid'));assert(el('#main').innerHTML.includes('hc-player-tile'));run("splSetView('list');render()");assert(el('#main').innerHTML.includes('class="hc-search-list card lst"'));run("splSetView('grid');render()");assert(el('#main').innerHTML.includes('hc-player-grid'));assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");capture('Spielersuche – Karten');run("splSetView('list');render()");capture('Spielersuche – Liste');run("splSetView('grid');ACCS['hud-player-filters']=true;render()");capture('Spielersuche – Filter');run("ACCS['hud-player-filters']=false;splReset()");
+assert.equal(run("splNameScore(splNorm('Kylian Mbappé'),splNorm('mbappe kylian'))"),1);
+assert(run("splNameScore(splNorm('Jean-Philippe Mateta'),splNorm('jeanphilippe'))")>=0);
+assert(run("splNameScore(splNorm('Møller Wolfe'),splNorm('moller wolfe'))")>=0);
+run("window._savedSearchPool=pool;pool=mkReal().filter(p=>!Object.values(clubs).some(c=>c.players.some(x=>x.id===p.id)));PSF=splDefault();PSF.q='endrick'");
+assert.equal(run("splFilter().filter(x=>x.p.n==='Endrick').length"),1);
+run("PSF.q='';PSF.src='pool';PSF.vmax='10';PSF.sort='cheap'");
+assert(run("splFilter().length>0&&splFilter().every(x=>x.src==='pool'&&x.p.v<=1e7)"));
+assert(run("splFilter().every((x,i,a)=>!i||a[i-1].p.v<=x.p.v)"));
+run("PSF=splDefault();PSF.src='available';PSF.amax='23';PSF.pmin='80'");
+assert(run("splFilter().length>0&&splFilter().every(x=>splAvailable(x)&&x.p.a<=23&&x.pt>=80)"));
+run("pool=_savedSearchPool;splReset()");
 run("go('market')");assert(el('#main').innerHTML.indexOf("mp='ALL'")<el('#main').innerHTML.indexOf('Von Computervereinen angeboten'));
 run("go('table');tbSet('form')");assert(el('#main').innerHTML.includes('hud-form-table'));assert(el('#main').innerHTML.includes('Serie'));run("tbSet('all')");assert(el('#main').innerHTML.includes('Alle Spalten'));capture('Tabelle – alle Spalten');
 run("go('home')");assert(el('#main').innerHTML.includes('hud-shortcuts'));assert(el('#top').innerHTML.includes('hud-kickoff'));
