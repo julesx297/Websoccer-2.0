@@ -55,6 +55,19 @@ assert(el('#sub').innerHTML==='');
 const expectedPair=run("fixt(S.md).find(p=>p.includes('c06'))"),expectedOpp=expectedPair.find(id=>id!=='c06');
 assert(initial.includes('data-hc-match-state="upcoming"'));assert(!initial.includes('hc-match-opponent'));
 assert(initial.includes('Aufstellung bis'));assert(initial.includes(expectedPair[0]==='c06'?'Heimspiel':'Auswärtsspiel'));
+// Quick club profiles are linked directly from both match crests, not a separate shortcut.
+assert.equal((initial.match(/data-match-club=/g)||[]).length,2);
+assert(initial.includes('data-match-club="'+expectedPair[0]+'"'));assert(initial.includes('data-match-club="'+expectedPair[1]+'"'));
+const profileBaseline=run('JSON.stringify({clubs,md,S})');
+for(const id of expectedPair){run("showClubBrief("+JSON.stringify(id)+")");const profile=els.get('#dlg').innerHTML;
+ assert(profile.includes('data-club-brief="'+id+'"'));assert(profile.includes('img/stadien/'+id+'.jpg'));assert(profile.includes('data-kit="'+id+'_home"'));assert(profile.includes('data-kit="'+id+'_away"'));
+ for(const label of ['Ø Kaderstärke','Kaderwert','Ø Alter','Spieler','Trikots'])assert(profile.includes(label),label);
+ assert(!profile.includes('Spieler wählen'));assert(!profile.includes('Spieler verkaufen'));assert(!profile.includes('class="lst"'));capture('Vereinsprofil – '+id);run('closeD()');}
+assert.equal(run('JSON.stringify({clubs,md,S})'),profileBaseline);
+assert(run("(()=>{const c=clubs.c06,d=hcClubBriefData(c);return d.count===c.players.length&&d.strength===c.players.reduce((a,p)=>a+p.s,0)/c.players.length&&d.value===c.players.reduce((a,p)=>a+p.v,0)})()"));
+for(const id of run('IDS')){const text=run("hcClubBriefHTML(clubs["+JSON.stringify(id)+"])");assert(text.includes('data-original-kits="'+id+'"'));assert(text.includes('img/stadien/'+id+'.jpg'))}
+run("showClubBrief('c34')");assert(els.get('#dlg').innerHTML.includes('Decathlon Arena – Stade Pierre-Mauroy'));capture('Vereinsprofil – langer Stadionname');run('closeD()');
+run("showClubBrief('c29')");capture('Vereinsprofil – langer Vereinsname');run('closeD()');
 run("S.paused=true;render()");const pausedHome=el('#main').innerHTML;
 assert(pausedHome.includes('data-hc-match-state="paused"'));assert(pausedHome.includes('Anstoß noch offen'));
 assert(pausedHome.includes('url(img/stadien/'+host+'.jpg)'));assert(pausedHome.includes('Aufstellung vorbereiten'));assert(pausedHome.includes(run('clubs.'+expectedOpp+'.name')));

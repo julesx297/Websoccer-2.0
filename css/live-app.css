@@ -656,3 +656,45 @@ body:not([data-draft-live="true"]) .hc-hud .hc-match-cockpit{grid-template-colum
 #main .hc-game-team.away{text-align:right}
 #main button.hc-game-score{padding:4px 3px!important;margin:0!important;min-width:0;white-space:normal!important;width:100%;box-shadow:none!important}
 #main .hc-game-row[onclick]:hover{border-color:#29efd1!important}
+/* Club quick profile: no lineup or transfer controls, only public club information. */
+#main .hc-match-cockpit .hc-match-team-link{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;margin:0!important;padding:2px 3px!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px!important;color:#f1f8fb;white-space:normal!important;text-align:center;cursor:pointer}
+#main .hc-match-cockpit .hc-match-team-link:hover,#main .hc-match-cockpit .hc-match-team-link:focus-visible{border-color:#29efd1aa!important;background:#0b283659!important}
+.hc-match-team-link:active{background:#153f4e9e!important}
+#dlg[data-k="clubBrief"] .sheet{max-width:530px!important;padding:10px 12px calc(13px + env(safe-area-inset-bottom,0px))!important}
+.hc-club-brief{display:grid;gap:8px;min-width:0;color:#eff8fc}
+.hc-brief-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.hc-brief-title>span{display:flex;align-items:center;gap:5px;font:800 11px/1.2 var(--cs);letter-spacing:.7px;color:#a8e7e0}
+.hc-brief-title .hc-icon{width:18px;height:18px;color:#29efd1}
+#dlg .hc-brief-close{width:36px;height:34px;display:grid;place-items:center;min-width:0;padding:0!important;background:#122a39!important;border:1px solid #3c5970!important;border-radius:7px!important;color:#e3f0fa;font-size:17px}
+.hc-brief-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #3a6173;border-radius:10px;display:grid;align-content:space-between;gap:9px;min-width:0;min-height:145px;background:#102633}
+.hc-brief-stadium{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:-2}
+.hc-brief-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061321d9,#06132166 80%),linear-gradient(0deg,#061321ec,transparent 65%)}
+.hc-brief-identity{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:11px;min-width:0;padding:14px 12px 0}
+.hc-brief-identity>.cr{width:74px!important;height:82px!important;object-fit:contain;filter:drop-shadow(0 3px 5px #000b);justify-self:center}
+.hc-brief-identity>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.hc-brief-identity small{font:800 10px/1.15 var(--cs);color:#aff7e9;letter-spacing:.5px;text-shadow:0 1px 5px #000}
+#dlg .hc-brief-identity h2{color:#f8fbff;font:850 23px/1.08 var(--cs)!important;letter-spacing:-.3px;margin:0;text-shadow:0 2px 5px #000;overflow-wrap:anywhere}
+.hc-brief-identity span{font:650 12px/1.2 var(--cs);color:#d9e7ed;text-shadow:0 1px 5px #000}
+.hc-brief-location{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:5px;min-width:0;background:#081c28d9;border-top:1px solid #426172;padding:8px 10px;color:#eaf7fc}
+.hc-brief-location svg{width:18px;height:18px;color:#29efd1}
+.hc-brief-location>span{font:750 12px/1.2 var(--cs);overflow-wrap:anywhere}
+.hc-brief-location>small{font:600 10px/1.2 var(--cs);color:#a7c0d0;white-space:normal;text-align:right}
+.hc-brief-season{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;border:1px solid #325567;background:#102a38;border-radius:8px;padding:8px;color:#b9d1df;font:650 11px/1.2 var(--cs)}
+.hc-brief-season>div{display:flex;gap:5px;min-width:0;align-items:center}
+.hc-brief-season .hc-icon{width:16px;height:16px;color:#29efd1;flex:none}
+.hc-brief-season>span{text-align:right;overflow-wrap:anywhere}.hc-brief-season>span b{color:#b4ffed}
+.hc-brief-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.hc-brief-metric{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border-radius:8px;border:1px solid #345266;background:linear-gradient(145deg,#122b3a,#0c1b2a)}
+.hc-brief-metric svg{width:22px;height:22px;flex:none;color:#95bccd}
+.hc-brief-metric>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.hc-brief-metric small{font:600 11px/1.15 var(--cs);color:#a7c0d1}
+.hc-brief-metric b{font:850 21px/1.1 var(--cs);color:#f2f8fc;font-variant-numeric:tabular-nums}
+.hc-brief-metric.strength b,.hc-brief-metric.strength svg{color:#29efd1}
+.hc-brief-metric.value b{font-size:clamp(15px,4.7vw,21px);color:#f8d695}
+.hc-brief-kits{min-width:0;border:1px solid #345266;border-radius:9px;background:#0c1d2b;padding:8px 10px 4px;overflow:hidden}
+.hc-brief-kits>b{font:750 13px/1.15 var(--cs)}
+.hc-brief-kits .hc-kit-grid{margin:3px 0 0;padding:0 4px}
+.hc-brief-kits .hc-kit-frame{min-height:108px}
+.hc-brief-kits .hc-kit-frame img{width:min(100%,108px)}
+@media(min-width:960px){body:not([data-draft-live="true"]) #dlg[data-k="clubBrief"] .sheet{padding:14px!important;width:min(530px,100%)!important}.hc-brief-hero{min-height:175px}.hc-brief-identity{padding:18px 16px 0;grid-template-columns:90px minmax(0,1fr)}.hc-brief-identity>.cr{width:86px!important;height:94px!important}#dlg .hc-brief-identity h2{font-size:27px!important}.hc-brief-kits .hc-kit-frame{min-height:125px}.hc-brief-kits .hc-kit-frame img{width:min(100%,125px)}}
+@media(max-width:345px){#dlg[data-k="clubBrief"] .sheet{padding-inline:8px!important}.hc-brief-identity{grid-template-columns:62px minmax(0,1fr);gap:8px;padding:10px 8px 0}.hc-brief-identity>.cr{width:60px!important;height:66px!important}#dlg .hc-brief-identity h2{font-size:19px!important}.hc-brief-metric{padding:7px 5px;gap:5px}.hc-brief-metric svg{width:17px;height:17px}.hc-brief-metric b{font-size:18px}.hc-brief-metric small{font-size:10px}.hc-brief-metric.value b{font-size:15px}.hc-brief-location{padding:6px;grid-template-columns:16px minmax(0,1fr) minmax(0,91px)}.hc-brief-location>small{font-size:9px}.hc-brief-location>span{font-size:11px}}
