@@ -81,11 +81,11 @@ function hsHTML(c){if(FM)return'';const hs=c.hs||{},O=[['','Wie bisher'],['O','O
   return acc('hs','Halbzeit-Taktik',`<div class="mut" style="margin:0 0 6px">Dein Spielstil in der 2. Halbzeit hängt vom Stand zur Pause ab. Gilt nur für Ligaspiele.</div>`+sel('b','Bei Rückstand')+sel('e','Bei Unentschieden')+sel('a','Bei Führung'))}
 
 /* Datensicherung (Admin) */
-const backupAll=()=>guard(async()=>{const cols=['clubs','game','matches','market','archive','cup','feed','tips','friendlies','offers','auction','abids','draft','config'],out={ts:Date.now(),app:'websoccer'};
+const backupAll=onDone=>guard(async()=>{const cols=['clubs','game','matches','market','archive','cup','feed','tips','friendlies','offers','auction','abids','draft','config'],out={ts:Date.now(),app:'websoccer'};
   for(const k of cols){try{out[k]={};(await db.collection(k).get()).docs.forEach(d=>{out[k][d.id]=d.data()})}catch(e){out[k]='Fehler: '+e.message}}
   const txt=JSON.stringify(out),name='websoccer-sicherung-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([txt],{type:'application/json'});
-  try{if(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/json'})]})){await navigator.share({files:[new File([blob],name,{type:'application/json'})]});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Sicherung erstellt ('+Math.round(txt.length/1024)+' KB)')});
+  try{if(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/json'})]})){await navigator.share({files:[new File([blob],name,{type:'application/json'})]});if(typeof onDone==='function'&&cols.every(k=>typeof out[k]==='object'))onDone();return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Sicherung erstellt ('+Math.round(txt.length/1024)+' KB)');if(typeof onDone==='function'&&cols.every(k=>typeof out[k]==='object'))onDone()});
 /* Hall of Fame */
 function hofHTML(){if(!ARC.length)return'';const t={};
   ARC.forEach(a=>(a.tab||[]).forEach(x=>{const T=t[x.id]||(t[x.id]={id:x.id,n:x.n,ti:0,cup:0,sum:0,n_:0});T.n=x.n;T.sum+=x.pos||12;T.n_++;if(x.pos===1)T.ti++}));

@@ -65,7 +65,7 @@ async function playDay(st){
   await db.doc('market/pool').set({list});
   try{await resolveCpuOffers()}catch(e){console.error(e)}
   try{await expireListings(st)}catch(e){console.error(e)}
-  await db.doc('game/state').update(Object.assign({season,md:m,nextSim:nextKO(st.nextSim)},window._hof?{hof:window._hof}:{}));window._hof=null;if(window._arc){try{await db.doc('archive/s'+window._arc.season).set(window._arc)}catch(e){}window._arc=null}if(CUPMD.includes(st.md))try{await cupHook(st)}catch(e){console.error(e)}
+  await db.doc('game/state').update(Object.assign({season,md:m,nextSim:nextKO(st.nextSim),lastSimAt:Date.now()},window._hof?{hof:window._hof}:{}));window._hof=null;if(window._arc){try{await db.doc('archive/s'+window._arc.season).set(window._arc)}catch(e){}window._arc=null}if(CUPMD.includes(st.md))try{await cupHook(st)}catch(e){console.error(e)}
   try{await makeAuctions()}catch(e){console.error(e)}
   try{await cpuMarket(st)}catch(e){console.error(e)}
 }
@@ -156,7 +156,7 @@ function render(){
   }else if(tab==='wl'){
     m.innerHTML=wlHTML(c);
   }else if(tab==='set'){
-    m.innerHTML=setHTML()+xlogHTML();
+    m.innerHTML=setHTML();
   }else if(tab==='home'||tab==='homeinfo'){
     m.innerHTML=homeHTML(c,tab==='homeinfo');
   }else if(tab==='fr'){

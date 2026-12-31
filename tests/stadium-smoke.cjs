@@ -135,8 +135,9 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
   assert(el('#main').innerHTML.includes('Klein'));assert(el('#main').innerHTML.includes('Mein Manager'));assert(!el('#main').innerHTML.includes('id="mgn"'));
   run("setZoom('0.9')");assert.equal(run('document.body.style.zoom'),'0.9');assert.equal(run("localStorage.getItem('ws_zoom')"),'0.9');
   run("setZoom('0.3')");assert.equal(run('prefZoom()'),'0.9');run("setZoom('1')");assert.equal(run('document.body.style.zoom'),'');
-  run("go('admin');admBack()");assert(el('#main').innerHTML.includes('Draft-Lobby'));assert.equal((el('#main').innerHTML.match(/class="admin-tile(?: caution)?"/g)||[]).length,6);
+  run("go('admin');admBack()");assert(el('#main').innerHTML.includes('Draft-Lobby'));assert.equal((el('#main').innerHTML.match(/class="admin-tile(?: caution)?"/g)||[]).length,7);
   const beforeAdmin=run('_lobbyWrites.length');
+  run(`window._auditEntries=[];db.adminLogAdd=async e=>_auditEntries.push({...e,ts:new Date().toISOString()});db.adminLogList=async()=>cp(_auditEntries);`);
   const groups=run('ADG');
   run("admOpen('spieler')");assert(!el('#main').innerHTML.includes('Porträts'));assert(el('#main').innerHTML.includes('Spieler bearbeiten oder löschen'));
   run("admBack()");assert(!el('#main').innerHTML.includes('Weitere Funktionen'));
@@ -145,10 +146,14 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
     for(const title of titles){run(`admTool(${JSON.stringify(title)})`);assert(el('#main').innerHTML.includes('class="admin-form'),title);assert.equal((el('#main').innerHTML.match(/<div class="admin-form(?: caution)?">/g)||[]).length,1);const ids=[...el('#main').innerHTML.matchAll(/ id="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,title+' unique field ids');}
   }
   assert.equal(run('_lobbyWrites.length'),beforeAdmin,'admin browsing never writes game data');
-  run("admOpen('vereine')");assert(el('#main').innerHTML.includes('Managername ändern'));assert(!el('#main').innerHTML.includes('id="admMC"'));run("admTool('Managername ändern')");assert(el('#main').innerHTML.includes('id="admMC"'));
-  console.log('Admin: all 20 actions reachable, isolated forms, unique field IDs, no writes while navigating: OK');
-  el('#admMC').value='c20';el('#admMN').value='Neuer Manager';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');assert.equal(run("_lobbyStore['clubs/c20'].owner"),'other');
+  run("admOpen('vereine')");assert(el('#main').innerHTML.includes('Manager verwalten'));assert(!el('#main').innerHTML.includes('id="admMC"'));run("admTool('Manager verwalten')");assert(el('#main').innerHTML.includes('id="admMC"'));assert(el('#main').innerHTML.includes('Verein freigeben'));assert(el('#main').innerHTML.includes('Verwarnen'));assert(el('#main').innerHTML.includes('Sperren'));
+  console.log('Admin: all 19 actions reachable, isolated forms, unique field IDs, no writes while navigating: OK');
+  el('#admMC').value='c20';el('#admMN').value='Neuer Manager';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');assert.equal(run("_lobbyStore['clubs/c20'].owner"),'other');assert.equal(run('_auditEntries.length'),1);assert.equal(run('_auditEntries[0].action'),'Managername geändert');
+  run("admOpen('system');admTool('Admin-Protokoll')");await run('admAuditRefresh()');await new Promise(r=>setImmediate(r));assert(el('#main').innerHTML.includes('Managername geändert'));
+  run("admTool('Systemstatus')");assert(el('#main').innerHTML.includes('Doppelte Spieler'));assert(el('#main').innerHTML.includes('Nächster Anpfiff'));
+  run("pool=[{id:'dupe',n:'Testduplikat'}];clubs.c20.players.push({id:'dupe',n:'Testduplikat'});render()");assert(el('#main').innerHTML.includes('Testduplikat'));run("clubs.c20.players=clubs.c20.players.filter(p=>p.id!=='dupe');pool=[]");
+  run("admOpen('daten');admTool('Neue Runde starten')");assert(el('#main').innerHTML.includes('rasDraft()'));const writesBeforeCancel=run('_lobbyWrites.length');await run('rasDraft()');assert.equal(run('_lobbyWrites.length'),writesBeforeCancel,'cancelled reset changes nothing');assert(!run('!!RAS[2]'),'cancelled reset is not marked completed');
   run("ADM='other_user'");el('#admMN').value='Nicht erlaubt';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');
-  run("go('set')");assert(!el('#main').innerHTML.includes('id="mgn"'));assert(!el('#main').innerHTML.includes('admManagerRename'));
+  run("go('set')");assert(!el('#main').innerHTML.includes('id="mgn"'));assert(!el('#main').innerHTML.includes('admManagerRename'));assert(!el('#main').innerHTML.includes('Wechsel-Protokoll'));assert.equal(run('_auditEntries.length'),1,'unauthorized attempts not logged as admin actions');
   console.log('Settings: persisted 90% zoom, read-only manager profile and admin-only rename: OK');
 })().catch(err=>{console.error(err);process.exitCode=1});

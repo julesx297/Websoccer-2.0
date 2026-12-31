@@ -14,8 +14,8 @@ async function init(){
   db.doc('config/auc').onSnapshot(s=>{const v=s.exists?Number(s.data().pct):5;AUCPCT=v>=1&&v<=50?v:5;render()},()=>{});
   db.doc('config/notice').onSnapshot(s=>{const o=NOTICE;NOTICE=s.exists?s.data():null;if(NOTICE&&NOTICE.t&&(!o||o.ts!==NOTICE.ts)&&NOTICE.ts>Date.now()-3e5&&!isAdm())toast('📢 '+NOTICE.t.slice(0,80));render()},()=>{});
   db.doc('config/bans').onSnapshot(s=>{const o=BANS;BANS=s.exists?s.data():{};const b=BANS[me];if(b&&b.t==='warn'&&(!o[me]||o[me].ts!==b.ts))toast('⚠️ Verwarnung vom Admin');render()},()=>{});
-  db.doc('config/admin').onSnapshot(s=>{ADM=s.exists?s.data().uid:'';render()},()=>{});
-  setTimeout(()=>{try{xlogStart()}catch(e){}},0);db.collection('feed').orderBy('ts','desc').limit(40).onSnapshot(q=>{FEEDALL=q.docs.map(d=>d.data());FEED=FEEDALL.filter(x=>x.ts<=Date.now());render()},()=>{});
+  db.doc('config/admin').onSnapshot(s=>{ADM=s.exists?s.data().uid:'';try{isAdm()?xlogStart():xlogStop()}catch(e){}render()},()=>{});
+  db.collection('feed').orderBy('ts','desc').limit(40).onSnapshot(q=>{FEEDALL=q.docs.map(d=>d.data());FEED=FEEDALL.filter(x=>x.ts<=Date.now());render()},()=>{});
   db.collection('archive').onSnapshot(q=>{ARC=q.docs.map(d=>d.data());render()},()=>{});
   db.collection('cup').onSnapshot(q=>{CUPS={};q.docs.forEach(d=>CUPS[d.id]=d.data());render();maybeCup()},()=>{});
   db.collection('clubs').onSnapshot(q=>{const old=ready.c?clubs:null;clubs={};q.docs.forEach(d=>clubs[d.id]=Object.assign({id:d.id},d.data()));rcApply(clubs);try{xwatch(old)}catch(e){}ready.c=1;render();ensureClubs()},err);

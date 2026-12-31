@@ -2,10 +2,10 @@
 let ADM=null;
 const isAdm=()=>!!ADM&&ADM===me;
 const admClaim=()=>guard(async()=>{const r=await db.doc('config/admin').get();if(r.exists&&r.data().uid)throw new Error('Es gibt schon einen Admin');await db.doc('config/admin').set({uid:me,ts:Date.now()});toast('Du bist jetzt Admin')});
-const admPause=v=>guard(async()=>{if(!isAdm())return;if(v)await db.doc('game/state').update({paused:true});else await db.doc('game/state').update({paused:false,nextSim:nextKO(Date.now()+PRE)});toast(v?'Liga pausiert':'Liga läuft weiter, nächster Spieltag: '+new Date(nextKO(Date.now()+PRE)).toLocaleString('de-DE'))});
-const admFree=id=>guard(async()=>{if(!isAdm())return;const c=clubs[id];if(!c||!c.owner)return;if(!confirm('Verein '+c.name+' vom Manager lösen und dem Computer geben?'))return;await db.doc('clubs/'+id).update({owner:'',mgr:''});toast('Verein freigegeben')});
-const admMoney=()=>guard(async()=>{if(!isAdm())return;const id=$('#admC').value,v=Math.round(parseFloat(($('#admM').value||'').replace(',','.'))*1e6);if(!id||!v)throw new Error('Verein und Betrag in Mio. wählen');const cur=(await db.doc('clubs/'+id).get()).data();await db.doc('clubs/'+id).update({budget:(cur.budget||0)+v});toast((v>0?'+':'')+mio(v)+' für '+cur.name)});
-const admDraftReset=()=>guard(async()=>{if(!isAdm())return;if(!confirm('Alles zurücksetzen? Der Draft wird abgebrochen und beginnt wieder in der Lobby. Alle Kader, Spielergebnisse, Tabellen, Pokal, Angebote, Archiv und Vereinsfinanzen werden gelöscht. Deine Vereine bleiben bestehen.'))return;
+const admPause=v=>guard(async()=>{if(!isAdm())return;if(v)await db.doc('game/state').update({paused:true});else await db.doc('game/state').update({paused:false,nextSim:nextKO(Date.now()+PRE)});toast(v?'Liga pausiert':'Liga läuft weiter, nächster Spieltag: '+new Date(nextKO(Date.now()+PRE)).toLocaleString('de-DE'));await admAudit(v?'Liga pausiert':'Liga fortgesetzt','Liga')});
+const admFree=(id,owner)=>guard(async()=>{if(!isAdm())return;const ref=db.doc('clubs/'+id),c=(await ref.get()).data();if(!c?.owner||(owner&&c.owner!==owner))throw new Error('Der Manager hat gewechselt. Bitte neu auswählen.');if(!confirm('Verein '+c.name+' vom Manager lösen und dem Computer geben?'))return;if((await ref.get()).data()?.owner!==c.owner)throw new Error('Der Manager hat gewechselt. Bitte neu auswählen.');await ref.update({owner:'',mgr:''});toast('Verein freigegeben');await admAudit('Verein freigegeben',c.name,c.mgr||'Manager')});
+const admMoney=()=>guard(async()=>{if(!isAdm())return;const id=$('#admC').value,v=Math.round(parseFloat(($('#admM').value||'').replace(',','.'))*1e6);if(!id||!v)throw new Error('Verein und Betrag in Mio. wählen');const cur=(await db.doc('clubs/'+id).get()).data();await db.doc('clubs/'+id).update({budget:(cur.budget||0)+v});toast((v>0?'+':'')+mio(v)+' für '+cur.name);await admAudit('Budget korrigiert',cur.name,(v>0?'+':'−')+eur(Math.abs(v))+' · vorher '+eur(cur.budget||0)+' → '+eur((cur.budget||0)+v))});
+const admDraftReset=onDone=>guard(async()=>{if(!isAdm())return;if(!confirm('Alles zurücksetzen? Der Draft wird abgebrochen und beginnt wieder in der Lobby. Alle Kader, Spielergebnisse, Tabellen, Pokal, Angebote, Archiv und Vereinsfinanzen werden gelöscht. Deine Vereine bleiben bestehen.'))return;
   await db.doc('draft/state').set({status:'lobby'});
   for(const d of (await db.collection('dpicks').get()).docs)await db.doc('dpicks/'+d.id).delete();
   try{await db.doc('dsets/all').delete()}catch(e){}
@@ -15,44 +15,40 @@ const admDraftReset=()=>guard(async()=>{if(!isAdm())return;if(!confirm('Alles zu
   let n1=0;rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ&&defLg(id)!==3){LG[id]=1;n1++}});rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ){LG[id]=1;n1++}else LG[id]=3});
   for(const id of IDS){await db.doc('clubs/'+id).update({players:[],lineup:{},bench:[],sp:[],cap:'',pk:'',fk:'',fr:null,lg:LG[id],mg:null,fx:null,fin:null,led:[],budget:LG[id]===1?80000000:LG[id]===3?30000000:50000000})}
   await db.doc('market/pool').set({list:[]});await db.doc('game/state').set({season:1,md:1,nextSim:9e15,interval:60,nst:!!(S&&S.nst),fan0:(S&&S.fan0)||80});
-  dSel=null;toast('Draft zurückgesetzt, du kannst ihn in der Lobby neu starten')});
-const admNs=()=>guard(async()=>{if(!isAdm())return;const v=!(S&&S.nst);if(!confirm(v?'Neues Stadion-System einschalten? Alle Vereine bekommen 30.000 Plätze (Steh/Sitz/VIP). Empfohlen nur direkt nach einem Reset.':'Neues Stadion-System ausschalten? Es gilt dann wieder das alte Stadion.'))return;await db.doc('game/state').update({nst:v});toast(v?'Neues Stadion-System ist an':'Altes Stadion-System ist wieder an')});
-const admFan=()=>guard(async()=>{if(!isAdm())return;const v=Math.round(+($('#admF').value||'').replace(',','.'));if(!(v>=0&&v<=100))throw new Error('Wert zwischen 0 und 100 eingeben');await db.doc('game/state').update({fan0:v});toast('Start-Fanbeliebtheit: '+v+' %')});
+  dSel=null;toast('Draft zurückgesetzt, du kannst ihn in der Lobby neu starten');await admAudit('Draft zurückgesetzt','Liga','Spielstände und Kader zurückgesetzt');if(typeof onDone==='function')onDone()});
+const admNs=()=>guard(async()=>{if(!isAdm())return;const v=!(S&&S.nst);if(!confirm(v?'Neues Stadion-System einschalten? Alle Vereine bekommen 30.000 Plätze (Steh/Sitz/VIP). Empfohlen nur direkt nach einem Reset.':'Neues Stadion-System ausschalten? Es gilt dann wieder das alte Stadion.'))return;await db.doc('game/state').update({nst:v});toast(v?'Neues Stadion-System ist an':'Altes Stadion-System ist wieder an');await admAudit('Stadion-System geändert','Liga',v?'Aktiv':'Inaktiv')});
+const admFan=()=>guard(async()=>{if(!isAdm())return;const v=Math.round(+($('#admF').value||'').replace(',','.'));if(!(v>=0&&v<=100))throw new Error('Wert zwischen 0 und 100 eingeben');await db.doc('game/state').update({fan0:v});toast('Start-Fanbeliebtheit: '+v+' %');await admAudit('Start-Fanbeliebtheit geändert','Liga',v+' %')});
 const admHTML=()=>{
   if(!ADM)return`<div class="card"><b>🛠 Admin</b><div class="mut" style="margin:6px 0">Es ist noch kein Admin festgelegt. Der Gründer der Liga sollte sich hier eintragen, bevor es jemand anderes tut.</div><button class="pri" onclick="admClaim()">Mich als Admin eintragen</button></div>`;
   if(!isAdm())return`<div class="card"><b>🛠 Admin</b><div class="mut">Nur der Admin kann hier etwas ändern.</div></div>`;
   const hum=IDS.filter(id=>clubs[id].owner),all=IDS.map(id=>`<option value="${id}">${esc(clubs[id].name)}${clubs[id].owner?' · '+esc(clubs[id].mgr||''):''}</option>`).join('');
   return`<div class="card"><b>💾 Datensicherung</b><div class="mut" style="margin:6px 0">Lädt alle Liga-Daten (Vereine, Spielstand, Spiele, Archiv, Pokal) als Datei herunter.</div><button class="pri" onclick="backupAll()">Sicherung herunterladen</button></div><div class="card"><b>🛠 Admin</b><div class="mut" style="margin:6px 0">Liga: <b>${S.paused?'pausiert':'läuft'}</b>. Beim Fortsetzen springt der Spielplan zum nächsten freien Termin, es werden keine Spieltage nachgeholt.</div>${S.paused?`<button class="pri" onclick="admPause(0)">▶ Liga fortsetzen</button>`:`<button onclick="admPause(1)">⏸ Liga pausieren</button>`}</div>`
-  +`<div class="card"><b>Draft zurücksetzen</b><div class="mut" style="margin:6px 0">Leert alle Kader und setzt den Draft zurück in die Lobby. Die Vereine und Manager bleiben.</div><button class="bad" onclick="admDraftReset()">Draft zurücksetzen</button></div>`
-  +`<div class="card"><b>Verein freigeben</b><div class="mut" style="margin:6px 0">Löst einen Manager (z. B. wegen Inaktivität) vom Verein. Der Computer übernimmt.</div>`+(hum.length?hum.map(id=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${cn(id)} <span class="mut">(${esc(clubs[id].mgr||'')})</span></span><button onclick="admFree('${id}')">Freigeben</button></div>`).join(''):'<div class="mut">Keine Manager-Vereine.</div>')+`</div>`
   +`<div class="card"><b>Stadion-System</b><div class="mut" style="margin:6px 0">Neues Stadion mit Steh-, Sitz- und VIP-Plätzen, Preisen je Kategorie und Zustand. Status: <b>${S&&S.nst?'an':'aus'}</b>. Gilt für alle Vereine, Start 30.000 Plätze. Nur direkt nach einem Reset einschalten.</div>${S&&S.nst?(()=>{const cc=Object.values(clubs).filter(c=>!c.owner&&c.mg);const n=t=>cc.filter(c=>c.mg.cpk===t).length;return`<div class="mut" style="margin-bottom:8px">Computer-Manager: ${n('S')} sparsam, ${n('N')} ausgewogen, ${n('A')} ehrgeizig. Vorstands-Notnetz (Konto unter −10 Mio, dann −5 Mio) bisher ${cc.reduce((a,c)=>a+(c.mg.vn||0),0)}-mal, Aktionen insgesamt ${cc.reduce((a,c)=>a+(c.mg.cpa||0),0)}.</div>`})():''}<button class="${S&&S.nst?'bad':'pri'}" onclick="admNs()">${S&&S.nst?'Ausschalten':'Einschalten'}</button><div class="mut" style="margin:10px 0 6px">Start-Fanbeliebtheit für Manager-Vereine (gilt bei Neustart, Standard 80 %):</div><div class="row" style="gap:8px"><input id="admF" inputmode="numeric" value="${(S&&S.fan0)||80}" style="width:80px"><button onclick="admFan()">Speichern</button></div></div>`
   +(typeof admRq==='function'?admRq():'')
-  +adm2HTML()+`<div class="card"><b>Geld korrigieren</b><div class="mut" style="margin:6px 0">Betrag in Mio. €, negativ zum Abziehen.</div><select id="admC" style="width:100%;margin-bottom:8px">${all}</select><input id="admM" inputmode="decimal" placeholder="z. B. 2 oder -1,5" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="pri" onclick="admMoney()">Buchen</button></div>`};
+  +adm2HTML()+admSystemCards()+`<div class="card"><b>Geld korrigieren</b><div class="mut" style="margin:6px 0">Betrag in Mio. €, negativ zum Abziehen.</div><select id="admC" style="width:100%;margin-bottom:8px">${all}</select><input id="admM" inputmode="decimal" placeholder="z. B. 2 oder -1,5" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="pri" onclick="admMoney()">Buchen</button></div>`};
 
 /* Admin HUD: categories, compact action list, then a single focused form. */
 let ADMV=null,ADMA=null;
 const admScroll=()=>window.scrollTo(0,0);
-const admBack=()=>{ADMV=null;ADMA=null;render();admScroll()},admOpen=k=>{ADMV=k;ADMA=null;render();admScroll()},admTool=t=>{ADMA=t;render();admScroll()};
+const admBack=()=>{ADMV=null;ADMA=null;render();admScroll()},admOpen=k=>{ADMV=k;ADMA=null;render();admScroll()},admTool=t=>{ADMA=t;render();admScroll();if(t==='Admin-Protokoll')admAuditRefresh();if(t==='Systemstatus')admSystemRefresh()};
 const ADG=[
   ['liga','trophy','Liga & Spielbetrieb','Spieltage, Status und Nachrichten',['Admin','Spieltag','Ankündigung an alle']],
-  ['vereine','people','Vereine & Manager','Namen, Moderation und Freigaben',['Vereine','Managername ändern','Verein freigeben','Verwarnen und sperren']],
+  ['vereine','people','Vereine & Manager','Namen, Moderation und Freigaben',['Vereine','Manager verwalten']],
   ['spieler','pitch','Spieler','Spielerdaten und Potenziale',['Spieler eintragen','Spieler bearbeiten oder löschen','Potenziale und Marktwerte']],
-  ['markt','transfer','Transfermarkt & Auktionen','Marktregeln und Auktionen',['Transfermarkt','Mindestgebot','Auktion starten']],
+  ['markt','transfer','Transfermarkt & Auktionen','Marktregeln und Auktionen',['Mindestgebot','Auktion starten']],
   ['finanzen','stadium','Stadion & Finanzen','Budget und Stadionverwaltung',['Geld korrigieren','Stadion-System','Rückbau-Anträge']],
-  ['daten','file','Daten & Neustart','Sicherung, Wiederherstellung und Reset',['Datensicherung','Spielstand wiederherstellen','Neue Runde starten','Draft zurücksetzen']]
+  ['daten','file','Daten & Neustart','Sicherung, Wiederherstellung und Reset',['Datensicherung','Spielstand wiederherstellen','Neue Runde starten']],
+  ['system','settings','System & Protokolle','Spielbetrieb, Diagnosen und Änderungen',['Systemstatus','Admin-Protokoll','Wechsel-Protokoll']]
 ];
 const ADINFO={
   'Admin':['Ligastatus','Liga pausieren oder fortsetzen','live'],
   'Spieltag':['Spieltag','Anpfiff verschieben oder vorziehen','calendar'],
   'Ankündigung an alle':['Ankündigungen','Nachricht für alle Manager','bell'],
   'Vereine':['Verein umbenennen','Vereinsnamen bearbeiten','stadium'],
-  'Managername ändern':['Managername ändern','Namen aktiver Manager','people'],
-  'Verein freigeben':['Verein freigeben','Manager vom Verein lösen','people',' caution'],
-  'Verwarnen und sperren':['Verwarnen & sperren','Manager moderieren','settings',' caution'],
+  'Manager verwalten':['Manager verwalten','Namen, Freigaben, Verwarnungen und Sperren','people'],
   'Spieler eintragen':['Spieler eintragen','Neue Spieler erfassen','pitch'],
   'Spieler bearbeiten oder löschen':['Spieler bearbeiten oder löschen','Spielerdaten korrigieren','search'],
   'Potenziale und Marktwerte':['Potenziale & Marktwerte','Werte neu berechnen','trend',' caution'],
-  'Transfermarkt':['Transfermarkt','Hinweise zum Markt','transfer'],
   'Mindestgebot':['Mindestgebot','Gebotsschritte festlegen','cash'],
   'Auktion starten':['Auktion starten','Spieler versteigern','star'],
   'Geld korrigieren':['Geld korrigieren','Vereinsbudget buchen','cash'],
@@ -61,7 +57,9 @@ const ADINFO={
   'Datensicherung':['Datensicherung','Spielstand herunterladen','file'],
   'Spielstand wiederherstellen':['Spielstand wiederherstellen','Aktuellen Stand überschreiben','file',' caution'],
   'Neue Runde starten':['Neue Runde starten','Geführter Neustart','calendar',' caution'],
-  'Draft zurücksetzen':['Draft zurücksetzen','Kader und Spieldaten leeren','settings',' caution']
+  'Systemstatus':['Systemstatus','Spieltermine und Datenprüfung','live'],
+  'Admin-Protokoll':['Admin-Protokoll','Ausgeführte Admin-Änderungen','file'],
+  'Wechsel-Protokoll':['Wechsel-Protokoll','Spielerwechsel nachvollziehen','transfer']
 };
 function admTiles(){
   const h=admHTML();if(!ADM||!isAdm()){ADMV=null;ADMA=null;return h}
@@ -111,3 +109,25 @@ function tileHub(h,key){
 function umfTile(i){const c=mine(),m=MGD(c),ex=m.st.ex,ks=Object.keys(EXM),tot=ks.reduce((a,k)=>a+EXM[k],0),have=ks.reduce((a,k)=>a+(ex[k]||0),0),bs=ks.filter(k=>m.bd[k]).map(k=>m.bd[k]);
   const seg=[];for(let n=1;n<=tot;n++)seg.push(`<i class="${n<=have?'on':''}"></i>`);
   return`<div class="stt" onclick="tvOpen('mgst',${i})"><div class="sti">${hcI("stadium")}</div><b>Umfeld</b><div class="mut" style="font-size:12.5px">Stufe ${have}/${tot}</div><div class="stp">${seg.join('')}</div>${bs.length?`<div class="stb">🏗 ${bs.length>1?bs.length+' Bauten, '+bdLeft(bs.sort((a,b)=>(a.end||0)-(b.end||0))[0]).replace('noch ','erster in '):bdLeft(bs[0])}</div>`:''}</div>`}
+
+/* Admin-only diagnostics: inspect the current game without mutating it. */
+let ALOG={rows:[],loading:false,error:'',loaded:false},ASYS={busy:false,err:'',draft:null,checked:0};
+const admDiagRender=title=>{if(isAdm()&&tab==='admin'&&ADMA===title)render()};
+const admAudit=async(action,target='',detail='')=>{
+  if(!isAdm())return;
+  try{await db.adminLogAdd({action:String(action).slice(0,80),target:String(target).slice(0,180),detail:String(detail).slice(0,500)});ALOG.loaded=false;if(tab==='admin'&&ADMA==='Admin-Protokoll')await admAuditRefresh()}
+  catch(e){ALOG.error='Eine ausgeführte Änderung konnte nicht protokolliert werden.';console.warn('Admin-Protokoll:',e);toast('Änderung gespeichert, Protokollierung fehlgeschlagen')}
+};
+async function admAuditRefresh(){if(!isAdm()||ALOG.loading)return;ALOG.loading=true;ALOG.error='';admDiagRender('Admin-Protokoll');try{ALOG.rows=await db.adminLogList();ALOG.loaded=true}catch(e){ALOG.error='Protokoll konnte nicht geladen werden. Bitte erneut versuchen.';ALOG.loaded=false}finally{ALOG.loading=false;admDiagRender('Admin-Protokoll')}}
+const admDate=v=>{const d=new Date(v);return Number.isFinite(d.getTime())&&d.getTime()>0&&d.getTime()<8e15?d.toLocaleString('de-DE'):'Noch nicht vorhanden'};
+function admDuplicates(){const map=new Map(),add=(p,loc)=>{if(!p||!p.id)return;const x=map.get(p.id)||{id:p.id,name:p.n||p.id,loc:[]};x.loc.push(loc);map.set(p.id,x)};Object.values(clubs).forEach(c=>(c.players||[]).forEach(p=>add(p,c.name)));(pool||[]).forEach(p=>add(p,'Transfermarkt'));(STARQ||[]).forEach(p=>add(p,'Star-Pool'));Object.values(auctions||{}).filter(a=>a&&a.st==='open').forEach(a=>add(a.p,'Laufende Auktion'));return [...map.values()].filter(x=>x.loc.length>1)}
+async function admSystemRefresh(){if(!isAdm()||ASYS.busy)return;ASYS.busy=true;ASYS.err='';admDiagRender('Systemstatus');try{const e=await db.doc('draft/error').get();ASYS.draft=e?.data()||null;ASYS.checked=Date.now()}catch(e){ASYS.err='Letzte Draft-Meldung konnte nicht abgefragt werden.'}finally{ASYS.busy=false;admDiagRender('Systemstatus')}}
+function admSystemCards(){
+  const card=(title,h)=>`<div class="card"><b>${title}</b>${h}</div>`;
+  const dup=admDuplicates(),last=Object.values(md||{}).filter(x=>x&&Number.isFinite(x.ko)).sort((a,b)=>b.ko-a.ko)[0],next=S?.nextSim,active=(!D||D.status==='done')&&!S?.paused&&Number.isFinite(next)&&next<8e15,late=active&&Date.now()>next+15*60*1000,missing=IDS.filter(id=>!clubs[id]).length;
+  const phase=D?.status==='lobby'?'Draft-Lobby':D?.status==='running'?'Draft läuft':S?.paused?'Liga pausiert':active?'Liga läuft':'Noch nicht gestartet';
+  const metric=(label,value,warning=false)=>`<div class="admin-diagnostic${warning?' caution':''}"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`;
+  const system=`<div class="admin-diagnostic-grid">${metric('Spielbetrieb',phase)}${metric('Letzte Simulation',S?.lastSimAt?admDate(S.lastSimAt):last?'Spieltag '+last.md+' · Anpfiff '+admDate(last.ko):'Noch keine Simulation')}${metric('Nächster Anpfiff',Number.isFinite(next)&&next<8e15?admDate(next):'Nicht geplant',late)}${metric('Doppelte Spieler',String(dup.length),dup.length>0)}${metric('Vereine',Object.keys(clubs).length+' / '+IDS.length,missing>0)}${metric('Terminprüfung',late?'Spieltag überfällig':active?'Im Zeitplan':'Noch kein aktiver Spielplan',late)}</div><p class="mut">Momentaufnahme aus den geladenen Daten. Während Draft, Auktionen und Transfers können kurzzeitig Überschneidungen sichtbar sein; im Zweifel erneut prüfen.</p>${dup.length?`<div class="admin-section-divider"><b>Mögliche Mehrfachzuordnungen</b>${dup.slice(0,30).map(x=>`<div class="admin-log-row"><strong>${esc(x.name)}</strong><small>${esc(x.loc.join(' · '))}</small></div>`).join('')}${dup.length>30?`<div class="mut">+ ${dup.length-30} weitere</div>`:''}</div>`:''}${missing?`<div class="warn">${missing} Vereine fehlen in der aktuellen Ansicht.</div>`:''}<div class="admin-section-divider"><b>Letzte gespeicherte Draft-Meldung</b><div class="mut">${ASYS.busy?'Wird geladen…':ASYS.err?esc(ASYS.err):ASYS.draft?.msg?esc(admDate(ASYS.draft.ts)+' · '+ASYS.draft.msg):ASYS.checked?'Keine Meldung vorhanden.':'Noch nicht abgefragt.'}</div><button onclick="admSystemRefresh()" ${ASYS.busy?'disabled':''}>Status aktualisieren</button></div>`;
+  const log=`<div class="mut">Die letzten 100 protokollierten Admin-Aktionen ab Einführung dieser Funktion. Frühere Änderungen werden nicht nachträglich erfasst.</div><button onclick="admAuditRefresh()" ${ALOG.loading?'disabled':''}>Aktualisieren</button>${ALOG.error?`<div class="warn">${esc(ALOG.error)}</div>`:''}${ALOG.loading?'<div class="mut">Wird geladen…</div>':ALOG.loaded&&!ALOG.rows.length?'<div class="mut">Noch keine Admin-Aktionen protokolliert.</div>':''}${ALOG.rows.map(e=>`<div class="admin-log-row"><small>${esc(admDate(e.ts))}</small><strong>${esc(e.action)}${e.target?' · '+esc(e.target):''}</strong>${e.detail?`<div class="mut">${esc(e.detail)}</div>`:''}</div>`).join('')}`;
+  return card('Systemstatus',system)+card('Admin-Protokoll',log)+xlogHTML();
+}
