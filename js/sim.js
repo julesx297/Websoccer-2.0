@@ -101,10 +101,9 @@ function render(){
   if(must){setH('#nav','');setH('#sub','');setH('#pgt','')}else if(GRP){groupNav(c,inc)}else{setH('#sub','');{const ct=tabs.find(t=>t[0]===tab);setH('#pgt',ct?`<h1>${ct[1]}</h1>`+(dr?`<div class="s">${D&&D.status==='lobby'?'Draft-Lobby':'Draft läuft'}</div>`:''):'')}const cap=tabs.length<=5?5:4,mainT=tabs.slice(0,cap),rest=tabs.slice(cap);window._rest=rest;setH('#nav',mainT.concat(rest.length?[['more','Mehr']]:[]).map(([k,l])=>`<button class="${k===tab||(k==='more'&&rest.some(t=>t[0]===tab))?'on':''}" onclick="${k==='more'?'moreSheet()':`go('${k}')`}"><span class="ic">${IC[k]||IC.more}</span><span>${l}</span>${k==='more'&&inc?'<i class="bdg"></i>':''}</button>`).join(''))}
   hcMeasureHeader();
   if(tab==='table'){
-    const tl=mdLg();m.innerHTML=lgBar()+`<div class="card tw"><table class="lt${TFULL?' full':''}"><tr><th>#</th><th>Verein</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th class="df">Diff</th><th>Pkt</th></tr>`+table(tl).map((r,i)=>`<tr class="${c&&r.id===c.id?'me':''}${i<2&&tl>1?' top':''}${i>=LSZ-2&&tl<3?' bot':''}"><td>${i+1}</td><td>${cn(r.id)}${r.mgr?` <span class="mut">(${esc(r.mgr)})</span>`:''}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n}</td><td>${r.tp}:${r.tg}</td><td class="df">${r.tp-r.tg>0?'+':''}${r.tp-r.tg}</td><td><b>${r.pts}</b></td></tr>`).join('')+`</table></div><div class="mut" style="font-size:12px;margin:-4px 0 8px">${tl>1?'Die ersten 2 steigen auf. ':''}${tl<3?'Die letzten 2 steigen ab.':''}${tl===1?' Der Erste ist Meister.':''}</div>${(S.hof&&S.hof.length)?`<div class="card"><b>🏆 Meister</b>${S.hof.slice().reverse().map(h=>`<div class="row" style="justify-content:space-between"><span>Saison ${h.season}</span><span>${clubs[h.id]?cn(h.id):esc(h.name)}</span></div>`).join('')}</div>`:''}<p class="mut">Spieltage: jeden Montag 20:00, Mittwoch 20:00 und Samstag 18:00 Uhr (deutsche Zeit). Wird die Seite dann nicht geöffnet, wird der Spieltag beim nächsten Öffnen nachgeholt.</p>`;tblPatch(c);
+    m.innerHTML=hcTableHTML(c);
   }else if(tab==='matches'){
-    const d=mdSel||Math.max(1,S.md-1),key='s'+S.season+'_'+d,x=md[key],pl=fixt(d,mdLg());
-    m.innerHTML=lgBar()+`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><button onclick="mdGo(-1)">◀</button><b>Spieltag ${d}</b><button onclick="mdGo(1)">▶</button></div>`+pl.map(([h,a])=>{const r=x&&x.r.find(q=>q[0]===h&&q[1]===a),s=r?mstate(x,r):null;return`<div class="match" ${r?`onclick="showM('${key}','${h}','${a}')" style="cursor:pointer"`:''}><span>${cn(h)}</span><b>${scoreTxt(x,s)}</b><span>${cn(a)}</span></div>${r&&x.at&&x.at[h]?`<div class="mut" style="font-size:11px;text-align:center;margin:-2px 0 6px">${x.at[h].toLocaleString('de-DE')} Zuschauer</div>`:''}`}).join('')+`<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für Spielbericht und Ticker. Spieltage: Montag 20:00, Mittwoch 20:00 und Samstag 18:00 Uhr. Aufstellung und Transfers sind bis 15 Minuten vor Anpfiff wirksam.</div>`+`</div>`+(x?hlHTML(key,x,pl):'');
+    m.innerHTML=hcScheduleHTML(c);
   }else if(c&&['teamhub','gameshub','clubhub','clubteam','transferhub','inbox'].includes(tab)){m.innerHTML=cleanHub(tab,c,inc);
   }else if(tab==='mgr'&&c){m.innerHTML=mgrHTML(c);
   }else if(tab==='squad'){
@@ -134,15 +133,15 @@ function render(){
   }else if(tab==='stats'){
     m.innerHTML=statsHTML();
   }else if(tab==='live'){
-    const cur=Object.values(md).sort((p,q)=>(q.season-p.season)||(q.md-p.md))[0];
-    if(!cur){m.innerHTML=frLiveHTML()+'<div class="card">Noch kein Spieltag gespielt. Sobald der erste Spieltag ansteht, kannst du ihn hier live verfolgen.</div>';return}
-    if(!$('#lv'))m.innerHTML='<div id="lv"><div id="lvfr"></div><div class="card" id="lvh"></div><div class="card" id="lvg"></div><div class="card" id="lvf"></div></div>';
+    const cur=Object.values(md).filter(x=>x.season===S.season&&x.r?.length).sort((p,q)=>q.md-p.md)[0];
+    if(!cur){m.innerHTML=frLiveHTML()+'<section class="card hc-game-empty">'+hcI('live')+'<b>Noch kein Spieltag gespielt</b><span>Sobald der erste Spieltag ansteht, kannst du ihn hier live verfolgen.</span><button class="pri" onclick="go(\'matches\')">Zum Spielplan</button></section>';return}
+    if(!$('#lv'))m.innerHTML='<div id="lv" class="hc-live-page"><div id="lvfr"></div><div class="card" id="lvh"></div><div class="card" id="lvg"></div><div class="card" id="lvf"></div></div>';
     const key='s'+cur.season+'_'+cur.md,s0=mstate(cur,cur.r[0]),now=Date.now(),feed=[];setH('#lvfr',frLiveHTML());
-    setH('#lvh',`<b>Spieltag ${cur.md}</b><div class="mut" style="margin-top:2px">`+(s0.st==='pre'?`Anpfiff um ${tm(cur.ko)} · in ${cd(cur.ko-now)}`:s0.st==='live'?`<span style="color:var(--bad)">●</span> <b>LIVE ${s0.min}'</b>`:'beendet')+'</div>');
-    setH('#lvg',cur.r.map(r=>{const s=mstate(cur,r);return`<div class="match" style="cursor:pointer" onclick="showM('${key}','${r[0]}','${r[1]}')"><span>${c&&(r[0]===c.id||r[1]===c.id)?'★ ':''}${esc(clubs[r[0]].name)}</span><b>${scoreTxt(cur,s)}</b><span>${esc(clubs[r[1]].name)}</span></div>`}).join('')+'<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für den Einzel-Ticker.</div>');
+    setH('#lvh',hcLiveHeader(cur,s0));
+    setH('#lvg',hcLiveMatches(c,cur,key));
     cur.r.forEach(r=>{const s=mstate(cur,r);if(s.st==='pre')return;let hg=0,ag=0;(r[4]||[]).forEach(e=>{if(e[1]==='g'){e[2]?ag++:hg++}if(s.st==='fin'||e[0]<=s.min)feed.push({e,r,sc:hg+':'+ag})})});
     feed.sort((p,q)=>q.e[0]-p.e[0]);
-    setH('#lvf','<b>Liveticker</b>'+(feed.length?feed.slice(0,50).map(f=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="mut">${f.e[0]}'</span> ${evLine(f.e,clubs[f.r[0]].name,clubs[f.r[1]].name)}${f.e[1]==='g'?` <b>${f.sc}</b>`:''}<div class="mut" style="font-size:12px">${esc(clubs[f.r[0]].name)} – ${esc(clubs[f.r[1]].name)}</div></div>`).join(''):'<div class="mut" style="margin-top:6px">Noch keine Ereignisse.</div>'));
+    setH('#lvf',hcLiveFeed(feed));
   }else if(tab==='auction'){
     if(document.activeElement&&String(document.activeElement.id).startsWith('ba_'))return;
     m.innerHTML=auctionHTML(c);
