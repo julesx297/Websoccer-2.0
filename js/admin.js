@@ -36,7 +36,7 @@ const admBack=()=>{ADMV=null;ADMA=null;render();admScroll()},admOpen=k=>{ADMV=k;
 const ADG=[
   ['liga','trophy','Liga & Spielbetrieb','Spieltage, Status und Nachrichten',['Admin','Spieltag','Ankündigung an alle']],
   ['vereine','people','Vereine & Manager','Namen, Moderation und Freigaben',['Vereine','Managername ändern','Verein freigeben','Verwarnen und sperren']],
-  ['spieler','pitch','Spieler','Daten, Porträts und Potenziale',['Spieler eintragen','Spieler bearbeiten oder löschen','Porträts','Potenziale und Marktwerte']],
+  ['spieler','pitch','Spieler','Spielerdaten und Potenziale',['Spieler eintragen','Spieler bearbeiten oder löschen','Potenziale und Marktwerte']],
   ['markt','transfer','Transfermarkt & Auktionen','Marktregeln und Auktionen',['Transfermarkt','Mindestgebot','Auktion starten']],
   ['finanzen','stadium','Stadion & Finanzen','Budget und Stadionverwaltung',['Geld korrigieren','Stadion-System','Rückbau-Anträge']],
   ['daten','file','Daten & Neustart','Sicherung, Wiederherstellung und Reset',['Datensicherung','Spielstand wiederherstellen','Neue Runde starten','Draft zurücksetzen']]
@@ -51,7 +51,6 @@ const ADINFO={
   'Verwarnen und sperren':['Verwarnen & sperren','Manager moderieren','settings',' caution'],
   'Spieler eintragen':['Spieler eintragen','Neue Spieler erfassen','pitch'],
   'Spieler bearbeiten oder löschen':['Spieler bearbeiten oder löschen','Spielerdaten korrigieren','search'],
-  'Porträts':['Porträts','Spielerbilder bearbeiten','people'],
   'Potenziale und Marktwerte':['Potenziale & Marktwerte','Werte neu berechnen','trend',' caution'],
   'Transfermarkt':['Transfermarkt','Hinweise zum Markt','transfer'],
   'Mindestgebot':['Mindestgebot','Gebotsschritte festlegen','cash'],
