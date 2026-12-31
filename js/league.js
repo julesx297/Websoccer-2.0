@@ -16,10 +16,10 @@ function scorersHTML(lg){
   const row=(x,k,i)=>`<div class="match" style="cursor:pointer" onclick="showP('${x.p.id}')"><span><span class="mut">${i+1}.</span> ${esc(x.p.n)} <span class="mut">${cn(x.id)}</span></span><b>${x.p[k]}</b></div>`;
   const g=top('gl',10),a=top('as',10);
   return`<div class="card"><b>Torjäger ${LGN[lg]}</b>${g.length?g.map((x,i)=>row(x,'gl',i)).join(''):'<div class="mut" style="margin-top:6px">Noch keine Tore.</div>'}</div><div class="card"><b>Vorlagengeber ${LGN[lg]}</b>${a.length?a.map((x,i)=>row(x,'as',i)).join(''):'<div class="mut" style="margin-top:6px">Noch keine Vorlagen.</div>'}</div>`}
-let TFULL=false;function tfTog(b){TFULL=!TFULL;b.classList.toggle('on',TFULL);document.querySelectorAll('table.lt').forEach(t=>t.classList.toggle('full',TFULL))}
+let TFULL=(()=>{try{const saved=localStorage.getItem('ws_table_full');if(saved!==null)return saved==='1'}catch(_){}return typeof matchMedia==='function'&&matchMedia('(min-width: 960px)').matches})();function tfTog(b){TFULL=!TFULL;try{localStorage.setItem('ws_table_full',TFULL?'1':'0')}catch(_){}b.classList.toggle('on',TFULL);b.textContent=TFULL?'Kompakt':'Alle Spalten';document.querySelectorAll('table.lt').forEach(t=>t.classList.toggle('full',TFULL))}
 function tblPatch(c){
   const m=$('#main');if(!m)return;
-  const bar=`<div class="row" style="gap:6px;margin-bottom:10px">${[['all','Gesamt'],['home','Heim'],['away','Auswärts'],['form','Form'],['sc','Torjäger']].map(([k,l])=>`<button class="${TBM===k?'on':''}" onclick="tbSet('${k}')">${l}</button>`).join('')}<button class="${TFULL?'on':''}" onclick="tfTog(this)" style="margin-left:auto">Alle Spalten</button></div>`;
+  const bar=`<div class="row" style="gap:6px;margin-bottom:10px">${[['all','Gesamt'],['home','Heim'],['away','Auswärts'],['form','Form'],['sc','Torjäger']].map(([k,l])=>`<button class="${TBM===k?'on':''}" onclick="tbSet('${k}')">${l}</button>`).join('')}<button class="${TFULL?'on':''}" onclick="tfTog(this)" style="margin-left:auto">${TFULL?'Kompakt':'Alle Spalten'}</button></div>`;
   if(TBM==='all'){m.insertAdjacentHTML('afterbegin',bar);return}
   if(TBM==='sc'){m.innerHTML=bar+lgBar()+scorersHTML(mdLg());return}
   const L=tblCalc(TBM,mdLg()),fm=T=>T.fm.slice(-5).map(x=>`<i class="${x}" style="display:inline-block;width:16px;height:16px;line-height:16px;border-radius:4px;font:700 10px/16px Barlow,sans-serif;text-align:center;margin-right:2px;background:${x==='S'?'var(--acc)':x==='N'?'var(--bad)':'var(--chip)'};color:${x==='U'?'var(--mut)':'#04150c'}">${x}</i>`).join('');

@@ -47,7 +47,7 @@ assert.equal(run("stadUrl('toString')"),'');
 assert(run("stadPic('c06',170)").includes('img/stadien/c06.jpg'));
 assert.equal((el('#nav').innerHTML.match(/hud-nav-item/g)||[]).length,5);
 assert(el('#top').innerHTML.includes("go('inbox')"));
-assert(el('#ttl').innerHTML.includes('hudMenu()'));
+assert(el('#ttl').innerHTML.includes('hudMenu()'));assert(el('#ttl').innerHTML.includes('HEAD COACH'));assert(el('#top').innerHTML.includes('hc-desktop-link'));assert(el('#main').innerHTML.includes('hc-dashboard-grid'));
 run('hudMenu()');assert((els.get('#dlg')?.innerHTML||'').includes("go('teamhub')"));assert((els.get('#dlg')?.innerHTML||'').includes("go('homeinfo')"));capture('Menü');run('closeD()');
 run("go('homeinfo')");for(const t of ['Zu erledigen','Gegner','Letztes Spiel','Tagesblatt','Weitere Vereinsinfos','Aufstellung bis'])assert(el('#main').innerHTML.includes(t),t);run("go('home')");
 assert(el('#sub').innerHTML==='');
@@ -103,9 +103,9 @@ run("closeD();pool=_npPool;splReset()");
 console.log('Secondary positions: 1,189 verified profiles, 1,949 distinct extra roles, cross-group search, HS simulation, and legacy training: OK');
 
 
-run("go('squad')");assert(el('#main').innerHTML.includes('class="hud-pitch"'));assert(el('#main').innerHTML.includes('onchange="setForm(this.value)"'));assert.equal((el('#main').innerHTML.match(/data-ds=/g)||[]).length,11);assert(el('#main').innerHTML.includes('bestElf()'));
-run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));capture('Kader – Kacheln');run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
-run("go('search')");assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");
+run("go('squad')");assert(el('#main').innerHTML.includes('class="hud-pitch"'));assert(el('#main').innerHTML.includes('class="hc-lineup-board"'));assert(el('#main').innerHTML.includes('onchange="setForm(this.value)"'));assert.equal((el('#main').innerHTML.match(/data-ds=/g)||[]).length,11);assert(el('#main').innerHTML.includes('bestElf()'));
+run("go('kader')");assert(el('#main').innerHTML.includes('class="hud-grid"'));assert(el('#main').innerHTML.includes('hc-player-tile'));run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));run("setKaderView('grid')");assert(el('#main').innerHTML.includes('class="hud-grid"'));capture('Kader – Kacheln');run("setKaderView('list')");assert(el('#main').innerHTML.includes('class="hud-list"'));
+run("go('search')");assert(el('#main').innerHTML.includes('hc-player-grid'));assert(el('#main').innerHTML.includes('hc-player-tile'));run("splSetView('list')");assert(el('#main').innerHTML.includes('class="card lst"'));run("splSetView('grid')");assert(el('#main').innerHTML.includes('hc-player-grid'));assert(el('#main').innerHTML.includes('Weitere Filter'));assert(el('#main').innerHTML.includes("splSet('smin'"));assert(el('#main').innerHTML.includes('splSort(this.value)'));run("PSF.smin='99';render()");assert(el('#main').innerHTML.includes('1 aktiv'));run("splReset()");
 run("go('market')");assert(el('#main').innerHTML.indexOf("mp='ALL'")<el('#main').innerHTML.indexOf('Von Computervereinen angeboten'));
 run("go('table');tbSet('form')");assert(el('#main').innerHTML.includes('hud-form-table'));assert(el('#main').innerHTML.includes('Serie'));run("tbSet('all')");assert(el('#main').innerHTML.includes('Alle Spalten'));capture('Tabelle – alle Spalten');
 run("go('home')");assert(el('#main').innerHTML.includes('hud-shortcuts'));assert(el('#top').innerHTML.includes('hud-kickoff'));

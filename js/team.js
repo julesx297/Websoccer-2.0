@@ -10,7 +10,7 @@ for(const k of Object.keys(m.bd||{}))L.push([EXN[k]?'mgr:st':'mgr:ac',(EXN[k]?'�
 const R=(m.rq||[]).map(r=>`<div onclick="go('mgr:st')" style="cursor:pointer;padding:8px 0;border-top:1px solid var(--line);margin-top:6px"><div style="font-weight:600">⏳ Rückbau beantragt: 1.000 ${NSN[r.k]}</div><div class="mut" style="font-size:12.5px">Wartet auf die Freigabe des Admins</div></div>`).join('');
 return`<div class="card"><b>Aktuell im Bau</b>${L.length||R?L.map(([g,t,b])=>`<div onclick="go('${g}')" style="cursor:pointer;padding:8px 0;border-top:1px solid var(--line);margin-top:6px"><div style="font-weight:600">${t}</div><div class="bdb" style="margin:5px 0"><i style="width:${bdPct(b)}%"></i></div><div class="mut" style="font-size:12.5px">${bdLeft(b)}${b.end?' · fertig am '+new Date(b.end).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}):''}</div></div>`).join('')+R:'<div class="mut" style="margin-top:4px">Gerade wird nichts gebaut.</div>'}</div>`}
 function hubHTML(k){return`<div class="card">${(HUBS[k]||[]).filter(x=>x[0]!=='admin'||isAdm()||!ADM).map(([g,t,s])=>`<button class="go" onclick="go('${g}')"><span><b>${t}</b><span class="mut" style="display:block;font-size:12px;margin-top:2px">${s}</span></span><span class="mut">›</span></button>`).join('')}</div>${k==='cbuild'?buildsHTML():''}`}
-const kaderView=()=>lsG('ws_hud_kader','list')==='grid'?'grid':'list';
+const kaderView=()=>lsG('ws_hud_kader','grid')==='grid'?'grid':'list';
 const setKaderView=v=>{lsS('ws_hud_kader',v==='grid'?'grid':'list');render()};
 function kaderHTML(c,ids){
   const need={GK:2,DEF:4,MID:4,FWD:2},cnt={GK:0,DEF:0,MID:0,FWD:0};c.players.forEach(p=>cnt[p.p]++);
