@@ -131,4 +131,13 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
  assert(result.clubs.filter(c=>c.lg!==2).every(c=>c.players.length>0));assert(result.clubs.every(c=>c.budget===(c.lg===1?80e6:c.lg===2?50e6:30e6)));
  const ids=result.clubs.flatMap(c=>c.players.map(p=>p.id)).concat(result.dp,result.reserve);assert.equal(new Set(ids).size,ids.length,'players never assigned twice');
  console.log('Free club selection, 16 manager cap, 200 lottery runs, concurrent-claim guard and full mock draft start: OK');
+  run(`clubs=Object.fromEntries(IDS.map(id=>[id,cp(_lobbyStore['clubs/'+id])]));D={status:'lobby'};ADM=me;go('set')`);
+  assert(el('#main').innerHTML.includes('Klein'));assert(el('#main').innerHTML.includes('Mein Manager'));assert(!el('#main').innerHTML.includes('id="mgn"'));
+  run("setZoom('0.9')");assert.equal(run('document.body.style.zoom'),'0.9');assert.equal(run("localStorage.getItem('ws_zoom')"),'0.9');
+  run("setZoom('0.3')");assert.equal(run('prefZoom()'),'0.9');run("setZoom('1')");assert.equal(run('document.body.style.zoom'),'');
+  run("go('admin');admOpen('vereine')");assert(el('#main').innerHTML.includes('Managername ändern'));assert(el('#main').innerHTML.includes('id="admMC"'));
+  el('#admMC').value='c20';el('#admMN').value='Neuer Manager';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');assert.equal(run("_lobbyStore['clubs/c20'].owner"),'other');
+  run("ADM='other_user'");el('#admMN').value='Nicht erlaubt';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');
+  run("go('set')");assert(!el('#main').innerHTML.includes('id="mgn"'));assert(!el('#main').innerHTML.includes('admManagerRename'));
+  console.log('Settings: persisted 90% zoom, read-only manager profile and admin-only rename: OK');
 })().catch(err=>{console.error(err);process.exitCode=1});
