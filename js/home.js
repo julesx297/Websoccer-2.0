@@ -136,6 +136,24 @@ function hcFinance(c,m){
 }
 // Matchday cockpit. An actual stadium belongs to the home team, never the viewer by default.
 const hcKickoff=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
+
+function hcClubBriefData(c){
+  const ps=Array.isArray(c.players)?c.players:[],mean=k=>{const values=ps.map(p=>p[k]).filter(Number.isFinite);return values.length?values.reduce((a,b)=>a+b,0)/values.length:null};
+  const lg=lgOf(c.id),list=table(lg),i=list.findIndex(r=>r.id===c.id),row=list[i];
+  return {count:ps.length,strength:mean('s'),age:mean('a'),value:ps.reduce((a,p)=>a+(Number.isFinite(p.v)?p.v:0),0),lg,rank:row&&row.sp>0?i+1:null,points:row?.pts||0,played:row?.sp||0};
+}
+function hcClubBriefHTML(c){
+  const d=hcClubBriefData(c),m=MGD(c),fmt=x=>x===null?'–':x.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),pic=stadUrl(c.id);
+  const metric=(icon,label,val,cls='')=>`<div class="hc-brief-metric ${cls}">${hcI(icon)}<div><small>${label}</small><b>${val}</b></div></div>`;
+  return `<section class="hc-club-brief" data-club-brief="${esc(c.id)}" aria-label="Vereinsübersicht ${esc(c.name)}">
+    <div class="hc-brief-title"><span>${hcI('trophy')} VEREINSÜBERSICHT</span><button class="hc-brief-close" aria-label="Vereinsübersicht schließen" onclick="backD()">✕</button></div>
+    <div class="hc-brief-hero">${pic?`<img class="hc-brief-stadium" src="${pic}" alt="${esc(stadOf(c)||'Stadion')}" decoding="async">`:''}<div class="hc-brief-identity">${crest(c.id,82)}<div><small>${esc(LGN[d.lg]||'Liga')}${mine()?.id===c.id?' · DEIN VEREIN':''}</small><h2>${esc(c.name)}</h2><span>${esc(c.mgr||'Computerverein')}</span></div></div><div class="hc-brief-location">${hcI('stadium')}<span>${stName(m,c)}</span><small>${capOf(m).toLocaleString('de-DE')} Plätze im Spiel</small></div></div>
+    <div class="hc-brief-season"><div>${hcI('chart')} <b>${esc(LGN[d.lg]||'Liga')} · Saison ${S.season}</b></div>${d.played?`<span><b>${d.rank===null?'–':d.rank+'. Platz'}</b> · ${d.points} Pkt.</span>`:'<span>Noch keine Ligaspiele</span>'}</div>
+    <div class="hc-brief-metrics" aria-label="Kader-Kennzahlen">${metric('trend','Ø Kaderstärke',fmt(d.strength),'strength')}${metric('cash','Kaderwert',eur(d.value),'value')}${metric('people','Spieler',d.count)}${metric('calendar','Ø Alter',d.age===null?'–':fmt(d.age)+' J.')}</div>
+    ${KITS.has(c.id)?`<div class="hc-brief-kits"><b>Trikots</b>${hcOriginalKits(c)}</div>`:''}
+  </section>`;
+}
+function showClubBrief(id){const c=clubs[id];if(!c)return;DK='clubBrief';dlg(hcClubBriefHTML(c))}
 function hcMatchHero(c,pair,day,now,cur=null){
   const home=pair[0],away=pair[1],ownHome=home===c.id,hc=clubs[home];
   const paused=!!S.paused,liveState=cur&&!paused?mstate(cur,pair):null,live=liveState?.st==='live',pre=!!liveState&&!live;
@@ -143,7 +161,7 @@ function hcMatchHero(c,pair,day,now,cur=null){
   const stadium=hc?stName(MGD(hc),hc):'Stadion',url=stadUrl(home);
   const bg=url?' style="background-image:linear-gradient(180deg,#071421bb 0%,#07142173 32%,#0a1c2bb0 57%,#081724ed 80%,#081724 100%),url('+url+'),url(img/neon-stadium.webp)!important"':'';
   const wx=WXN[wxOf(cur?cur.season:S.season,day,home)];
-  const team=(id,side)=>'<div class="hc-team"><small class="hc-match-side">'+side+(id===c.id?' · DEIN VEREIN':'')+'</small>'+crest(id,72)+'<span>'+esc(clubs[id]?.name||'–')+'</span></div>';
+  const team=(id,side)=>'<button class="hc-team hc-match-team-link" data-match-club="'+esc(id)+'" aria-label="Vereinsübersicht: '+esc(clubs[id]?.name||'Verein')+'" onclick="showClubBrief('+esc(JSON.stringify(id))+')"><small class="hc-match-side">'+side+(id===c.id?' · DEIN VEREIN':'')+'</small>'+crest(id,72)+'<span>'+esc(clubs[id]?.name||'–')+'</span></button>';
   const badge=paused?'Liga pausiert':live?'● LIVE':pre?'Anstoß in Kürze':'Nächstes Spiel';
   const center=live?'<strong>'+liveState.hg+' : '+liveState.ag+'</strong><small>'+liveState.min+'. Minute</small>':'<strong>VS</strong>'+(pre?'<small class="acd" data-e="'+time+'">'+cdh(time-now)+'</small>':'<small>'+(ownHome?'Heimspiel':'Auswärtsspiel')+'</small>');
   const status=paused?'Anstoß noch offen':'Anstoß '+hcKickoff(time)+' Uhr';
