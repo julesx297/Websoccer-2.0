@@ -15,6 +15,10 @@ const OSEEN=()=>{try{return JSON.parse(localStorage.getItem('ws_oseen')||'null')
 const onew=()=>{const c=mine(),s=OSEEN();if(!c||!s)return 0;return offers.filter(o=>o.from===c.id&&['accepted','rejected','failed','counter'].includes(o.st)&&s[o.id]!==o.st).length};
 const oMark=()=>{const s={};offers.forEach(o=>{s[o.id]=o.st});try{localStorage.setItem('ws_oseen',JSON.stringify(s))}catch(e){}};
 // Navigation exactly follows the reference: five direct destinations, complete menu via hamburger.
+const hcBrand=(solo=false)=>`<span class="hc-brand${solo?' hc-brand-solo':''}" aria-label="Head Coach"><i>//</i> HEAD COACH</span>`;
+const hcDesktopLinks=(sk)=>{const transfers=['transferhub','market','auction','offers','search','wl'];const active=transfers.includes(sk)?'transferhub':cleanGroup(sk)[0]==='team'?'teamhub':sk;return [['teamhub','Team','people'],['transferhub','Transfers','transfer'],['chat','Chat','chat']].map(([k,l,ic])=>`<button class="hc-desktop-link${active===k?' on':''}" onclick="go('${k}')" aria-label="${l}">${hcI(ic)}<span>${l}</span></button>`).join('')};
+function hcMeasureHeader(){const h=document.querySelector('header');if(h?.offsetHeight&&document.body?.style?.setProperty)document.body.style.setProperty('--hc-nav-top',h.offsetHeight+'px')}
+if(typeof ResizeObserver==='function'){const h=document.querySelector('header');if(h)new ResizeObserver(hcMeasureHeader).observe(h)}
 const hudNav=[['home','Start','home'],['clubhub','Verein','trophy'],['matches','Spielplan','calendar'],['stats','Statistiken','chart'],['set','Einstellungen','settings']];
 function hudMenu(){
   const c=mine();if(!c)return;
@@ -31,9 +35,9 @@ function groupNav(c,inc){
   const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
   const active=sk==='stats'?'stats':sk==='set'?'set':ag[0]==='games'?'matches':ag[0]==='home'?'home':'clubhub';
   setH('#nav',hudNav.map(([id,l,icon])=>`<button class="hud-nav-item ${id===active?'on':''}" ${id===active?'aria-current="page"':''} onclick="go('${id}')"><span class="ic">${hcI(icon)}</span><span>${l}</span>${id==='clubhub'&&(inc||on)?'<i class="bdg"></i>':''}</button>`).join(''));
-  setH('#ttl','<button class="hud-hamburger" onclick="hudMenu()" aria-label="Menü">'+hcI('menu')+'</button>'+crest(c.id,44)+`<button class="tn hud-club-title" onclick="go('clubhub')" aria-label="Vereinsübersicht"><b>${esc(c.name)}</b><small>Saison ${S.season} ${hcI('down')}</small></button>`);
+  setH('#ttl','<button class="hud-hamburger" onclick="hudMenu()" aria-label="Menü">'+hcI('menu')+'</button>'+hcBrand()+crest(c.id,44)+`<button class="tn hud-club-title" onclick="go('clubhub')" aria-label="Vereinsübersicht"><b>${esc(c.name)}</b><small><span class="hc-mobile-brand">HEAD COACH · </span>Saison ${S.season} ${hcI('down')}</small></button>`);
   const clock=sk==='home'&&!S.paused&&S.nextSim<8e15?`<button class="hud-kickoff" onclick="go('matches')" aria-label="Nächster Spieltag">${hcI('calendar')}<span><small>${S.md}. Spieltag · </small><b class="hud-cd" data-e="${S.nextSim}">${cdsm(S.nextSim-Date.now())}</b></span></button>`:'';
-  setH('#top',clock+`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on||cleanTaskItems(c,Date.now()).length?'<i class="bdg"></i>':''}</button>`);
+  setH('#top',hcDesktopLinks(sk)+clock+`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on||cleanTaskItems(c,Date.now()).length?'<i class="bdg"></i>':''}</button>`);
   const pageIcon=({teamhub:'people',squad:'pitch',kader:'people',tak:'pitch','mgr:tr':'training','mgr:ct':'file',transferhub:'transfer',market:'transfer',auction:'clock',offers:'transfer',search:'search',wl:'star',gameshub:'calendar',matches:'calendar',live:'live',table:'chart',cup:'trophy',fr:'people',stats:'trend',clubhub:'trophy','mgr:ov':'chart','mgr:fin':'cash','mgr:st':'stadium','mgr:sp':'star','mgr:ac':'people',cbuild:'stadium',hist:'clock',news:'file',chat:'chat',set:'settings',admin:'settings',inbox:'bell',homeinfo:'file'})[sk]||'file';
   setH('#pgt',`<div class="clean-title">${sk==='home'?'':hcI(pageIcon)}<h1>${sk==='home'?'Spieltag '+S.md:esc(label)}</h1></div>`);
   setH('#sub',sk===main?'':`<button class="clean-back" onclick="go('${cleanParent(sk)}')">${hcI('back')} ${cleanParent(sk)==='transferhub'?'Transfers':ag[1]}</button>`);
@@ -159,7 +163,7 @@ function homeHTML(c,extra=false){if(!extra)introMaybe();
   const quick='<div class="hud-shortcuts">'+[['handshake','Transfers','transferhub'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([ic,t,k])=>`<button onclick="go('${k}')">${hcI(ic)}<span>${t}</span></button>`).join('')+'</div>';
   if(extra)return (taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+last+
     acc('clean-home-more','Weitere Vereinsinfos',matchDetails+'<div class="mut">Ø Stärke '+own+'</div>'+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false));
-  return '<div class="hc-hud">'+noticeHTML()+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+'</div>';
+  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+'</div></div>';
 }
 function cleanTaskItems(c,now){
   const m=MGD(c),started=S.nextSim<8e15;
