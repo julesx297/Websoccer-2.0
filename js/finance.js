@@ -29,10 +29,24 @@ const mgRepay=()=>mgTx((c,m)=>{if(!m.loan)return;const rest=Math.round(m.loan.am
 
 /* ---- Ausbauten ---- */
 const mgEx=k=>mgTx((c,m)=>{if(!ns(m)&&NSN2.includes(k))throw new Error('Dieses Gebäude gibt es nur im neuen Stadion-System');if(ns(m)&&!NSX.includes(k))throw new Error('Diesen Ausbau gibt es im neuen Stadion-System nicht mehr');const lv=m.st.ex[k]||0;if(lv>=EXM[k])throw new Error('Schon voll ausgebaut');if(m.bd[k])throw new Error('Hier wird schon gebaut');const cost=EXC[k][lv+1];if(c.budget<cost)throw new Error('Nicht genug Budget');c.budget-=cost;m.bd[k]=bdNew(lv+1,BDU[k][lv+1]);return EXN[k]+': Bau gestartet für '+eur(cost)+', dauert '+bdDur(BDU[k][lv+1])});
+/* Facility images are illustrative, neutral architectural photographs, shared
+   across clubs. The actual level/status and all costs still use the save. */
+const FACILITY_IMG={
+ gs:'Geschäftsstelle',shop:'Fanshop',pk:'Parkplatz',bh:'Bahnhof',bg:'Biergarten',ra:'Rechtsabteilung',wz:'Wellness-Zentrum',
+ vip:'VIP-Logen',food:'Gastronomie',lf:'Flutlicht',hz:'Rasenheizung',
+ co:'Trainingsgelände',dr:'Medizinzentrum',ac:'Jugendakademie',sc:'Scouting',campus:'Stadionumgebung'
+};
+const facilityPic=(k,cls='')=>FACILITY_IMG[k]?`<img class="hc-facility-photo ${cls}" data-facility-image="${k}" src="img/facilities/${k}.webp" alt="Beispielbild: ${esc(FACILITY_IMG[k])}" width="360" height="270" loading="lazy" decoding="async">`:'';
 const stExtra=(c,m)=>{
-  const ex=m.st.ex;
-  return`<div class="card"><b>Umfeld</b><div class="mut" style="margin:4px 0 6px">Jeder Ausbau braucht Bauzeit in echten Tagen. Pro Ausbau wird immer nur eine Stufe gebaut, die nächste startet erst nach der Fertigstellung. Der Unterhalt gilt ab Fertigstellung.</div>`+Object.keys(EXN).filter(k=>ns(m)?NSX.includes(k):!NSN2.includes(k)).map(k=>{const lv=ex[k]||0,mx=EXM[k];
-    return`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${EXN[k]}</b><span class="chip">${mx>1?'Stufe '+lv+'/'+mx:lv?'gebaut':'nicht gebaut'}</span></div><div class="mut" style="font-size:13px">${EXD[k]}${lv?' · Unterhalt '+eur(EXU[k][lv])+'/Spieltag':''}</div>${ns(m)&&BRL[k]?`<div class="mut" style="font-size:12.5px">Mitarbeiter: ${ROL[BRL[k]].n} ${(m.em&&m.em[BRL[k]])||0} von ${ROL[BRL[k]].mx(m)}${lv&&!(m.em&&m.em[BRL[k]])?' · <b>nicht besetzt, keine Wirkung</b>':''}</div>`:''}${m.bd[k]?bdProg('Stufe '+m.bd[k].lv+' wird gebaut',m.bd[k]):lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen auf Stufe '+(lv+1):'Bauen'} · ${eur(EXC[k][lv+1])}</button><div class="mut" style="font-size:12.5px;margin-top:5px">Bauzeit ${bdDur(BDU[k][lv+1])} · Unterhalt danach ${eur(EXU[k][lv+1])}</div>`:''}</div>`}).join('')+`</div>`};
+  const ex=m.st.ex,keys=Object.keys(EXN).filter(k=>ns(m)?NSX.includes(k):!NSN2.includes(k)),built=keys.filter(k=>ex[k]>0).length,projects=keys.filter(k=>m.bd[k]).length;
+  return `<section class="hc-facilities"><div class="hc-facility-intro">${facilityPic('campus')}<div><div class="hc-facility-kicker">INFRASTRUKTUR</div><h2>Stadionumfeld</h2><p>${built} von ${keys.length} Einrichtungen gebaut · ${projects} im Ausbau</p></div></div>
+    <p class="hc-facility-note">Beispielbilder der Einrichtungen. Bauzeiten laufen in echten Tagen; Unterhaltskosten gelten ab Fertigstellung.</p>
+    <div class="hc-facility-list">${keys.map(k=>{const lv=ex[k]||0,mx=EXM[k],b=m.bd[k],role=ns(m)&&BRL[k]?ROL[BRL[k]]:null,staff=role?(m.em?.[BRL[k]]||0):0;
+      const status=b?'Im Bau':!lv?'Nicht gebaut':mx>1?'Stufe '+lv+'/'+mx:'Gebaut';
+      return `<article class="hc-facility-card" data-facility="${k}"><div class="hc-facility-visual">${facilityPic(k)}<span class="hc-facility-status ${b?'building':lv?'active':'inactive'}">${status}</span></div><div class="hc-facility-content"><div class="hc-facility-title"><h3>${EXN[k]}</h3>${mx>1?`<div class="hc-facility-level" aria-label="Stufe ${lv} von ${mx}">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`:''}</div><p class="hc-facility-effect">${EXD[k]}</p>${lv?`<div class="hc-facility-meta">Unterhalt: <b>${eur(EXU[k][lv])} / Spieltag</b></div>`:''}${role?`<div class="hc-facility-meta">Mitarbeiter: ${esc(role.n)} <b>${staff} / ${role.mx(m)}</b>${lv&&!staff?' <span class="hc-facility-warning">Nicht besetzt, keine Wirkung</span>':''}</div>`:''}
+      <div class="hc-facility-action">${b?bdProg('Stufe '+b.lv+' wird gebaut',b):lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen auf Stufe '+(lv+1):'Bauen'} · ${eur(EXC[k][lv+1])}</button><small>Bauzeit ${bdDur(BDU[k][lv+1])} · danach ${eur(EXU[k][lv+1])} / Spieltag Unterhalt</small>`:`<small class="hc-facility-complete">✓ ${mx>1?'Voll ausgebaut':'Fertiggestellt'}</small>`}</div></div></article>`
+    }).join('')}</div></section>`
+};
 
 /* ---- Finanzen: Kredit, Kontoauszug, Bilanz ---- */
 const finExtra=(c,m)=>{
