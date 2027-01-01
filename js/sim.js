@@ -96,7 +96,7 @@ function render(){
   document.body.dataset.tab=tab;
   document.body.dataset.draftLive=String(tab==='draft'&&D?.status==='running');
   dLiveNotice(c);
-  if(must){setH('#nav','');setH('#sub','');setH('#pgt','')}else if(GRP){groupNav(c,inc)}else{setH('#sub','');{const ct=tabs.find(t=>t[0]===tab);setH('#pgt',ct?`<h1>${ct[1]}</h1>`+(dr?`<div class="s">${D&&D.status==='lobby'?'Draft-Lobby':'Draft läuft'}</div>`:''):'')}const cap=tabs.length<=5?5:4,mainT=tabs.slice(0,cap),rest=tabs.slice(cap);window._rest=rest;setH('#nav',mainT.concat(rest.length?[['more','Mehr']]:[]).map(([k,l])=>`<button class="${k===tab||(k==='more'&&rest.some(t=>t[0]===tab))?'on':''}" onclick="${k==='more'?'moreSheet()':`go('${k}')`}"><span class="ic">${IC[k]||IC.more}</span><span>${l}</span>${k==='more'&&inc?'<i class="bdg"></i>':''}</button>`).join(''))}
+  if(must){setH('#nav','');setH('#sub','');setH('#pgt','')}else if(GRP){groupNav(c,inc)}else{setH('#sub','');{const ct=tabs.find(t=>t[0]===tab);setH('#pgt',ct?`<div class="clean-title">${hcI(({draft:'trophy',chat:'chat',set:'settings',admin:'settings',claim:'people',table:'chart',matches:'calendar',stats:'trend',live:'live'})[tab]||'file')}<h1>${ct[1]}</h1></div>`+(dr?`<div class="s">${D&&D.status==='lobby'?'Draft-Lobby':'Draft läuft'}</div>`:''):'')}const cap=tabs.length<=5?5:4,mainT=tabs.slice(0,cap),rest=tabs.slice(cap);window._rest=rest;setH('#nav',mainT.concat(rest.length?[['more','Mehr']]:[]).map(([k,l])=>`<button class="${k===tab||(k==='more'&&rest.some(t=>t[0]===tab))?'on':''}" onclick="${k==='more'?'moreSheet()':`go('${k}')`}"><span class="ic">${hcI(({draft:'trophy',chat:'chat',set:'settings',admin:'settings',claim:'people',table:'chart',matches:'calendar',stats:'trend',live:'live',more:'menu'})[k]||'file')}</span><span>${l}</span>${k==='more'&&inc?'<i class="bdg"></i>':''}</button>`).join(''))}
   hcMeasureHeader();
   if(tab==='table'){
     m.innerHTML=hcTableHTML(c);
@@ -168,7 +168,7 @@ function render(){
     m.innerHTML=admTiles();
   }else if(tab==='chat'){
     if($('#msgs')){drawChat();return}
-    m.innerHTML=`<section class="card hc-chat-panel"><div class="hc-chat-head"><span>${hcI('chat')}</span><div><b>Liga-Chat</b><small>Mit deinen Mitspielern</small></div></div><div id="msgs" role="log" aria-label="Liga-Chat" style="max-height:55vh;overflow-y:auto"></div></section><div class="row hc-chat-composer"><input id="ci" maxlength="300" placeholder="Nachricht…" style="flex:1;margin:0" onkeydown="if(event.key==='Enter')sendChat()"><button class="pri" onclick="sendChat()">Senden</button></div>`;
+    m.innerHTML=`<section class="card hc-chat-panel"><div class="hc-chat-head"><span>${hcI('chat')}</span><div><b>Liga-Chat</b><small>Mit deinen Mitspielern</small></div></div><div id="msgs" role="log" aria-label="Liga-Chat" style="max-height:55vh;overflow-y:auto"></div></section><div class="row hc-chat-composer"><input id="ci" aria-label="Chat-Nachricht" maxlength="300" placeholder="Nachricht…" style="flex:1;margin:0" onkeydown="if(event.key==='Enter')sendChat()"><button class="pri" onclick="sendChat()">Senden</button></div>`;
     drawChat();$('#msgs').scrollTop=1e9;
   }else if(tab==='claim'){
     const free=freeClaimIds(),lobby=D&&D.status==='lobby';

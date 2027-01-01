@@ -67,12 +67,12 @@ const uname=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
 function loginUI(){
   return new Promise(res=>{
     const o=document.createElement('div');
-    o.style.cssText='position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg,#090d12);color:var(--txt,#f3f6fa);font-family:inherit';
-    o.innerHTML=`<div style="width:100%;max-width:360px"><div style="font-size:30px;font-weight:800;letter-spacing:-.6px;margin-bottom:4px">⚽ Head Coach</div><div style="color:var(--mut,#8996a9);margin-bottom:18px">Melde dich an oder lege einen Zugang an.</div>
+    o.className='hc-login';
+    o.innerHTML=`<div class="hc-login-card"><div class="hc-login-hero"><span><i>//</i> HEAD COACH</span><small>DEIN VEREIN. DEINE ENTSCHEIDUNGEN.</small></div><div class="hc-login-form"><h1>Willkommen, Coach</h1><p>Melde dich an oder lege einen Zugang an.</p><label for="lgn">Benutzername</label>
     <input id="lgn" placeholder="Benutzername" autocapitalize="none" autocomplete="username" style="width:100%;box-sizing:border-box;margin-bottom:10px">
-    <input id="lgp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin-bottom:12px">
-    <div id="lge" style="color:var(--bad,#ff5a6a);min-height:20px;margin-bottom:8px;font-size:13px"></div>
-    <div style="display:flex;gap:8px"><button class="pri" id="lgi" style="flex:1">Anmelden</button><button id="lgr" style="flex:1">Registrieren</button></div></div>`;
+    <label for="lgp">Passwort</label><input id="lgp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin-bottom:12px">
+    <div id="lge" role="status" aria-live="polite"></div>
+    <div style="display:flex;gap:8px"><button class="pri" id="lgi" style="flex:1">Anmelden</button><button id="lgr" style="flex:1">Registrieren</button></div></div></div>`;
     document.body.appendChild(o);
     const $=s=>o.querySelector(s),msg=t=>{$('#lge').textContent=t};
     const run=async reg=>{

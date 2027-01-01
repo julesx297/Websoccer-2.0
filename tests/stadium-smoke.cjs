@@ -32,7 +32,7 @@ const c=clubs.c06; c.players=slotsOf(c).map((sl,i)=>({...newP(sl.pos,72,22,28),i
 for(let i=1;i<=5;i++){const rs=fixt(i).map(([h,a])=>[h,a,h==='c06'?3:1,a==='c06'?3:0,[],[h==='c06'?[['test10','Ange-Yoan Bonny','FWD',8.4]]:[],a==='c06'?[['test10','Ange-Yoan Bonny','FWD',8.4]]:[]]]);md['s1_'+i]={season:1,md:i,ko:Date.now()-(6-i)*864e5,r:rs};}
 ready={s:1,c:1,p:1,m:1};tab='home';window._ini=1;render();`);
 const snapshots={},screens={};
-const capture=(name)=>{const d=els.get('#dlg');screens[name]={main:el('#main').innerHTML.replace(/<div([^>]* id="(lvfr|lvh|lvg|lvf)"[^>]*)><\/div>/g,(_,a,id)=>'<div'+a+'>'+el('#'+id).innerHTML+'</div>'),ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,sub:el('#sub').innerHTML,nav:el('#nav').innerHTML,tab:document.body.dataset.tab,view:document.body.dataset.view,dlg:d?{html:d.innerHTML,style:d.style.cssText,k:d.dataset.k}:null}};
+const capture=(name)=>{const d=els.get('#dlg');screens[name]={main:el('#main').innerHTML.replace(/<div([^>]* id="(lvfr|lvh|lvg|lvf|msgs)"[^>]*)><\/div>/g,(_,a,id)=>'<div'+a+'>'+el('#'+id).innerHTML+'</div>'),ttl:el('#ttl').innerHTML,top:el('#top').innerHTML,pgt:el('#pgt').innerHTML,sub:el('#sub').innerHTML,nav:el('#nav').innerHTML,tab:document.body.dataset.tab,view:document.body.dataset.view,draftMode:document.body.dataset.draftMode,draftLive:document.body.dataset.draftLive,dlg:d?{html:d.innerHTML,style:d.style.cssText,k:d.dataset.k}:null}};
 // Populate non-empty market and bench states with fictional test data only.
 run(`clubs.c06.players.push(...['MID','DEF','FWD','GK'].map((pos,i)=>({...newP(pos,68,22,28),id:'bench'+i,n:'Maximilian Testspieler '+(i+1)})));clubs.c06.players.forEach(p=>ensure(p));clubs.c06.bench=['bench0','bench1'];clubs.c05.players=[{...newP('FWD',69,22,28),id:'market1',n:'Alexander Beispielspieler',ls:{ask:1200000,md:6,s:1}}];ensure(clubs.c05.players[0]);pool=[{...newP('MID',65,22,28),id:'free1',n:'Freier Testspieler'}];ensure(pool[0]);render()`);
 const baseline=run("JSON.stringify({md,hist:clubs.c06.mg.hist})");capture('home');
@@ -255,6 +255,14 @@ run("go('mgr:ct');renewDlg('test10')");capture('Vertragsverlängerung');run("clo
 run("ADM=me;go('admin')");capture('Admin – berechtigt');run("ADM=null");
 run("clubs.c06.owner='';go('claim')");capture('Verein wählen');
 
+// Further design-system states: populated friendlies, statistics, news, expanded tactics.
+run("clubs.c06.owner=me;D=null;go('tak');ACCS.tk=true;render()");capture('Taktik – geöffnet');run("ACCS.tk=false;go('mgr:tr');ACCS.trpos=true;render()");capture('Training – Position lernen');run("ACCS.trpos=false;go('mgr:ct')");
+assert(el('#main').innerHTML.includes('hc-contract-list'));assert(el('#main').innerHTML.includes('Vertragsübersicht'));
+run("let _oldF=FRS;FRS=[{id:'fr1',from:'c05',to:'c06',fn:clubs.c05.name,tn:clubs.c06.name,st:'open',ko:Date.now()+86400000},{id:'fr2',from:'c06',to:'c08',fn:clubs.c06.name,tn:clubs.c08.name,st:'accepted',ko:Date.now()+172800000},{id:'fr3',from:'c06',to:'c09',fn:clubs.c06.name,tn:clubs.c09.name,st:'played',ko:Date.now()-86400000,r:[['c06','c09',2,1]]}];go('fr')");
+assert(el('#main').innerHTML.includes("frAns('fr1',1)"));assert(el('#main').innerHTML.includes("frCancel('fr2')"));assert(el('#main').innerHTML.includes("showF('fr3')"));capture('Freundschaftsspiele – Einladungen und Ergebnisse');
+run("frNew()");capture('Freundschaftsspiel – Einladung');run("closeD();FRS=_oldF;sCat='s';go('stats')");assert(el('#main').innerHTML.includes('Top 20'));capture('Statistiken – Stärke');
+run("let _oldFeed=FEED;FEED=[{t:'Spieltag 5: RB Leipzig schlägt Juventus F.C. mit 3:1',ts:Date.now()-3600000,k:'m'},{t:'Tor des Spieltags',ts:Date.now()-7200000,k:'m'}];go('news')");capture('News – Meldungen');run("FEED=_oldFeed;go('chat')");
+run("chat=[{uid:me,name:'Testmanager',text:'Viel Erfolg am Spieltag!',ts:Date.now()-1000,id:'preview1'},{uid:'test_other',name:'Mitspieler',text:'Danke, dir auch!',ts:Date.now()-500,id:'preview2'}];drawChat()");capture('Chat – Nachrichten');run("chat=[];drawChat()");
 if(process.env.HC_APP_PREVIEW_DATA)fs.writeFileSync(process.env.HC_APP_PREVIEW_DATA,JSON.stringify(screens));
 
 // Draft lobby: free choice across all clubs, then a constrained random draw.
@@ -285,7 +293,7 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
  console.log('Free club selection, 16 manager cap, 200 lottery runs, concurrent-claim guard and full mock draft start: OK');
  // Live draft UI and pick transactions, using only the isolated mock database.
  run(`window._liveOriginal=cp(_lobbyStore);window._oldCollection=db.collection;clubs=Object.fromEntries(IDS.map(id=>[id,cp(_lobbyStore['clubs/'+id])]));D=cp(_lobbyStore['draft/state']);let ownIndex=D.ord[0].indexOf('c40');[D.ord[0][0],D.ord[0][ownIndex]]=[D.ord[0][ownIndex],D.ord[0][0]];D.deadline=Date.now()+120000;_lobbyStore['draft/state']=cp(D);dsets={all:cp(_lobbyStore['dsets/all'].players)};dpicks={};db.collection=col=>col==='dpicks'?{get:async()=>({docs:Object.entries(_lobbyStore).filter(([k])=>k.startsWith('dpicks/')).map(([id,data])=>({id,data:()=>cp(data)}))})}:_oldCollection(col);go('draft')`);
- const live=el('#main').innerHTML;assert(live.includes('draft-live'));assert(live.includes('DU BIST DRAN!'));assert(live.includes('PICK BESTÄTIGEN'));assert(live.includes('Wunschliste'));assert.equal((live.match(/data-draft-player=/g)||[]).length,16);assert.equal((live.match(/data-pick=/g)||[]).length,16);assert(live.includes('dl-roster-panel'));assert(live.includes('dl-rec'));assert(el('#ttl').innerHTML.includes('HEAD COACH'));assert.equal(run('document.body.dataset.draftLive'),'true');
+ const live=el('#main').innerHTML;assert(live.includes('draft-live'));assert(live.includes('DU BIST DRAN!'));assert(live.includes('PICK BESTÄTIGEN'));assert(live.includes('Wunschliste'));assert.equal((live.match(/data-draft-player=/g)||[]).length,16);assert.equal((live.match(/data-pick=/g)||[]).length,16);assert(live.includes('dl-roster-panel'));assert(live.includes('dl-rec'));assert(el('#ttl').innerHTML.includes('HEAD COACH'));assert.equal(run('document.body.dataset.draftLive'),'true');capture('Draft – live');
  const beforeDraftUI=run('_lobbyWrites.length');const wishId=run('dCurrent().set.find(p=>dCanSelect(mine(),p,dCurrent())).id');assert(wishId);
  run(`dWishToggle(${JSON.stringify(wishId)});dSetPanel('wish')`);assert.equal(run('dPanel'),'wish');assert(run(`dWishGet(mine()).includes(${JSON.stringify(wishId)})`));assert(el('#main').innerHTML.includes('data-live-panel="wish"'));assert(el('#main').innerHTML.includes('Wunschliste 1'));
  run(`dWishMemory={};dSetPanel('roster');dSetFormation('433')`);assert(run(`dWishGet(mine()).includes(${JSON.stringify(wishId)})`));assert.equal(run('dFormation'),'433');assert.equal(run('dPreview(mine()).length'),11);assert.equal((el('#main').innerHTML.match(/class="dl-empty-slot"/g)||[]).length,11);
@@ -323,7 +331,7 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
   run("admBack()");assert(!el('#main').innerHTML.includes('Weitere Funktionen'));
   for(const [key,,, ,titles] of groups){
     run(`admOpen(${JSON.stringify(key)})`);assert.equal((el('#main').innerHTML.match(/class="admin-action(?: caution)?"/g)||[]).length,titles.length,key);
-    for(const title of titles){run(`admTool(${JSON.stringify(title)})`);assert(el('#main').innerHTML.includes('class="admin-form'),title);assert.equal((el('#main').innerHTML.match(/<div class="admin-form(?: caution)?">/g)||[]).length,1);const ids=[...el('#main').innerHTML.matchAll(/ id="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,title+' unique field ids');}
+    capture('Admin – '+key);for(const title of titles){run(`admTool(${JSON.stringify(title)})`);capture('Admin – '+title);assert(el('#main').innerHTML.includes('class="admin-form'),title);assert.equal((el('#main').innerHTML.match(/<div class="admin-form(?: caution)?">/g)||[]).length,1);const ids=[...el('#main').innerHTML.matchAll(/ id="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,title+' unique field ids');}
   }
   assert.equal(run('_lobbyWrites.length'),beforeAdmin,'admin browsing never writes game data');
   run("admOpen('vereine')");assert(el('#main').innerHTML.includes('Manager verwalten'));assert(!el('#main').innerHTML.includes('id="admMC"'));run("admTool('Manager verwalten')");assert(el('#main').innerHTML.includes('id="admMC"'));assert(el('#main').innerHTML.includes('Verein freigeben'));assert(el('#main').innerHTML.includes('Verwarnen'));assert(el('#main').innerHTML.includes('Sperren'));
@@ -336,4 +344,5 @@ run(`window._lobbyStore=Object.fromEntries(IDS.map(id=>['clubs/'+id,cp(clubs[id]
   run("ADM='other_user'");el('#admMN').value='Nicht erlaubt';await run('admManagerRename()');assert.equal(run("_lobbyStore['clubs/c20'].mgr"),'Neuer Manager');
   run("go('set')");assert(!el('#main').innerHTML.includes('id="mgn"'));assert(!el('#main').innerHTML.includes('admManagerRename'));assert(!el('#main').innerHTML.includes('Wechsel-Protokoll'));assert.equal(run('_auditEntries.length'),1,'unauthorized attempts not logged as admin actions');
   console.log('Settings: persisted 90% zoom, read-only manager profile and admin-only rename: OK');
+  if(process.env.HC_APP_PREVIEW_DATA)fs.writeFileSync(process.env.HC_APP_PREVIEW_DATA,JSON.stringify(screens));
 })().catch(err=>{console.error(err);process.exitCode=1});

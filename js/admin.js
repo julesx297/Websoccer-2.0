@@ -101,7 +101,7 @@ function tileHub(h,key){
       else{const k=[...c.children];t=tx(k[0]);s=k[1]&&tx(k[1]).length<=24?tx(k[1]):''}}
     t=(t||'Weiteres').replace('Prognose pro Spieltag','Prognose');s=s.replace(/ · \d+ Angebote?/,'').replace('noch frei','frei').replace(/ pro Spiel(tag)?/,'/Spiel');return{t,s}};
   const cur=TV[key];
-  if(cur!=null&&cs[cur]){const c=cs[cur];if(c.tagName==='DETAILS')c.open=true;return`<div class="row" style="margin-bottom:8px"><button onclick="tvBack('${key}')">‹ Zurück</button></div>`+c.outerHTML.replace('<details','<details open')}
+  if(cur!=null&&cs[cur]){const c=cs[cur];if(c.tagName==='DETAILS')c.open=true;return`<div class="row hc-detail-back"><button class="clean-back" onclick="tvBack('${key}')">${hcI('back')} ${key==='mgfin'?'Finanzen':'Übersicht'}</button></div>`+c.outerHTML.replace('<details','<details open')}
   TV[key]=null;
   const umf=[];
   const grid=cs.map((c,i)=>{const{t,s}=info(c);if(key==='mgst'&&t==='Umfeld'){umf.push(umfTile(i));return''}const ic=hcI((TIC.find(([r])=>r.test(t))||[0,'file'])[1]);return`<button class="atl" onclick="tvOpen('${key}',${i})"><span class="ati">${ic}</span><span class="atn">${esc(t)}</span><span class="ats">${esc(s)}</span></button>`}).join('');
