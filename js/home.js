@@ -53,7 +53,7 @@ function cleanHub(k,c,inc){
   const on=onew(),r=cleanRow,L=cleanList;
   if(k==='teamhub')return `<button class="hud-feature hud-team-feature" onclick="go('squad')"><span class="hud-feature-icon">${hcI('pitch')}</span><span class="hud-feature-copy"><small>Startelf</small><strong>${effLineup(c).filter(x=>x.p).length} / 11</strong><span>Aufstellung bearbeiten</span></span>${hcI('arrow')}</button>`+L('Mannschaft',[
     r('kader','Kader',c.players.length+' Spieler','people'),r('tak','Taktik','Spielstil, Wechsel und Standards','pitch'),
-    r('mgr:tr','Training','Spieler entwickeln und Trainingsgruppen planen','training'),r('mgr:preseason','Saisonvorbereitung',hcCampDone(c.mg,S)?'Trainingslager absolviert':hcPrepOpen(S)?'Trainingslager und Saisonplanung':'Bericht und Saisonplanung','training'),r('mgr:devloan','Förderleihe',floanActive(c).length+' aktive Leihen · Entwicklungsberichte','training'),r('mgr:ct','Verträge','Gehälter und Laufzeiten','file')
+    r('mgr:tr','Training','Spieler entwickeln und Trainingsgruppen planen','training'),r('mgr:preseason','Saisonvorbereitung',hcCampDone(c.mg,S)?'Trainingslager absolviert':hcCampPlan(c.mg,S)?'Trainingslager geplant':hcPrepActive(S)?'Vorbereitungswoche':'Bericht und Saisonplanung','training'),r('mgr:devloan','Förderleihe',floanActive(c).length+' aktive Leihen · Entwicklungsberichte','training'),r('mgr:ct','Verträge','Gehälter und Laufzeiten','file')
   ])+L('Transfermanagement',[r('transferhub','Transfers','Markt, Auktionen und Angebote','transfer',inc||on),r('search','Spielersuche','Alle verfügbaren Spieler','search'),r('wl','Beobachtungsliste','Vorgemerkte Spieler','star')]);
   if(k==='transferhub')return hcTransferHub(c);
   if(k==='gameshub'){
@@ -210,7 +210,7 @@ function homeHTML(c,extra=false){if(!extra)introMaybe();
   const quick='<div class="hud-shortcuts">'+[['handshake','Transfers','transferhub'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([ic,t,k])=>`<button onclick="go('${k}')">${hcI(ic)}<span>${t}</span></button>`).join('')+'</div>';
   if(extra)return (taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+last+
     acc('clean-home-more','Weitere Vereinsinfos',matchDetails+'<div class="mut">Ø Stärke '+own+'</div>'+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false));
-  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+quick+(hcPrepOpen(S)&&!hcCampDone(m,S)?cleanList('Saisonstart',[cleanRow('mgr:preseason','Saisonvorbereitung','Trainingslager und Vereinsidentität','training')]):'')+hcCompetitionCalendar(c,true)+stat+hcWeek(c,now)+hcFinance(c,m)+'</div></div>';
+  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+quick+(hcPrepActive(S)?cleanList('Saisonstart',[cleanRow('mgr:preseason','Saisonvorbereitung',hcCampPlan(m,S)?'Trainingslager gebucht':hcCampDone(m,S)?'Trainingslager absolviert':hcPrepOpen(S)?'Trainingslager buchen':'Vorbereitung läuft','training')]):'')+hcCompetitionCalendar(c,true)+stat+hcWeek(c,now)+hcFinance(c,m)+'</div></div>';
 }
 function cleanTaskItems(c,now){
   const m=MGD(c),started=S.nextSim<8e15;
