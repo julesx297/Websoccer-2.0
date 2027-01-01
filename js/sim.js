@@ -26,20 +26,20 @@ async function playDay(st){
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.mg?.tf));devDecline(p,st.nextSim)});const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
+  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.mg?.tf));devDecline(p,st.nextSim)});const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id]);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
     season++;m=1;
     {const FP=finalPos(st.season,res),ROLE=[];
-    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||LSZ;{const pz=leaguePrize(lgOf(id),ps);c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
+    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||LSZ,gs=c.owner?gSt(id,st.season,res,c,mm,FP):null;{const pz=leaguePrize(lgOf(id),ps);c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
       if(c.owner){const g=+mm.goal,bn=Math.round(({1:10e6,2:7e6,3:6e6,6:3e6,9:1.5e6,12:.6e6,14:.3e6,8:1.5e6,10:.6e6}[g]||0)*PZL[lgOf(id)]);
         if(ps<=g){c.budget+=bn;mm.trust=cl(mm.trust+10,0,100);mm.fans=cl(mm.fans+4,0,100);mm.news.unshift('Saisonziel (Top '+g+') erreicht, Platz '+ps+'. Prämie '+eur(bn)+'.')}
         else{mm.trust=cl(mm.trust-15,0,100);mm.fans=cl(mm.fans-3,0,100);mm.news.unshift('Saisonziel (Top '+g+') verfehlt, Platz '+ps+'.')}
-        {const gs=gSt(id,st.season,res,c,mm);GSLOTS.forEach(sl=>{const gid=gSel(c,mm,sl,st.season),r=gRes(gid,gs),w=r.d.rw;if(r.ok){c.budget+=w.m;mm.trust=cl(mm.trust+w.t,0,100);mm.fans=cl(mm.fans+w.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' erreicht ('+r.d.l+'): '+eur(w.m)+', Vertrauen +'+w.t+(w.f?', Fans +'+w.f:'')+'.')}else{const ms=r.d.ms;mm.trust=cl(mm.trust-ms.t,0,100);mm.fans=cl(mm.fans-ms.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' verfehlt ('+r.d.l+'): '+gTxt(r,gs)+', Vertrauen −'+ms.t+(ms.f?', Fans −'+ms.f:'')+'.')}})}
+        {GSLOTS.forEach(sl=>{const gid=gSel(c,mm,sl,st.season),r=gRes(gid,GLEGACY.has(gid)&&GDEF[gid].k==='bal'?{...gs,bal:c.budget}:gs),w=r.d.rw;if(r.ok){c.budget+=w.m;mm.trust=cl(mm.trust+w.t,0,100);mm.fans=cl(mm.fans+w.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' erreicht ('+r.d.l+'): '+eur(w.m)+', Vertrauen +'+w.t+(w.f?', Fans +'+w.f:'')+'.')}else{const ms=r.d.ms;mm.trust=cl(mm.trust-ms.t,0,100);mm.fans=cl(mm.fans-ms.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' verfehlt ('+r.d.l+'): '+gTxt(r,gs)+', Vertrauen −'+ms.t+(ms.f?', Fans −'+ms.f:'')+'.')}})}
         const rel=c.players.filter(p=>(p.ct??3)-1<=0);
         if(rel.length){rel.forEach(p=>ROLE.push(p));c.players=c.players.filter(p=>(p.ct??3)-1>0);mm.news.unshift(rel.length+' Spieler sind ablösefrei gegangen: '+rel.slice(0,4).map(p=>p.n).join(', ')+(rel.length>4?' …':''))}
         c.players.forEach(p=>{p.ct=(p.ct??3)-1});
-        mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;if(!mm.yt?.length&&c.players.length<24&&devYouthDue(mm,st.nextSim)){mm.ygen=devDay(st.nextSim);mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).')}
+        mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;mm.goalRun=null;mm.gver=2;if(!mm.yt?.length&&c.players.length<24&&devYouthDue(mm,st.nextSim)){mm.ygen=devDay(st.nextSim);mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).')}
       }else{const {retired,released}=cpuRenewContracts(c,mm);ROLE.push(...released);
         if(c.players.length<24&&(retired||devYouthDue(mm,st.nextSim))){mm.ygen=devDay(st.nextSim);const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
