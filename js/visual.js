@@ -1651,7 +1651,7 @@ async function refreshPlayerPhotoFiles(){
     const rows=await window.sbPlayerPhotoFiles(),next=new Set(rows.filter(path=>portraitExpected.has(path)));
     const changed=next.size!==photoBucketFiles.size||[...next].some(path=>!photoBucketFiles.has(path));
     photoBucketFiles=next;photoListRefreshAt=Date.now()+300000;
-    if(changed)render();
+    if(changed){render();refreshDialogPlayerPhotos()}
   }catch(e){photoListRefreshAt=Date.now()+60000;console.warn('Spielerbildliste konnte nicht geladen werden.',e.message)}
   finally{photoListBusy=false}
 }
@@ -1686,7 +1686,7 @@ async function refreshPlayerPhotos(){
     for(const path of photoPending)photoRefreshAt[path]=Date.now()+60000;
     photoPending.clear();
     console.warn('Spielerbilder konnten nicht geladen werden.',e.message)
-  }finally{photoRefreshBusy=false;if(changed)render()}
+  }finally{photoRefreshBusy=false;if(changed){render();refreshDialogPlayerPhotos()}}
 }
 function startPlayerPhotos(){
   if(photoLoaderStarted||typeof window.sbPlayerPhotos!=='function')return;
@@ -1695,8 +1695,22 @@ function startPlayerPhotos(){
   setInterval(refresh,60000);
   document.addEventListener('visibilitychange',refresh);
 }
-function face(p,sz){const im=playerPhoto(p);if(!im)return face0(p,sz);
+function faceMarkup(p,sz,im){
+  if(!im)return face0(p,sz);
   return `<img class="player-photo" src="${esc(im)}" width="${sz}" height="${sz}" alt="" style="display:block;width:${sz}px;height:${sz}px;object-fit:contain" onerror="this.hidden=true;this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;width:${sz}px;height:${sz}px">${face0(p,sz)}</span>`
+}
+function face(p,sz){return faceMarkup(p,sz,playerPhoto(p))}
+// Dialogs are not rebuilt when the asynchronous private portrait URLs arrive.
+// Hydrate only these marked portrait slots, preserving tabs, scroll and inputs.
+function faceLive(p,sz){return `<span class="hc-live-face" data-live-portrait="${esc(p.id)}" data-portrait-size="${sz}">${face(p,sz)}</span>`}
+function refreshDialogPlayerPhotos(){
+  if(typeof findP!=='function'||typeof document.querySelectorAll!=='function')return;
+  for(const slot of document.querySelectorAll('#dlg [data-live-portrait]')){
+    const f=findP(slot.dataset.livePortrait);if(!f)continue;
+    const p=f.p,sz=Number(slot.dataset.portraitSize);if(!Number.isFinite(sz)||sz<=0)continue;
+    const im=playerPhoto(p),old=slot.querySelector('img.player-photo');
+    if(im?(old?.getAttribute('src')!==im):!!old)slot.innerHTML=faceMarkup(p,sz,im);
+  }
 }
 function face0(p,sz){const kn=OWN[p.id]||p.rc||p.n,u=hue(kn),k=Math.abs(u*7+kn.length)%4,gk=p.p==='GK',h1=gk?(u+95)%360:u,c1=`hsl(${h1},${gk?66:56}%,${gk?44:38}%)`,c2=`hsl(${(h1+180)%360},18%,93%)`,
   pt=k===1?[11,17,23].map(x=>`<rect x="${x}" y="10" width="3.2" height="24" fill="${c2}" opacity=".9"/>`).join(''):k===2?[15,21,27].map(y=>`<rect x="11" y="${y}" width="18" height="2.8" fill="${c2}" opacity=".9"/>`).join(''):k===3?`<path d="M11 17 29 27.5V31.5L11 21z" fill="${c2}" opacity=".9"/>`:'';
