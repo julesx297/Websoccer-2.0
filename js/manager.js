@@ -145,7 +145,8 @@ function mgrHTML(c){
       hcOverviewTile('mgr:fin','finance','Finanzen',hcMoney(c.budget),'Kontostand',null,c.budget<0),
       hcOverviewTile('mgr:goals','goals','Ziele',gLock(m)?'Saisonziele · festgelegt':'Saisonziele bearbeiten','Tabellenplatz & Vereinsziele'),
       hcOverviewTile('mgr:board','board','Vorstand',Math.round(m.trust)+' %','Vertrauen',m.trust),
-      hcOverviewTile('mgr:fans','fans','Fans',Math.round(m.fans)+' %','Fanbeliebtheit',m.fans)
+      hcOverviewTile('mgr:fans','fans','Fans',Math.round(m.fans)+' %','Fanbeliebtheit',m.fans),
+      cleanRow('mgr:identity','Vereinsidentität',hcIdentity(m).n,'trophy')
     ].join('')}</div></section>`;
   }else if(mgT==='goals'){
     h=goalsHTML(c,m,false);
@@ -166,6 +167,8 @@ function mgrHTML(c){
     h=(ns(m)?nsFanCard(m,bar):`<div class="card"><div class="row" style="justify-content:space-between"><b>Fans</b><b>${Math.round(m.fans)} %</b></div>${bar(m.fans)}<div class="mut" style="font-size:12px;margin-top:6px">Siege und hohe Plätze stimmen die Fans froh, zu hohe Ticketpreise verärgern sie.</div></div>`)+atmoCard(c,m)+rivalCard(c);
   }else if(mgT==='tr'){const trained=m.tk===trKey(),fit=c.players.length?Math.round(c.players.reduce((n,p)=>n+(p.ft??100),0)/c.players.length):0;
     h=hcPageSignal('training','TRAININGSZENTRUM',trained?'Training erledigt':'Training offen',[['Ø Fitness',c.players.length?fit+' %':'–'],['Verletzt',c.players.filter(p=>p.inj>0).length],['Trainerstab','Stufe '+eLv(m,'co')]],'img/facilities/co.webp',trained?'Nächste Einheit nach dem Spieltag':'Spieltag '+S.md+' · Einheit vor dem Spiel')+mgTrHTML(c,m);
+  }else if(mgT==='identity'){return hcIdentityHTML(c,m);
+  }else if(mgT==='preseason'){return hcPrepHTML(c,m);
   }else if(mgT==='devloan'){return floanHTML(c,m);
   }else if(mgT==='fin'){
     return hcFinanceHUD(c,m,{wages,perHome,perAway,cost,opsAvg,avgNet});
@@ -205,12 +208,12 @@ const trFocusKey=k=>trOwn(TF,k)?k:'K',trIntensity=k=>trOwn(TXT,k)?k:'N';
 function trGroupOf(p,m){const g=m?.tgAssign?.[p.id];return p.p==='GK'?'GK':g&&trOwn(TRGROUP,g)&&g!=='GK'?g:trOwn(TRGROUP,p.p)&&p.p!=='GK'?p.p:'MID'}
 function trGroupPlan(m,g){const v=m?.tgPlan?.[g]||{};return {fk:trFocusKey(trOwn(TF,v.f)?v.f:m?.tf),it:trIntensity(trOwn(TXT,v.i)?v.i:m?.ti)}}
 const trPlayerFocus=(p,m)=>trGroupPlan(m,trGroupOf(p,m)).fk;
-function tTeam(p,idx,it,co,key=trKey()){return devTrainOnce(p,key,it,co,idx)}
+function tTeam(p,idx,it,co,key=trKey(),factor=1){return devTrainOnce(p,key,it,co,idx,factor)}
 function runTrain(c,co,key=trKey()){const mm=MGD(c),own=!!c.owner;
   if(mm.tk===key)return;
   // Old saves inherit the previous team focus/intensity unless managers edit a group.
   const cpu=own?null:{fk:pick(Object.keys(TF)),it:'N'},gl=[],counts={},tot={n:0};
-  c.players.forEach(p=>{if(p.inj>0||p.dt===key)return;const g=trGroupOf(p,mm),{fk,it}=cpu||trGroupPlan(mm,g),F=TF[fk];ensure(p);if(devBirthday(p)){mm.news.unshift('🌟 Talentdurchbruch: '+p.n+' – Potenzial +1')}const gi=tTeam(p,p.p==='GK'?F[2]:F[1],it,co,key);gi.forEach(i=>gl.push(p.n+' · '+anF(p)[i]+' +1'));p.ft=Math.max(30,(p.ft??100)-TFTT[it]);if(it==='I'&&Math.random()<.01)p.inj=Math.max(p.inj||0,rnd(1,2));const r=counts[g]||(counts[g]={n:0,gains:0,fk,it});r.n++;r.gains+=gi.length;tot.n++});
+  c.players.forEach(p=>{if(p.inj>0||p.dt===key)return;const g=trGroupOf(p,mm),{fk,it}=cpu||trGroupPlan(mm,g),F=TF[fk];ensure(p);if(devBirthday(p)){mm.news.unshift('🌟 Talentdurchbruch: '+p.n+' – Potenzial +1')}const gi=tTeam(p,p.p==='GK'?F[2]:F[1],it,co,key,hcIdentityTraining(mm,p));gi.forEach(i=>gl.push(p.n+' · '+anF(p)[i]+' +1'));p.ft=Math.max(30,(p.ft??100)-TFTT[it]);if(it==='I'&&Math.random()<.01)p.inj=Math.max(p.inj||0,rnd(1,2));const r=counts[g]||(counts[g]={n:0,gains:0,fk,it});r.n++;r.gains+=gi.length;tot.n++});
   // Legacy unfinished position sessions are no longer processed. Already learned roles stay intact.
   mm.tk=key;mm.tl=[];mm.tp=[];
   if(own){mm.trr=[tot.n+' Spieler trainiert · '+gl.length+' Attribut'+(gl.length===1?'':'e')+' gestiegen',...Object.entries(TRGROUP).filter(([g])=>counts[g]).map(([g,[name]])=>{const r=counts[g];return name+' · '+TF[r.fk][0]+' / '+TLB[r.it]+': '+r.n+' Spieler, '+r.gains+' Attributsteigerungen'}),...gl.slice(0,12)];mm.news.unshift('Gruppentraining: '+tot.n+' Spieler, '+(gl.length?gl.length+' Attribut'+(gl.length>1?'e':'')+' gestiegen':'noch kein Attribut gestiegen')+'.')}

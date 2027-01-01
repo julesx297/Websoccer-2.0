@@ -79,7 +79,7 @@ function devBirthday(p,ts=Date.now()){
   p.dy={a:p.a,d:0,m:0,n:0,g:0,t:0};return yes
 }
 function devMatch(p,minutes,note,kind){const y=devTrack(p);if(kind==='league')y.d++;if((kind==='league'||kind==='cup')&&minutes>0){y.m+=minutes;y.n+=note;y.g++}return (kind==='league'||kind==='cup')?18*cl(minutes,0,90)/90*cl(1+.12*(note-6.5),.8,1.3)*(kind==='cup'?.5:1):0}
-function devTrainOnce(p,key,it,coach,focus){if(p.dt===key||p.inj>0)return [];p.dt=key;devTrack(p).t++;return devGrant(p,DEV_XP[it]||10,coach,focus)}
+function devTrainOnce(p,key,it,coach,focus,factor=1){if(p.dt===key||p.inj>0)return [];p.dt=key;devTrack(p).t++;return devGrant(p,(DEV_XP[it]||10)*factor,coach,focus)}
 function devDecline(p,ts=Date.now()){
   const now=devDay(ts),prev=Number(p.da);if(!Number.isFinite(prev)){p.da=now;return}if(now<=prev)return;p.da=now;
   const a=p.a-(p.p==='GK'?3:0),loss=a<30?0:a<33?.5:a<36?1.5:2.5;if(!loss)return;
