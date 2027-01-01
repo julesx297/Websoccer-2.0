@@ -328,6 +328,6 @@ function cmpShow(ia,ib){
   let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button onclick="backD()">‹ Zurück</button><b>Vergleich</b><button onclick="backD()">✕</button></div><div class="row" style="flex-wrap:nowrap;gap:10px;margin:12px 0">${hd(P)}${hd(Q)}</div>`;
   h+=row('Stärke',P.s,Q.s)+row('Aktuell',+ef(P).toFixed(1),+ef(Q).toFixed(1))+row('Potenzial',A(P).pt,A(Q).pt)+row('Marktwert',P.v,Q.v,eur)+row('Gehalt',wage(P),wage(Q),x=>x.toLocaleString('de-DE')+' €',true);
   h+=`<div class="sec" style="margin:14px 0 4px"><b>Attribute</b></div>`+labels.map(l=>{const i=la.indexOf(l),j=lb.indexOf(l);return row(l,i<0?null:aa[i],j<0?null:ab[j])}).join('');
-  h+=`<div class="sec" style="margin:14px 0 4px"><b>Saison</b></div>`+row('Spiele',P.gp||0,Q.gp||0)+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1),true)+`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Note ist weniger besser.</div>`;
+  h+=`<div class="sec" style="margin:14px 0 4px"><b>Saison</b></div>`+row('Spiele',P.gp||0,Q.gp||0)+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1))+`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Gehalt ist weniger besser.</div>`;
   dlg(h)}
 
