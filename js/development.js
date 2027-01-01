@@ -56,7 +56,7 @@ function devMigrate(p,ts=Date.now()){
 }
 function devNormalize(p,ts=Date.now()){if(!p)return p;devMigrate(p,ts);devValueAnchor(p);const a=devAge(p.bd,ts);if(a!==null&&a>p.a){p.a=a;p.v=vOf(p)}return p}
 const devNormalizeList=(L,ts=Date.now())=>{if(Array.isArray(L))L.forEach(p=>devNormalize(p,ts));return L};
-function devNormalizeClub(c,ts=Date.now()){if(c){devNormalizeList(c.players,ts);devNormalizeList(c.mg?.yt,ts);devNormalizeList(c.mg?.scr,ts)}return c}
+function devNormalizeClub(c,ts=Date.now()){if(c){devNormalizeList(c.players,ts);devNormalizeList(c.mg?.yt,ts);devNormalizeList(c.mg?.scr,ts);for(const r of c.mg?.fLoans||[])devNormalize(r.p,ts)}return c}
 const devScale=a=>a<=23?.4:a<=26?.3:.2;
 const devLearnAge=a=>a<=20?1.6:a<=23?1.35:a<=26?1.1:a<=29?.8:a<=32?.45:.2;
 const devGap=d=>d>=10?1:d>=6?.8:d>=3?.55:d>=1?.25:0;

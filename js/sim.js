@@ -27,7 +27,7 @@ async function playDay(st){
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.owner?trPlayerFocus(p,c.mg):c.mg?.tf));devDecline(p,st.nextSim)});const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id],scoutBlocked,st.nextSim);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
+  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.owner?trPlayerFocus(p,c.mg):c.mg?.tf));devDecline(p,st.nextSim)});floanDay(c,st);const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id],scoutBlocked,st.nextSim);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
     season++;m=1;
@@ -37,12 +37,13 @@ async function playDay(st){
         if(ps<=g){c.budget+=bn;mm.trust=cl(mm.trust+10,0,100);mm.fans=cl(mm.fans+4,0,100);mm.news.unshift('Saisonziel (Top '+g+') erreicht, Platz '+ps+'. Prämie '+eur(bn)+'.')}
         else{mm.trust=cl(mm.trust-15,0,100);mm.fans=cl(mm.fans-3,0,100);mm.news.unshift('Saisonziel (Top '+g+') verfehlt, Platz '+ps+'.')}
         {GSLOTS.forEach(sl=>{const gid=gSel(c,mm,sl,st.season),r=gRes(gid,GLEGACY.has(gid)&&GDEF[gid].k==='bal'?{...gs,bal:c.budget}:gs),w=r.d.rw;if(r.ok){c.budget+=w.m;mm.trust=cl(mm.trust+w.t,0,100);mm.fans=cl(mm.fans+w.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' erreicht ('+r.d.l+'): '+eur(w.m)+', Vertrauen +'+w.t+(w.f?', Fans +'+w.f:'')+'.')}else{const ms=r.d.ms;mm.trust=cl(mm.trust-ms.t,0,100);mm.fans=cl(mm.fans-ms.f,0,100);mm.news.unshift('Ziel '+GSN[sl]+' verfehlt ('+r.d.l+'): '+gTxt(r,gs)+', Vertrauen −'+ms.t+(ms.f?', Fans −'+ms.f:'')+'.')}})}
+        floanFinish(c,mm,st.season);
         const rel=c.players.filter(p=>(p.ct??3)-1<=0);
         if(rel.length){rel.forEach(p=>ROLE.push(p));c.players=c.players.filter(p=>(p.ct??3)-1>0);mm.news.unshift(rel.length+' Spieler sind ablösefrei gegangen: '+rel.slice(0,4).map(p=>p.n).join(', ')+(rel.length>4?' …':''))}
-        c.players.forEach(p=>{p.ct=(p.ct??3)-1});
-        mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;mm.goalRun=null;mm.gver=2;if(!mm.yt?.length&&c.players.length<24&&devYouthDue(mm,st.nextSim)){mm.ygen=devDay(st.nextSim);mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).')}
-      }else{const {retired,released}=cpuRenewContracts(c,mm);ROLE.push(...released);
-        if(c.players.length<24&&(retired||devYouthDue(mm,st.nextSim))){mm.ygen=devDay(st.nextSim);const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
+        c.players.forEach(p=>{p.ct=(p.ct??3)-1});floanActivate(c,mm,st.season+1);c.mg=mm;
+        mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;mm.goalRun=null;mm.gver=2;if(!mm.yt?.length&&clubRosterCount(c)< 24&&devYouthDue(mm,st.nextSim)){mm.ygen=devDay(st.nextSim);mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).')}
+      }else{floanFinish(c,mm,st.season);mm.fQueue=[];c.mg=mm;const {retired,released}=cpuRenewContracts(c,mm);ROLE.push(...released);
+        if(clubRosterCount(c)< 24&&(retired||devYouthDue(mm,st.nextSim))){mm.ygen=devDay(st.nextSim);const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
     IDS.forEach(id=>{const c=cs[id],l=lgOf(id),ps=FP[id]||LSZ;let nl=l;if(l>1&&ps<=2)nl=l-1;else if(l<3&&ps>=LSZ-1)nl=l+1;if(nl!==l){c._lg=nl;if(c.owner)c.mg.news.unshift(nl<l?'⬆️ Aufstieg in die '+LGN[nl]+'! Platz '+ps+' in der '+LGN[l]+'.':'⬇️ Abstieg in die '+LGN[nl]+'. Platz '+ps+' in der '+LGN[l]+'.')}else if(c.owner&&l===1&&ps===1)c.mg.news.unshift('Du bleibst in der Liga 1.')});
     try{const kv=id=>cs[id].players.reduce((a,p)=>a+p.v,0);IDS.forEach(id=>{const c=cs[id],l=lgOf(id),rk=IDS.filter(x=>lgOf(x)===l).sort((a,b)=>kv(b)-kv(a)).indexOf(id)+1;syEnd(c,FP[id]||LSZ,cupReach(id,st.season),rk,c._lg>l)})}catch(e){}
@@ -59,7 +60,7 @@ async function playDay(st){
     let players=c.players.filter(p=>!(oids.has(p.id)&&!cids.has(p.id)));cur.players.forEach(p=>{if(!oids.has(p.id)&&!players.some(q=>q.id===p.id))players.push(p)});
     players.forEach(p=>{const a=cur.players.find(q=>q.id===p.id),b=o.players.find(q=>q.id===p.id);if(a&&b&&a.ct!==b.ct)p.ct=a.ct});
     const budget=cur.budget+(c.budget-o.budget);let mg=c.mg;if(mg&&cur.mg){mg=cp(mg);const om=o.mg||{};Object.keys(cur.mg).forEach(k=>{if(k==='news'||k==='hist')return;if(JSON.stringify(cur.mg[k])!==JSON.stringify(om[k]))mg[k]=k==='sy'?syMergeProgress(cur.mg.sy,mg.sy,om.sy):cur.mg[k]})}
-    await db.doc('clubs/'+id).update(Object.assign({budget,players,fin:c.fin,mg,fx:c.fx||null},c._lg?{lg:c._lg}:{},c.owner?{led:ledDay(cur,c,o,st)}:{}))}
+    await db.doc('clubs/'+id).update(Object.assign({budget,players,fin:c.fin,mg,fx:c.fx||null},c._lg?{lg:c._lg}:{},c._floanMoved?.length?floanCleanRefs(cur,c._floanMoved):{},c.owner?{led:ledDay(cur,c,o,st)}:{}))}
   {const cl_=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),ci=new Set(cl_.map(p=>p.id)),rem=new Set([...PL0].filter(i=>!ci.has(i)));list=list.filter(p=>!rem.has(p.id));const have=new Set(list.map(p=>p.id));cl_.forEach(p=>{if(!PL0.has(p.id)&&!have.has(p.id))list.push(p)})}
   await db.doc('market/pool').set({list});
   try{await resolveCpuOffers()}catch(e){console.error(e)}

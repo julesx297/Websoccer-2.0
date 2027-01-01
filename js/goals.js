@@ -173,7 +173,7 @@ function gSt(id,season,extra,c,m,positions=null){
   o.gd=o.gf-o.ga;o.lgTop=Math.max(0,...Object.values(scorers));o.lgAst=Math.max(0,...Object.values(assists));
   o.top=Math.max(0,...c.players.map(p=>p.gl||0));o.ast=Math.max(0,...c.players.map(p=>p.as||0));
   o.ys=c.players.reduce((t,p)=>t+(p.ys||0),0);o.rs=c.players.reduce((t,p)=>t+(p.rs||0),0);
-  o.op=m.op||0;o.bal=c.budget;o.loan=m.loan?1:0;o.wage=c.players.reduce((s,p)=>s+wage(p),0);
+  o.op=m.op||0;o.bal=c.budget;o.loan=m.loan?1:0;o.wage=clubWages(c);
   const tv=c.players.reduce((s,p)=>s+p.v,0);o.svg=m.sv0?Math.round((tv/m.sv0-1)*100):0;
   const top16=c.players.slice().sort((a,b)=>b.s-a.s).slice(0,16);o.avg=top16.length?Math.round(top16.reduce((s,p)=>s+p.s,0)/top16.length*10)/10:0;
   o.y21=c.players.filter(p=>p.a<=21&&p.s>=58).length;o.top1=Math.max(0,...c.players.map(p=>p.s));
