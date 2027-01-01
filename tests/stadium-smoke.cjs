@@ -95,7 +95,7 @@ for(const t of keys){
  capture(t);
  console.log('route',t,'OK');
 }
-run("go('matches')");assert(el('#nav').innerHTML.includes('onclick="go(\'gameshub\')"'));assert(!el('#nav').innerHTML.includes('onclick="go(\'matches\')"'));assert(el('#nav').innerHTML.includes('>Spiele</span>'));
+run("go('matches')");assert(el('#nav').innerHTML.includes('onclick="go(\'gameshub\')"'));assert(!el('#nav').innerHTML.includes('onclick="go(\'matches\')"'));assert(el('#nav').innerHTML.includes('>Wettbewerbe</span>'));
 for(const [g,k] of [['home','home'],['team','teamhub'],['games','gameshub'],['club','clubhub']]){
  run("goG("+JSON.stringify(g)+")");assert.equal(run("tab"),k);
  assert.equal(el('#sub').innerHTML,'');

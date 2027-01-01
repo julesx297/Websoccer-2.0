@@ -148,3 +148,12 @@ body:not([data-draft-live="true"]) #main .hc-detail-back .clean-back{display:fle
 .hc-report-event{padding:7px 1px;border-top:1px solid #2b4358;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 @media(min-width:960px){#dlg[data-k="matchReport"] .sheet{max-width:660px!important}.hc-report-team>button>.cr{width:58px!important;height:60px!important}.hc-report-team>button b{font-size:14px}.hc-report-result>strong{font-size:38px}}
 @media(max-width:345px){.hc-report-sides{grid-template-columns:minmax(0,1fr) minmax(58px,.8fr) minmax(0,1fr)}.hc-report-team>button>.cr{width:38px!important;height:40px!important}.hc-report-team>button b{font-size:11px}}
+
+/* The bottom navigation mirrors the five hamburger menu groups. Keep longer
+   German category names readable at phone widths, with aligned icon/label rows. */
+#nav .hc-nav-label{min-width:0;text-align:center;line-height:1.15;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:959px){
+  body:not([data-draft-live="true"]) #nav:has(.hud-nav-item) .hud-nav-item{flex:1 1 0;min-width:0!important;min-height:57px!important;padding:4px 1px 5px!important;justify-content:center;gap:3px!important}
+  #nav .hud-nav-item .hc-nav-label{display:grid;align-content:center;min-height:22px;width:100%;font-size:clamp(9px,2.52vw,12px);font-weight:650;letter-spacing:-.12px}
+  body[data-tab="home"] main:has(.hc-hud){padding-bottom:calc(79px + env(safe-area-inset-bottom,0px))!important}
+}
