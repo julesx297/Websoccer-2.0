@@ -39,11 +39,7 @@ async function playDay(st){
         if(rel.length){rel.forEach(p=>ROLE.push(p));c.players=c.players.filter(p=>(p.ct??3)-1>0);mm.news.unshift(rel.length+' Spieler sind ablösefrei gegangen: '+rel.slice(0,4).map(p=>p.n).join(', ')+(rel.length>4?' …':''))}
         c.players.forEach(p=>{p.ct=(p.ct??3)-1});
         mm.b0=c.budget;mm.sv0=c.players.reduce((s,q)=>s+q.v,0);mm.op=0;mm.g2=mm.g3=mm.g4=mm.g5=null;if(!mm.yt?.length&&c.players.length<24&&devYouthDue(mm,st.nextSim)){mm.ygen=devDay(st.nextSim);mm.yt=genYouth(mm.ac);mm.news.unshift('3 Jugendspieler stehen zur Auswahl: Such dir einen aus (Manager-Tab, Jugend & Stab).')}
-      }else{let retired=0;c.players.forEach(p=>{if(!p.ln)p.ct=(p.ct??3)-1});
-        {const avg=mkAvg(c);c.players.filter(p=>!p.ln&&p.ct<=0).sort((a,b)=>a.s-b.s).forEach(p=>{
-          const old=devRetired(p),weak=p.a>=29&&p.s<avg-8;
-          if((old||weak)&&c.players.length>16&&!lossErr(c.players,p)){c.players=c.players.filter(q=>q.id!==p.id);if(old)retired++;if(!old){const q=Object.assign({},p);delete q.ct;delete q.ls;ROLE.push(q)}}
-          else p.ct=rnd(1,3)})}
+      }else{const {retired,released}=cpuRenewContracts(c,mm);ROLE.push(...released);
         if(c.players.length<24&&(retired||devYouthDue(mm,st.nextSim))){mm.ygen=devDay(st.nextSim);const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
     IDS.forEach(id=>{const c=cs[id],l=lgOf(id),ps=FP[id]||LSZ;let nl=l;if(l>1&&ps<=2)nl=l-1;else if(l<3&&ps>=LSZ-1)nl=l+1;if(nl!==l){c._lg=nl;if(c.owner)c.mg.news.unshift(nl<l?'⬆️ Aufstieg in die '+LGN[nl]+'! Platz '+ps+' in der '+LGN[l]+'.':'⬇️ Abstieg in die '+LGN[nl]+'. Platz '+ps+' in der '+LGN[l]+'.')}else if(c.owner&&l===1&&ps===1)c.mg.news.unshift('Du bleibst in der Liga 1.')});

@@ -103,7 +103,7 @@ async function admMut(id,fn){const f=admFind(AS.q).find(x=>x.p.id===id);if(!f)th
   else{const pl=cp(pool),i=pl.findIndex(p=>p.id===id);fn(pl,i,null);await db.doc('market/pool').set({list:pl})}}
 const admSavePl=id=>guard(async()=>{admOnly();const n=($('#epN').value||'').trim(),pos=$('#epP').value,a=parseInt($('#epA').value),mv=parseFloat(($('#epV').value||'').replace(',','.'));
   if(n.length<3||!(a>=15&&a<=45)||!(mv>0&&mv<=400))throw new Error('Bitte Name, Alter und Marktwert (Mio.) prüfen');
-  const before=admFind(AS.q).find(x=>x.p.id===id)?.p;await admMut(id,(L,i)=>{const p=L[i],old=p.mv||p.v,op=p.p;p.n=n;p.p=pos;p.a=a;if(Math.abs(mv*1e6-old)>1){p.mv=mv*1e6;p.s=rs(mv*1e6,a);p.vk=mv*1e6/val(p.s,a)}p.v=vOf(p);if(pos!==op){p.dp=DEFDP[pos];delete p.dp2}});
+  const before=admFind(AS.q).find(x=>x.p.id===id)?.p;await admMut(id,(L,i)=>{const p=L[i],old=p.mv||p.v,op=p.p;p.n=n;p.p=pos;p.a=a;if(Math.abs(mv*1e6-old)>1){p.mv=mv*1e6;p.s=rs(mv*1e6,a);p.vk=mv*1e6/val(p.s,a);devValueRebase(p,p.mv)}p.v=vOf(p);if(pos!==op){p.dp=DEFDP[pos];delete p.dp2}});
   toast('Gespeichert');await admAudit('Spieler bearbeitet',n,(before?.n&&before.n!==n?before.n+' → ':'')+n+' · '+pos+' · '+a+' Jahre · '+mv+' Mio. €');AS.sel=null;const e=$('#admEd');if(e)e.innerHTML=''});
 const admDelPl=id=>guard(async()=>{admOnly();if(!confirm('Spieler wirklich löschen?'))return;
   const removed=admFind(AS.q).find(x=>x.p.id===id)?.p.n||id;await admMut(id,(L,i,c)=>{L.splice(i,1);if(c){Object.keys(c.lineup||{}).forEach(k=>{if(c.lineup[k]===id)delete c.lineup[k]});c.bench=(c.bench||[]).filter(x=>x!==id);['cap','pk','fk'].forEach(k=>{if(c[k]===id)c[k]=''})}});
