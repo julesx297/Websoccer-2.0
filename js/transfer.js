@@ -54,12 +54,19 @@ function hcMarketHTML(c){
   return '<section class="hc-transfer-page">'+hcTrHeader('market','Transfermarkt','KADERPLANUNG',hcTrCount(all-g.own.length),'verfügbare Spieler',c)+
     '<div class="card hc-tr-filters"><div class="cats hc-tr-tabs">'+tabs+'</div><div class="hc-tr-filter-fields"><label>Spielername<input type="search" aria-label="Spielername am Markt" placeholder="Name suchen…" value="'+esc(HCMARK.name)+'" oninput="hcMarketUpdate(\'name\',this.value)"></label><label>Position'+splSelect(HC_TRANSFER_ROLES.map(k=>[k,k==='ALL'?'Alle Positionen':DPN[k]||PD[k]||k]),mp,"hcMarketUpdate('pos',this.value)",'Marktposition')+'</label><label>Sortierung'+splSelect([['s','Stärke ↓'],['p','Preis ↑'],['pt','Potenzial ↓'],['age','Alter ↑']],HCMARK.sort,"hcMarketUpdate('sort',this.value)",'Markt sortieren')+'</label><button type="button" onclick="hcMarketReset()">Filter leeren</button></div><small class="hc-tr-note">Haupt- und Nebenpositionen werden berücksichtigt.</small></div>'+
     '<div id="hcMarketResults">'+hcMarketSections(c)+'</div><div class="hc-tr-shortcuts"><button type="button" onclick="go(\'search\')">Alle Spieler suchen ›</button><button type="button" onclick="go(\'auction\')">Auktionen'+(live?' ('+live+')':'')+' ›</button></div></section>'}
+const installmentTerms=o=>{const a=Number(o.amt)||0,u=Math.ceil(a/2),r=Math.floor(a/4);return eur(u)+' sofort · '+eur(r)+' Saison +1 · '+eur(a-u-r)+' Saison +2'};
+const installmentMinCash=(c,a)=>Math.ceil(a/2)+Math.max(5000000,Math.floor((Math.floor(a/4)+(c.installments||[]).filter(r=>r.dir==='out').reduce((n,r)=>n+(Number(r.next)||0),0)+1)/2));
+const installmentPreviewText=(c,a)=>!(a>=60000000)?'Ab 60 Mio. € verfügbar.':installmentTerms({amt:a})+' · Mindestbudget inkl. Reserve: '+eur(installmentMinCash(c,a));
+function installmentPreview(){const e=$('#oaInstPreview'),c=mine();if(e&&c)e.textContent=installmentPreviewText(c,Math.round(Number($('#oa')?.value)||0))}
+function installmentChoice(club,amt){return '<label class="card" style="display:block;margin-top:8px"><input id="oaInst" type="checkbox" onchange="installmentPreview()"> Ratenzahlung ab 60 Mio. €<small class="mut" style="display:block">50 % sofort, 25 % nach Saisonende, 25 % nach der folgenden Saison. Der Verkäufer muss zustimmen.'+(club.owner?'':' Computervereine: gelistet ab 110 % Wunschpreis, andernfalls ab 130 % Marktwert (Top 3: 160 %); Kaderreserve erforderlich.')+'</small><small id="oaInstPreview" style="display:block;margin-top:5px">'+esc(installmentPreviewText(mine()||{},amt))+'</small></label>'}
+function installmentFinance(c){const rows=c.installments||[];if(!rows.length)return'';const sum=dir=>rows.filter(r=>r.dir===dir).reduce((a,r)=>a+(r.paid===0?r.r2+r.r3:r.r3),0);
+return '<div class="card"><b>Offene Transferraten</b><div class="mut">Ausgaben: '+eur(sum('out'))+' · Einnahmen: '+eur(sum('in'))+'</div>'+rows.map(r=>'<div style="margin-top:8px"><b>'+esc(r.pn)+' · '+esc(clubs[r.other]?.name||r.other)+'</b><div class="mut">'+(r.dir==='out'?'Zahlung':'Einnahme')+': '+eur(r.next)+' zu Saison '+(r.season+r.paid+1)+(r.paid===0?' · danach '+eur(r.r3)+' zu Saison '+(r.season+2):'')+'</div></div>').join('')+'<p class="mut">Raten werden zum Saisonwechsel automatisch gebucht, auch bei negativem Kontostand.</p></div>'}
 const HC_OFFER_STATUS={open:'Offen',accepted:'Angenommen',rejected:'Abgelehnt',cancelled:'Zurückgezogen / abgelaufen',failed:'Gescheitert',counter:'Gegenangebot'};
 const hcOffStatus=o=>HC_OFFER_STATUS[o.st]||o.st||'–';
-const hcOffKind=o=>o.ty==='loan'?'Leihe':o.sw?'Tausch':'Transfer';
+const hcOffKind=o=>o.inst?'Ratenzahlung':o.ty==='loan'?'Leihe':o.sw?'Tausch':'Transfer';
 function hcOffCard(o,c,dir){
   const f=findP(o.pid),p=f?.p,k=dir==='in'?clubs[o.from]:clubs[o.to],counterpart=k?.name||(dir==='in'?o.fn:o.to==='pool'?'Vereinslos':o.tn)||'Verein unbekannt',actions=[];
-  if(dir==='in'&&o.st==='open'){actions.push('<button class="pri" onclick="ans(\''+o.id+'\',1)">Annehmen</button>','<button onclick="ans(\''+o.id+'\',0)">Ablehnen</button>');if(o.ty!=='loan')actions.push('<button onclick="counterDlg(\''+o.id+'\')">Gegenangebot</button>')}
+  if(dir==='in'&&o.st==='open'){actions.push('<button class="pri" onclick="ans(\''+o.id+'\',1)">Annehmen</button>','<button onclick="ans(\''+o.id+'\',0)">Ablehnen</button>');if(o.ty!=='loan'&&!o.inst)actions.push('<button onclick="counterDlg(\''+o.id+'\')">Gegenangebot</button>')}
   if(dir==='out'&&o.st==='open')actions.push('<button onclick="cancelOffer(\''+o.id+'\')">Zurückziehen</button>');
   if(dir==='out'&&o.st==='counter')actions.push('<button class="pri" onclick="ansCounter(\''+o.id+'\',1)">Annehmen</button>','<button onclick="ansCounter(\''+o.id+'\',0)">Ablehnen</button>');
   if(o.sw)actions.unshift('<button onclick="offCmp(\''+o.id+'\')">Tausch vergleichen</button>');
@@ -67,7 +74,7 @@ function hcOffCard(o,c,dir){
   history=o.ts?new Date(o.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   return '<article class="hc-tr-offer" data-transfer-offer="'+esc(o.id)+'"><div class="hc-tr-offer-top"><span class="hc-tr-offer-kind">'+hcOffKind(o)+'</span><span class="hc-tr-offer-status status-'+esc(o.st)+'">'+esc(hcOffStatus(o))+'</span></div>'+
     '<div class="hc-tr-offer-person">'+(p?'<span class="hc-tr-portrait">'+face(p,54)+'</span>':'')+'<div><b>'+nmId(o.pid,o.pn)+'</b><small>'+(k?crest(k.id,16)+' ':'')+esc(counterpart)+(p?' · Stärke '+p.s:'')+'</small></div></div>'+
-    '<div class="hc-tr-offer-amount"><strong>'+offTxt(o)+'</strong>'+(o.st==='counter'&&o.cn?'<span>Gegenangebot: '+eur(o.cn)+'</span>':'')+'</div>'+
+    '<div class="hc-tr-offer-amount"><strong>'+offTxt(o)+'</strong>'+(o.inst?'<span>'+installmentTerms(o)+'</span>':'')+(o.st==='counter'&&o.cn?'<span>Gegenangebot: '+eur(o.cn)+'</span>':'')+'</div>'+
     (due||o.note||history?'<div class="hc-tr-offer-note">'+[due,o.note,history].filter(Boolean).map(esc).join(' · ')+'</div>':'')+
     (actions.length?'<div class="hc-tr-offer-actions">'+actions.join('')+'</div>':'')+'</article>'}
 function hcOffersHTML(c){

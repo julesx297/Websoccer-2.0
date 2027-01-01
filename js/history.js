@@ -26,15 +26,16 @@ function hcHistoryData(c){
     league=won(champions),cup=won(cupWinners),mine_=[...seasons.values()],
     best=league.length?1:mine_.filter(x=>x.pos).reduce((b,x)=>Math.min(b,x.pos),99),
     rec=mine_.flatMap(x=>x.gl.map(g=>({...g,s:x.s}))).sort((a,b)=>b.v-a.v)[0];
-  return {archive:seasons.size,league,cup,best,rec};
+  const supercup=scRecords().filter(x=>x.w===c.id).map(x=>x.s||'–');
+  return {archive:seasons.size,league,cup,supercup,best,rec};
 }
 function hcTrophyCard(key,label,seasons){
   const count=seasons.length;
-  return `<article class="hc-trophy-card${count?' won':' locked'}" data-trophy="${key}"><div class="hc-trophy-image"><img src="img/history/${key}.webp" alt="${label}: Beispiel-Trophäe" width="520" height="390" decoding="async" loading="eager"><span class="hc-trophy-count" aria-label="${count} Titel">${count}</span></div><div class="hc-trophy-body"><strong>${label}</strong><small>${count?'Zuletzt Saison '+seasons[0]:'Noch nicht gewonnen'}</small>${count?`<div class="hc-trophy-seasons">${seasons.slice(0,6).map(n=>`<span>S${n}</span>`).join('')}${count>6?`<span title="${seasons.slice(6).map(n=>'Saison '+n).join(', ')}">+${count-6}</span>`:''}</div>`:''}</div></article>`
+  return `<article class="hc-trophy-card${count?' won':' locked'}" data-trophy="${key}"><div class="hc-trophy-image"><img src="img/history/${key==='supercup'?'cup':key}.webp" alt="${label}: Beispiel-Trophäe" width="520" height="390" decoding="async" loading="eager"><span class="hc-trophy-count" aria-label="${count} Titel">${count}</span></div><div class="hc-trophy-body"><strong>${label}</strong><small>${count?'Zuletzt Saison '+seasons[0]:'Noch nicht gewonnen'}</small>${count?`<div class="hc-trophy-seasons">${seasons.slice(0,6).map(n=>`<span>S${n}</span>`).join('')}${count>6?`<span title="${seasons.slice(6).map(n=>'Saison '+n).join(', ')}">+${count-6}</span>`:''}</div>`:''}</div></article>`
 }
 function hcHistoryRoom(c,d){
-  const total=d.league.length+d.cup.length;
-  return `<section class="hc-history-room" aria-label="Trophäenraum"><div class="hc-history-hero"><img class="hc-history-room-photo" src="img/history/room.webp" alt="Realistischer Trophäenraum mit Museumsvitrinen" width="640" height="480" loading="eager" decoding="async"><div class="hc-history-hero-copy"><span class="hc-history-kicker">${hcI('trophy')} VEREINSGESCHICHTE</span><h2>Trophäenraum</h2><strong>${total} Titel gewonnen</strong><small>${total?'Deine Erfolge in Head Coach.':'Deine Geschichte beginnt hier.'}</small></div></div><div class="hc-trophy-grid">${hcTrophyCard('league','Liga-1-Meisterschaft',d.league)}${hcTrophyCard('cup','Pokalsieg',d.cup)}</div><div class="hc-history-record"><div><small>Saisons im Archiv</small><b>${d.archive}</b></div><div><small>Beste Liga-1-Platzierung</small><b>${d.best<99?d.best+'.':'–'}</b></div>${d.rec?`<div><small>Rekord-Torjäger</small><b>${esc(d.rec.n)} · ${d.rec.v} Tore</b><small>Saison ${d.rec.s}</small></div>`:''}</div></section>`
+  const total=d.league.length+d.cup.length+(d.supercup||[]).length;
+  return `<section class="hc-history-room" aria-label="Trophäenraum"><div class="hc-history-hero"><img class="hc-history-room-photo" src="img/history/room.webp" alt="Realistischer Trophäenraum mit Museumsvitrinen" width="640" height="480" loading="eager" decoding="async"><div class="hc-history-hero-copy"><span class="hc-history-kicker">${hcI('trophy')} VEREINSGESCHICHTE</span><h2>Trophäenraum</h2><strong>${total} Titel gewonnen</strong><small>${total?'Deine Erfolge in Head Coach.':'Deine Geschichte beginnt hier.'}</small></div></div><div class="hc-trophy-grid">${hcTrophyCard('league','Liga-1-Meisterschaft',d.league)}${hcTrophyCard('cup','Pokalsieg',d.cup)}${hcTrophyCard('supercup','Supercup',d.supercup||[])}</div><div class="hc-history-record"><div><small>Saisons im Archiv</small><b>${d.archive}</b></div><div><small>Beste Liga-1-Platzierung</small><b>${d.best<99?d.best+'.':'–'}</b></div>${d.rec?`<div><small>Rekord-Torjäger</small><b>${esc(d.rec.n)} · ${d.rec.v} Tore</b><small>Saison ${d.rec.s}</small></div>`:''}</div></section>`
 }
 function hcOriginalKits(c){
   if(!KITS.has(c.id))return '';
