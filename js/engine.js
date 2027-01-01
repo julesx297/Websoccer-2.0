@@ -40,7 +40,7 @@ function engOn(p,role,pos){ensure(p);const f=fit(p,role),adj=ef(p)-p.s,mf=.4+.6*
 function engTeam(c,side){
   let L=effLineup(c).filter(x=>x.p);if(!L.length){const ow=c.owner;c.owner='';L=effLineup(c).filter(x=>x.p);c.owner=ow}
   const T={c,side,on:L.map(x=>engOn(x.p,x.role,x.pos)),subs:0,ev:[],pst:{},st:{po:0,sh:0,so:0,xg:0,pa:0,pc:0,co:0,fo:0,tk:0,tw:0,off:0,y:0,r:0,sv:0,cr:0,cc:0,dr:0,dw:0},all:[],R:null,pa:1,pd:1,yc:{},tk:c.tk||{}};
-  T.all=T.on.slice();T.sh=[];T.pn={};T.av={};T.hm=new Array(30).fill(0);T.on.forEach(o=>{T.pst[o.id]=new Array(14).fill(0);o.p.gp=(o.p.gp||0)+1;o.p.Gp=(o.p.Gp||0)+1;o.p.mn=(o.p.mn||0)+90;o.p.Mn=(o.p.Mn||0)+90});
+  T.all=T.on.slice();T.press=.35+.65*pressIntensity(T.on.filter(o=>o.pos!=='GK').map(o=>o.p));T.sh=[];T.pn={};T.av={};T.hm=new Array(30).fill(0);T.on.forEach(o=>{T.pst[o.id]=new Array(14).fill(0);o.p.gp=(o.p.gp||0)+1;o.p.Gp=(o.p.Gp||0)+1;o.p.mn=(o.p.mn||0)+90;o.p.Mn=(o.p.Mn||0)+90});
   const used=new Set(T.on.map(o=>o.id));let bn=(c.bench||[]).map(id=>c.players.find(q=>q.id===id)).filter(q=>q&&!used.has(q.id)&&avail(q));
   if(!c.owner&&!bn.length)bn=c.players.filter(q=>!used.has(q.id)&&avail(q)).sort((a,b)=>ef(b)-ef(a)).slice(0,5);T.bn=bn.slice(0,5);
   const FA=i=>{const a=T.on.filter(o=>o.p.p!=='GK');return a.length?a.reduce((t,o)=>t+egv(o,i),0)/a.length:65};T.FA=FA;
@@ -118,7 +118,7 @@ function simMatch(ch,ca,rt,rt2){
     const h=hold,r=ratio(T),tkn=T.tk,aw=h.pos==='GK'?0:1;cnt++;
     let dt=2.5+Math.random()*3.5;T.st.po+=dt;clock+=dt;
     // Foul an Ballführendem
-    if(Math.random()<.016*(O.tk.pr==='H'?1.3:1)*(Y>=45?1.2:1)){const d=defPick(O,100-Y,3);st(O,d,'tk');O.st.tk++;card(O,d);clock+=16;
+    if(Math.random()<.016*(O.tk.pr==='H'?1+.3*O.press:O.tk.pr==='L'?.85:1)*(Y>=45?1.2:1)){const d=defPick(O,100-Y,3);st(O,d,'tk');O.st.tk++;card(O,d);clock+=16;
       if(Y>=92&&LN===1&&Math.random()<.06){penalty(T);t=O.side;Y=45;LN=1;hold=kick(O);clock+=30;return}
       if(Y>=72&&Math.random()<.18){const res=freeKick(T,Y,true);if(res.k)afterShot(T,O,res);return}
       hold=recvPick(T,h,Y,LN);return}
@@ -147,11 +147,15 @@ function simMatch(ch,ca,rt,rt2){
     let ty=kt==='s'?Y+rnd(-2,8):kt==='f'?Y+rnd(8,28):kt==='b'?Y-rnd(6,18):Y+rnd(26,50);ty=cl(ty,2,kt==='f'?97:94);
     const nln=kt==='l'?rnd(0,2):(Math.random()<.35?rnd(0,2):LN),rc=recvPick(T,h,ty,nln);
     const bp=kt==='s'?.935:kt==='f'?(ty>70?.74:.82):kt==='b'?.965:.58;
-    const pr=cl(bp+(egv(h,2)-65)*.0028+(egv(h,4)-65)*.0016+aw*(egv(h,11)-65)*.0014+aw*(egv(h,16)-65)*.002+(egv(rc,4)-65)*.001-(pressOf(O)-65)*.0022*(tkn.pr==='H'?1.2:1)-(O.tk.pr==='H'?.02:0)+(kt==='f'||kt==='l'?(r-1)*.35*ENG.kP:(r-1)*.1*ENG.kP),.12,.985);
+    // Defending team's pressing affects the passer, not the passer's own pressing.
+    // Forward/long passes behind a high line are more likely to connect when attackers outrun defenders.
+    const pace=(team,pos)=>{const a=team.on.filter(o=>o.pos===pos);return a.length?a.reduce((s,o)=>s+egv(o,0),0)/a.length:65};
+    const behind=O.tk.li==='H'&&ty>=75&&(kt==='f'||kt==='l')?cl(.035+(pace(T,'FWD')-pace(O,'DEF'))*.0015,.018,.065):0;
+    const pr=cl(bp+(egv(h,2)-65)*.0028+(egv(h,4)-65)*.0016+aw*(egv(h,11)-65)*.0014+aw*(egv(h,16)-65)*.002+(egv(rc,4)-65)*.001-(pressOf(O)-65)*.0022*(O.tk.pr==='H'?1+.2*O.press:O.tk.pr==='L'?.9:1)-(O.tk.pr==='H'?.02*O.press:O.tk.pr==='L'?-.008:0)+(kt==='f'||kt==='l'?(r-1)*.35*ENG.kP:(r-1)*.1*ENG.kP)+behind,.12,.985);
     st(T,h,'pa');T.st.pa++;touch(T,h,Y,LN,1);
     if(Math.random()<pr){st(T,h,'pc');T.st.pc++;lastP=h;lastPc=cnt;hold=rc;Y=cl(ty+rnd(-3,3),1,99);LN=rc.ln===1?(Math.random()<.3?rnd(0,2):1):rc.ln;touch(T,rc,Y,LN,0);const kk=h.id+'>'+rc.id;T.pn[kk]=(T.pn[kk]||0)+1;if(kt==='l')dt+=3;return}
     // Ballverlust
-    if(ty>=84&&kt!=='b'&&Math.random()<(tkn.li==='H'||O.tk.li==='H'?.22:.12)){T.st.off++;clock+=12;turn(O.side,Math.min(55,100-Y),1);hold=kick(O);return}
+    if(ty>=84&&kt!=='b'&&Math.random()<(O.tk.li==='H'?.22:.12)){T.st.off++;clock+=12;turn(O.side,Math.min(55,100-Y),1);hold=kick(O);return}
     const d=defPick(O,100-ty,3);st(O,d,'ic');if(Math.random()<.1){clock+=8;turn(O.side,100-ty,1);hold=d;return}
     turn(O.side,100-ty,2-nln);hold=d}
   // Anstoß

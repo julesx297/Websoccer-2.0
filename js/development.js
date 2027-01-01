@@ -8,9 +8,32 @@ const devDate=(ts=Date.now())=>{const key=Math.floor(ts/60000);if(devDates.has(k
 const devDay=(ts=Date.now())=>Math.floor(Date.parse(devDate(ts)+'T00:00:00Z')/DEV_DAY);
 const devAge=(bd,ts=Date.now())=>{if(typeof bd!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(bd)||!Number.isFinite(Date.parse(bd)))return null;const t=devDate(ts);return (+t.slice(0,4)-(+bd.slice(0,4)))-(t.slice(5)<bd.slice(5)?1:0)};
 function devAgeFactor(a){const A=[[16,1.5],[21,1.4],[25,1.2],[29,1],[32,.75],[35,.6],[38,.55]];if(a<=16)return 1.5;if(a>=38)return .55;for(let i=1;i<A.length;i++){if(a<=A[i][0]){const[x,y]=A[i-1],[u,v]=A[i];return y+(v-y)*(a-x)/(u-x)}}return 1}
+// Keep the initial real market value (or generated starting value) unchanged.
+// Future changes are measured against that saved anchor, never against a re-priced roster.
+// 10% per strength point through 75, 8% through 85, 6% thereafter.
+const devMarketIndex=s=>Math.pow(1.10,Math.min(s,75)-62)*Math.pow(1.08,cl(s-75,0,10))*Math.pow(1.06,Math.max(0,s-85));
+function devValueRebase(p,value=Number(p.v)){
+  const k=p.vk||1,v=Number.isFinite(value)&&value>0?value:Math.max(250000,Math.round(val(p.s,p.a)*k/50000)*50000);
+  p.vbasis=[p.s,p.a,v,k];return p.vbasis
+}
+function devValueAnchor(p){
+  const b=p.vbasis,k=p.vk||1;
+  if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=0)return devValueRebase(p);
+  // A changed calibration (e.g. admin enters a new official MV) starts a new anchor.
+  if(b[3]!==k)return devValueRebase(p,Math.max(250000,Math.round(val(p.s,p.a)*k/50000)*50000));
+  return b
+}
+function devMarketValue(p){
+  const b=devValueAnchor(p);
+  if(p.s===b[0]&&p.a===b[1])return b[2];
+  return Math.max(250000,Math.round(b[2]*devMarketIndex(p.s)/devMarketIndex(b[0])*devAgeFactor(p.a)/devAgeFactor(b[1])/50000)*50000)
+}
 const devOldAF=a=>a<=21?1.4:a<=25?1.2:a<=29?1:a<=32?.7:.45;
 const devOldRS=(v,a)=>cl(Math.round(62+Math.log(v/devOldAF(a)/5e6)/Math.log(1.14)),40,92);
 function devPotential(p){const a=p.a,s=p.s,r=rng('talent-v2-'+p.id),q=r(),range=q<.75?[6,11]:q<.97?[12,18]:[19,26],b=range[0]+Math.floor(r()*(range[1]-range[0]+1)),am=a<=21?1:a<=24?.65:a<=27?.35:a<=30?.15:.05,quality=s<80?1:s<85?.85:s<90?.65:.45,cap=a<=22?96:a<=26?94:92;return Math.max(s,Math.min(cap,s+Math.round(b*am*quality)))}
+// A better scout finds slightly higher-upside prospects, not guaranteed wonderkids.
+// Same rare-potential distribution as academies; more starting strength and choices come from scout level.
+const devScoutPotential=(p,lv)=>Math.min(p.a<=22?96:94,devPotential(p)+Math.round(cl(lv,0,3)*1.5*(p.a<=20?1:.75)));
 function devSyntheticBirth(p,ts=Date.now()){const t=devDate(ts),r=rng('synthetic-birthday-'+p.id),d=new Date(Date.UTC(2001,0,1+Math.floor(r()*365))),md=d.toISOString().slice(5,10),y=+t.slice(0,4)-p.a-(t.slice(5)<md?1:0);return y+'-'+md}
 function devKnownReal(p){const m=/^r(\d+)$/.exec(p.id||''),r=m&&REAL[+m[1]];return r&&r[0]===p.n&&r[4]>0&&REAL_BIRTH[p.id]?r:null}
 function devMakeReal(r,i,ts=Date.now()){const id='r'+i,bd=REAL_BIRTH[id],a=devAge(bd,ts)??r[2],v=r[4]*1e6,s=rs(v,a),p={id,n:r[0],p:r[1],a,s,v,vk:v/val(s,a),rc:r[3],mv:v,dp:DPX[r[0]]||DEFDP[r[1]],bd,dv:DEV_VERSION};p.pt=p.bp=devPotential(p);return p}
@@ -28,7 +51,7 @@ function devMigrate(p,ts=Date.now()){
   if(Array.isArray(p.ax)&&p.ax.length){const carry=p.ax.reduce((n,x)=>n+(Number(x)||0),0)/(p.p==='GK'?2:3);if(carry>0)p.xp=(Number(p.xp)||0)+carry;p.ax=[]}
   p.da=devDay(ts);p.dy={a:p.a,d:0,m:0,n:0,g:0,t:0};p.xg=Number(p.xg)||0;return p
 }
-function devNormalize(p,ts=Date.now()){if(!p)return p;devMigrate(p,ts);const a=devAge(p.bd,ts);if(a!==null&&a>p.a){p.a=a;if(p.vk!==undefined)p.v=vOf(p)}return p}
+function devNormalize(p,ts=Date.now()){if(!p)return p;devMigrate(p,ts);devValueAnchor(p);const a=devAge(p.bd,ts);if(a!==null&&a>p.a){p.a=a;p.v=vOf(p)}return p}
 const devNormalizeList=(L,ts=Date.now())=>{if(Array.isArray(L))L.forEach(p=>devNormalize(p,ts));return L};
 function devNormalizeClub(c,ts=Date.now()){if(c){devNormalizeList(c.players,ts);devNormalizeList(c.mg?.yt,ts)}return c}
 const devScale=a=>a<=23?.4:a<=26?.3:.2;

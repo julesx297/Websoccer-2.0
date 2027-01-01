@@ -58,21 +58,25 @@ const finExtra=(c,m)=>{
   return h};
 
 /* ---- Gehaltsverhandlung ---- */
+// Contracts run for compressed seasons (30 days each), not real calendar years.
+const RENEW_RATE=.035;
+const renewRateLabel=()=>((RENEW_RATE*100).toLocaleString('de-DE',{maximumFractionDigits:2})+' %');
+const renewFee=(p,y,scale=1)=>Math.round(Math.max(0,+p.v||0)*RENEW_RATE*y*scale/1000)*1000;
 const WOPT=[['s','Sparsam',.85,'Gehalt −15 %, der Spieler stimmt nur manchmal zu'],['m','Marktüblich',1,'normales Gehalt, sichere Zusage'],['g','Großzügig',1.2,'Gehalt +20 %, dafür nur halbes Handgeld']];
 const renewDlg=pid=>{const c=mine(),p=c&&c.players.find(x=>x.id===pid);if(!p)return;
   const base=wageB(p)*advM(p,c),yrs=[1,2].filter(y=>ctOf(p)+y<=4);
-  dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(p.n)} verlängern</b><button onclick="backD()">✕</button></div><div class="mut" style="margin:6px 0 10px">Aktuelles Gehalt ${eur(wage(p))}/Spieltag · Vertrag noch ${ctOf(p)} Saison${ctOf(p)>1?'s':''}</div>`+advNote(p,c)+yrs.map(y=>`<div class="mut" style="margin:10px 0 4px">+${y} Jahr${y>1?'e':''}</div>`+WOPT.map(([k,l,f,d])=>{const w=Math.max(50000,Math.round(base*f/1000)*1000),hg=Math.round(p.v*.12*y*(k==='g'?.5:1)/1000)*1000;return`<button style="width:100%;text-align:left;margin-bottom:6px" onclick="closeD();mgRenew2('${pid}',${y},'${k}')"><b>${l}</b> · Gehalt ${eur(w)} · Handgeld ${eur(hg)}<div class="mut" style="font-size:12px">${d}</div></button>`}).join('')).join(''))};
+  dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(p.n)} verlängern</b><button onclick="backD()">✕</button></div><div class="mut" style="margin:6px 0 10px">Aktuelles Gehalt ${eur(wage(p))}/Spieltag · Vertrag noch ${ctOf(p)} Saison${ctOf(p)>1?'s':''}</div>`+advNote(p,c)+yrs.map(y=>`<div class="mut" style="margin:10px 0 4px">+${y} Saison${y>1?'s':''}</div>`+WOPT.map(([k,l,f,d])=>{const w=Math.max(35000,Math.round(base*f/1000)*1000),hg=renewFee(p,y,k==='g'?.5:1);return`<button style="width:100%;text-align:left;margin-bottom:6px" onclick="closeD();mgRenew2('${pid}',${y},'${k}')"><b>${l}</b> · Gehalt ${eur(w)} · Handgeld ${eur(hg)}<div class="mut" style="font-size:12px">${d}</div></button>`}).join('')).join(''))};
 const mgRenew2=(pid,y,k)=>mgTx((c,m)=>{const p=c.players.find(x=>x.id===pid);if(!p)return;const o=WOPT.find(x=>x[0]===k),stamp=S.season+'_'+S.md;
   if(ctOf(p)+y>4)throw new Error('Längstens 4 Saisons');if(p.rj===stamp)throw new Error(p.n+' verhandelt erst nach dem nächsten Spieltag wieder');
-  const f=Math.round(p.v*.12*y*(k==='g'?.5:1)/1000)*1000;if(c.budget<f)throw new Error('Nicht genug Budget');
+  const f=renewFee(p,y,k==='g'?.5:1);if(c.budget<f)throw new Error('Nicht genug Budget');
   if(k==='s'&&Math.random()>.45+(m.trust-60)/250-(wishOf(p)[0]==='spiel'&&advM(p,c)>1?.2:0)){p.rj=stamp;return p.n+' lehnt das Angebot ab. Versuch es nach dem nächsten Spieltag nochmal.'}
-  c.budget-=f;p.ct=ctOf(p)+y;p.wg=Math.max(50000,Math.round(wageB(p)*advM(p,c)*o[2]/1000)*1000);return p.n+' verlängert: Gehalt '+eur(p.wg)+', Handgeld '+eur(f)});
+  c.budget-=f;p.ct=ctOf(p)+y;p.wg=Math.max(35000,Math.round(wageB(p)*advM(p,c)*o[2]/1000)*1000);return p.n+' verlängert: Gehalt '+eur(p.wg)+', Handgeld '+eur(f)});
 
 /* ---- Scouting ---- */
 function genScout(pos,maxAge,lv){
   const n=1+lv+(lv>=3?0:1),out=[];
   for(let i=0;i<n;i++){const ps=pos&&pos!=='ANY'?pos:pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=rnd(16,maxAge),s=cl(Math.round(40+rnd(0,12)+(a-16)*1.8+lv*2),38,72),
-    p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:ps,a,s,v:val(s,a),dp:rdp(ps)};ensure(p);p.pt=cl(p.s+rnd(8,20)+lv*3-(a-16),p.s+3,96);p.ct=3;p.v=val(p.s,p.a);out.push(p)}
+    p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:ps,a,s,v:val(s,a),dp:rdp(ps),dv:DEV_VERSION};p.bd=devSyntheticBirth(p);p.pt=p.bp=devScoutPotential(p,lv);ensure(p);p.ct=3;out.push(p)}
   return out}
 const scoutCost=250000;
 const mgScout=()=>mgTx((c,m)=>{if(!(m.sc>0))throw new Error('Baue zuerst das Scouting aus (Stufe 1)');if(eLv(m,'sc')<1)throw new Error('Stelle zuerst einen Scout ein (Stadion → Mitarbeiter)');if(m.scm)throw new Error('Es ist schon ein Scout unterwegs');if(c.budget<scoutCost)throw new Error('Nicht genug Budget');
