@@ -24,7 +24,7 @@ if(typeof ResizeObserver==='function'){const h=document.querySelector('header');
 const hudNav=[['home','Start','home'],['clubhub','Verein','trophy'],['matches','Spielplan','calendar'],['stats','Statistiken','chart'],['set','Einstellungen','settings']];
 function hudMenu(){
   const c=mine();if(!c)return;
-  const item=(k,t,icon)=>`<button class="hud-menu-row" onclick="closeD();go('${k}')">${hcI(icon)}<span>${esc(t)}</span>${hcI('arrow')}</button>`;
+  const item=(k,t,icon)=>`<button class="hud-menu-row${subKey()===k?' on':''}" ${subKey()===k?'aria-current="page"':''} onclick="closeD();go('${k}')">${hcI(icon)}<span>${esc(t)}</span>${hcI('arrow')}</button>`;
   const groups=[
     ['Start',[['homeinfo','Weitere Vereinsinfos','file'],['inbox','Mitteilungen','bell']]],
     ['Team',[['teamhub','Teamübersicht','people'],['squad','Aufstellung','pitch'],['kader','Kader','people'],['tak','Taktik','pitch'],['mgr:tr','Training','training'],['mgr:ct','Verträge','file'],['transferhub','Transfers','transfer']]],
@@ -32,7 +32,7 @@ function hudMenu(){
     ['Verein & Liga',[['clubhub','Verein','trophy'],['mgr:fin','Finanzen','cash'],['mgr:st','Stadion','stadium'],['cbuild','Ausbau','training'],['mgr:sp','Sponsoren','star'],['news','News','file'],['chat','Chat','chat']]],
     ['Einstellungen',[['set','Einstellungen','settings']]]
   ];
-  dlg('<div class="hud-menu-head"><b>Menü</b><button onclick="closeD()" aria-label="Menü schließen">✕</button></div>'+groups.map(([t,rows])=>'<section class="hud-menu-section"><h3>'+t+'</h3>'+rows.map(r=>item(...r)).join('')+'</section>').join(''));
+  dlg('<div class="hud-menu-head"><b><span class="hc-menu-brand"><i>//</i> HEAD COACH</span><span>Menü</span></b><button onclick="closeD()" aria-label="Menü schließen">✕</button></div>'+groups.map(([t,rows])=>'<section class="hud-menu-section"><h3>'+t+'</h3>'+rows.map(r=>item(...r)).join('')+'</section>').join(''));
 }
 function groupNav(c,inc){
   const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=sk==='mgr:spdetail'?spTierName(SPDETAIL):(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
@@ -104,6 +104,11 @@ const hcI=k=>'<svg class="hc-icon" viewBox="0 0 24 24" fill="none" stroke="curre
 const hcHeading=(icon,title,extra='')=>'<div class="hc-heading"><span>'+hcI(icon)+title+'</span>'+extra+'</div>';
 const hcLink=(tab,label)=>'<button class="hc-textlink" onclick="go(\''+tab+'\')">'+label+hcI('arrow')+'</button>';
 const hcMoney=n=>(n<0?'−':'')+eur(Math.abs(n));
+/* Compact design-system status strip for management and team subpages. */
+function hcPageSignal(icon,kicker,title,metrics=[],image='',note=''){
+  return `<section class="hc-page-signal" aria-label="${esc(title)}"><div class="hc-signal-head">${image?`<img class="hc-signal-photo" src="${esc(image)}" alt="" width="96" height="62">`:`<span class="hc-signal-icon">${hcI(icon)}</span>`}<div class="hc-signal-copy"><small>${esc(kicker)}</small><strong>${esc(title)}</strong>${note?`<span>${esc(note)}</span>`:''}</div></div>${metrics.length?`<div class="hc-signal-metrics">${metrics.map(([label,value,tone])=>`<div class="hc-signal-metric${tone?' '+tone:''}"><small>${esc(label)}</small><b>${esc(String(value))}</b></div>`).join('')}</div>`:''}</section>`;
+}
+const hcEmptyState=(icon,title,desc)=>`<div class="hc-empty-state">${hcI(icon)}<b>${esc(title)}</b><span>${esc(desc)}</span></div>`;
 function hcWeek(c,now){
   // Best actual individual match rating in the last seven days, own club only.
   const list=[];
@@ -220,7 +225,7 @@ function cleanTaskItems(c,now){
   const ex=c.players.filter(p=>ctOf(p)<=1).length;if(ex)nt.push(['📝',`${ex} Verträge laufen aus`,'mgr:ct']);
   if(m.yt&&m.yt.length)nt.push(['🌱','Jugendspieler zur Auswahl','mgr:ac']);
   if(m.scr&&m.scr.length&&!m.scm)nt.push(['🔭','Scouting-Bericht liegt vor','mgr:ac']);
-  if(c.budget<0)nt.push(['🔴','Konto im Minus, Sponsoren gesperrt','mgr:fin']);
+  if(c.budget<0)nt.push(['🔴','Konto im Minus, Sponsorverhandlungen gesperrt','mgr:fin']);
   return nt;
 }
 function cleanTasks(c,now,nt=cleanTaskItems(c,now)){
@@ -267,12 +272,12 @@ function artOf(f){const t=f.ty in NPOOL?f.ty:'x',pl=NPOOL[t],q=pl[(f.ts/6e4|0)%p
   if(m=tx.match(/^(.+?) ist Pokalsieger/))return{h:m[1]+' gewinnt den Pokal',b:`${nClub(m[1])} ist Pokalsieger.${nMgr(m[1])}`,ts:f.ts,t};
   return{h:q[0],b:q[1]+linkAll(tx),ts:f.ts,t}}
 function paperHTML(n,full){
-  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast"><span>Head Coach</span><small>Das Tagesblatt der Liga</small></div><p class="pb" style="text-align:center">Noch keine Meldungen. Sobald Transfers, Hattricks, hohe Siege, Platzverweise oder Pokalspiele passieren, erscheinen sie hier.</p></div>`;
+  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast hc-news-mast"><span><i>//</i> HEAD COACH</span><small>Das Tagesblatt der Liga</small></div>${hcEmptyState('file','Noch keine Meldungen','Sobald Transfers, Hattricks, Pokalspiele oder andere Ligaereignisse stattfinden, erscheinen sie hier.')}</div>`;
   const d=x=>new Date(x).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const lead=A[0],rest=A.slice(1);
-  return `<div class="paper"><div class="mast"><span>Head Coach</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
-<article class="lead"><h2>${esc(lead.h)}</h2><p class="pb">${lead.b}</p></article>
-${rest.length?`<div class="cols">${rest.map(a=>`<article><h3>${esc(a.h)}</h3><p class="pb">${a.b}</p></article>`).join('')}</div>`:''}
+  return `<div class="paper"><div class="mast hc-news-mast"><span><i>//</i> HEAD COACH</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
+<article class="lead"><div class="hc-news-meta">AKTUELL · ${d(lead.ts)}</div><h2>${esc(lead.h)}</h2><p class="pb">${lead.b}</p></article>
+${rest.length?`<div class="cols">${rest.map(a=>`<article><div class="hc-news-meta">${d(a.ts)}</div><h3>${esc(a.h)}</h3><p class="pb">${a.b}</p></article>`).join('')}</div>`:''}
 ${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und Archiv</span><span class="mut">›</span></button>`}</div>`}
 
 /* Spieler-Detail: Wischen zum nächsten Spieler, Vergleich */
