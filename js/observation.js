@@ -2,7 +2,7 @@
    The current client-run simulation still needs the actual player data in
    its game documents. These views never use undisclosed potential for UI
    ordering or filtering; this is not database-level secrecy. */
-const HC_OB_LIMIT=3,HC_OB_FEE=150000,HC_OB_DAYS=2;
+const HC_OB_LIMIT=3,HC_OB_FEE=150000;
 const hcObOwn=(p,club,own=mine())=>!!own&&!!p&&(club?.id===own.id||p.ln?.from===own.id||(own.players||[]).some(q=>q.id===p.id)||floanActive(own).some(r=>r.p.id===p.id)||(own.mg?.scr||[]).some(q=>q.id===p.id)||(own.mg?.yt||[]).some(q=>q.id===p.id));
 const hcObReport=(m,id,now=Date.now())=>(m?.obReports||[]).find(r=>r.pid===id&&(!r.visibleAt||r.visibleAt<=now))||null;
 function hcPotentialInfo(p,club,own=mine()){
@@ -28,10 +28,10 @@ function hcObCan(c,m,st,p,club){
   if(c.budget<HC_OB_FEE)return 'Nicht genug Budget';
   return ''
 }
-function hcObStart(c,m,st,p,club){
+function hcObStart(c,m,st,p,club,now=Date.now()){
   const error=hcObCan(c,m,st,p,club);if(error)throw new Error(error);
   c.budget-=HC_OB_FEE;m.obCount={season:st.season,n:hcObUsed(m,st.season)+1};
-  m.obOrder={pid:p.id,name:p.n,level:eLv(m,'sc'),left:HC_OB_DAYS,startS:st.season,startMD:st.md,fee:HC_OB_FEE};
+  m.obOrder={pid:p.id,name:p.n,level:eLv(m,'sc'),...hcScoutNewClock(now),startS:st.season,startMD:st.md,fee:HC_OB_FEE};
   return 'Spielerbeobachtung: '+p.n;
 }
 function hcObBounds(value,level){const v=cl(Math.round(value),30,99);if(level>=3)return [v,v];const width=level===2?5:9,lo=30+Math.floor((v-30)/width)*width;return [lo,Math.min(99,lo+width-1)]}
@@ -40,16 +40,13 @@ function hcObTargetIndex(cs,pl,aucs=[],stars=[]){
   Object.values(cs||{}).forEach(c=>(c.players||[]).forEach(p=>add(p,c)));(pl||[]).forEach(p=>add(p));
   (aucs||[]).filter(a=>a.st==='open').forEach(a=>add(a.p));(stars||[]).forEach(p=>add(p));return index
 }
-function hcObDay(c,st,index){
-  const m=c.mg,o=m?.obOrder;if(!c.owner||!o)return false;
-  if(st.season<o.startS||st.season===o.startS&&st.md<o.startMD)return false;
-  if(o.lastS>st.season||o.lastS===st.season&&o.lastMD>=st.md)return false;
-  o.lastS=st.season;o.lastMD=st.md;if(--o.left>0)return false;
+function hcObFinish(c,st,index,now=Date.now()){
+  const m=c.mg,o=m?.obOrder;if(!c.owner||!o||!Number.isFinite(o.dueAt)||now<o.dueAt)return false;
   const target=index?.get(o.pid);m.obOrder=null;
   if(!target){c.budget+=o.fee||HC_OB_FEE;m.news=([o.name+': Spieler nicht mehr verfügbar. Beobachtungsgebühr erstattet.',...(m.news||[])]).slice(0,8);return true}
   const p=target.p;ensure(p);const [lo,hi]=hcObBounds(Math.max(p.s,p.pt??p.s),o.level);
   const a=anF(p),w=awOf(p),indices=p.at.map((v,i)=>({i,v,w:w[i]})).filter(x=>x.w>0).sort((a,b)=>b.v-a.v||b.w-a.w);
-  const report={pid:p.id,name:p.n,level:o.level,lo,hi,season:st.season,md:st.md,visibleAt:Number(st.nextSim||0)+LIVE,age:p.a,s:p.s,role:dpOf(p),strong:indices.slice(0,2).map(x=>a[x.i]),weak:indices.slice(-1).map(x=>a[x.i])};
+  const report={pid:p.id,name:p.n,level:o.level,lo,hi,season:st.season,md:st.md,visibleAt:now,reportedAt:now,age:p.a,s:p.s,role:dpOf(p),strong:indices.slice(0,2).map(x=>a[x.i]),weak:indices.slice(-1).map(x=>a[x.i])};
   m.obReports=[report,...(m.obReports||[])].slice(0,100);
   m.news=([p.n+': Beobachtungsbericht fertig (Jugend & Stab → Spielerbeobachtung).',...(m.news||[])]).slice(0,8);return true
 }
@@ -66,14 +63,14 @@ async function hcObStartTx(id){
       const target=hcObTargetIndex(cs,pl,a,stars).get(id);if(!target)throw new Error('Spieler nicht mehr verfügbar');
       c.mg=MGD(c);const b=c.budget,msg=hcObStart(c,c.mg,st,target.p,target.club);lgAdd(c,msg,c.budget-b);
       await W(()=>db.doc('clubs/'+c.id).update({mg:c.mg,budget:c.budget,led:c.led||[]}));
-      closeD();toast('Scout unterwegs · Bericht nach zwei Ligaspieltagen');
+      closeD();toast('Scout unterwegs · Bericht in 48 Stunden');
     }finally{try{await ref.acquire({holder:h,ttlMs:1})}catch(e){console.warn('Scouting-Sperre läuft automatisch ab.')}}
   })
 }
 function hcObDlg(id){
   const f=findP(id),c=mine();if(!f||!c)return;const m=MGD(c),e=hcObCan(c,m,S,f.p,f.club);
   if(e){toast(e);return}const level=eLv(m,'sc'),precision=level>=3?'Exaktes Potenzial':level===2?'Enger Potenzialbereich':'Grober Potenzialbereich';
-  dlg('<div class="card"><b>'+esc(f.p.n)+' beobachten?</b><p>'+precision+' · Bericht nach 2 Ligaspieltagen · '+eur(HC_OB_FEE)+'</p><p class="mut">Der Scout beurteilt das Potenzial, die Stärken und Entwicklungsmöglichkeiten. Es gibt drei gezielte Aufträge je Saison.</p><div class="row"><button onclick="backD()">Abbrechen</button><button class="pri" onclick="hcObStartTx('+esc(JSON.stringify(id))+')">Scout losschicken</button></div></div>')
+  dlg('<div class="card"><b>'+esc(f.p.n)+' beobachten?</b><p>'+precision+' · Bericht nach 48 echten Stunden · '+eur(HC_OB_FEE)+'</p><p class="mut">Der Scout beurteilt das Potenzial, die Stärken und Entwicklungsmöglichkeiten. Es gibt drei gezielte Aufträge je Saison.</p><div class="row"><button onclick="backD()">Abbrechen</button><button class="pri" onclick="hcObStartTx('+esc(JSON.stringify(id))+')">Scout losschicken</button></div></div>')
 }
 const hcObDraft=()=>D&&['lobby','running'].includes(D.status);
 const hcObJump=()=>document.querySelector('#dlg .hc-ob-panel')?.scrollIntoView({block:'start',behavior:'smooth'});
@@ -81,9 +78,9 @@ function hcObProfileHTML(p,club,c){
   if(hcObOwn(p,club,c))return '';
   const info=hcPotentialInfo(p,club,c),r=info.report,m=c?.mg||{},order=m.obOrder?.pid===p.id?m.obOrder:null,waiting=(m.obReports||[]).find(x=>x.pid===p.id&&x.visibleAt>Date.now()),e=c?hcObCan(c,MGD(c),S,p,club):'Übernimm zuerst einen Verein';
   let h='<section class="hc-pp-panel hc-ob-panel"><div class="hc-detail-section-title">'+hcI('search')+'<b>Spielerbeobachtung</b><small>'+esc(info.known?'Bericht vorhanden':order||waiting?'In Bearbeitung':'Nicht gescoutet')+'</small></div>';
-  if(r)h+='<div class="hc-ob-report"><div><small>Potenzial · Scout Stufe '+r.level+'</small><b>'+esc(info.label)+'</b></div><div><small>Beobachtet</small><b>S'+r.season+' · ST '+r.md+'</b></div></div><div class="hc-detail-note">Stärke bei Beobachtung: '+r.s+' · Stärken: '+esc((r.strong||[]).join(', ')||'–')+' · Entwicklungsbereich: '+esc((r.weak||[]).join(', ')||'–')+'. Momentaufnahme des damaligen Potenzials.</div>';
+  if(r)h+='<div class="hc-ob-report"><div><small>Potenzial · Scout Stufe '+r.level+'</small><b>'+esc(info.label)+'</b></div><div><small>Beobachtet</small><b>'+esc(r.reportedAt?hcScoutDate(r.reportedAt):'S'+r.season+' · ST '+r.md)+'</b></div></div><div class="hc-detail-note">Stärke bei Beobachtung: '+r.s+' · Stärken: '+esc((r.strong||[]).join(', ')||'–')+' · Entwicklungsbereich: '+esc((r.weak||[]).join(', ')||'–')+'. Momentaufnahme des damaligen Potenzials.</div>';
   else h+='<div class="hc-detail-note">Das Potenzial ist verborgen, bis dein Scout einen Bericht erstellt.</div>';
-  if(order||waiting)h+='<div class="hc-detail-note">'+(waiting?'Bericht erscheint nach Abpfiff':'Noch '+order.left+' Ligaspieltag'+(order.left===1?'':'e'))+'</div>';
+  if(order||waiting)h+='<div class="hc-detail-note">'+(waiting?'Bericht erscheint in Kürze':esc(hcScoutClockLabel(order)))+'</div>';
   else if(c&&!hcObDraft()&&!e)h+='<button class="pri hc-ob-action" onclick="hcObDlg('+esc(JSON.stringify(p.id))+')">Spieler scouten · '+eur(HC_OB_FEE)+'</button>';
   else if(!r&&c&&!hcObDraft())h+='<div class="hc-detail-note">'+esc(e)+'</div><button class="ghost hc-ob-action" onclick="closeD();go(\'mgr:observe\')">Zur Spielerbeobachtung</button>';
   return h+'</section>'
@@ -91,8 +88,8 @@ function hcObProfileHTML(p,club,c){
 function hcObservationHTML(c,m){
   const lv=eLv(m,'sc'),reports=(m.obReports||[]).filter(r=>!r.visibleAt||r.visibleAt<=Date.now()),o=m.obOrder;
   let h=hcPageSignal('search','GEZIELTES SCOUTING','Spielerbeobachtung',[['Scout','Stufe '+lv],['Aufträge',hcObUsed(m)+' / '+HC_OB_LIMIT],['Berichte',reports.length]],'img/transfers/scouting.webp','Potenzial fremder Spieler aufdecken');
-  h+='<section class="card"><b>So funktioniert die Beobachtung</b><p class="mut">150.000 € pro Auftrag · zwei Ligaspieltage · Stufe 1 grobe Einschätzung, Stufe 2 enger Bereich, Stufe 3 exakter Wert. Pro Saison sind drei Aufträge möglich. Ein Scout kann nur einen Auftrag gleichzeitig bearbeiten. Berichte sind Momentaufnahmen.</p><button class="pri" onclick="go(\'search\')">Spieler suchen</button>'+(lv<1?'<button onclick="go(\'mgr:ac\')">Scoutingabteilung</button>':'')+'</section>';
-  if(o)h+='<section class="card hc-ob-panel"><b>Scout unterwegs: '+esc(o.name)+'</b><p>Noch '+o.left+' Ligaspieltag'+(o.left===1?'':'e')+'</p></section>';
-  h+='<section class="clean-section"><h2>Deine Beobachtungsberichte</h2><div class="clean-list">'+(reports.length?reports.map(r=>'<button class="clean-row" onclick="showP('+esc(JSON.stringify(r.pid))+')"><span class="clean-row-copy"><b>'+esc(r.name)+'</b><small>Stufe '+r.level+' · S'+r.season+' / ST '+r.md+' · Potenzial '+(r.lo===r.hi?r.lo:r.lo+'–'+r.hi)+'</small></span>'+hcI('arrow')+'</button>').join(''):hcEmptyState('search','Noch keine Berichte','Öffne ein fremdes Spielerprofil, um einen Scout zu beauftragen.'))+'</div></section>';
+  h+='<section class="card"><b>So funktioniert die Beobachtung</b><p class="mut">150.000 € pro Auftrag · 48 echte Stunden · Stufe 1 grobe Einschätzung, Stufe 2 enger Bereich, Stufe 3 exakter Wert. Pro Saison sind drei Aufträge möglich. Ein Scout kann nur einen Auftrag gleichzeitig bearbeiten. Berichte sind Momentaufnahmen.</p><button class="pri" onclick="go(\'search\')">Spieler suchen</button>'+(lv<1?'<button onclick="go(\'mgr:ac\')">Scoutingabteilung</button>':'')+'</section>';
+  if(o)h+='<section class="card hc-ob-panel"><b>Scout unterwegs: '+esc(o.name)+'</b><p>'+esc(hcScoutClockLabel(o))+'</p></section>';
+  h+='<section class="clean-section"><h2>Deine Beobachtungsberichte</h2><div class="clean-list">'+(reports.length?reports.map(r=>'<button class="clean-row" onclick="showP('+esc(JSON.stringify(r.pid))+')"><span class="clean-row-copy"><b>'+esc(r.name)+'</b><small>Stufe '+r.level+' · '+esc(r.reportedAt?hcScoutDate(r.reportedAt):'S'+r.season+' / ST '+r.md)+' · Potenzial '+(r.lo===r.hi?r.lo:r.lo+'–'+r.hi)+'</small></span>'+hcI('arrow')+'</button>').join(''):hcEmptyState('search','Noch keine Berichte','Öffne ein fremdes Spielerprofil, um einen Scout zu beauftragen.'))+'</div></section>';
   return h
 }

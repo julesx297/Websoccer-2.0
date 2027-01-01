@@ -8,7 +8,7 @@ async function playDay(st){
   const cs={};(await db.collection('clubs').get()).docs.forEach(d=>{cs[d.id]=cp(d.data())});rcApply(cs);
   const pl=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),PL0=new Set(pl.map(p=>p.id)),ORIG={};IDS.forEach(k=>{if(cs[k])ORIG[k]=cp(cs[k])});
   if(st.md===1)IDS.forEach(id=>{const c=cs[id];if(c&&hcCampPlan(c.mg,st)){c.id=id;c.mg=MGD(c);hcCompleteCamp(c,c.mg,st)}});
-  const dueReal=Object.values(cs).some(c=>c.owner&&c.mg?.scm?.real&&c.mg.scm.left<=1);const taken=dueReal&&db.scoutTaken?await db.scoutTaken():[];const scoutBlocked=scoutReserved(cs,pl,taken);
+
   IDS.forEach(id=>{const c=cs[id];if(!c)return;devNormalizeClub(c,st.nextSim);c.players.forEach(p=>{ensure(p);if(devBirthday(p,st.nextSim)){const mm=MGD(c);mm.news.unshift('🌟 Talentdurchbruch: '+p.n+' – Potenzial +1');c.mg=mm}})});pl.forEach(p=>{ensure(p);devBirthday(p,st.nextSim)});
   PEND=[];INC={};CURS=st.season;CURMD=st.md;const res=[];const POS={};[1,2,3].forEach(l=>table(l).forEach((r,i)=>POS[r.id]=i+1));const RES={},SPFACT={},DNAFACT={};
   AUTOF=true;
@@ -29,8 +29,8 @@ async function playDay(st){
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.owner?trPlayerFocus(p,c.mg):c.mg?.tf));devDecline(p,st.nextSim)});floanDay(c,st);const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id],scoutBlocked,st.nextSim);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id]);hcDNADay(c,st,DNAFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
-  if(Object.values(cs).some(c=>c.owner&&c.mg?.obOrder)){const due=Object.values(cs).some(c=>c.owner&&c.mg?.obOrder?.left<=1);let index=null;if(due){const aa=(await db.collection('auction').get()).docs.map(d=>d.data()),stars=((await db.doc('game/stars').get()).data()||{}).list||[];index=hcObTargetIndex(cs,pl,aa,stars)}IDS.forEach(id=>hcObDay(cs[id],st,index))}
+  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.owner?trPlayerFocus(p,c.mg):c.mg?.tf));devDecline(p,st.nextSim)});floanDay(c,st);const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id],null,st.nextSim);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id]);hcDNADay(c,st,DNAFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
+
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
     season++;m=1;
