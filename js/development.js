@@ -33,7 +33,10 @@ const devOldRS=(v,a)=>cl(Math.round(62+Math.log(v/devOldAF(a)/5e6)/Math.log(1.14
 function devPotential(p){const a=p.a,s=p.s,r=rng('talent-v2-'+p.id),q=r(),range=q<.75?[6,11]:q<.97?[12,18]:[19,26],b=range[0]+Math.floor(r()*(range[1]-range[0]+1)),am=a<=21?1:a<=24?.65:a<=27?.35:a<=30?.15:.05,quality=s<80?1:s<85?.85:s<90?.65:.45,cap=a<=22?96:a<=26?94:92;return Math.max(s,Math.min(cap,s+Math.round(b*am*quality)))}
 // A better scout finds slightly higher-upside prospects, not guaranteed wonderkids.
 // Same rare-potential distribution as academies; more starting strength and choices come from scout level.
-const devScoutPotential=(p,lv)=>Math.min(p.a<=22?96:94,devPotential(p)+Math.round(cl(lv,0,3)*1.5*(p.a<=20?1:.75)));
+// Scouting is a selective, paid search for talent rather than a random academy draw.
+const SCOUT_TIERS={1:{s:[58,65],pt:[72,82],rare:.002},2:{s:[62,70],pt:[76,87],rare:.006},3:{s:[66,75],pt:[80,91],rare:.015}};
+const scoutTier=lv=>SCOUT_TIERS[cl(Math.floor(Number(lv)||1),1,3)];
+function devScoutPotential(p,lv){const t=scoutTier(lv),r=rng('scouted-talent-v3-'+p.id),rare=r()<t.rare;const pt=rare?92+Math.floor(r()*5):t.pt[0]+Math.floor(Math.pow(r(),1.7)*(t.pt[1]-t.pt[0]+1));return Math.max(p.s,Math.min(p.a<=22?96:94,pt))}
 function devSyntheticBirth(p,ts=Date.now()){const t=devDate(ts),r=rng('synthetic-birthday-'+p.id),d=new Date(Date.UTC(2001,0,1+Math.floor(r()*365))),md=d.toISOString().slice(5,10),y=+t.slice(0,4)-p.a-(t.slice(5)<md?1:0);return y+'-'+md}
 function devKnownReal(p){const m=/^r(\d+)$/.exec(p.id||''),r=m&&REAL[+m[1]];return r&&r[0]===p.n&&r[4]>0&&REAL_BIRTH[p.id]?r:null}
 function devMakeReal(r,i,ts=Date.now()){const id='r'+i,bd=REAL_BIRTH[id],a=devAge(bd,ts)??r[2],v=r[4]*1e6,s=rs(v,a),p={id,n:r[0],p:r[1],a,s,v,vk:v/val(s,a),rc:r[3],mv:v,dp:DPX[r[0]]||DEFDP[r[1]],bd,dv:DEV_VERSION};p.pt=p.bp=devPotential(p);return p}
@@ -53,7 +56,7 @@ function devMigrate(p,ts=Date.now()){
 }
 function devNormalize(p,ts=Date.now()){if(!p)return p;devMigrate(p,ts);devValueAnchor(p);const a=devAge(p.bd,ts);if(a!==null&&a>p.a){p.a=a;p.v=vOf(p)}return p}
 const devNormalizeList=(L,ts=Date.now())=>{if(Array.isArray(L))L.forEach(p=>devNormalize(p,ts));return L};
-function devNormalizeClub(c,ts=Date.now()){if(c){devNormalizeList(c.players,ts);devNormalizeList(c.mg?.yt,ts)}return c}
+function devNormalizeClub(c,ts=Date.now()){if(c){devNormalizeList(c.players,ts);devNormalizeList(c.mg?.yt,ts);devNormalizeList(c.mg?.scr,ts)}return c}
 const devScale=a=>a<=23?.4:a<=26?.3:.2;
 const devLearnAge=a=>a<=20?1.6:a<=23?1.35:a<=26?1.1:a<=29?.8:a<=32?.45:.2;
 const devGap=d=>d>=10?1:d>=6?.8:d>=3?.55:d>=1?.25:0;

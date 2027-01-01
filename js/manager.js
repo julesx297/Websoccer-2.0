@@ -37,7 +37,7 @@ const nsFest=(m,d)=>{const ex=m.st.ex,e=m.em||{};return((d===1||d===16)&&ex.bg>0
 // Venue services, security, travel and catering procurement: actual match-day expense.
 // Applies equally to human and computer clubs; signed contracts are never scaled.
 const finMatchOps=(home,tix=0,food=0)=>Math.round(home?30000+.18*Math.max(0,tix)+.35*Math.max(0,food):45000);
-function econDay(c,home,res,pos,mdn,season,facts){
+function econDay(c,home,res,pos,mdn,season,facts,scoutBlocked,scoutDate){
   const m=MGD(c),own=!!c.owner,fx={tv:Math.round(TVG*TVL[lgOf(c.id)]),att:0,tix:0,sp:0,bn:0};if(m.b0==null)m.b0=c.budget;if(m.sv0==null)m.sv0=c.players.reduce((s,p)=>s+p.v,0);
   if(home){if(ns(m)){const q=nsAtt(c,m,c._os,c._dv);fx.att=q.tot;fx.tix=q.tix;fx.food=fx.att*nsCat(m)}else{fx.att=attOf(m,pos);if(c._dv)fx.att=Math.min(CAP[m.st.lv],Math.round(fx.att*1.12/10)*10);fx.tix=fx.att*m.st.tp}}
   if(ns(m)){if(!m.sy||m.sy.s<season)m.sy=syNew(season);if(!own&&!sySlots(m).some(x=>x))syAuto(c,m);syDay(c,m,fx,home,facts)}else   if(!own)fx.sp=SPD.shirt+SPD.board+SPD.kit;else for(const k of SPS){const s=m.sp[k];if(s&&s.left>0){fx.sp+=s.pm;if(res==='S')fx.bn+=s.win||0}}
@@ -46,7 +46,7 @@ function econDay(c,home,res,pos,mdn,season,facts){
   const ex=m.st.ex;if(home&&!ns(m)){fx.vip=Math.round(VIPI[ex.vip]*(.6+m.fans/100*.6));fx.food=Math.round((fx.att||0)*FOODI[ex.food])}fx.merch=merchOf(c,m,pos);fx.exu=exUpN(m,ex);fx.ops=finMatchOps(home,(fx.tix||0)+(fx.vip||0),fx.food||0);if(m.loan){fx.loan=m.loan.pm;m.loan.left--;if(m.loan.left<=0){m.news.unshift('Der Kredit ist vollständig getilgt.');m.loan=null}}
   if(!own&&!ns(m)){const need=fx.wage+fx.up+fx.staff+(fx.sal||0)-(fx.tv+fx.tix+fx.sp);if(need>0)fx.sp+=Math.round(need*.92)}
   const inc=fx.tv+fx.tix+fx.sp+fx.bn+(fx.vip||0)+(fx.food||0)+(fx.merch||0),exp=fx.wage+fx.up+fx.staff+(fx.sal||0)+(fx.exu||0)+(fx.loan||0)+fx.ops;c.budget+=inc-exp;if(own)m.op=Math.round((m.op||0)+inc-exp);
-  if(own&&m.scm){m.scm.left--;if(m.scm.left<=0){m.scr=genScout(m.scm.pos,m.scm.age,eLv(m,'sc')||1);m.news.unshift('Scouting-Bericht: '+m.scr.length+' Talente gefunden (Jugend & Stab).');m.scm=null}}
+  if(own&&m.scm){m.scm.left--;if(m.scm.left<=0){m.scr=m.scm.real?genRealScout(m.scm.pos,m.scm.age,m.scm.lv||eLv(m,'sc')||1,scoutBlocked||scoutReserved(clubs,pool),scoutDate||Date.now()):genScout(m.scm.pos,m.scm.age,eLv(m,'sc')||1);m.news.unshift('Scouting-Bericht: '+m.scr.length+' Talente gefunden (Jugend & Stab).');m.scm=null}}
   for(const k of SPS){const s=m.sp[k];if(s){s.left--;if(s.left<=0){delete m.sp[k];if(own)m.news.unshift(SPL[k]+' '+s.n+': Vertrag ausgelaufen.')}}}
   if(m.bd)for(const k of Object.keys(m.bd)){const b=m.bd[k];if(b.end)continue;b.left--;if(b.left<=0){if(EXM[k]!=null)m.st.ex[k]=b.lv;else m[k]=b.lv;delete m.bd[k];if(own)m.news.unshift(bdN(k)+' fertig: Stufe '+b.lv+'.')}}
   if(m.st.up&&!m.st.up.end){m.st.up.left--;if(m.st.up.left<=0){m.st.lv=m.st.up.lv;m.st.up=null;if(own)m.news.unshift('Stadion-Ausbau fertig: Stufe '+(m.st.lv-2)+' ('+CAP[m.st.lv].toLocaleString('de-DE')+' Plätze).')}}

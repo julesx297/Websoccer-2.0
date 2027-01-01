@@ -102,24 +102,55 @@ const mgRenew2=(pid,y,k)=>mgTx((c,m)=>{const p=c.players.find(x=>x.id===pid);if(
   c.budget-=f;p.ct=ctOf(p)+y;p.wg=Math.max(35000,Math.round(wageB(p)*advM(p,c)*o[2]/1000)*1000);return p.n+' verlängert: Gehalt '+eur(p.wg)+', Handgeld '+eur(f)});
 
 /* ---- Scouting ---- */
+const SCOUT_ORDER_LIMIT=3;
+const scoutOrdersUsed=(m,season=S.season)=>m.sco?.s===season?Math.max(0,Number(m.sco.n)||0):0;
 function genScout(pos,maxAge,lv){
-  const n=1+lv+(lv>=3?0:1),out=[];
-  for(let i=0;i<n;i++){const ps=pos&&pos!=='ANY'?pos:pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=rnd(16,maxAge),s=cl(Math.round(40+rnd(0,12)+(a-16)*1.8+lv*2),38,72),
+  lv=cl(Math.floor(Number(lv)||1),1,3);maxAge=cl(Math.floor(Number(maxAge)||20),16,22);
+  const n=1+lv+(lv>=3?0:1),t=scoutTier(lv),out=[];
+  for(let i=0;i<n;i++){const ps=pos&&pos!=='ANY'?pos:pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=rnd(16,maxAge),s=cl(Math.round(t.s[0]+(t.s[1]-t.s[0])*(.75*Math.random()+.25*(a-16)/6)),t.s[0],t.s[1]),
     p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:ps,a,s,v:val(s,a),dp:rdp(ps),dv:DEV_VERSION};p.bd=devSyntheticBirth(p);p.pt=p.bp=devScoutPotential(p,lv);ensure(p);p.ct=3;out.push(p)}
   return out}
+// Real prospects are catalogue references, not players in the league until signed.
+const REAL_SCOUT_CAP={1:1000000,2:2500000,3:5000000},REAL_SCOUT_SIGN_LIMIT=2;
+const scoutFee=p=>Math.max(300000,Math.round((p.tmid?p.mv:p.v)*1.2/1e4)*1e4);
+const scoutSignedUsed=(m,season=S.season)=>m.scs?.s===season?Math.max(0,Number(m.scs.n)||0):0;
+const scoutRoleGroup=r=>r==='GK'?'GK':['IV','LV','RV'].includes(r)?'DEF':['DM','ZM','OM','LM','RM'].includes(r)?'MID':'FWD';
+const scoutCatalogTier=v=>v<=REAL_SCOUT_CAP[1]?1:v<=REAL_SCOUT_CAP[2]?2:3;
+const scoutRealId=p=>p&&p.tmid?'tm'+p.tmid:p?.id;
+function scoutMakeReal(row,ts=Date.now()){
+  const [tmid,n,bd,dp,mv,srcClub]=row,a=devAge(bd,ts),id='tm'+tmid,lv=scoutCatalogTier(mv),t=scoutTier(lv),r=rng('scout-real-strength-v1-'+id),s=cl(Math.round(t.s[0]+(t.s[1]-t.s[0])*(.75*r()+.25*cl((a-16)/6,0,1))),t.s[0],t.s[1]);
+  const p={id,tmid,n,p:scoutRoleGroup(dp),dp,a,bd,s,v:mv,mv,srcClub,scoutSource:SCOUT_CATALOG_DATE,dv:DEV_VERSION};p.pt=p.bp=devScoutPotential(p,lv);ensure(p);p.ct=3;return p
+}
+function genRealScout(pos,maxAge,lv,excluded=new Set(),ts=Date.now()){
+  lv=cl(Math.floor(Number(lv)||1),1,3);const count=1+lv+(lv>=3?0:1);
+  const rows=SCOUT_REAL_CATALOG.filter(row=>{const a=devAge(row[2],ts);return a>=16&&a<=maxAge&&a<=22&&row[4]<=REAL_SCOUT_CAP[lv]&&(pos==='ANY'||scoutRoleGroup(row[3])===pos)&&!excluded.has('tm'+row[0])});
+  // Prefer the best affordable tier; occasionally discover a lower-priced prospect.
+  const out=[];while(rows.length&&out.length<count){let eligible=rows.filter(q=>scoutCatalogTier(q[4])===lv);if(!eligible.length||Math.random()<.18)eligible=rows;const row=pick(eligible);rows.splice(rows.indexOf(row),1);const p=scoutMakeReal(row,ts);excluded.add(p.id);out.push(p)}return out
+}
+function scoutReserved(clubs,pool,taken=[]){const used=new Set(taken);for(const p of pool||[])used.add(scoutRealId(p));for(const c of Object.values(clubs||{})){for(const p of c.players||[])used.add(scoutRealId(p));for(const p of c.mg?.scr||[])if(p.tmid)used.add(scoutRealId(p))}return used}
 const scoutCost=250000;
-const mgScout=()=>mgTx((c,m)=>{if(!(m.sc>0))throw new Error('Baue zuerst das Scouting aus (Stufe 1)');if(eLv(m,'sc')<1)throw new Error('Stelle zuerst einen Scout ein (Stadion → Mitarbeiter)');if(m.scm)throw new Error('Es ist schon ein Scout unterwegs');if(c.budget<scoutCost)throw new Error('Nicht genug Budget');
-  const pos=($('#scp')||{}).value||'ANY',age=+(($('#sca')||{}).value||20);c.budget-=scoutCost;m.scm={pos,age,left:2};m.scr=[];return'Scout losgeschickt, Bericht in 2 Spieltagen (−'+eur(scoutCost)+')'});
-const mgScoutSign=pid=>mgTx((c,m)=>{const p=(m.scr||[]).find(x=>x.id===pid);if(!p)return;const fee=Math.max(300000,Math.round(p.v*1.2/1e4)*1e4);if(c.budget<fee)throw new Error('Nicht genug Budget ('+eur(fee)+')');if(c.players.length>=24)throw new Error('Kader voll (max. 24)');if(c.budget<0)throw new Error('Mit negativem Kontostand nicht möglich');
-  c.budget-=fee;c.players.push(p);m.scr=m.scr.filter(x=>x.id!==pid);m.news.unshift('Scouting: '+p.n+' verpflichtet.');return p.n+' kommt für '+eur(fee)});
+function scoutStart(c,m,pos,age,season=S.season){
+  if(!(m.sc>0))throw new Error('Baue zuerst das Scouting aus (Stufe 1)');if(eLv(m,'sc')<1)throw new Error('Stelle zuerst einen Scout ein (Stadion → Mitarbeiter)');if(m.scm)throw new Error('Es ist schon ein Scout unterwegs');if(scoutSignedUsed(m,season)>=REAL_SCOUT_SIGN_LIMIT)throw new Error('Zwei Scouting-Verpflichtungen in dieser Saison bereits erreicht');const used=scoutOrdersUsed(m,season);if(used>=SCOUT_ORDER_LIMIT)throw new Error('Alle 3 Scouting-Aufträge dieser Saison sind verbraucht');if(c.budget<scoutCost)throw new Error('Nicht genug Budget');
+  if(!['ANY','GK','DEF','MID','FWD'].includes(pos)||![18,20,22].includes(age))throw new Error('Ungültiger Scouting-Auftrag');
+  c.budget-=scoutCost;m.sco={s:season,n:used+1};m.scm={pos,age,left:2,real:true,lv:eLv(m,'sc')};m.scr=[];return'Scout losgeschickt, Bericht in 2 Spieltagen (−'+eur(scoutCost)+')'
+}
+const mgScout=()=>mgTx((c,m)=>scoutStart(c,m,($('#scp')||{}).value||'ANY',+(($('#sca')||{}).value||20)));
+const mgScoutSign=pid=>guard(async()=>{const c=mine(),p=c?.mg?.scr?.find(x=>x.id===pid);if(!c||!p)return;
+  if(p.tmid){if(!db.scoutSign)throw new Error('Bitte lade die App erneut, um echte Talente zu verpflichten');const r=await W(()=>db.scoutSign(c.id,pid));if(r==='BUSY')throw new Error('Spieltag wird verarbeitet. Bitte erneut versuchen.');if(r==='TAKEN')throw new Error('Dieses Talent ist bereits verpflichtet');toast(p.n+' verpflichtet');closeD();return}
+  await mgTx((cur,m)=>{const q=(m.scr||[]).find(x=>x.id===pid);if(!q||q.tmid)throw new Error('Talent nicht mehr verfügbar');const fee=scoutFee(q);if(cur.budget<fee)throw new Error('Nicht genug Budget ('+eur(fee)+')');if(cur.players.length>=24)throw new Error('Kader voll (max. 24)');cur.budget-=fee;cur.players.push(q);m.scr=m.scr.filter(x=>x.id!==pid);m.news.unshift('Scouting: '+q.n+' verpflichtet.');return q.n+' kommt für '+eur(fee)});closeD()
+});
+function mgScoutDlg(pid){const c=mine(),p=c?.mg?.scr?.find(x=>x.id===pid);if(!p)return;dlg(`<div class="card"><b>Vertrag anbieten: ${esc(p.n)}</b><div class="mut" style="margin:8px 0">Ablöse ${eur(scoutFee(p))} · 3 Saisons Vertrag · Gehalt ${eur(wage(p))} / Spieltag</div><div class="row"><button class="pri" onclick="mgScoutSign('${p.id}')">Verpflichtung bestätigen</button><button onclick="backD()">Abbrechen</button></div></div>`)}
 const scoutHTML=(c,m)=>{
-  const lv=eLv(m,'sc'),PO=[['ANY','Alle Positionen'],['GK','Torhüter'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Angriff']];
-  let h=`<div class="card"><b>🔭 Scouting-Auftrag</b><div class="mut" style="margin:4px 0 8px">Ein Scout sucht ${lv?(1+lv+(lv>=3?0:1)):'–'} junge Talente nach deinen Vorgaben und meldet sich nach 2 Spieltagen. Du siehst ihr Potenzial und kannst sie gegen eine Ablöse verpflichten. Der Auftrag kostet ${eur(scoutCost)}.</div>`;
+  const lv=eLv(m,'sc'),used=scoutOrdersUsed(m),signed=scoutSignedUsed(m),PO=[['ANY','Alle Positionen'],['GK','Torhüter'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Angriff']];
+  let h=`<div class="card"><b>🔭 Scouting-Auftrag</b><div class="mut" style="margin:4px 0 8px">Ein Scout sucht ${lv?(1+lv+(lv>=3?0:1)):'–'} junge Talente nach deinen Vorgaben und meldet sich nach 2 Spieltagen. Du siehst ihr Potenzial und kannst sie gegen eine Ablöse verpflichten. Der Auftrag kostet ${eur(scoutCost)}.</div><div class="hc-scout-quota"><b>${used} / ${SCOUT_ORDER_LIMIT}</b> Aufträge · <b>${signed} / ${REAL_SCOUT_SIGN_LIMIT}</b> echte Talente verpflichtet</div>`;
   if(!lv)h+=`<div class="mut">Baue oben das Scouting auf Stufe 1 aus, um Aufträge zu vergeben.</div>`;
   else if(m.scm)h+=`<div>🔎 Scout unterwegs (${m.scm.pos==='ANY'?'alle Positionen':PO.find(x=>x[0]===m.scm.pos)[1]}, bis ${m.scm.age} Jahre): noch ${m.scm.left} Spieltag${m.scm.left>1?'e':''}</div>`;
+  else if(signed>=REAL_SCOUT_SIGN_LIMIT)h+='<div class="mut">Zwei echte Scouting-Verpflichtungen in dieser Saison erreicht. Neue Aufträge ab nächster Saison.</div>';
+  else if(used>=SCOUT_ORDER_LIMIT)h+='<div class="mut">Deine drei Aufträge sind verbraucht. Neue Suche ab nächster Saison möglich. Der vorhandene Bericht bleibt nutzbar.</div>';
   else h+=`<select id="scp" style="width:100%;margin-bottom:6px">${PO.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><select id="sca" style="width:100%;margin-bottom:8px">${[[18,'bis 18 Jahre'],[20,'bis 20 Jahre'],[22,'bis 22 Jahre']].map(([v,l])=>`<option value="${v}" ${v===20?'selected':''}>${l}</option>`).join('')}</select><button class="pri" onclick="mgScout()">Scout losschicken</button>`;
+  if(lv){const t=scoutTier(lv);h+=`<div class="mut" style="font-size:12px;margin-top:8px">Echte Spieler bis ${eur(REAL_SCOUT_CAP[lv])} Referenzmarktwert. Stärke/Potenzial sind Head-Coach-Werte. Datenstand Juli 2026; keine Live-Schnittstelle.</div>`}
   h+=`</div>`;
-  if((m.scr||[]).length)h+=`<div class="card"><b>Scouting-Bericht</b><div class="mut" style="margin:4px 0 6px">Bleibt bis zum nächsten Auftrag stehen.</div>`+m.scr.map(p=>{const fee=Math.max(300000,Math.round(p.v*1.2/1e4)*1e4);return`<div class="pr" onclick="showP('${p.id}')"><div class="av ${p.p}">${face(p,42)}</div><div class="pm"><div class="pn">${esc(p.n)}</div><div class="ps">${PX(p)} · ${p.a} J. · Stärke ${p.s} · Potenzial ${p.pt}</div></div><button class="pri" style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation();mgScoutSign('${p.id}')">${eur(fee)}</button></div>`}).join('')+`</div>`;
+  if((m.scr||[]).length)h+=`<div class="card"><b>Scouting-Bericht</b><div class="mut" style="margin:4px 0 6px">Tippe einen Spieler an, um alle Attribute zu sehen. Der Bericht bleibt bis zum nächsten Auftrag.</div>`+m.scr.map(p=>{const fee=scoutFee(p),blocked=p.tmid&&(signed>=REAL_SCOUT_SIGN_LIMIT||Object.values(clubs).some(q=>q.players.some(x=>x.id===p.id))||pool.some(x=>x.id===p.id));return`<div class="pr" onclick="showP('${p.id}')"><div class="av ${p.p}">${face(p,42)}</div><div class="pm"><div class="pn">${esc(p.n)}</div><div class="ps">${PX(p)} · ${p.a} J. · Stärke ${p.s} · Potenzial ${p.pt}</div>${p.tmid?`<div class="mut" style="font-size:11px">${esc(p.srcClub||'')} · Referenz ${eur(p.mv)}</div>`:''}</div><button class="pri" ${blocked?'disabled':''} style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation();mgScoutDlg('${p.id}')">${blocked?'Nicht verfügbar':eur(fee)}</button></div>`}).join('')+`</div>`;
   return h};
 
 // Finance terminal: a read-only presentation of the existing ledger, history and forecast.

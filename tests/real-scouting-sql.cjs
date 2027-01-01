@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {PGlite}=require(process.env.PGLITE_PATH||'/tmp/hc-pglite/node_modules/@electric-sql/pglite');
+(async()=>{
+ const pg=new PGlite();
+ await pg.exec("create role authenticated;create role anon;create schema auth;create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('role','authenticated','email',current_setting('test.email',true))$$;grant usage on schema auth to authenticated;grant execute on function auth.jwt() to authenticated");
+ const setup=fs.readFileSync(path.join(__dirname,'../supabase-setup.sql'),'utf8').replace('alter publication supabase_realtime add table public.docs;','');await pg.exec(setup);
+ await pg.exec(fs.readFileSync(path.join(__dirname,'../supabase-transfer-installments.sql'),'utf8'));await pg.exec(fs.readFileSync(path.join(__dirname,'../supabase-real-scouting.sql'),'utf8'));
+ const q=async(sql,params=[])=> (await pg.query(sql,params)).rows;
+ const set=async(path,data)=>{await q('insert into public.docs(path,col,id,data) values($1,$2,$3,$4) on conflict(path) do update set data=excluded.data',[path,...path.split('/'),data])};
+ const get=async path=>(await q('select data from public.docs where path=$1',[path]))[0].data;
+ const rows=await q('select tmid,name,bd::text,role,mv from public.hc_scout_catalog order by tmid limit 4');assert.equal(Number((await q('select count(*) n from public.hc_scout_catalog'))[0].n),3049);
+ const players=rows.map(r=>({id:'tm'+r.tmid,tmid:Number(r.tmid),n:r.name,bd:r.bd,dp:r.role,mv:Number(r.mv),v:Number(r.mv),s:64,pt:80,p:r.role==='GK'?'GK':['IV','LV','RV'].includes(r.role)?'DEF':['DM','ZM','OM','LM','RM'].includes(r.role)?'MID':'FWD'}));
+ await set('draft/state',{status:'done',startedAt:1});await set('game/state',{season:1,md:10});await set('clubs/c01',{owner:'u_buyer',budget:50000000,players:[],mg:{scr:players}});await set('clubs/c02',{owner:'u_other',budget:50000000,players:[],mg:{scr:players}});
+ await pg.exec("set test.email='other@websoccer.app'");
+ await assert.rejects(q("select hc_scout_sign('c01',$1)",[players[0].id]),/Nur der eigene/);
+ await pg.exec("set test.email='buyer@websoccer.app'");
+ const sign=async(b,p)=>(await q('select hc_scout_sign($1,$2) r',[b,p.id]))[0].r;
+ assert.equal(await sign('c01',players[0]),'OK');let c=await get('clubs/c01');const fee=Math.max(300000,Math.round(players[0].mv*1.2/1e4)*1e4);assert.equal(c.budget,50000000-fee);assert.equal(c.players.length,1);assert.equal(c.players[0].ct,3);assert.equal(c.mg.scr.length,3);assert.equal(c.led.at(-1)[2],-fee);
+ await pg.exec("set test.email='other@websoccer.app';update public.locks set expires=now()-interval '1 second'");
+ assert.equal(await sign('c02',players[0]),'TAKEN');assert.equal((await get('clubs/c02')).budget,50000000);
+ await pg.exec("set test.email='buyer@websoccer.app';update public.locks set expires=now()-interval '1 second'");
+ assert.equal(await sign('c01',players[1]),'OK');await pg.exec("update public.locks set expires=now()-interval '1 second'");
+ await assert.rejects(sign('c01',players[2]),/Maximal zwei/);
+ assert.equal((await q('select hc_scout_taken() a'))[0].a.length,2);
+ await set('game/state',{season:2,md:1});assert.equal(await sign('c01',players[2]),'OK');
+ assert.equal((await get('clubs/c01')).mg.scs.n,1);
+ await pg.exec("update public.locks set expires=now()-interval '1 second'");
+ await set('draft/state',{status:'done',startedAt:2});assert.equal((await q('select hc_scout_taken() a'))[0].a.length,0);
+ // Forged reference value cannot be claimed even with a valid candidate ID.
+ const other=await get('clubs/c02');other.mg.scr[3].mv=100;await set('clubs/c02',other);await pg.exec("set test.email='other@websoccer.app'");
+ await assert.rejects(sign('c02',players[3]),/Katalog/);
+ assert.equal((await q("select has_table_privilege('authenticated','public.hc_scout_claim','insert') ok"))[0].ok,false);
+ assert.equal((await q("select has_function_privilege('anon','public.hc_scout_sign(text,text)','execute') ok"))[0].ok,false);
+ await pg.close();console.log('Real scouting: catalogue match, atomic one-time signing, owner checks, correct fees, season limit, generation, tampering and privileges passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});
