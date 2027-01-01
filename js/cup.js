@@ -40,15 +40,34 @@ async function maybeCup(){
     await ref.set(C0);ms.forEach(m=>{const w=m[6]?(m[6][0]>m[6][1]?m[0]:m[1]):(m[2]>m[3]?m[0]:m[1]),l=w===m[0]?m[1]:m[0];feed(`🏆 Pokal ${CUPN[k-1]}: ${cs[w].name} schlägt ${cs[l].name} ${m[2]}:${m[3]}${m[6]?' ('+m[6][0]+':'+m[6][1]+' i. E.)':''}.`,'c',(C0.kos[k]||Date.now())+LIVE)});if(k===CUPK&&cs[alive[0]])feed(`🏆 ${cs[alive[0]].name} ist Pokalsieger der Saison ${S.season}!`,'c',(C0.kos[k]||Date.now())+LIVE);
   }catch(e){console.error('Pokal',e)}finally{cupBusy=false;AUTOF=false}
 }
-const cupShow=(k,i)=>{const C=cupCur(),r=C&&C.rd&&C.rd[k];if(!r)return;const key='C'+C.season+'_'+k;FX[key]={md:'Pokal · '+CUPN[k-1],ko:r.ko,r:r.ms};const m=r.ms[i];showM(key,m[0],m[1])};
-const cupHTML=c=>{
-  const C=cupCur();
-  let h=`<div class="card"><b>🏆 Pokal Saison ${S.season}</b><div class="mut" style="margin-top:4px">K.-o.-System mit Elfmeterschießen, gespielt sonntags um 18:00 Uhr. Runde 1 nach Spieltag ${CUPMD[0]} (32 Vereine spielen, 16 haben ein Freilos), dann Runde 2 nach Spieltag ${CUPMD[1]}, Achtelfinale nach ${CUPMD[2]}, Viertelfinale nach ${CUPMD[3]}, Halbfinale nach ${CUPMD[4]}, Finale nach ${CUPMD[5]}. Alle drei Ligen spielen im selben Pokal. Gespielt wird mit voller Wirkung: Fitness, Verletzungen und Sperren zählen. Siegprämien je gewonnener Runde (zusätzlich zu Sponsoren; keine Prämie für ein Freilos): ${CUPPZ.map((p,i)=>CUPN[i]+' '+eur(p)).join(', ')}.</div></div>`;
-  if(C&&C.win)h+=`<div class="card"><b>Pokalsieger: ${cn(C.win)} 🏆</b></div>`;
-  for(let k=1;k<=CUPK;k++){
-    const r=C&&C.rd&&C.rd[k],ko=C&&C.kos&&C.kos[k];
-    h+=`<div class="card"><div class="row" style="justify-content:space-between"><b>${CUPN[k-1]}</b><span class="mut">${ko?new Date(ko).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr':'Termin offen'}</span></div>`;
-    if(r){h+=(r.bye&&r.bye.length?`<div class="mut" style="margin:4px 0">Freilos: ${r.bye.map(cn).join(', ')}</div>`:'')+r.ms.map((m,i)=>{const s=mstate({ko:r.ko},m),t=s.st==='pre'?'– : –':s.hg+' : '+s.ag+(s.st==='fin'&&m[6]?' ('+m[6][0]+':'+m[6][1]+')':'');return`<div class="match" style="cursor:pointer" onclick="cupShow(${k},${i})"><span>${cn(m[0])}</span><b>${t}</b><span>${cn(m[1])}</span></div>`}).join('')}
-    else h+=`<div class="mut" style="margin-top:4px">${k===1?'Auslosung zum Termin.':'Die Paarungen stehen nach der vorigen Runde fest.'}</div>`;
-    h+='</div>'}
-  return h};
+let HCCUP_SEASON=0,HCCUP_ROUND=0,HCCUP_VIEW='matches';
+const cupShow=(k,i,season=S.season)=>{const C=CUPS['s'+season],r=C?.rd?.[k];if(!r?.ms?.[i])return;const key='C'+C.season+'_'+k;FX[key]={md:'Pokal · '+CUPN[k-1],ko:r.ko,r:r.ms};const m=r.ms[i];showM(key,m[0],m[1])};
+const hcCupSeasonSet=v=>{HCCUP_SEASON=+v||0;HCCUP_ROUND=0;render()};
+const hcCupRoundSet=k=>{HCCUP_ROUND=k;HCCUP_VIEW='matches';render()};
+const hcCupViewSet=v=>{HCCUP_VIEW=v;render()};
+function hcCupMatchRow(m,i,r,k,n,c){
+  const s=mstate({ko:r.ko},m),winner=s.st==='fin'?hcKnockoutWinner(m):null,
+    score=s.st==='pre'?'– : –':s.hg+' : '+s.ag,pen=s.st==='fin'&&m[6]?m[6].join(':')+' i. E.':'',
+    team=id=>`<button class="hc-comp-team${winner===id?' winner':''}" onclick="showC('${id}')">${crest(id,30)}<b>${esc(clubs[id]?.name||id)}</b></button>`;
+  return `<article class="hc-knockout-row${c&&[m[0],m[1]].includes(c.id)?' own':''}">${team(m[0])}<button class="hc-knockout-score" onclick="cupShow(${k},${i},${n})"><b>${score}</b><small>${s.st==='pre'?'Anstoß':s.st==='live'?'LIVE '+s.min+"′":pen||'Beendet'}</small></button>${team(m[1])}</article>`;
+}
+function cupHTML(c){
+  const season=HCCUP_SEASON||S.season,C=CUPS['s'+season],pr=hcCupProgress(C,c),rr=HCCUP_ROUND||pr.next||CUPK,
+    k=cl(rr,1,CUPK),r=C?.rd?.[k],complete=hcCupComplete(r),ko=C?.kos?.[k]||r?.ko,
+    seasons=[...new Set([+S.season,...Object.values(CUPS).map(x=>+x.season).filter(n=>n>0)])].sort((a,b)=>b-a),
+    matches=Object.values(C?.rd||{}).filter(hcCupComplete).flatMap(x=>x.ms||[]);
+  const seasonSelect=`<label class="hc-comp-season"><small>SAISON</small><select aria-label="Pokalsaison wählen" onchange="hcCupSeasonSet(this.value)">${seasons.map(n=>`<option value="${n===S.season?0:n}" ${n===season?'selected':''}>Saison ${n}${n===S.season?' · aktuell':''}</option>`).join('')}</select></label>`;
+  const header=`<div class="hc-comp-hero cup"><img src="img/history/cup.webp" alt="" loading="eager"><div><small>48 VEREINE · K.-O.-SYSTEM</small><h2>Pokal</h2><b>${esc(pr.status)}</b><span>${pr.completed} / 6 Runden abgeschlossen</span></div></div>`;
+  const winner=pr.winner?`<div class="card hc-comp-winner" onclick="showC('${pr.winner}')">${hcI('trophy')}${crest(pr.winner,40)}<span><small>POKALSIEGER · SAISON ${season}</small><b>${esc(clubs[pr.winner]?.name||pr.winner)}</b></span></div>`:'';
+  const tabs=`<div class="hc-comp-rounds" role="group" aria-label="Pokalrunde">${CUPN.map((n,i)=>`<button class="${k===i+1?'on':''}" aria-pressed="${k===i+1}" onclick="hcCupRoundSet(${i+1})"><small>${hcCupComplete(C?.rd?.[i+1])?'✓':i+1}</small>${esc(n)}</button>`).join('')}</div>`;
+  const modes=`<div class="hc-comp-view"><button class="${HCCUP_VIEW==='matches'?'on':''}" onclick="hcCupViewSet('matches')">Rundenergebnisse</button><button class="${HCCUP_VIEW==='stats'?'on':''}" onclick="hcCupViewSet('stats')">Pokalstatistiken</button></div>`;
+  const state=ko?S.paused&&season===S.season&&!complete?'Liga pausiert':hcKickoff(ko)+' Uhr':'Termin nach Ligaspieltag '+CUPMD[k-1];
+  const body=HCCUP_VIEW==='stats'?hcCompetitionLeaders(matches,'Pokal'):`<section class="card hc-comp-round-card"><div class="hc-game-list-heading"><b>${CUPN[k-1]}</b><span>${esc(state)}</span></div><div class="hc-comp-round-meta"><b>Siegprämie ${eur(CUPPZ[k-1])}</b><small>${r?.ms?.length? r.ms.length+' Begegnungen':k===1?'32 Vereine · 16 Freilose':'Auslosung am Spieltermin'}</small></div>${r?.bye?.length?`<div class="hc-comp-byes"><b>Freilose</b>${r.bye.map(id=>`<button onclick="showC('${id}')">${crest(id,20)}${esc(clubs[id]?.name||id)}</button>`).join('')}</div>`:''}${r?.ms?.length?r.ms.map((m,i)=>hcCupMatchRow(m,i,r,k,season,c)).join(''):'<p class="mut">Die Paarungen werden erst zum Termin ausgelost. Es stehen noch keine Ergebnisse fest.</p>'}</section>`;
+  const rules=acc('hc-cup-rules','Modus und Preisgelder',`<div class="mut">Alle drei Ligen spielen im selben Pokal. Bei Gleichstand entscheidet das Elfmeterschießen. Fitness, Verletzungen und Sperren zählen. Der Pokalsieger qualifiziert sich für den Supercup.</div>${CUPN.map((n,i)=>`<div class="match"><span>${n} · nach Spieltag ${CUPMD[i]}</span><b>${eur(CUPPZ[i])}</b></div>`).join('')}<small class="mut">Siegprämien je gewonnener Runde; keine Prämie für ein Freilos. Aufstellungsfrist ${PRE_MINUTES} Minuten vor Anpfiff.</small>`);
+  return `<div class="hc-competition-page">${hcCompetitionNav('cup')}${header}${seasonSelect}${winner}${modes}${tabs}${body}${rules}</div>`;
+}
+function hcCupLiveHTML(c){
+  const C=cupCur(),n=C?.season;if(!C||S.paused)return'';
+  const rows=[];for(let k=1;k<=CUPK;k++){const r=C.rd?.[k];if(r?.ko&&Date.now()>=r.ko-PRE&&Date.now()<r.ko+LIVE+60000&&r.ms?.length)rows.push(`<div class="card hc-comp-round-card"><div class="hc-game-list-heading"><b>🏆 Pokal · ${CUPN[k-1]}</b><button onclick="go('cup')">Pokal ›</button></div>${r.ms.map((m,i)=>hcCupMatchRow(m,i,r,k,n,c)).join('')}</div>`)}
+  return rows.join('');
+}

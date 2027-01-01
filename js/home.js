@@ -65,7 +65,7 @@ function cleanHub(k,c,inc){
   return '';
 }
 /* Querverweise: am Ende jeder Seite Links zu passenden anderen Bereichen */
-const XL={squad:['mgr:tr','mgr:ct','stats','market'],'mgr:tr':['squad','stats','mgr:ac'],'mgr:ct':['squad','market','offers','mgr:fin'],'mgr:fin':['mgr:sp','mgr:st','mgr:ct','market'],'mgr:st':['mgr:fin','mgr:sp'],'mgr:sp':['mgr:fin','mgr:st'],'mgr:ac':['mgr:tr','squad'],'mgr:ov':['mgr:fin','squad','table','hist'],matches:['table','live','squad','cup'],live:['table','matches'],table:['matches','cup','squad','stats'],cup:['table','matches','supercup'],supercup:['cup','matches','squad'],fr:['squad','matches'],market:['auction','offers','wl','mgr:ct','mgr:fin'],auction:['market','offers','mgr:fin'],offers:['market','squad','mgr:fin'],wl:['market','auction'],stats:['squad','table'],news:['matches','table','chat'],hist:['table','cup'],home:[]};
+const XL={squad:['mgr:tr','mgr:ct','stats','market'],'mgr:tr':['squad','stats','mgr:ac'],'mgr:ct':['squad','market','offers','mgr:fin'],'mgr:fin':['mgr:sp','mgr:st','mgr:ct','market'],'mgr:st':['mgr:fin','mgr:sp'],'mgr:sp':['mgr:fin','mgr:st'],'mgr:ac':['mgr:tr','squad'],'mgr:ov':['mgr:fin','squad','table','hist'],matches:['table','live','squad','cup','supercup'],live:['table','matches','cup','supercup'],table:['matches','cup','supercup','squad','stats'],cup:['table','matches','supercup'],supercup:['cup','matches','squad'],fr:['squad','matches'],market:['auction','offers','wl','mgr:ct','mgr:fin'],auction:['market','offers','mgr:fin'],offers:['market','squad','mgr:fin'],wl:['market','auction'],stats:['squad','table'],news:['matches','table','chat'],hist:['table','cup','supercup'],home:[]};
 const lineWarn=c=>{try{return effLineup(c).some(x=>!x.p)}catch(e){return false}};
 const XLN=k=>{if(typeof TN!=='undefined'&&TN[k])return TN[k];for(const g of GR){const s=g[2].find(x=>x[0]===k);if(s)return s[1]==='Übersicht'&&k.startsWith('mgr')?'Verein':s[1]}return k};
 function xlinks(){const sk=subKey(),L=(XL[sk]||[]).filter(k=>k!==sk);const mn=document.getElementById('main');if(!mn)return;const old=document.getElementById('xl');if(old)old.remove();if(!L.length||tab==='home')return;
@@ -150,6 +150,7 @@ function hcClubBriefHTML(c,embedded=false){
     <div class="hc-brief-hero">${pic?`<img class="hc-brief-stadium" src="${pic}" alt="${esc(stadOf(c)||'Stadion')}" decoding="async">`:''}<div class="hc-brief-identity">${crest(c.id,82)}<div><small>${esc(LGN[d.lg]||'Liga')}${mine()?.id===c.id?' · DEIN VEREIN':''}</small><h2>${esc(c.name)}</h2><span>${esc(c.mgr||'Computerverein')}</span></div></div><div class="hc-brief-location">${hcI('stadium')}<span>${stName(m,c)}</span><small>${capOf(m).toLocaleString('de-DE')} Plätze im Spiel</small></div></div>
     <div class="hc-brief-season"><div>${hcI('chart')} <b>${esc(LGN[d.lg]||'Liga')} · Saison ${S.season}</b></div>${d.played?`<span><b>${d.rank===null?'–':d.rank+'. Platz'}</b> · ${d.points} Pkt.</span>`:'<span>Noch keine Ligaspiele</span>'}</div>
     <div class="hc-brief-metrics" aria-label="Kader-Kennzahlen">${metric('trend','Ø Kaderstärke',fmt(d.strength),'strength')}${metric('cash','Kaderwert',eur(d.value),'value')}${metric('people','Spieler',d.count)}${metric('calendar','Ø Alter',d.age===null?'–':fmt(d.age)+' J.')}</div>
+    ${hcClubHonors(c)}
     ${KITS.has(c.id)?`<div class="hc-brief-kits"><b>Trikots</b>${hcOriginalKits(c)}</div>`:''}
   </section>`;
 }
@@ -203,7 +204,7 @@ function homeHTML(c,extra=false){if(!extra)introMaybe();
   const quick='<div class="hud-shortcuts">'+[['handshake','Transfers','transferhub'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([ic,t,k])=>`<button onclick="go('${k}')">${hcI(ic)}<span>${t}</span></button>`).join('')+'</div>';
   if(extra)return (taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+last+
     acc('clean-home-more','Weitere Vereinsinfos',matchDetails+'<div class="mut">Ø Stärke '+own+'</div>'+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false));
-  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+quick+stat+hcWeek(c,now)+hcFinance(c,m)+'</div></div>';
+  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+quick+hcCompetitionCalendar(c,true)+stat+hcWeek(c,now)+hcFinance(c,m)+'</div></div>';
 }
 function cleanTaskItems(c,now){
   const m=MGD(c),started=S.nextSim<8e15;
