@@ -1,6 +1,6 @@
-/* Pokal: K.-o.-Wettbewerb, 4 Runden (Runde 1 mit 4 Freilosen, Viertel-, Halbfinale, Finale), Sonntag 18:00 */
+/* Pokal: 6 K.-o.-Runden, Sonntag 18:00; Finale vor dem letzten Ligaspieltag. */
 let CUPS={};
-const CUPMD=[4,9,14,19,24,29],CUPN=['Runde 1','Runde 2','Achtelfinale','Viertelfinale','Halbfinale','Finale'],CUPPZ=[3e5,6e5,1e6,1.5e6,2.5e6,5e6],CUPK=CUPN.length;
+const CUPMD=[4,9,14,19,24,27],CUPN=['Runde 1','Runde 2','Achtelfinale','Viertelfinale','Halbfinale','Finale'],CUPPZ=[3e5,6e5,1e6,1.5e6,2.5e6,5e6],CUPK=CUPN.length;
 function sunKO(after){const b=berlinParts(after);let best=Infinity;for(let i=0;i<9;i++){const dt=new Date(Date.UTC(+b.year,b.month-1,+b.day+i));if(dt.getUTCDay()!==0)continue;const ts=berlinTs(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),18,0);if(ts>after&&ts<best)best=ts}return best}
 const cupCur=()=>S?CUPS['s'+S.season]:null;
 async function cupHook(st){
