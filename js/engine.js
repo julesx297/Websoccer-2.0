@@ -1,7 +1,7 @@
 /* Spielengine: Ballbesitz-Simulation. Das Spiel läuft Aktion für Aktion (Pass, Dribbling, Zweikampf, Schuss, Foul, Ecke).
    Die Teamstärke (rate) setzt den Rahmen, die Attribute der Spieler entscheiden, wer was macht. */
 const EY={GK:4,IV:22,LV:30,RV:30,DM:38,ZM:50,OM:62,LM:54,RM:54,LA:70,RA:70,MS:78,HS:69},EL={LV:0,LM:0,LA:0,RV:2,RM:2,RA:2};
-const ENG={q:.82,kP:.9,kS:1,kG:2,cH:1.54,cA:1.4,base:1.47};
+const ENG={q:.82,kP:.9,kS:.70,kG:2,cH:1.54,cA:1.4,base:1.47};
 const PSF_=['pa','pc','sh','so','g','kp','tk','tw','ic','dr','dw','sv','fl','xg'];
 const egv=(o,i)=>{const v=o.a[i];return v===undefined?60:v};
 function engOn(p,role,pos){ensure(p);const f=fit(p,role),adj=ef(p)-p.s,mf=.4+.6*Math.min(1,f);return{p,id:p.id,role,pos,hy:EY[role]||50,ln:EL[role]===undefined?1:EL[role],a:(p.at||[]).map(v=>(v+adj)*mf),hd:HD(p),on:true,in:0,out:90}}
@@ -70,7 +70,7 @@ function simMatch(ch,ca,rt,rt2){
   function corner(T){const O=Q[1-T.side],ck=T.ck.on?T.ck:T.on.find(o=>o.role!=='GK')||T.on[0];T.st.co++;
     if(Math.random()<.33+(CKV(ck.p)-60)*.003){const rc=T.on.filter(o=>o!==ck&&o.role!=='GK').map(o=>[o,(o.pos==='DEF'?1.5:o.pos==='MID'?.8:1.3)*(.3+o.hd/100)]);const h=rl(rc);T._ck=1;lastP=ck;lastPc=cnt;const res=shoot(T,h,'head',.11);T._ck=0;bigMiss(T,h,res);return res}
     return{k:'x'}}
-  function freeKick(T,fy,direct){const o=T.fk.on?T.fk:(T.on.find(z=>z.role!=='GK')||T.on[0]);if(direct){const res=shoot(T,o,'fk',.03+.04*Math.max(0,(fy-70)/30));bigMiss(T,o,res);return res}return{k:'x'}}
+  function freeKick(T,fy,direct){const o=T.fk.on?T.fk:(T.on.find(z=>z.role!=='GK')||T.on[0]);if(direct&&Math.random()<.25){const res=shoot(T,o,'fk',.03+.04*Math.max(0,(fy-70)/30));bigMiss(T,o,res);return res}hold=recvPick(T,o,fy,LN);return{k:''}}
   function penalty(T){const O=Q[1-T.side],o=T.pk.on?T.pk:(T.on.filter(z=>z.role!=='GK').sort((x,y)=>egv(y,1)+egv(y,13)-egv(x,1)-egv(x,13))[0]||T.on[0]),gk=O.on.find(z=>z.role==='GK'),p=cl(.76+(egv(o,1)+egv(o,13)-130)*.0012+(egv(o,6)-65)*.002-(gk?(egv(gk,0)-65)*.001:0),.55,.92);st(T,o,'sh');T.st.sh++;T.st.xg+=.76;T.pst[o.id][13]+=76;const u=Math.random();T.sh.push([mn(),89,1,76,0,o.id]);const sr=T.sh[T.sh.length-1];
     if(u<p){sr[4]=3;T.st.so++;st(T,o,'so');goal(T,o,null,'p')}else if(u<p+.12){sr[4]=2;ev(T,mn(),'m',o);T.st.so++;st(T,o,'so');if(gk){O.st.sv++;st(O,gk,'sv')}}else ev(T,mn(),'m',o)}
   function afterShot(T,O,res,sec){
@@ -91,7 +91,7 @@ function simMatch(ch,ca,rt,rt2){
       hold=recvPick(T,h,Y,LN);return}
     // Aktionswahl
     const W={GK:.03,DEF:.3,MID:1,FWD:1.6},sh=(Y>=64&&h.role!=='GK')?Math.exp(-Math.pow((Y-85)/12,2))*W[h.pos]*.08*ENG.kS*Math.pow(r,.9)*(.55+(egv(h,1)+egv(h,13))/260):0;
-    const cr=(h.ln!==1&&Y>=60&&h.role!=='GK')?.36*(.4+egv(h,8)/110)*(tkn.bu==='L'?1.15:1):0;
+    const cr=(h.ln!==1&&Y>=60&&h.role!=='GK')?.28*(.4+egv(h,8)/110)*(tkn.bu==='L'?1.15:1):0;
     const dr=(h.role==='GK'||Y<22)?.02:(.07+(Y>45?.07:0))*(.4+egv(h,9)/110);
     const ps=1;let u=Math.random()*(sh+cr+dr+ps);
     if(u<sh){const res=shoot(T,h,'open',.02+.3*Math.pow(Math.max(0,(Y-65)/35),3));bigMiss(T,h,res);clock+=3;afterShot(T,O,res);return}
