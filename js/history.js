@@ -10,32 +10,34 @@ const noSet=(pid,v)=>guard(async()=>{const c=mine(),n=Math.round(Number(v));if(!
    champion list and played cup finals. No awards or seasons are invented. */
 function hcHistoryData(c){
   const A=ARC.slice().filter(a=>a&&Number.isInteger(+a.season)&&+a.season>0).sort((a,b)=>a.season-b.season),
-    seasons=new Map(),champions=new Map(),cupWinners=new Map();
-  A.forEach(a=>{const n=+a.season,row=(a.tab||[]).find(x=>x.id===c.id),champ=(a.tab||[]).find(x=>+x.pos===1);
-    if(champ)champions.set(n,champ.id);
-    if(a.cup)cupWinners.set(n,a.cup);
-    seasons.set(n,{s:n,pos:row&&+row.pos||0,gl:(a.gl||[]).filter(g=>g.c===c.name)});
+    seasons=new Map(),cupWinners=new Map();
+  A.forEach(a=>{const n=+a.season;let row=null,l=0;
+    for(const k of [1,2,3]){const r=(a.tables?.[k]||(k===1?a.tab:[])||[]).find(x=>x.id===c.id);if(r){row=r;l=k;break}}
+    const q=CUPS['s'+n];if(a.cup&&(!q?.rd?.[CUPK]?.ko||hcCupComplete(q.rd[CUPK])))cupWinners.set(n,a.cup);
+    seasons.set(n,{s:n,lg:l,pos:row&&+row.pos||0,gl:(a.gl||[]).filter(g=>g.c===c.name)});
   });
-  (S?.hof||[]).forEach(h=>{const n=+h.season;if(n>0&&Number.isInteger(n)&&h.id&&!champions.has(n))champions.set(n,h.id)});
-  Object.values(CUPS||{}).forEach(q=>{const n=+q?.season,ko=q?.rd?.[CUPK]?.ko;
-    // Cup finals are simulated shortly before the live game; never reveal a
-    // newly earned trophy while the final is still being shown.
-    if(n>0&&Number.isInteger(n)&&q.win&&!cupWinners.has(n)&&(!ko||Date.now()>=ko+LIVE))cupWinners.set(n,q.win);
-  });
-  const won=(map)=>[...map.entries()].filter(([,id])=>id===c.id).map(([n])=>n).sort((a,b)=>b-a),
-    league=won(champions),cup=won(cupWinners),mine_=[...seasons.values()],
-    best=league.length?1:mine_.filter(x=>x.pos).reduce((b,x)=>Math.min(b,x.pos),99),
+  Object.values(CUPS||{}).forEach(q=>{const n=+q?.season,w=hcCupWinner(q);if(n>0&&Number.isInteger(n)&&w&&!cupWinners.has(n))cupWinners.set(n,w)});
+  const wins=l=>hcLeagueChampions(l).filter(x=>x.id===c.id).map(x=>x.season),league=wins(1),league2=wins(2),league3=wins(3),
+    cup=[...cupWinners.entries()].filter(([,id])=>id===c.id).map(([n])=>n).sort((a,b)=>b-a),sc=scRecords().filter(x=>x.w===c.id),supercup=sc.map(x=>x.s||'–'),
+    mine_=[...seasons.values()],best=league.length?1:mine_.filter(x=>x.pos&&x.lg===1).reduce((b,x)=>Math.min(b,x.pos),99),
     rec=mine_.flatMap(x=>x.gl.map(g=>({...g,s:x.s}))).sort((a,b)=>b.v-a.v)[0];
-  const supercup=scRecords().filter(x=>x.w===c.id).map(x=>x.s||'–');
-  return {archive:seasons.size,league,cup,supercup,best,rec};
+  const titleGroups=[['Liga 1',league],['Liga 2',league2],['Liga 3',league3],['Pokal',cup],['Supercup',supercup]];
+  const timeline=new Map(mine_.map(x=>[x.s,{...x,titles:[]}]));
+  titleGroups.forEach(([label,years])=>years.forEach(n=>{if(typeof n!=='number')return;const x=timeline.get(n)||{s:n,lg:0,pos:0,titles:[]};if(!x.titles.includes(label))x.titles.push(label);timeline.set(n,x)}));
+  return {archive:seasons.size,league,league2,league3,cup,supercup,best,rec,total:titleGroups.reduce((n,[,x])=>n+x.length,0),timeline:[...timeline.values()].sort((a,b)=>b.s-a.s)};
+}
+function hcClubHonors(c){
+  const d=hcHistoryData(c);if(!d.total)return'';
+  const tags=[['Meistertitel',d.league.length+d.league2.length+d.league3.length],['Pokal',d.cup.length],['Supercup',d.supercup.length]];
+  return `<div class="hc-brief-honors">${hcI('trophy')}<b>${d.total} Titel</b>${tags.filter(x=>x[1]).map(([l,n])=>`<span>${n} × ${l}</span>`).join('')}</div>`;
 }
 function hcTrophyCard(key,label,seasons){
   const count=seasons.length;
-  return `<article class="hc-trophy-card${count?' won':' locked'}" data-trophy="${key}"><div class="hc-trophy-image"><img src="img/history/${key==='supercup'?'cup':key}.webp" alt="${label}: Beispiel-Trophäe" width="520" height="390" decoding="async" loading="eager"><span class="hc-trophy-count" aria-label="${count} Titel">${count}</span></div><div class="hc-trophy-body"><strong>${label}</strong><small>${count?'Zuletzt Saison '+seasons[0]:'Noch nicht gewonnen'}</small>${count?`<div class="hc-trophy-seasons">${seasons.slice(0,6).map(n=>`<span>S${n}</span>`).join('')}${count>6?`<span title="${seasons.slice(6).map(n=>'Saison '+n).join(', ')}">+${count-6}</span>`:''}</div>`:''}</div></article>`
+  return `<article class="hc-trophy-card${count?' won':' locked'}" data-trophy="${key}"><div class="hc-trophy-image"><img src="img/history/${key}.webp" alt="${label}: Beispiel-Trophäe" width="520" height="390" decoding="async" loading="eager"><span class="hc-trophy-count" aria-label="${count} Titel">${count}</span></div><div class="hc-trophy-body"><strong>${label}</strong><small>${count?'Zuletzt Saison '+seasons[0]:'Noch nicht gewonnen'}</small>${count?`<div class="hc-trophy-seasons">${seasons.slice(0,6).map(n=>`<span>S${n}</span>`).join('')}${count>6?`<span title="${seasons.slice(6).map(n=>'Saison '+n).join(', ')}">+${count-6}</span>`:''}</div>`:''}</div></article>`
 }
 function hcHistoryRoom(c,d){
-  const total=d.league.length+d.cup.length+(d.supercup||[]).length;
-  return `<section class="hc-history-room" aria-label="Trophäenraum"><div class="hc-history-hero"><img class="hc-history-room-photo" src="img/history/room.webp" alt="Realistischer Trophäenraum mit Museumsvitrinen" width="640" height="480" loading="eager" decoding="async"><div class="hc-history-hero-copy"><span class="hc-history-kicker">${hcI('trophy')} VEREINSGESCHICHTE</span><h2>Trophäenraum</h2><strong>${total} Titel gewonnen</strong><small>${total?'Deine Erfolge in Head Coach.':'Deine Geschichte beginnt hier.'}</small></div></div><div class="hc-trophy-grid">${hcTrophyCard('league','Liga-1-Meisterschaft',d.league)}${hcTrophyCard('cup','Pokalsieg',d.cup)}${hcTrophyCard('supercup','Supercup',d.supercup||[])}</div><div class="hc-history-record"><div><small>Saisons im Archiv</small><b>${d.archive}</b></div><div><small>Beste Liga-1-Platzierung</small><b>${d.best<99?d.best+'.':'–'}</b></div>${d.rec?`<div><small>Rekord-Torjäger</small><b>${esc(d.rec.n)} · ${d.rec.v} Tore</b><small>Saison ${d.rec.s}</small></div>`:''}</div></section>`
+  const total=d.total,lower=[['Liga 2',d.league2],['Liga 3',d.league3]];
+  return `<section class="hc-history-room" aria-label="Trophäenraum"><div class="hc-history-hero"><img class="hc-history-room-photo" src="img/history/room.webp" alt="Realistischer Trophäenraum mit Museumsvitrinen" width="640" height="480" loading="eager" decoding="async"><div class="hc-history-hero-copy"><span class="hc-history-kicker">${hcI('trophy')} VEREINSGESCHICHTE</span><h2>Trophäenraum</h2><strong>${total} Titel gewonnen</strong><small>${total?'Deine Erfolge in Head Coach.':'Deine Geschichte beginnt hier.'}</small></div></div><div class="hc-trophy-grid">${hcTrophyCard('league','Liga-1-Meisterschaft',d.league)}${hcTrophyCard('cup','Pokalsieg',d.cup)}${hcTrophyCard('supercup','Supercup',d.supercup||[])}</div><div class="hc-history-lower">${lower.map(([l,years])=>`<div><small>${l} · Meistertitel</small><b>${years.length}</b>${years.length?`<span>${years.map(y=>'S'+y).join(' · ')}</span>`:''}</div>`).join('')}</div><div class="hc-history-record"><div><small>Saisons im Archiv</small><b>${d.archive}</b></div><div><small>Beste Liga-1-Platzierung</small><b>${d.best<99?d.best+'.':'–'}</b></div>${d.rec?`<div><small>Rekord-Torjäger</small><b>${esc(d.rec.n)} · ${d.rec.v} Tore</b><small>Saison ${d.rec.s}</small></div>`:''}</div></section>`
 }
 function hcOriginalKits(c){
   if(!KITS.has(c.id))return '';
@@ -43,7 +45,8 @@ function hcOriginalKits(c){
 }
 function histHTML(c){nosPersist();const data=hcHistoryData(c);
   const lg=c.players.filter(p=>(p.Gp||0)>=40||(p.Gl||0)>=20||(p.As||0)>=20).sort((a,b)=>((b.Gl||0)+(b.As||0))-((a.Gl||0)+(a.As||0))).slice(0,8);
-  return hcHistoryRoom(c,data)+`
+  const timeline=data.timeline.length?acc('hc-history-seasons','Saisonchronik',data.timeline.map(x=>`<div class="hc-history-season-row"><b>Saison ${x.s}</b><span>${x.lg?esc(LGN[x.lg])+(x.pos?' · Platz '+x.pos:''):'Ligaplatzierung nicht archiviert'}</span><div>${x.titles.length?x.titles.map(t=>`<span class="hc-history-title-chip">🏆 ${t}</span>`).join(''):'<small class="mut">Kein Titel</small>'}</div></div>`).join('')):'';
+  return hcHistoryRoom(c,data)+timeline+`
 <div class="card hc-kit-history"><div class="hc-kit-head"><b>Trikots</b></div>${hcOriginalKits(c)}</div>
 ${lg.length?`<div class="card"><b>Vereinslegenden</b>${lg.map(p=>`<div class="match" style="cursor:pointer" onclick="showP('${p.id}')"><span>${noOf(p)} ${esc(p.n)}</span><span class="mut">${p.Gp||0} Sp · ${p.Gl||0} T · ${p.As||0} V</span></div>`).join('')}</div>`:''}
 ${acc('nos','Rückennummern',c.players.slice().sort((a,b)=>(a.no||99)-(b.no||99)).map(p=>`<div class="match" style="cursor:pointer" onclick="showP('${p.id}')"><span><b>${p.no||'–'}</b> ${esc(p.n)}</span><span class="mut">${PX(p)}</span></div>`).join('')+'<div class="mut" style="font-size:12px;margin-top:6px">Antippen zum Ändern der Nummer.</div>')}`}
