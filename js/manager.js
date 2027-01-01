@@ -33,7 +33,7 @@ const eLv=(m,k)=>{if(!m)return 0;const v=k==='shop'?((m.st&&m.st.ex&&m.st.ex.sho
 const nsFest=(m,d)=>{const ex=m.st.ex,e=m.em||{};return((d===1||d===16)&&ex.bg>0&&e.wi>0)||((d===8||d===23)&&((ex.pk>0&&e.pw>0)||(ex.bh>0&&e.fd>0)))};
 // Venue services, security, travel and catering procurement: actual match-day expense.
 // Applies equally to human and computer clubs; signed contracts are never scaled.
-const finMatchOps=(home,tix=0,food=0)=>Math.round(home?30000+.28*Math.max(0,tix)+.40*Math.max(0,food):45000);
+const finMatchOps=(home,tix=0,food=0)=>Math.round(home?30000+.18*Math.max(0,tix)+.35*Math.max(0,food):45000);
 function econDay(c,home,res,pos,mdn,season,facts){
   const m=MGD(c),own=!!c.owner,fx={tv:Math.round(TVG*TVL[lgOf(c.id)]),att:0,tix:0,sp:0,bn:0};if(m.b0==null)m.b0=c.budget;if(m.sv0==null)m.sv0=c.players.reduce((s,p)=>s+p.v,0);
   if(home){if(ns(m)){const q=nsAtt(c,m,c._os,c._dv);fx.att=q.tot;fx.tix=q.tix;fx.food=fx.att*nsCat(m)}else{fx.att=attOf(m,pos);if(c._dv)fx.att=Math.min(CAP[m.st.lv],Math.round(fx.att*1.12/10)*10);fx.tix=fx.att*m.st.tp}}
@@ -63,7 +63,7 @@ function genYouth(ac){const out=[];for(let i=0;i<3;i++){const pos=pick(['GK','DE
 const mgTx=fn=>guard(async()=>{const c=mine();if(!c)return;const ref=db.doc('clubs/'+c.id),cur=cp((await W(()=>ref.get())).data());cur.id=c.id;devNormalizeClub(cur);cur.mg=MGD(cur);const b0=cur.budget,msg=fn(cur,cur.mg);if(cur.budget!==b0)lgAdd(cur,msg||'Buchung',cur.budget-b0);await W(()=>ref.update({mg:cur.mg,budget:cur.budget,players:cur.players,led:cur.led||[]}));if(msg)toast(msg)});
 let mgT='ov';
 const ctOf=p=>p.ct??3;
-const mgSign=(slot,key)=>mgTx((c,m)=>{if(c.budget<0)throw new Error('Mit negativem Kontostand unterschreibt kein Sponsor');if(m.sp[slot]&&m.sp[slot].left>0)throw new Error('Für diesen Platz läuft noch ein Vertrag');const o=offersFor(c,m,slot,S).find(x=>x.key===key);if(!o||o.out)throw new Error('Das Angebot gibt es nicht mehr');m.sp[slot]={n:o.n,pm:o.pm,win:o.win,left:o.len,len:o.len};return o.n+' ist jetzt dein '+SPL[slot]});
+const mgSign=(slot,key)=>mgTx((c,m)=>{if(m.sp[slot]&&m.sp[slot].left>0)throw new Error('Für diesen Platz läuft noch ein Vertrag');const o=offersFor(c,m,slot,S).find(x=>x.key===key);if(!o||o.out)throw new Error('Das Angebot gibt es nicht mehr');m.sp[slot]={n:o.n,pm:o.pm,win:o.win,left:o.len,len:o.len};return o.n+' ist jetzt dein '+SPL[slot]});
 const mgNeg=(slot,key)=>mgTx((c,m)=>{if(c.budget<0)throw new Error('Mit negativem Kontostand verhandelt kein Sponsor');const o=offersFor(c,m,slot,S).find(x=>x.key===key);if(!o||o.ok||o.out)throw new Error('Hier ist nicht mehr zu verhandeln');const ch=.3+m.fans/250+m.trust/400;if(Math.random()<ch){m.neg[key]={st:'ok',pm:Math.round(o.pm*1.12/5000)*5000,win:Math.round(o.win*1.12/5000)*5000};return'Verhandlung erfolgreich: +12 %!'}m.neg[key]={st:'out'};return o.n+' hat abgesagt.'});
 const mgCancel=slot=>mgTx((c,m)=>{const s=m.sp[slot];if(!s)return;const f=Math.round(s.pm*s.left*.5/1000)*1000;if(c.budget<f)throw new Error('Nicht genug Budget für die Vertragsstrafe');c.budget-=f;delete m.sp[slot];return'Vertrag gekündigt, Strafe '+eur(f)});
 const mgPrice=d=>mgTx((c,m)=>{m.st.tp=cl(m.st.tp+d,15,90)});
@@ -156,7 +156,7 @@ function mgrHTML(c){
     if(exp)warn.push(`📝 ${exp} Spieler haben nur noch diese Saison Vertrag`);
     {const e=effLineup(c).filter(x=>!x.p).length;if(e)warn.push('⚠️ Aufstellung unvollständig: '+e+' Platz'+(e>1?'e':'')+' leer')}
     if(!(m.tp||[]).some(x=>x&&x.pid))warn.push('🏋️ Für den nächsten Spieltag ist noch kein Training geplant');
-    if(c.budget<0)warn.push('🔴 Dein Konto ist im Minus: Sponsoren und Jugendverpflichtungen sind gesperrt, das Vertrauen sinkt pro Spieltag');
+    if(c.budget<0)warn.push('🔴 Dein Konto ist im Minus: Sponsorverhandlungen und Jugendverpflichtungen sind gesperrt, Standard-Sponsorangebote bleiben verfügbar; das Vertrauen sinkt pro Spieltag');
     if(m.yt.length)warn.push(`🌱 ${m.yt.length} Jugendspieler zur Auswahl: du darfst einen behalten (Jugend & Stab)`);
     if(avgNet<0)warn.push(`⚠️ Du machst im Schnitt ${eur(-avgNet)} Minus pro Spieltag`);
     h=boardCard(m,bar)+`${warn.length?`<div class="card"><b>Hinweise</b>${warn.map(w=>`<div style="margin:6px 0">${esc(w)}</div>`).join('')}</div>`:''}${m.news.length?`<div class="card"><b>Neuigkeiten</b>${m.news.map(n=>`<div class="mut" style="margin:6px 0">• ${esc(n)}</div>`).join('')}</div>`:''}`;

@@ -39,6 +39,9 @@ function mkCanSell(c,p,min=16){
   if(mkCover(c,rest)<mkCover(c))return false;
   return true;
 }
+// When cash is genuinely negative, prefer a valuable but replaceable player over
+// repeatedly listing cheap reserves that cannot reduce the wage bill.
+const mkDebtSaleScore=(c,p)=>Math.max(0,p.v||0)+30*wage(p)-5e5*Math.max(0,p.s-mkAvg(c));
 const mkAvg=c=>{const s=c.players.map(x=>x.s).sort((a,b)=>b-a).slice(0,14);return s.reduce((a,b)=>a+b,0)/(s.length||1)};
 const mkR=a=>a[Math.floor(Math.random()*a.length)],mkK=x=>Math.ceil(x/1000)*1000;
 const isTop=(c,p)=>c.players.filter(x=>x.s>p.s||(x.s===p.s&&x.id<p.id)).length<3;
@@ -110,12 +113,14 @@ async function cpuMarket(st){
       nL++;if(posts.length<9)posts.push('🔁 '+x.p.n+' wird von '+cs[x.f].name+' an '+c.name+' verliehen ('+eur(x.fee)+').')}}
   /* 4) Computervereine setzen Spieler auf den Transfermarkt */
   for(const id of cpu){
-    const c=cs[id];if(c.players.length<=17||c.players.filter(p=>p.ls).length>=2||Math.random()>(c.players.length>=22?.70:.28))continue;
+    const c=cs[id],debt=c.budget<0,min=debt?16:17;
+    if(c.players.length<=min||c.players.filter(p=>p.ls).length>=2||Math.random()>(debt?.90:c.players.length>=22?.70:.28))continue;
     const plan=mkPlan(c),rank=p=>mkLvl(c,p.p).filter(s=>s>p.s).length;
-    let cand=c.players.filter(p=>!p.ls&&!p.ln&&!used.has(p.id)&&!isTop(c,p)&&mkCanSell(c,p,17)&&(rank(p)>=plan.need[p.p]||c.players.length>=22||p.a>=32));
+    let cand=c.players.filter(p=>!p.ls&&!p.ln&&!used.has(p.id)&&mkCanSell(c,p,min)&&(debt||(!isTop(c,p)&&(rank(p)>=plan.need[p.p]||c.players.length>=22||p.a>=32))));
     if(!cand.length)continue;
-    cand=cand.sort((a,b)=>a.s-b.s).slice(0,4);const p=mkR(cand);ensure(p);p.v=p.v||vOf(p);
-    const ask=mkK(p.v*(c.players.length>=22?.88+Math.random()*.16:.95+Math.random()*.23));setLs(id,p,{ask,md:nm,s:ns,cp:1});
+    cand=cand.sort(debt?(a,b)=>mkDebtSaleScore(c,b)-mkDebtSaleScore(c,a):(a,b)=>a.s-b.s).slice(0,debt?2:4);
+    const p=debt?cand[0]:mkR(cand);ensure(p);p.v=p.v||vOf(p);
+    const ask=mkK(p.v*(debt?.82+Math.random()*.08:c.players.length>=22?.88+Math.random()*.16:.95+Math.random()*.23));setLs(id,p,{ask,md:nm,s:ns,cp:1});
     if(p.s>=68&&posts.length<9)posts.push('📣 '+c.name+' bietet '+p.n+' (Stärke '+p.s+') ab '+eur(ask)+' an.')}
   /* 5) Unverlangte Angebote der Computervereine für Spieler der Manager */
   const NSM=nsOn(),bidded=new Set(),lastP={};allO.filter(o=>o.fc).sort((x,y)=>x.ts-y.ts).forEach(o=>lastP[o.from]=o.pid);

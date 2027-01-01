@@ -59,7 +59,7 @@ const finExtra=(c,m)=>{
 
 /* ---- Gehaltsverhandlung ---- */
 // Contracts run for compressed seasons (30 days each), not real calendar years.
-const RENEW_RATE=.035;
+const RENEW_RATE=.02;
 const renewRateLabel=()=>((RENEW_RATE*100).toLocaleString('de-DE',{maximumFractionDigits:2})+' %');
 const renewFee=(p,y,scale=1)=>Math.round(Math.max(0,+p.v||0)*RENEW_RATE*y*scale/1000)*1000;
 const WOPT=[['s','Sparsam',.85,'Gehalt −15 %, der Spieler stimmt nur manchmal zu'],['m','Marktüblich',1,'normales Gehalt, sichere Zusage'],['g','Großzügig',1.2,'Gehalt +20 %, dafür nur halbes Handgeld']];

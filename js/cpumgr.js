@@ -3,12 +3,18 @@ const CPY={S:{n:'Sparsam',rs:12,am:60},N:{n:'Ausgewogen',rs:8,am:80},A:{n:'Ehrge
 const cpuType=(c,m)=>{if(!m.cpk){const r=rng('cpk'+c.id)();m.cpk=r<.34?'S':r<.67?'N':'A'}return m.cpk};
 const cpuOps=(c,m)=>{if(typeof finMatchOps!=='function')return 0;const q=nsAtt(c,m,66,false);return (finMatchOps(true,q.tix,q.tot*nsCat(m))+finMatchOps(false,0,0))/2};
 const cpuCost=(c,m)=>c.players.reduce((s,p)=>s+wage(p),0)+nsUp(m)+salOf(m)+COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0]+exUpN(m,m.st.ex)+cpuOps(c,m);
-const cpuRenewFee=(p,y)=>typeof renewFee==='function'?renewFee(p,y):Math.round(p.v*.035*y/1000)*1000;
+const cpuRenewFee=(p,y)=>typeof renewFee==='function'?renewFee(p,y):Math.round(p.v*.02*y/1000)*1000;
 const cpuRsv=c=>{
   if(c.owner)return 0;const m=MGD(c);
   const base=ns(m)?CPY[cpuType(c,m)].rs*cpuCost(c,m):5*c.players.reduce((s,p)=>s+wage(p),0);
-  const day=typeof S!=='undefined'&&S?S.md||1:1,contracts=c.players.filter(p=>!p.ln&&(p.ct??3)<=1).reduce((sum,p)=>sum+cpuRenewFee(p,1),0);
-  return base+contracts*cl((day-1)/NMD,0,1);
+  // Build up reserves across the contract cohorts rather than waiting until every
+  // initial three-year contract expires together. The distant cohort ties up little cash.
+  const day=typeof S!=='undefined'&&S?S.md||1:1,t=cl((day-1)/NMD,0,1);
+  const contracts=c.players.filter(p=>!p.ln).reduce((sum,p)=>{
+    const y=p.ct??3,share=y<=1?.40+.60*t:y===2?.20+.20*t:y===3?.08+.12*t:.04+.04*t;
+    return sum+cpuRenewFee(p,1)*share;
+  },0);
+  return base+contracts;
 };
 const cpuBud=c=>c.owner?Math.max(0,c.budget):Math.max(0,c.budget-cpuRsv(c));
 /* Mandatory renewals follow the same fee as human clubs. Protect the starting formation,
@@ -16,13 +22,18 @@ const cpuBud=c=>c.owner?Math.max(0,c.budget):Math.max(0,c.budget-cpuRsv(c));
 function cpuRenewContracts(c,m){
   const released=[],avg=mkAvg(c);let retired=0,fees=0;
   c.players.forEach(p=>{if(!p.ln)p.ct=(p.ct??3)-1});
-  const expires=c.players.filter(p=>!p.ln&&p.ct<=0).sort((a,b)=>a.s-b.s||b.a-a.a);
-  const reserve=(ns(m)?cpuCost(c,m):c.players.reduce((s,p)=>s+wage(p),0))*3;
+  const expires=c.players.filter(p=>!p.ln&&p.ct<=0),reserve=(ns(m)?cpuCost(c,m):c.players.reduce((s,p)=>s+wage(p),0))*3;
+  let remaining=expires.reduce((sum,p)=>sum+cpuRenewFee(p,1),0);
+  const median=c.players.map(wage).sort((a,b)=>a-b)[Math.floor(c.players.length/2)]||35000;
+  const stress=c.budget<0||c.budget-remaining< -reserve;
+  expires.sort(stress?(a,b)=>(cpuRenewFee(b,1)+30*wage(b))-(cpuRenewFee(a,1)+30*wage(a)):(a,b)=>a.s-b.s||b.a-a.a);
   for(const p of expires){
     const old=devRetired(p),weak=p.s<avg-8,age=p.a>=29,fee=cpuRenewFee(p,1);
     const surplus=c.players.length>=22&&(p.s<avg-3||age&&p.s<avg);
+    remaining-=fee;
     const can=mkCanSell(c,p,16),tight=c.budget-fee<reserve;
-    if(can&&(old||surplus||age&&weak||tight&&(weak||c.players.length>18))){
+    const financiallyRedundant=(c.budget-fee<0||c.budget-fee-remaining< -reserve*.5)&&(wage(p)>median*1.15||fee>1e6);
+    if(can&&(old||surplus||age&&weak||tight&&(weak||c.players.length>18)||financiallyRedundant)){
       c.players=c.players.filter(q=>q.id!==p.id);
       if(old)retired++;else{const q=Object.assign({},p);delete q.ct;delete q.ls;released.push(q)}
       continue;
@@ -30,6 +41,18 @@ function cpuRenewContracts(c,m){
     const y=!old&&p.a<=27&&p.s>=avg-2&&c.budget-reserve>=fee*2.5?2:1,paid=cpuRenewFee(p,y);
     p.ct=y;p.wg=Math.max(35000,Math.round(wageB(p)*advM(p,c)/1000)*1000);
     c.budget-=paid;fees+=paid;
+  }
+  // At rollover, extend a few strategically important contracts with one season
+  // left only if even the following year's full expected fee reserve stays funded.
+  // This spreads the initial mass expiry across years without giving free contracts.
+  const priority=c.players.filter(p=>!p.ln&&p.ct===1&&!expires.includes(p)&&p.a<30&&(isTop(c,p)||!mkCanSell(c,p,16)||p.s>=avg+2)).sort((a,b)=>b.s-a.s||a.a-b.a);
+  let early=0;
+  for(const p of priority){
+    if(early>=4)break;
+    const paid=cpuRenewFee(p,1);
+    if(c.budget-paid<Math.max(cpuRsv(c),reserve*2)+paid)continue;
+    p.ct++;p.wg=Math.max(35000,Math.round(wageB(p)*advM(p,c)/1000)*1000);
+    c.budget-=paid;fees+=paid;early++;
   }
   if(fees)lgAdd(c,'Vertragsverlängerungen (Handgeld)',-fees);
   return {released,retired,fees};

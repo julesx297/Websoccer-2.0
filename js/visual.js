@@ -1738,7 +1738,7 @@ function genAt(p){const r=rng(p.id);for(let k=0;k<21;k++)r();const r2=rng('a'+p.
 const A=p=>{fixAt(p);return p.at?{at:p.at,pt:p.pt??p.s}:genAt(p)},A1=(p,i)=>{if(p.at&&p.av!==3)fixAt(p);const v=(p.at||genAt(p).at)[i];return v===undefined?p.s:v},A2=(p,i)=>p.p==='GK'?A1(p,Math.min(i,6)):A1(p,i),grOf=p=>p.ga?p.gr:(RH[p.id]||p.gr||genGr(p)),HD=p=>Math.round(.8*A2(p,7)+.2*A1(p,3)),CKV=p=>(A1(p,2)+A1(p,4)+A2(p,14))/3;
 function genGr(p){const M={GK:189,IV:186,LV:178,RV:178,DM:182,ZM:179,OM:176,LM:177,RM:177,LA:177,RA:177,MS:185},m=M[dpOf(p)]||({GK:189,DEF:184,MID:179,FWD:182})[p.p]||181,h=_h('g'+p.id),z=((h%1000)+((h>>>10)%1000)+((h>>>20)%1000))/1000-1.5;return cl(Math.round(m+z*8),165,204)}
 function ensure(p){devNormalize(p);if(!p.ga&&RH[p.id])p.gr=RH[p.id];else if(!p.gr)p.gr=genGr(p);if(p.fm===undefined&&!p.Nn)p.fm=70;if(p.ft===undefined)p.ft=100;if(!p.at){const v=p.v,g=genAt(p);p.at=g.at;p.s=cl(ovr(p),30,99);p.pt=Math.max(p.s,p.pt??g.pt);p.bp=Math.max(p.bp??p.pt,p.pt);if(v>0){p.v=v;p.vk=v/val(p.s,p.a);devValueRebase(p,v)}}else{fixAt(p);p.pt=Math.max(p.s,p.pt??devPotential(p));p.bp=p.bp??p.pt}p.av=3;p.pv=4;p.dv=DEV_VERSION;if(p.da===undefined)p.da=devDay();devTrack(p)}
-const wageB=p=>Math.max(35000,Math.round(p.v*.0019/1000)*1000),wage=p=>p.wg||wageB(p);
+const wageB=p=>Math.max(35000,Math.round(p.v*.0013/1000)*1000),wage=p=>p.wg||wageB(p);
 const LVX=100,LVP=3,XPB=DEV_XP;
 function train(p,tr,co,focus=[]){ensure(p);const hh=p.h||[p.v],qq=p.q||[p.s],base=(DEV_XP[tr]||0)+(Number(p.xg)||0);p.xg=0;devGrant(p,base,co,focus);p.v=vOf(p);p.h=hh.concat(p.v).slice(-40);p.q=qq.concat(p.s).slice(-40)}
 const ptx=p=>{const d=p.s-A(p).pt;return d>0?` <b style="color:var(--acc)">+${d}</b>`:''};

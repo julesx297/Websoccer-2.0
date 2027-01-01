@@ -18,5 +18,15 @@ assert(run('mkTest.players.filter(p=>p.p==="GK").length>=2'),'Protect backup kee
 assert(run('cpuBud(mkTest)>=0&&cpuBud(mkTest)<=mkTest.budget'));
 run('mkTest.budget=-12e6;cpuMgr(mkTest,mkTest.mg,1,1)');
 assert.equal(run('mkTest.budget'),-12e6,'No invented bailout money');
+run('mkTest.budget=100e6;mkTest.players.forEach(p=>p.ct=2);S.md=1;globalThis.r1=cpuRsv(mkTest);S.md=30;globalThis.r30=cpuRsv(mkTest)');
+assert(run('r1>0&&r30>r1'),'Two-season cohort reserves grow before the expiry season');
+run('globalThis.beforeEarly=mkTest.budget;globalThis.earlyRet=cpuRenewContracts(mkTest,mkTest.mg)');
+assert(run('mkTest.players.filter(p=>p.ct===2).length>=1&&mkTest.players.filter(p=>p.ct===2).length<=4'),'A small group of key players is renewed before the synchronized expiry');
+assert(run('mkTest.budget===beforeEarly-earlyRet.fees&&earlyRet.fees>0'),'Early renewals are fully paid');
+run("globalThis.debtTest={...mkTest,players:mkTest.players.map(p=>({...p,ct:1})),budget:-2e6};globalThis.surplusP=mkP('highWage','MID','ZM',89,26);surplusP.wg=400000;surplusP.v=75e6;debtTest.players.push(surplusP);debtTest.players.push(mkP('cheap','MID','ZM',60,28));");
+assert(run("mkDebtSaleScore(debtTest,surplusP)>mkDebtSaleScore(debtTest,debtTest.players.find(p=>p.id==='cheap'))"),'Debt listing prioritises meaningful proceeds and payroll savings');
+assert(run('mkCanSell(debtTest,surplusP,16)'),'Debt candidate must preserve native coverage');
+run('globalThis.debtRes=cpuRenewContracts(debtTest,debtTest.mg)');
+assert(run('debtRes.released.some(p=>p.id==="highWage")&&debtTest.players.length>=16&&mkCover(debtTest)===11'),'In serious debt, redundant expensive expiring contract can be released without breaking the lineup');
 console.log('CPU planning: native role coverage and protection, elite upgrade, talent, actual contract fees, reserve, no money creation passed.');
 `);
