@@ -1,6 +1,8 @@
 /* Förderleihe: separate simulated partner club matches, actual game XP,
    no fake clubs or statistics are inserted in the real competitions. */
 const FLOAN_LIMIT=3,FLOAN_MAX_AGE=23,FLOAN_MIN_SQUAD=14;
+// The development partner supplies extra position-calibrated practice. Match EXP remains based on actual minutes and the normal match note.
+const FLOAN_MATCH_XP={GK:1.8,DEF:2.6,MID:2.4,FWD:2.4};
 const FLOAN_CLUBS=[
   {id:'north',n:'FC Nordhafen',s:60,co:1},
   {id:'oak',n:'SV Eichenwald',s:65,co:1},
@@ -11,7 +13,8 @@ const floanActive=c=>Array.isArray(c?.mg?.fLoans)?c.mg.fLoans:[];
 const floanQueue=c=>Array.isArray(c?.mg?.fQueue)?c.mg.fQueue:[];
 const floanAllPlayers=c=>(c?.players||[]).concat(floanActive(c).map(r=>r.p).filter(Boolean));
 const clubRosterCount=c=>floanAllPlayers(c).length;
-const clubWages=c=>floanAllPlayers(c).reduce((s,p)=>s+wage(p),0);
+const clubWages=c=>(c?.players||[]).reduce((s,p)=>s+wage(p),0);
+const floanPartnerWages=c=>floanActive(c).reduce((s,r)=>s+wage(r.p),0);
 const floanPartner=p=>FLOAN_CLUBS.reduce((a,b)=>Math.abs(b.s-(p.s-4))<Math.abs(a.s-(p.s-4))?b:a,FLOAN_CLUBS[0]);
 const floanClub=r=>FLOAN_CLUBS.find(q=>q.id===r.partner)||FLOAN_CLUBS[0];
 function floanCanStart(c,p,m=c.mg){
@@ -94,12 +97,13 @@ function floanSimDay(r,st){
     for(const z of PEND)if(z.p===q){if(z.i){q.inj=Math.max(q.inj||0,z.i);q.i0=q.inj;q.it=injName(q.inj)}if(z.s)q.sus=Math.max(q.sus||0,z.s)}
     r.yc=q.yc||0;r.sus=q.sus||0;
     const key=st.season+':'+st.md,focus=devFocus(q,q.p==='DEF'?'V':q.p==='FWD'?'A':q.p==='MID'?'S':'T');
-    q.xg=(q.xg||0)+(Number(p.xg)||0);if(!(q.inj>0)&&q.dt!==key){devTrainOnce(q,key,'N',partner.co,focus);q.ft=Math.max(30,(q.ft??100)-1)}
+    const extraXp=minutes>0?(q.xg||0)*(FLOAN_MATCH_XP[q.p]||1):0;
+    q.xg=extraXp+(Number(p.xg)||0);if(!(q.inj>0)&&q.dt!==key){devTrainOnce(q,key,'N',partner.co,focus);q.ft=Math.max(30,(q.ft??100)-1)}
     train(q,null,partner.co,focus);devDecline(q,st.nextSim);
     // External appearances belong only to the report; keep the real player's
     // career/league stats exactly as before this simulated partner match.
     for(const k of FLOAN_STATS){if(k in p)q[k]=p[k];else delete q[k]}delete q.xs;delete q.xk;
-    r.p=q;r.rows=(r.rows||[]).concat({md:st.md,s:q.s,pt:q.pt,mins:minutes,note,g,as,y,red,inj:inj?1:0,hg,ag});r.last=st.md;
+    r.p=q;r.rows=(r.rows||[]).concat({md:st.md,s:q.s,pt:q.pt,mins:minutes,note,g,as,y,red,inj:inj?1:0,hg,ag,partnerWage:wage(q)});r.last=st.md;
   }finally{Math.random=oldRandom;PEND=oldPEND;AUTOF=oldAuto}
 }
 function floanDay(c,st){if(!c.mg?.fLoans?.length)return;for(const r of c.mg.fLoans)floanSimDay(r,st)}
@@ -111,7 +115,7 @@ function floanFinish(c,m,season){
     m.news=([p.n+' kehrt von '+floanClub(r).n+' zurück (Stärke '+r.startS+' → '+p.s+').',...(m.news||[])]).slice(0,8)
   }m.fLoans=remaining
 }
-function floanTotals(r){const rows=r.rows||[];return rows.reduce((a,x)=>{a.days++;if(x.mins>0){a.gp++;a.mins+=x.mins;a.note+=x.note}for(const k of ['g','as','y','red','inj'])a[k]+=x[k]||0;return a},{days:0,gp:0,mins:0,note:0,g:0,as:0,y:0,red:0,inj:0})}
+function floanTotals(r){const rows=r.rows||[];return rows.reduce((a,x)=>{a.days++;if(x.mins>0){a.gp++;a.mins+=x.mins;a.note+=x.note}for(const k of ['g','as','y','red','inj','partnerWage'])a[k]+=x[k]||0;return a},{days:0,gp:0,mins:0,note:0,g:0,as:0,y:0,red:0,inj:0,partnerWage:0})}
 const floanDelta=x=>x>0?'+'+x:String(x);
 function floanReport(r){const p=r.p,t=floanTotals(r),delta=p.s-r.startS,gains=(p.at||[]).map((v,i)=>[anF(p)[i],v-(r.startAt?.[i]??v)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),hist=[r.startS,...(r.rows||[]).map(x=>x.s)];
  const metric=(label,v)=>`<div><small>${label}</small><b>${v}</b></div>`;
@@ -121,13 +125,14 @@ function floanReport(r){const p=r.p,t=floanTotals(r),delta=p.s-r.startS,gains=(p
  <div class="hc-fl-metrics">${metric('Einsätze',t.gp+' / '+NMD)}${metric('Minuten',t.mins.toLocaleString('de-DE'))}${metric('Ø Note',t.gp?(t.note/t.gp).toFixed(2).replace('.',','):'–')}${metric('Tore',t.g)}${metric('Vorlagen',t.as)}${metric('Gelb / Rot',t.y+' / '+t.red)}</div>
  <div class="hc-fl-gains"><b>Attributentwicklung</b>${gains.length?gains.map(([n,d])=>`<div><span>${esc(n)}</span><strong class="${d<0?'negative':''}">${floanDelta(d)}</strong></div>`).join(''):'<p class="mut">Noch keine Attributänderung.</p>'}</div>
  <small class="mut">Verletzungen: ${t.inj} · Spielstatistiken ausschließlich aus der Entwicklungsliga.</small>
+ ${t.partnerWage?`<div class="mut" style="font-size:12px;margin-top:6px">Übernommenes Gehalt durch Partner: <b>${eur(t.partnerWage)}</b></div>`:''}
  ${!r.ended?`<button class="ghost" style="width:100%;margin-top:8px" onclick="showP('${p.id}')">Spielerprofil</button>`:''}
  ${r.rows?.length?`<details class="hc-fl-games"><summary>Einzelne Spieltage (${t.days})</summary>${r.rows.map(x=>`<div><span>ST ${x.md} · ${x.hg}:${x.ag}</span><span>${x.mins} Min. · ${x.note?x.note.toFixed(1):'–'}</span><span>Stärke ${x.s}</span></div>`).join('')}</details>`:''}</section>`
 }
-function floanDlg(pid){const c=mine(),p=c?.players.find(x=>x.id===pid);if(!p)return;const now=floanNow(S),sn=S.season+(now?0:1),e=now?floanCanStart(c,p):floanCanQueue(c,p,sn),partner=floanPartner(p);dlg(`<div class="card"><b>${esc(p.n)} · Förderleihe</b><div class="mut" style="margin:8px 0">Partner: ${esc(partner.n)} · Saison ${sn} · 30 Spieltage. Das Gehalt zahlt dein Verein weiter. ${now?'Der Spieler verlässt den aktiven Kader sofort.':'Bis Saisonende bleibt der Spieler im Kader. Die Leihe startet automatisch zur neuen Saison, wenn die Voraussetzungen erfüllt sind.'}</div>${e?`<div class="mut">${esc(e)}</div>`:`<button class="pri" style="width:100%" onclick="floanSend('${p.id}')">${now?'Förderleihe bestätigen':'Für nächste Saison vormerken'}</button>`}<button class="ghost" style="width:100%;margin-top:8px" onclick="closeD()">Abbrechen</button></div>`)}
+function floanDlg(pid){const c=mine(),p=c?.players.find(x=>x.id===pid);if(!p)return;const now=floanNow(S),sn=S.season+(now?0:1),e=now?floanCanStart(c,p):floanCanQueue(c,p,sn),partner=floanPartner(p);dlg(`<div class="card"><b>${esc(p.n)} · Förderleihe</b><div class="mut" style="margin:8px 0">Partner: ${esc(partner.n)} · Saison ${sn} · 30 Spieltage. Der Partnerverein übernimmt das komplette Gehalt. Keine Leihgebühr. ${now?'Der Spieler verlässt den aktiven Kader sofort.':'Bis Saisonende bleibt der Spieler im Kader. Die Leihe startet automatisch zur neuen Saison, wenn die Voraussetzungen erfüllt sind.'}</div>${e?`<div class="mut">${esc(e)}</div>`:`<button class="pri" style="width:100%" onclick="floanSend('${p.id}')">${now?'Förderleihe bestätigen':'Für nächste Saison vormerken'}</button>`}<button class="ghost" style="width:100%;margin-top:8px" onclick="closeD()">Abbrechen</button></div>`)}
 function floanHTML(c,m){const active=m.fLoans||[],queue=m.fQueue||[],archive=m.fReports||[],now=floanNow(S),sn=S.season+(now?0:1);const ps=c.players.filter(p=>p.a<=FLOAN_MAX_AGE&&!p.ln&&!queue.some(q=>q.pid===p.id)).sort((a,b)=>b.pt-a.pt||b.s-a.s);
  return hcPageSignal('training','ENTWICKLUNGSLIGA','Förderleihe',[['Aktiv',active.length+' / '+FLOAN_LIMIT],['Vorgemerkt',queue.length],['Berichte',archive.length]],'img/facilities/co.webp','Spielpraxis bei Partnervereinen')+
- `<div class="card hc-fl-intro"><b>Spielpraxis außerhalb der Liga</b><p class="mut">Maximal drei Talente bis 23 Jahre. Jeweils eine komplette Saison. Dein Verein zahlt weiter das Gehalt; die Spieler belegen einen Kaderplatz, sind während der Leihe aber nicht einsetzbar.</p><small>${now?'Die aktuelle Saison ist noch nicht gestartet.':'Jetzt für Saison '+sn+' vormerken.'}</small></div>`+
+ `<div class="card hc-fl-intro"><b>Spielpraxis außerhalb der Liga</b><p class="mut">Maximal drei Talente bis 23 Jahre. Jeweils eine komplette Saison. Der Partnerverein übernimmt das Gehalt vollständig. Spielpraxis bringt zusätzliche Entwicklungs-EXP, begrenzt durch das Potenzial. Die Spieler belegen weiter einen Kaderplatz.</p><small>${now?'Die aktuelle Saison ist noch nicht gestartet.':'Jetzt für Saison '+sn+' vormerken.'}</small></div>`+
  (active.length?active.map(floanReport).join(''):'<div class="card mut">Keine laufenden Förderleihen.</div>')+
  (queue.length?`<div class="card"><b>Vorgemerkt</b>${queue.map(q=>{const p=c.players.find(x=>x.id===q.pid);return`<div class="hc-fl-row"><span><b>${esc(p?.n||'Nicht mehr im Kader')}</b><small>Saison ${q.season}</small></span><button class="ghost" onclick="floanCancel('${q.pid}')">Entfernen</button></div>`}).join('')}</div>`:'')+
  `<div class="card"><b>${now?'Talent verleihen':'Talent vormerken'}</b><div class="mut" style="font-size:12px;margin:6px 0">Partnerverein wird passend zur Stärke ausgewählt. Rückkehr zum Saisonende.</div>${ps.length?ps.map(p=>{const e=now?floanCanStart(c,p,m):floanCanQueue(c,p,sn);return`<div class="hc-fl-row"><span class="av ${p.p}">${face(p,35)}</span><span><b>${esc(p.n)}</b><small>${p.a} J. · ${PX(p)} · ${p.s} / ${p.pt}</small></span><button class="ghost" ${e?'disabled title="'+esc(e)+'"':''} onclick="floanDlg('${p.id}')">${now?'Verleihen':'Vormerken'}</button></div>`}).join(''):'<p class="mut">Keine geeigneten Spieler im Kader.</p>'}</div>`+
