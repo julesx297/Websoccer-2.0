@@ -10,7 +10,7 @@ const sendTrade=(pid,to,ty)=>guard(async()=>{
   if(offers.some(o=>o.from===c.id&&o.pid===pid&&o.st==='open'))throw new Error('Du hast schon ein offenes Angebot für diesen Spieler');
   const o={from:c.id,fn:c.name,to,pid,pn:f.p.n,st:'open',ts:Date.now(),ty};
   if(ty==='swap'){const sid=$('#tw').value,sp=c.players.find(x=>x.id===sid);if(!sp)throw new Error('Bitte einen Tauschspieler wählen');o.sw=sid;o.swn=sp.n;o.amt=Math.max(0,Math.round(Number($('#twa').value)||0))}
-  else{o.amt=Math.max(0,Math.round(Number($('#lna').value)||0));if((f.p.ct??3)<=1)throw new Error('Der Vertrag läuft zum Saisonende aus, der Spieler kann nicht verliehen werden');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)')}
+  else{o.amt=Math.max(0,Math.round(Number($('#lna').value)||0));if((f.p.ct??3)<=1)throw new Error('Der Vertrag läuft zum Saisonende aus, der Spieler kann nicht verliehen werden');if(clubRosterCount(c)>= 24)throw new Error('Dein Kader ist voll (max. 24)')}
   if(o.amt>c.budget)throw new Error('Nicht genug Budget');
   if(!f.club.owner){o.cp=1;o.due=cpDue()}await db.collection('offers').add(o);closeD();toast(f.club.owner?'Anfrage gesendet. Der Manager sieht sie im Tab Angebote.':'Anfrage gesendet. Der Verein antwortet in 1 bis 6 Stunden.')});
 async function loanReturn(){

@@ -40,7 +40,7 @@ async function resolveCpu0(force){
         if(o.ty==='loan'){
           const fee=Math.ceil(p.v*(cd1.players.filter(x=>x.s>p.s).length<11?.22:.08)/1000)*1000;
           if((p.ct??3)<=1){await fin(o,'rejected','Sein Vertrag läuft aus, er wird nicht verliehen.');continue}
-          if(b0.budget<o.amt||b0.players.length>=24){await fin(o,'rejected','Du hattest nicht genug Budget oder Platz.');continue}
+          if(b0.budget<o.amt||clubRosterCount(b0)>= 24){await fin(o,'rejected','Du hattest nicht genug Budget oder Platz.');continue}
           if(o.amt>=fee){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
           else if(o.amt>=fee*.5){await fin(o,'counter','Leihe möglich ab '+eur(fee),{cn:fee});}
           else await fin(o,'rejected','Für eine Leihe zu wenig Gebühr (ab '+eur(fee)+').');
@@ -58,7 +58,7 @@ async function resolveCpu0(force){
       if(done){await fin(o,'rejected','Ein anderes Angebot war höher.');continue}
       const b=(await db.doc('clubs/'+o.from).get()).data();
       if(!b||b.budget<o.amt){await fin(o,'rejected','Du hattest nicht genug Budget.');continue}
-      if(b.players.length>=24){await fin(o,'rejected','Dein Kader war voll.');continue}
+      if(clubRosterCount(b)>= 24){await fin(o,'rejected','Dein Kader war voll.');continue}
       if(o.amt>=T){const e=await transfer(o);if(e){await fin(o,'failed',e);continue}await fin(o,'accepted');feed(tfTxt(o),'t');done=true}
       else if(o.amt>=T*.85){await fin(o,'counter','',{cn:Math.ceil((o.amt+T)/2/1000)*1000});done=true}
       else await fin(o,'rejected',p.ls?'Das Gebot lag unter dem Mindestpreis.':'Das Angebot war zu niedrig.');
