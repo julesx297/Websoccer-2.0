@@ -53,7 +53,7 @@ function cleanHub(k,c,inc){
   const on=onew(),r=cleanRow,L=cleanList;
   if(k==='teamhub')return `<button class="hud-feature hud-team-feature" onclick="go('squad')"><span class="hud-feature-icon">${hcI('pitch')}</span><span class="hud-feature-copy"><small>Startelf</small><strong>${effLineup(c).filter(x=>x.p).length} / 11</strong><span>Aufstellung bearbeiten</span></span>${hcI('arrow')}</button>`+L('Mannschaft',[
     r('kader','Kader',c.players.length+' Spieler','people'),r('tak','Taktik','Spielstil, Wechsel und Standards','pitch'),
-    r('mgr:tr','Training','Spieler entwickeln und Positionen lernen','training'),r('mgr:ct','Verträge','Gehälter und Laufzeiten','file')
+    r('mgr:tr','Training','Spieler entwickeln und Trainingsgruppen planen','training'),r('mgr:ct','Verträge','Gehälter und Laufzeiten','file')
   ])+L('Transfermanagement',[r('transferhub','Transfers','Markt, Auktionen und Angebote','transfer',inc||on),r('search','Spielersuche','Alle verfügbaren Spieler','search'),r('wl','Beobachtungsliste','Vorgemerkte Spieler','star')]);
   if(k==='transferhub')return hcTransferHub(c);
   if(k==='gameshub'){
