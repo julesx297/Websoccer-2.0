@@ -1,0 +1,38 @@
+/* Stadium expansion and infrastructure: compact, scoped to the stadium screens. */
+.hc-stad-expansion{display:grid;gap:8px;min-width:0}
+.hc-stad-expansion .card{min-width:0;margin:0!important;padding:10px!important}
+.hc-stad-expansion h2,.hc-stad-expansion h3,.hc-stad-expansion p{margin:0}
+.hc-stad-expansion h3{font-size:14px;line-height:1.2;color:#edf8ff}
+.hc-stad-expansion p{font-size:11px;line-height:1.35;color:#a6bbc9}
+.hc-stad-head{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:10px}
+.hc-stad-photo{min-width:0;height:100%;border-radius:8px;overflow:hidden;background:#102936}
+.hc-stad-photo:empty{display:none}.hc-stad-head:has(.hc-stad-photo:empty){grid-template-columns:1fr}
+.hc-stad-photo img{width:100%!important;height:100%!important;min-height:84px;max-height:112px;margin:0!important;object-fit:cover!important;display:block}
+.hc-stad-heading{display:grid;gap:3px;min-width:0}
+.hc-stad-heading small{font-size:9px;font-weight:800;letter-spacing:.08em;color:#2be8cc}
+.hc-stad-heading h2{font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+.hc-stad-count{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap}.hc-stad-count b{font-size:23px;line-height:1;color:#eef9ff}.hc-stad-count span{font-size:11px;color:#a6bbc9}
+.hc-stad-heading .bar{margin:0}
+.hc-stad-category-list{display:grid;gap:7px;min-width:0}
+.hc-stad-category{display:grid;align-content:start;gap:6px;min-width:0}
+.hc-stad-cat-title{display:flex;justify-content:space-between;align-items:center;gap:6px}.hc-stad-cat-title>b{color:#2be8cc;font-size:19px;line-height:1}
+.hc-stad-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.hc-stad-metric{display:grid;align-content:center;gap:2px;min-width:0;background:#0a1c29;border:1px solid #264353;padding:5px 7px;border-radius:7px}
+.hc-stad-metric small{color:#9fb6c5;font-weight:600;font-size:10px;line-height:1.2}.hc-stad-metric b{font-weight:770;font-size:14px;color:#e5f4fb;line-height:1.2;overflow-wrap:anywhere}.hc-stad-metric span{font-size:10px;color:#9ebaca;line-height:1.2}
+.hc-stad-price{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+.hc-stad-price>div:first-child{display:grid;gap:2px;min-width:0}
+.hc-stad-price small{font-size:10px;color:#9fb6c5}.hc-stad-price b{font-size:14px;line-height:1.2;color:#edf8ff}.hc-stad-price span{font-size:10px;line-height:1.2;color:#9fb6c5}
+.hc-stad-step{display:flex;align-items:center;gap:4px;flex:none}.hc-stad-expansion .hc-stad-step button{min-width:36px;padding:5px 4px!important;min-height:36px;white-space:nowrap;font-size:11px!important}.hc-stad-step b{min-width:40px;text-align:center;white-space:nowrap}
+.hc-stad-actions{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5px;min-width:0}
+.hc-stad-expansion .hc-stad-actions button{margin:0!important;padding:7px 4px!important;font-size:11px!important;min-height:36px;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+.hc-stad-forecast{display:grid;gap:5px}.hc-stad-net{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #2e4657;padding-top:5px;font-size:12px;color:#9fb6c5}.hc-stad-net b{color:#2be8cc;font-size:16px}
+.hc-stad-requests{display:grid;gap:6px}.hc-stad-request{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;border-top:1px solid #2c4657;padding-top:6px}.hc-stad-request>div{display:grid;min-width:0;gap:2px}.hc-stad-request span{color:#9fb6c5;font-size:10px}
+.hc-facility-benefits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;min-width:0}
+.hc-facility-benefit{display:grid;align-content:start;gap:3px;min-width:0;border:1px solid #2d4858;border-radius:7px;padding:6px;background:#0d202e;overflow-wrap:anywhere}
+.hc-facility-benefit small{font-size:10px;font-weight:800;color:#9fb6c5;line-height:1.2}
+.hc-facility-benefit b{font-size:11px;line-height:1.35;font-weight:640;color:#d9e8ef}
+.hc-facility-benefit.hc-benefit-current{border-color:#277463;background:#0d302f}
+.hc-facility-benefit.hc-benefit-current small{color:#56e3cb}
+.hc-facility-benefit.hc-benefit-inactive b{color:#e1c49b}.hc-facility-benefit.hc-benefit-next small{color:#87b8de}
+@media(min-width:640px){.hc-stad-head{grid-template-columns:172px minmax(0,1fr)}.hc-stad-photo img{max-height:118px}.hc-stad-heading h2{font-size:19px}.hc-stad-category-list{grid-template-columns:repeat(3,minmax(0,1fr))}.hc-stad-category .hc-stad-price{grid-template-columns:1fr;gap:5px}.hc-stad-step{justify-content:space-between}.hc-stad-forecast .hc-stad-facts{grid-template-columns:repeat(4,minmax(0,1fr))}.hc-facility-benefit b{font-size:12px}}
+@media(max-width:350px){.hc-stad-head{grid-template-columns:82px minmax(0,1fr)}.hc-stad-step{gap:2px}.hc-stad-expansion .hc-stad-step button{min-width:32px;font-size:10px!important}.hc-stad-step b{min-width:36px}.hc-stad-category{gap:5px}.hc-facility-benefits{grid-template-columns:1fr}}

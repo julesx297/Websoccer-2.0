@@ -1,5 +1,5 @@
 let hcClubTeamOrigin=false;
-const go=t=>{hcClubTeamOrigin=String(t)==='squad'||String(t)==='kader'?tab==='clubteam':false;if(String(t).includes(':')){const p=t.split(':');tab=p[0];mgT=p[1]}else tab=t;window.scrollTo(0,0);render()};
+const go=t=>{if(String(t)==='mgr:fin'&&(tab!=='mgr'||mgT!=='fin'))TV.mgfin=null;hcClubTeamOrigin=String(t)==='squad'||String(t)==='kader'?tab==='clubteam':false;if(String(t).includes(':')){const p=t.split(':');tab=p[0];mgT=p[1]}else tab=t;window.scrollTo(0,0);render()};
 const mdGo=d=>{mdSel=cl((hcScheduleDay())+d,1,NMD);render()};
 async function guard(fn){try{await fn()}catch(e){toast(e.message||'Fehler')}}
 let cf=null;
