@@ -123,7 +123,7 @@ assert(run("fit({id:'test-role',p:'FWD',dp:'LA'},'LM')===.985"),'unlisted adjace
 assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16');const a=engOn(p,'OM','MID').a,b=engOn(p,'LA','FWD').a;return a.every((v,i)=>v===b[i])})()"),'engine attributes match on a listed secondary role');
 assert(run("slotsOf({formation:'442',rl:{FWD0:'HS'}}).find(x=>x.key==='FWD0').role==='HS'"));
 assert(run("engOn(mkReal().find(p=>p.id==='r7'),'HS','FWD').hy===69"));
-assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16');p.dp2='DM';return secondaryOf(p).join('/')==='ZM/LA/DM'&&tSess(p,'p:LA','N',0)===null&&p.dp2==='DM'})()"));
+assert(run("(()=>{const p=mkReal().find(p=>p.id==='r16');p.dp2='DM';return secondaryOf(p).join('/')==='ZM/LA/DM'&&p.dp2==='DM'})()"));
 assert(run("hasPositionGroup(mkReal().find(p=>p.id==='r17'),'MID')"));
 run("window._npPool=pool;pool=mkReal().filter(p=>['r16','r17','r7'].includes(p.id));PSF={q:'',pos:'MID',dp:'OM',src:'free',smin:'',smax:'',amin:'',amax:'',vmin:'',vmax:'',pmin:'',sort:'s',n:30}");
 assert(run("splFilter().some(x=>x.p.id==='r17')"),'cross-group secondary search includes defender at OM');
@@ -262,7 +262,7 @@ run("ADM=me;go('admin')");capture('Admin – berechtigt');run("ADM=null");
 run("clubs.c06.owner='';go('claim')");capture('Verein wählen');
 
 // Further design-system states: populated friendlies, statistics, news, expanded tactics.
-run("clubs.c06.owner=me;D=null;go('tak');ACCS.tk=true;render()");capture('Taktik – geöffnet');run("ACCS.tk=false;go('mgr:tr');ACCS.trpos=true;render()");capture('Training – Position lernen');run("ACCS.trpos=false;go('mgr:ct')");
+run("clubs.c06.owner=me;D=null;go('tak');ACCS.tk=true;render()");capture('Taktik – geöffnet');run("ACCS.tk=false;go('mgr:tr');hcTrGroup='DEF';render()");capture('Training – Abwehrgruppe');run("hcTrGroup='GK';go('mgr:ct')");
 assert(el('#main').innerHTML.includes('hc-contract-list'));assert(el('#main').innerHTML.includes('Vertragsübersicht'));
 run("let _oldF=FRS;FRS=[{id:'fr1',from:'c05',to:'c06',fn:clubs.c05.name,tn:clubs.c06.name,st:'open',ko:Date.now()+86400000},{id:'fr2',from:'c06',to:'c08',fn:clubs.c06.name,tn:clubs.c08.name,st:'accepted',ko:Date.now()+172800000},{id:'fr3',from:'c06',to:'c09',fn:clubs.c06.name,tn:clubs.c09.name,st:'played',ko:Date.now()-86400000,r:[['c06','c09',2,1]]}];go('fr')");
 assert(el('#main').innerHTML.includes("frAns('fr1',1)"));assert(el('#main').innerHTML.includes("frCancel('fr2')"));assert(el('#main').innerHTML.includes("showF('fr3')"));capture('Freundschaftsspiele – Einladungen und Ergebnisse');
