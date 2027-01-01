@@ -37,13 +37,42 @@ const FACILITY_IMG={
  co:'Trainingsgelände',dr:'Medizinzentrum',ac:'Jugendakademie',sc:'Scouting',campus:'Stadionumgebung'
 };
 const facilityPic=(k,cls='')=>FACILITY_IMG[k]?`<img class="hc-facility-photo ${cls}" data-facility-image="${k}" src="img/facilities/${k}.webp" alt="Beispielbild: ${esc(FACILITY_IMG[k])}" width="360" height="270" loading="lazy" decoding="async">`:'';
+/* Keep these presentation-only benefits aligned with nsFill, nsPmax, nsCat,
+   merchOf, nsFest, mgAppeal, upd, attOf and econDay. Never simulate a purchase. */
+function hcFacilityBenefit(c,m,k,lv,planned=false){
+  if(!lv)return 'Noch kein Effekt';
+  const modern=ns(m),eff=planned?lv:modern?(k==='shop'?eLv(m,'shop'):exEff(m,k)):lv;
+  const role=modern&&BRL[k]?ROL[BRL[k]]:null,staff=role?(m.em?.[BRL[k]]||0):0;
+  let benefit='';
+  switch(k){
+    case 'gs':benefit=EMLIM[lv]+' Mitarbeiterstellen insgesamt';if(!planned&&!staff)benefit+=' · Geschäftsführer fehlt, Einstellungen gesperrt';break;
+    case 'shop':benefit=eff?'+'+(60*eff)+' % Merchandise-Einnahmen':'Kein Bonus · Fanshop-Leiter fehlt';break;
+    case 'pk':benefit=eff?'+'+(5*eff)+' Prozentpunkte Grundauslastung · Ticketpreis bis '+(130+[0,0,5,10,15][eff])+' % · Fanfest ST 8/23':'Keine Wirkung · Parkwächter fehlt';
+      if(!planned&&eff<lv&&eff)benefit+=' · nur '+eff+' von '+lv+' Parkwächtern';break;
+    case 'bh':benefit=eff?'+10 Prozentpunkte Grundauslastung · Fanfest ST 8/23':'Keine Wirkung · Fahrdienstleiter fehlt';break;
+    case 'bg':benefit=eff?'+1 € Catering je Heimzuschauer · Fanfest ST 1/16':'Keine Wirkung · Wirt fehlt';break;
+    case 'ra':{const left=planned?3:Math.max(0,3-((m.ap&&m.ap.s===S.season)?m.ap.n||0:0));benefit=eff?left+' von 3 Einsprüchen pro Saison verfügbar · Sperre −1 Spiel · '+eur(1e5)+' je Einspruch':'Keine Wirkung · Jurist fehlt';break}
+    case 'wz':benefit=eff?'+2 Fitness nach einem Pflichtspiel für eingesetzte Spieler':'Keine Wirkung · Physiotherapeut fehlt';break;
+    case 'vip':benefit=eur(Math.round(VIPI[lv]*(.6+m.fans/100*.6)))+' VIP-Einnahmen / Heimspiel bei aktueller Fanbeliebtheit';break;
+    case 'food':benefit=FOODI[lv]+' € Gastronomie-Einnahmen je Heimzuschauer';break;
+    case 'lf':benefit='+4 % auf die Grundauslastung (bis 100 %)';break;
+    case 'hz':benefit='−10 % Verletzungsrisiko im Spiel';break;
+    default:benefit=EXD[k]||'';
+  }
+  if(planned&&role&&k!=='gs'&&staff<(k==='pk'?lv:1))benefit+=' · mit '+(k==='pk'?lv+' Parkwächtern':role.n);
+  if(planned&&k==='gs'&&!staff)benefit+=' · Geschäftsführer für weitere Einstellungen erforderlich';
+  return benefit;
+}
 const stExtra=(c,m)=>{
   const ex=m.st.ex,keys=Object.keys(EXN).filter(k=>ns(m)?NSX.includes(k):!NSN2.includes(k)),built=keys.filter(k=>ex[k]>0).length,projects=keys.filter(k=>m.bd[k]).length;
   return `<section class="hc-facilities"><div class="hc-facility-intro">${facilityPic('campus')}<div><div class="hc-facility-kicker">INFRASTRUKTUR</div><h2>Stadionumfeld</h2><p>${built} von ${keys.length} Einrichtungen gebaut · ${projects} im Ausbau</p></div></div>
-    <p class="hc-facility-note">Beispielbilder der Einrichtungen. Bauzeiten laufen in echten Tagen; Unterhaltskosten gelten ab Fertigstellung.</p>
+    <p class="hc-facility-note">Beispielbilder. Wirkung der nächsten Stufe gilt nach Fertigstellung und mit erforderlichem Personal.</p>
     <div class="hc-facility-list">${keys.map(k=>{const lv=ex[k]||0,mx=EXM[k],b=m.bd[k],role=ns(m)&&BRL[k]?ROL[BRL[k]]:null,staff=role?(m.em?.[BRL[k]]||0):0;
-      const status=b?'Im Bau':!lv?'Nicht gebaut':mx>1?'Stufe '+lv+'/'+mx:'Gebaut';
-      return `<article class="hc-facility-card" data-facility="${k}"><div class="hc-facility-visual">${facilityPic(k)}<span class="hc-facility-status ${b?'building':lv?'active':'inactive'}">${status}</span></div><div class="hc-facility-content"><div class="hc-facility-title"><h3>${EXN[k]}</h3>${mx>1?`<div class="hc-facility-level" aria-label="Stufe ${lv} von ${mx}">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`:''}</div><p class="hc-facility-effect">${EXD[k]}</p>${lv?`<div class="hc-facility-meta">Unterhalt: <b>${eur(EXU[k][lv])} / Spieltag</b></div>`:''}${role?`<div class="hc-facility-meta">Mitarbeiter: ${esc(role.n)} <b>${staff} / ${role.mx(m)}</b>${lv&&!staff?' <span class="hc-facility-warning">Nicht besetzt, keine Wirkung</span>':''}</div>`:''}
+      const status=b?'Im Bau':!lv?'Nicht gebaut':mx>1?'Stufe '+lv+'/'+mx:'Gebaut',next=b?b.lv:lv<mx?lv+1:null;
+      const inactive=!lv||(role&&k!=='gs'&&staff===0),current=hcFacilityBenefit(c,m,k,lv),future=next!==null?hcFacilityBenefit(c,m,k,next,true):'Höchste Stufe erreicht';
+      return `<article class="hc-facility-card" data-facility="${k}"><div class="hc-facility-visual">${facilityPic(k)}<span class="hc-facility-status ${b?'building':lv?'active':'inactive'}">${status}</span></div><div class="hc-facility-content"><div class="hc-facility-title"><h3>${EXN[k]}</h3>${mx>1?`<div class="hc-facility-level" aria-label="Stufe ${lv} von ${mx}">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`:''}</div>
+      <div class="hc-facility-benefits"><div class="hc-facility-benefit ${inactive?'hc-benefit-inactive':'hc-benefit-current'}"><small>Aktuell ${lv?'· Stufe '+lv:''}</small><b>${esc(current)}</b></div><div class="hc-facility-benefit hc-benefit-next"><small>${b?'Nach Fertigstellung':next!==null?'Nächste Stufe '+next:'Nächste Stufe'}</small><b>${esc(future)}</b></div></div>
+      ${lv?`<div class="hc-facility-meta">Unterhalt: <b>${eur(EXU[k][lv])} / Spieltag</b></div>`:''}${role?`<div class="hc-facility-meta">Mitarbeiter: ${esc(role.n)} <b>${staff} / ${role.mx(m)}</b>${lv&&!staff?' <span class="hc-facility-warning">Nicht besetzt</span>':''}</div>`:''}
       <div class="hc-facility-action">${b?bdProg('Stufe '+b.lv+' wird gebaut',b):lv<mx?`<button class="pri bld" onclick="mgEx('${k}')">${lv?'Ausbauen auf Stufe '+(lv+1):'Bauen'} · ${eur(EXC[k][lv+1])}</button><small>Bauzeit ${bdDur(BDU[k][lv+1])} · danach ${eur(EXU[k][lv+1])} / Spieltag Unterhalt</small>`:`<small class="hc-facility-complete">✓ ${mx>1?'Voll ausgebaut':'Fertiggestellt'}</small>`}</div></div></article>`
     }).join('')}</div></section>`
 };
@@ -92,3 +121,81 @@ const scoutHTML=(c,m)=>{
   h+=`</div>`;
   if((m.scr||[]).length)h+=`<div class="card"><b>Scouting-Bericht</b><div class="mut" style="margin:4px 0 6px">Bleibt bis zum nächsten Auftrag stehen.</div>`+m.scr.map(p=>{const fee=Math.max(300000,Math.round(p.v*1.2/1e4)*1e4);return`<div class="pr" onclick="showP('${p.id}')"><div class="av ${p.p}">${face(p,42)}</div><div class="pm"><div class="pn">${esc(p.n)}</div><div class="ps">${PX(p)} · ${p.a} J. · Stärke ${p.s} · Potenzial ${p.pt}</div></div><button class="pri" style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation();mgScoutSign('${p.id}')">${eur(fee)}</button></div>`}).join('')+`</div>`;
   return h};
+
+// Finance terminal: a read-only presentation of the existing ledger, history and forecast.
+let HCF_PERIOD=20,HCF_LEDGER='all',HCF_LIMIT=20;
+const hcFinNum=v=>Number.isFinite(+v)?+v:0;
+const hcFinText=v=>Number.isFinite(+v)?eur(Math.round(+v)):'–';
+const hcFinExact=v=>Number.isFinite(+v)?Math.round(+v).toLocaleString('de-DE')+' €':'–';
+const hcFinSigned=v=>`${v>0?'+':v<0?'−':''}${eur(Math.round(Math.abs(v)))}`;
+const hcFinTone=v=>v<0?'loss':v>0?'gain':'flat';
+const hcFinPeriod=n=>{HCF_PERIOD=[5,10,20,44].includes(n)?n:20;render()};
+const hcFinLedger=(v,more=false)=>{HCF_LEDGER=['all','in','out'].includes(v)?v:'all';HCF_LIMIT=more?HCF_LIMIT+20:20;render()};
+const hcFinMetric=(l,v,sub='',tone='')=>`<div class="hc-fin-metric ${tone}"><small>${esc(l)}</small><strong>${esc(v)}</strong>${sub?`<span>${esc(sub)}</span>`:''}</div>`;
+const hcFinEmpty=t=>`<div class="hc-fin-empty">${hcI('cash')}<span>${esc(t)}</span></div>`;
+const hcFinPanel=(title,body,sub='')=>`<section class="hc-fin-panel"><div class="hc-fin-panel-head"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${body}</section>`;
+function hcFinHistory(c,m){
+  const h=(Array.isArray(m.hist)?m.hist:[]).filter(r=>Array.isArray(r)&&r[2]!=null&&Number.isFinite(+r[2])&&Number.isInteger(+r[0])&&Number.isInteger(+r[1])).slice(-HCF_PERIOD).map(r=>({v:+r[2],l:'S'+r[0]+' · ST'+r[1]})),current=hcFinNum(c.budget);
+  if(!h.length||h[h.length-1].v!==current)h.push({v:current,l:'Jetzt'});
+  return h;
+}
+function hcFinChart(c,m){
+  const h=hcFinHistory(c,m),last=h[h.length-1],delta=h.length>1?last.v-h[0].v:null,percent=delta==null||h[0].v<=0?null:delta/h[0].v*100;
+  const tabs=[5,10,20,44].map(n=>`<button type="button" class="${HCF_PERIOD===n?'on':''}" aria-pressed="${HCF_PERIOD===n}" onclick="hcFinPeriod(${n})">${n===44?'Max':n+' ST'}</button>`).join('');
+  let body=hcFinEmpty('Für den Verlauf werden mindestens zwei Kontostände benötigt. Weitere gespeicherte Stände erscheinen nach den Spieltagen.');
+  if(h.length>1){
+    const W=380,L=48,R=14,T=12,B=24,H=155,x=i=>L+(W-L-R)*i/(h.length-1),lo=Math.min(...h.map(q=>q.v)),hi=Math.max(...h.map(q=>q.v)),pad=Math.max(1000,(hi-lo)*.12,hi===lo?Math.abs(hi)*.02:0),mn=lo-pad,mx=hi+pad,y=v=>T+(H-T-B)*(mx-v)/(mx-mn),pts=h.map((q,i)=>`${x(i).toFixed(1)},${y(q.v).toFixed(1)}`).join(' '),ticks=Array.from({length:4},(_,i)=>mx-(mx-mn)*i/3),tone=hcFinTone(delta);
+    const fmt=v=>Math.abs(v)>=1e6?(v/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' M':Math.round(v/1000).toLocaleString('de-DE')+' T';
+    body=`<svg class="hc-fin-chart ${tone}" role="img" aria-label="Gespeicherter Kontostandsverlauf von ${esc(h[0].l)} bis ${esc(last.l)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="hcFinChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${fmt(v)}</text>`).join('')}${mn<0&&mx>0?`<line class="zero" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/>`:''}<path d="M${x(0)},${H-B} L${pts.replaceAll(' ',' L')} L${x(h.length-1)},${H-B} Z" fill="url(#hcFinChartFill)"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${h.map((q,i)=>`<circle cx="${x(i)}" cy="${y(q.v)}" r="${i===h.length-1?3:1.6}" fill="currentColor"><title>${esc(q.l)}: ${hcFinText(q.v)}</title></circle>`).join('')}<text x="${L}" y="${H-5}">${esc(h[0].l)}</text><text x="${W-R}" y="${H-5}" text-anchor="end">${esc(last.l)}</text></svg>`;
+  }
+  return `<section class="hc-fin-chart-panel"><div class="hc-fin-chart-head"><span class="hc-fin-kicker">KONTOSTAND · EUR</span><div class="hc-fin-ticker">${tabs}</div></div><div class="hc-fin-balance ${hcFinNum(c.budget)<0?'loss':''}">${hcFinExact(c.budget)}</div><div class="hc-fin-change ${hcFinTone(delta??0)}">${delta===null?'Keine Vergleichsdaten':hcFinSigned(delta)+(percent==null?'':' · '+(percent>0?'+':'')+percent.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %')}${delta!==null?`<small>seit ${esc(h[0].l)}</small>`:''}</div>${body}<div class="hc-fin-chart-note">Gespeicherte Spieltagsstände${last.l==='Jetzt'?' und aktueller Kontostand':''}</div></section>`;
+}
+function hcFinBars(rows,tone){
+  const total=rows.reduce((s,r)=>s+Math.max(0,hcFinNum(r[1])),0),valid=rows.filter(r=>hcFinNum(r[1])>0);
+  return valid.length?`<div class="hc-fin-bars">${valid.map(([l,v])=>`<div class="hc-fin-bar"><div><span>${esc(l)}</span><b>${hcFinText(v)}</b></div><i class="${tone}"><em style="width:${cl(v/(total||1)*100,0,100)}%"></em></i></div>`).join('')}</div>`:hcFinEmpty('Keine aufgezeichneten Beträge.');
+}
+function hcFinFlow(inc,exp,label='Netto'){
+  const max=Math.max(inc,exp,1);
+  return `<div class="hc-fin-flow"><div><span>Einnahmen</span><b class="gain">${hcFinText(inc)}</b><i class="gain"><em style="width:${cl(inc/max*100,0,100)}%"></em></i></div><div><span>Ausgaben</span><b class="loss">${hcFinText(exp)}</b><i class="loss"><em style="width:${cl(exp/max*100,0,100)}%"></em></i></div><div class="hc-fin-flow-net"><small>${esc(label)}</small><strong class="${hcFinTone(inc-exp)}">${hcFinSigned(inc-exp)}</strong></div></div>`;
+}
+function hcFinLast(c,m){
+  if(!c.fx||!Array.isArray(c.fin)||c.fin.length<2)return hcFinPanel('Letzter Spieltag',hcFinEmpty('Noch keine Spieltagsabrechnung verfügbar.'));
+  const f=c.fx,[inc,exp]=c.fin.map(hcFinNum),income=[['TV-Gelder',f.tv],['Sponsoren',f.sp],[ns(m)?'Sponsor-Leistungsboni':'Siegprämien',f.bn],['Tickets'+(f.att?' · '+f.att.toLocaleString('de-DE')+' Zuschauer':''),f.tix],['VIP-Logen',f.vip],['Gastronomie',f.food],['Merchandise',f.merch]],out=[['Spielergehälter',f.wage],['Stadionbetrieb',f.up],['Spielbetrieb, Sicherheit & Anreise',f.ops],['Trainerstab, Akademie, Scouting',f.staff],['Mitarbeiter',f.sal],['Unterhalt Ausbauten',f.exu],['Kreditrate',f.loan]];
+  return hcFinPanel('Spieltag · '+(f.home?'Heimspiel':'Auswärtsspiel'),hcFinFlow(inc,exp,'Operatives Ergebnis'))+`<div class="hc-fin-dual">${hcFinPanel('Einnahmen',hcFinBars(income,'gain'))}${hcFinPanel('Ausgaben',hcFinBars(out,'loss'))}</div>`;
+}
+function hcFinForecast(v,m){
+  const inc=(v.perHome+v.perAway)/2,exp=v.cost+v.opsAvg;
+  return hcFinPanel('Prognose pro Spieltag',hcFinFlow(inc,exp,'Ø Ergebnis')+'<p class="hc-fin-muted">Schätzung auf Grundlage der aktuellen Verträge und Kosten. Variable Leistungsboni, Transfers und Sonderzahlungen sind nicht enthalten.</p>')+
+    `<div class="hc-fin-metrics">${hcFinMetric('Heimspiel (Ø)',hcFinText(v.perHome),'erwartete Einnahmen')}${hcFinMetric('Auswärtsspiel (Ø)',hcFinText(v.perAway),'erwartete Einnahmen')}${hcFinMetric('Fixkosten',hcFinText(v.cost),'je Spieltag','loss')}${hcFinMetric('Ø Spielbetrieb',hcFinText(v.opsAvg),'je Spieltag','loss')}</div>`+hcFinPanel('Kostenstruktur',hcFinBars([['Spielergehälter',v.wages],['Übrige Fixkosten',Math.max(0,v.cost-v.wages)],['Spielbetrieb (Ø)',v.opsAvg]],'loss'));
+}
+function hcFinWages(c,v){
+  const rows=c.players.slice().sort((a,b)=>wage(b)-wage(a)),den=v.wages||1,group=['GK','DEF','MID','FWD'].map((g,i)=>[['Tor','Abwehr','Mittelfeld','Angriff'][i],rows.filter(p=>p.p===g).reduce((s,p)=>s+wage(p),0)]);
+  return `<div class="hc-fin-metrics">${hcFinMetric('Gehälter / Spieltag',hcFinText(v.wages),'gesamter Kader','loss')}${hcFinMetric('Spieler',String(rows.length),'unter Vertrag')}</div>`+hcFinPanel('Gehaltsstruktur',hcFinBars(group,'loss'))+hcFinPanel('Gehaltsliste',rows.length?`<div class="hc-fin-wages">${rows.map(p=>`<button class="hc-fin-wage" onclick="showP('${p.id}')"><span>${face(p,36)}<span><b>${esc(p.n)}</b><small>${esc(PX(p))} · ${ctOf(p)} Saison${ctOf(p)===1?'':'s'}</small></span></span><span class="hc-fin-wage-pay"><b>${hcFinText(wage(p))}</b><small>${(wage(p)/den*100).toLocaleString('de-DE',{maximumFractionDigits:1})} %</small></span></button>`).join('')}</div>`:hcFinEmpty('Noch keine Spieler im Kader.'));
+}
+function hcFinCredit(c,m){
+  if(m.loan){const l=m.loan,rest=Math.round(l.amt*l.left/NMD/1000)*1000,p=cl((NMD-l.left)/NMD*100,0,100);
+    return hcFinPanel('Aktiver Kredit',`<div class="hc-fin-metrics">${hcFinMetric('Aufgenommen',hcFinText(l.amt))}${hcFinMetric('Zinssatz',l.r+' %')}${hcFinMetric('Rate / Spieltag',hcFinText(l.pm),'','loss')}${hcFinMetric('Verbleibend',l.left+' Spieltage')}</div><div class="hc-fin-progress"><span>Tilgungszeitraum</span><b>${NMD-l.left} / ${NMD}</b><i><em style="width:${p}%"></em></i></div><button class="pri hc-fin-action" onclick="mgRepay()">Vorzeitig tilgen · ${hcFinText(rest)}</button>`)}
+  const rate=Math.round(loanRate(m)*1000)/10,blocked=m.trust<30||c.budget<-3e6;
+  return hcFinPanel('Kreditlinie',`<div class="hc-fin-metrics">${hcFinMetric('Zinssatz',rate.toLocaleString('de-DE')+' %','aktuelles Angebot')}${hcFinMetric('Laufzeit',NMD+' Spieltage','ein Kredit gleichzeitig')}</div><p class="hc-fin-muted">Kurzfristige Liquidität. Der Vorstand beeinflusst den Zinssatz.${blocked?' Derzeit ist kein neuer Kredit möglich.':''}</p><div class="hc-fin-loans">${LOANS.map(a=>`<button ${blocked?'disabled':''} onclick="mgLoan(${a})"><strong>${hcFinText(a)}</strong><small>Rate ${hcFinText(Math.ceil(a*(1+loanRate(m))/NMD/1000)*1000)} / Spieltag</small>${hcI('arrow')}</button>`).join('')}</div>`);
+}
+function hcFinLedgerView(c){
+  const rows=(Array.isArray(c.led)?c.led:[]).filter(x=>Array.isArray(x)&&Number.isFinite(+x[2])).slice().reverse(),inc=rows.reduce((s,r)=>s+Math.max(0,+r[2]),0),exp=rows.reduce((s,r)=>s+Math.max(0,-r[2]),0),sel=rows.filter(x=>HCF_LEDGER==='all'||(HCF_LEDGER==='in'?x[2]>0:x[2]<0));
+  return hcFinPanel('Gespeicherte Buchungen · '+rows.length,rows.length?hcFinFlow(inc,exp,'Saldo dieser Buchungen')+'<p class="hc-fin-muted">Nur die gespeicherten Buchungen, kein vollständiger Kontoübertrag.</p>':hcFinEmpty('Noch keine Buchungen vorhanden.'))+hcFinPanel('Kontoauszug',`<div class="hc-fin-ticker">${[['all','Alle'],['in','Einnahmen'],['out','Ausgaben']].map(([k,l])=>`<button class="${HCF_LEDGER===k?'on':''}" aria-pressed="${HCF_LEDGER===k}" onclick="hcFinLedger('${k}')">${l}</button>`).join('')}</div>${sel.length?`<div class="hc-fin-ledger">${sel.slice(0,HCF_LIMIT).map(x=>`<div><span class="hc-fin-ledger-icon ${hcFinTone(x[2])}">${x[2]>=0?'+':'−'}</span><span><b>${esc(String(x[1]||'Buchung'))}</b><small>${Number.isFinite(+x[0])?new Date(+x[0]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'Datum unbekannt'}</small></span><strong class="${hcFinTone(x[2])}">${x[2]>0?'+':x[2]<0?'−':''}${hcFinExact(Math.abs(+x[2]))}</strong></div>`).join('')}</div>${sel.length>HCF_LIMIT?`<button class="hc-fin-action" onclick="hcFinLedger('${HCF_LEDGER}',true)">Weitere Buchungen · ${Math.min(HCF_LIMIT,sel.length)} / ${sel.length}</button>`:''}`:hcFinEmpty('Keine passenden Buchungen.')}`);
+}
+function hcFinInstallments(c){
+  const rows=c.installments||[],sum=dir=>rows.filter(r=>r.dir===dir).reduce((a,r)=>a+hcFinNum(r.paid===0?r.r2+r.r3:r.r3),0);
+  return `<div class="hc-fin-metrics">${hcFinMetric('Offene Einnahmen',hcFinText(sum('in')),'Transferraten','gain')}${hcFinMetric('Offene Ausgaben',hcFinText(sum('out')),'Transferraten','loss')}</div>`+hcFinPanel('Offene Transferraten',rows.length?`<div class="hc-fin-ledger">${rows.map(r=>`<div><span class="hc-fin-ledger-icon ${r.dir==='out'?'loss':'gain'}">${r.dir==='out'?'−':'+'}</span><span><b>${esc(r.pn)} · ${esc(clubs[r.other]?.name||r.other)}</b><small>${r.dir==='out'?'Zahlung':'Einnahme'} zu Saison ${r.season+r.paid+1}${r.paid===0?' · danach '+hcFinText(r.r3)+' zu Saison '+(r.season+2):''}</small></span><strong class="${r.dir==='out'?'loss':'gain'}">${hcFinSigned((r.dir==='out'?-1:1)*hcFinNum(r.next))}</strong></div>`).join('')}</div><p class="hc-fin-muted">Raten werden zum Saisonwechsel automatisch gebucht, auch bei negativem Kontostand.</p>`:hcFinEmpty('Keine offenen Transferraten.'));
+}
+function hcFinanceHUD(c,m,v){
+  const fin=Array.isArray(c.fin)&&c.fin.length>=2?c.fin:null,rows=c.led||[],debt=(c.installments||[]).length,cur=TV.mgfin,items=[
+    ['Kontostand','cash',hcFinText(c.budget),'Verlauf und Liquidität',()=>hcFinChart(c,m)],
+    ['Letzter Spieltag','chart',fin?hcFinSigned(fin[0]-fin[1]):'Noch ohne Bilanz','Einnahmen und Ausgaben',()=>hcFinLast(c,m)],
+    ['Prognose','trend',hcFinSigned(v.avgNet),'Ø Ergebnis / Spieltag',()=>hcFinForecast(v,m)],
+    ['Gehaltsliste','people',hcFinText(v.wages),'Spielergehälter / Spieltag',()=>hcFinWages(c,v)],
+    ['Kredit','cash',m.loan?hcFinText(m.loan.pm):'Kein Kredit',m.loan?'Rate / Spieltag':'Kreditangebote',()=>hcFinCredit(c,m)],
+    ['Kontoauszug','file',rows.length+' Buchungen','Einnahmen und Ausgaben',()=>hcFinLedgerView(c)],
+    ['Transferraten','transfer',debt+' offen','Ratenzahlungen und Fälligkeiten',()=>hcFinInstallments(c)]];
+  const title='<div class="hc-fin-title"><span>'+hcI('cash')+'</span><div><small>HEAD COACH · FINANZEN</small><h2>Vereinsfinanzen</h2></div><b>EUR</b></div>';
+  if(cur!=null&&items[cur])return `<section class="hc-fin-hud" data-finance-detail="${cur}"><div class="hc-fin-detail-head"><button type="button" class="clean-back" onclick="tvBack('mgfin')">${hcI('back')} Finanzen</button><span class="hc-fin-kicker">FINANZTERMINAL · EUR</span></div><div class="hc-fin-section-title">${esc(items[cur][0])}</div>${items[cur][4]()}</section>`;
+  return `<section class="hc-fin-hud" data-finance-detail="overview">${title}${hcFinChart(c,m)}<div class="hc-fin-metrics">${hcFinMetric('Ø Ergebnis / Spiel',hcFinSigned(v.avgNet),'Prognose',hcFinTone(v.avgNet))}${hcFinMetric('Letzter Spieltag',fin?hcFinSigned(fin[0]-fin[1]):'–','Operatives Ergebnis',fin?hcFinTone(fin[0]-fin[1]):'')}${hcFinMetric('Gehaltsbudget',hcFinText(v.wages),'pro Spieltag','loss')}${hcFinMetric('Kaderwert',hcFinText(c.players.reduce((s,p)=>s+hcFinNum(p.v),0)),'aktueller Marktwert')}</div><div class="hc-fin-section-title">Finanzbereiche</div><div class="hc-fin-menu">${items.map(([l,icon,val,sub],i)=>`<button type="button" data-finance-tile="${i}" onclick="tvOpen('mgfin',${i})"><span class="hc-fin-menu-icon">${hcI(icon)}</span><span><b>${esc(l)}</b><small>${esc(sub)}</small></span><strong>${esc(val)}</strong>${hcI('arrow')}</button>`).join('')}</div></section>`;
+}

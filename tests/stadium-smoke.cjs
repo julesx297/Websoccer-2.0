@@ -95,6 +95,7 @@ for(const t of keys){
  capture(t);
  console.log('route',t,'OK');
 }
+run("go('matches')");assert(el('#nav').innerHTML.includes('onclick="go(\'gameshub\')"'));assert(!el('#nav').innerHTML.includes('onclick="go(\'matches\')"'));assert(el('#nav').innerHTML.includes('>Spiele</span>'));
 for(const [g,k] of [['home','home'],['team','teamhub'],['games','gameshub'],['club','clubhub']]){
  run("goG("+JSON.stringify(g)+")");assert.equal(run("tab"),k);
  assert.equal(el('#sub').innerHTML,'');
@@ -176,7 +177,7 @@ run("const _ownHistory=JSON.stringify(mine().players.find(p=>p.id==='test10'));l
 
 if(process.env.HC_ROUTE_SNAPSHOTS)fs.writeFileSync(process.env.HC_ROUTE_SNAPSHOTS,JSON.stringify(snapshots));
 console.log('Player and club details rendered');
-for(const [route,key,count] of [['mgr:fin','mgfin',5]]){
+for(const [route,key,count] of [['mgr:fin','mgfin',7]]){
  for(let i=0;i<count;i++){run(`go('${route}');TV['${key}']=${i};render()`);capture(route+' – Detail '+(i+1))}
  run(`TV['${key}']=null`);
 }
@@ -193,12 +194,15 @@ run('ARC=_histSave.arc;CUPS=_histSave.cups;S=_histSave.state;go("clubhub")');con
 // Dedicated manager and stadium views with both historic and current stadium systems.
 run("go('mgr:ov')");assert.equal((el('#main').innerHTML.match(/class="clean-row hc-overview-tile"/g)||[]).length,4);for(const r of ['fin','goals','board','fans'])assert(el('#main').innerHTML.includes("go('mgr:"+r+"')"));for(const k of ['finance','goals','board','fans']){assert(el('#main').innerHTML.includes('img/club-overview/'+k+'.webp'));assert(fs.statSync(path.join(cwd,'img/club-overview/'+k+'.webp')).size>1000)}assert(el('#main').innerHTML.includes(run('hcMoney(mine().budget)')));assert(el('#main').innerHTML.includes(run('Math.round(MGD(mine()).trust)+" %"')));assert(el('#main').innerHTML.includes(run('Math.round(MGD(mine()).fans)+" %"')));capture('Vereinsübersicht – Bilder');run(`window._ovBudget=mine().budget;mine().budget=-123456;render()`);assert(el('#main').innerHTML.includes('is-negative'));run('mine().budget=_ovBudget;render()');
 run("go('mgr:goals')");assert(el('#main').innerHTML.includes('mgGoal('));assert(el('#main').innerHTML.includes('Ziel: Finanzen'));assert(el('#sub').innerHTML.includes("go('mgr:ov')"));
+capture('Ziele – Auswahl');assert.equal((el('#main').innerHTML.match(/class="hc-goal-card"/g)||[]).length,5);
+run("gAsk=1;render()");assert(el('#main').innerHTML.includes('mgGoalsLock()'));capture('Ziele – Bestätigung');run("gAsk=0;S.md=7;render()");assert(!el('#main').innerHTML.includes('mgGoalX('));assert(!el('#main').innerHTML.includes('mgGoalsLock()'));capture('Ziele – Gesperrt');run("S.md=6;render()");
 run("go('mgr:board')");assert(el('#main').innerHTML.includes('Vorstand'));assert(!el('#main').innerHTML.includes('mgGoal('));run("go('mgr:fans')");assert(el('#main').innerHTML.includes('mgAtmo()'));assert(el('#main').innerHTML.includes('rvSet('));
 run("go('mgr:st')");assert.equal((el('#main').innerHTML.match(/class="clean-row"/g)||[]).length,3);run("go('mgr:stadium')");assert.equal((el('#main').innerHTML.match(/class="clean-row"/g)||[]).length,2);run("go('mgr:stadexp')");assert(el('#main').innerHTML.includes('mgStad()'));assert(el('#main').innerHTML.includes('mgPrice(5)'));assert(el('#sub').innerHTML.includes("go('mgr:stadium')"));run("go('mgr:stadrepair')");assert(el('#main').innerHTML.includes('nur im neuen Stadion-System'));run("go('mgr:stadenv')");assert(el('#main').innerHTML.includes('Stadionumfeld'));assert.deepEqual([...el('#main').innerHTML.matchAll(/data-facility="(\w+)"/g)].map(x=>x[1]),['shop','vip','food','lf','hz']);for(const k of ['shop','vip','food','lf','hz'])assert(el('#main').innerHTML.includes('img/facilities/'+k+'.webp'));capture('Stadionumfeld – alt');
 run(`window._stadS0=cp(S);window._stadC0=cp(clubs.c06);S.nst=true;clubs.c06.mg=MGD(clubs.c06);clubs.c06.mg.st2.z=93;go('mgr:stadexp')`);
 for(const r of ['s','t','v'])assert(el('#main').innerHTML.includes("mgNsBuild('"+r+"')"));assert(!el('#main').innerHTML.includes('mgNsRepair('));assert(el('#main').innerHTML.includes('Rückbau beantragen'));capture('Stadionausbau – neu');
 run("go('mgr:stadrepair')");assert(el('#main').innerHTML.includes('mgNsRepair(100)'));assert(el('#main').innerHTML.includes('+7 ·'));assert(!el('#main').innerHTML.includes('mgNsBuild('));capture('Stadion reparieren – neu');
 run("go('mgr:stadenv')");assert(el('#main').innerHTML.includes('Geschäftsstelle'));assert(el('#main').innerHTML.includes('mgEx('));assert.deepEqual([...el('#main').innerHTML.matchAll(/data-facility="(\w+)"/g)].map(x=>x[1]),['gs','shop','pk','bh','bg','ra','wz']);for(const k of ['gs','shop','pk','bh','bg','ra','wz','campus'])assert(el('#main').innerHTML.includes('img/facilities/'+k+'.webp'));assert.equal(run('Object.keys(FACILITY_IMG).length'),16);for(const k of JSON.parse(run('JSON.stringify(Object.keys(FACILITY_IMG))')))assert(fs.statSync(path.join(cwd,'img/facilities/'+k+'.webp')).size>1000);
+assert(run(`(()=>{const c=mine(),m=MGD(c);m.st.ex.pk=3;m.em.pw=1;m.st.ex.shop=2;m.em.fl=0;return hcFacilityBenefit(c,m,'pk',3).includes('+5 Prozentpunkte')&&hcFacilityBenefit(c,m,'pk',4,true).includes('+20 Prozentpunkte')&&hcFacilityBenefit(c,m,'pk',4,true).includes('145 %')&&hcFacilityBenefit(c,m,'shop',2).includes('Fanshop-Leiter fehlt')&&hcFacilityBenefit(c,m,'shop',3,true).includes('+180 %')&&hcFacilityBenefit(c,m,'gs',2,true).includes('10 Mitarbeiterstellen')})()`),'current stadium benefits use actual staff; next level labelled as planned');
 capture('Stadionumfeld – neu');run(`window._facilitySave=cp(mine().mg);mine().mg.st.ex.pk=4;mine().mg.bd.shop=bdNew(1,3);render()`);assert(el('#main').innerHTML.includes('Voll ausgebaut'));assert(el('#main').innerHTML.includes('Stufe 1 wird gebaut'));assert(!el('#main').innerHTML.includes("mgEx('shop')"));assert(!el('#main').innerHTML.includes("mgEx('pk')"));capture('Stadionumfeld – Bauprojekt');run('mine().mg=_facilitySave;render()');
 run("go('mgr:ac')");for(const k of ['co','dr','ac','sc'])assert(el('#main').innerHTML.includes('img/facilities/'+k+'.webp'));capture('Jugend & Stab – Fotos');run("stDlg('dr')");assert(els.get('#dlg').innerHTML.includes('img/facilities/dr.webp'));assert(els.get('#dlg').innerHTML.includes("mgStaff('dr')"));run('closeD()');
 console.log('All 16 infrastructure photos, current and legacy facilities, build state and staff detail: OK');run("go('mgr:stadstaff')");assert(el('#main').innerHTML.includes('Mitarbeiter'));assert(el('#main').innerHTML.includes('mgFire('));capture('Stadionpersonal – neu');

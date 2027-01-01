@@ -21,7 +21,7 @@ const hcBrand=(solo=false)=>`<span class="hc-brand${solo?' hc-brand-solo':''}" a
 const hcDesktopLinks=(sk)=>{const transfers=['transferhub','market','auction','offers','search','wl'];const active=transfers.includes(sk)?'transferhub':cleanGroup(sk)[0]==='team'?'teamhub':sk;return [['teamhub','Team','people'],['transferhub','Transfers','transfer'],['chat','Chat','chat']].map(([k,l,ic])=>`<button class="hc-desktop-link${active===k?' on':''}" onclick="go('${k}')" aria-label="${l}">${hcI(ic)}<span>${l}</span></button>`).join('')};
 function hcMeasureHeader(){const h=document.querySelector('header');if(h?.offsetHeight&&document.body?.style?.setProperty)document.body.style.setProperty('--hc-nav-top',h.offsetHeight+'px')}
 if(typeof ResizeObserver==='function'){const h=document.querySelector('header');if(h)new ResizeObserver(hcMeasureHeader).observe(h)}
-const hudNav=[['home','Start','home'],['clubhub','Verein','trophy'],['matches','Spielplan','calendar'],['stats','Statistiken','chart'],['set','Einstellungen','settings']];
+const hudNav=[['home','Start','home'],['clubhub','Verein','trophy'],['gameshub','Spiele','calendar'],['stats','Statistiken','chart'],['set','Einstellungen','settings']];
 function hudMenu(){
   const c=mine();if(!c)return;
   const item=(k,t,icon)=>`<button class="hud-menu-row${subKey()===k?' on':''}" ${subKey()===k?'aria-current="page"':''} onclick="closeD();go('${k}')">${hcI(icon)}<span>${esc(t)}</span>${hcI('arrow')}</button>`;
@@ -36,7 +36,7 @@ function hudMenu(){
 }
 function groupNav(c,inc){
   const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=sk==='mgr:spdetail'?spTierName(SPDETAIL):(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
-  const active=sk==='stats'?'stats':ag[0]==='settings'?'set':ag[0]==='games'?'matches':ag[0]==='home'?'home':'clubhub';
+  const active=sk==='stats'?'stats':ag[0]==='settings'?'set':ag[0]==='games'?'gameshub':ag[0]==='home'?'home':'clubhub';
   setH('#nav',hudNav.map(([id,l,icon])=>`<button class="hud-nav-item ${id===active?'on':''}" ${id===active?'aria-current="page"':''} onclick="go('${id}')"><span class="ic">${hcI(icon)}</span><span>${l}</span>${id==='clubhub'&&(inc||on)?'<i class="bdg"></i>':''}</button>`).join(''));
   setH('#ttl','<button class="hud-hamburger" onclick="hudMenu()" aria-label="Menü">'+hcI('menu')+'</button>'+hcBrand()+crest(c.id,44)+`<button class="tn hud-club-title" onclick="go('clubhub')" aria-label="Vereinsübersicht"><b>${esc(c.name)}</b><small><span class="hc-mobile-brand">HEAD COACH · </span>Saison ${S.season} ${hcI('down')}</small></button>`);
   const clock=sk==='home'&&!S.paused&&S.nextSim<8e15?`<button class="hud-kickoff" onclick="go('matches')" aria-label="Nächster Spieltag">${hcI('calendar')}<span><small>${S.md}. Spieltag · </small><b class="hud-cd" data-e="${S.nextSim}">${cdsm(S.nextSim-Date.now())}</b></span></button>`:'';
