@@ -190,9 +190,9 @@ function syOffers(c,m,t){const sy=m.sy,sl=sy.sl[t],free=sl.filter(x=>!x).length;
     if(g){Object.assign(o,g);if(o.bt){const limit=syTerms(base,si,m);if(o.bt==='target'){const f=limit.bonus?Math.max(1,(g.expected||limit.expected)/Math.max(1,limit.expected)):1;o.bonus=Math.min(o.bonus,syR(limit.bonus*f,100));o.max=o.bonus}else{o.max=Math.min(o.max,syR((o.expected||0)*syRemaining()*1.8,100))}}}return o})}
 const CAT_SH=(a,r)=>a.map(n=>[r(),n]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const syCopyBonus=(o,f=1)=>o.bt?{bt:o.bt,mode:o.mode,bonus:syR(o.bonus*f,100),max:syR(o.max*f,100),earned:0,expected:syR(o.expected*f,100),...(o.bt==='target'?{target:o.target}:{})}:{};
-const syHaupt=(c,m,o,pk)=>{const f={S:.8,N:1,A:1.5}[pk||'N'],F=syF(c,m),si=spInfo(o.n),pm=syR(o.pm*f,500);return{n:o.n,pm,hz:o.bt?0:syR(pm*.3,100),gf:syR(o.gf*f,500),...syCopyBonus(o,f),pk:pk||'N',cr:syR(7e4*F*si.pf,1000),cw:syR(14e4*F*si.pf,1000),ct:syR(1e6*F*si.pf,10000),pd:0}};
+const syHaupt=(c,m,o,pk)=>{const f={S:.8,N:1,A:1.5}[pk||'N'],F=syF(c,m),si=spInfo(o.n),pm=syR(o.pm*f,500);return{n:o.n,pm,hz:o.bt?0:syR((o.hz||0)*f,100),gf:syR(o.gf*f,500),...syCopyBonus(o,f),pk:pk||'N',cr:syR(7e4*F*si.pf,1000),cw:syR(14e4*F*si.pf,1000),ct:syR(1e6*F*si.pf,10000),pd:0}};
 function sySign(c,m,t,key,pk){const o=syOffers(c,m,t).find(x=>x.key===key);if(!o)throw new Error('Das Angebot gibt es nicht mehr');const i=m.sy.sl[t].findIndex(x=>!x);if(i<0)throw new Error('Diese Stufe ist voll');
-  const s=t==='h'?syHaupt(c,m,o,pk):{n:o.n,pm:o.pm,hz:o.hz,gf:o.gf,...syCopyBonus(o)};m.sy.sl[t][i]=s;c.budget+=s.gf;lgAdd(c,SYN[t]+' '+s.n+': Grundgebühr',s.gf);return s}
+  const s=t==='h'?syHaupt(c,m,o,pk):{n:o.n,pm:o.pm,hz:o.hz,gf:o.gf,...syCopyBonus(o)};m.sy.sl[t][i]=s;c.budget+=s.gf;return s}
 const mgSySign=(t,key,pk)=>mgTx((c,m)=>{if(!ns(m))return;const s=sySign(c,m,t,key,pk);return s.n+' ist jetzt dein '+SYN[t]+' (Grundgebühr '+eur(s.gf)+')'});
 const mgSyNo=(t,key)=>mgTx((c,m)=>{const o=syOffers(c,m,t).find(x=>x.key===key);if(!o)return;m.sy.dead.push({n:o.n,t,md:S.md,s:m.sy.s});return'Angebot abgelehnt. Neue Angebote kommen nach 3 Spieltagen.'});
 const mgSyNeg=(t,key,dp,dh,dg)=>mgTx((c,m)=>{if(c.budget<0)throw new Error('Mit negativem Kontostand verhandelt kein Sponsor');const o=syOffers(c,m,t).find(x=>x.key===key);if(!o||o.fin||o.nr>=3)throw new Error('Hier ist nicht mehr zu verhandeln');const nr=o.nr+1,ask=(dp*.5+dh*.25+dg*.25);
@@ -239,7 +239,7 @@ function syCup(c,k,won,home,f){const m=MGD(c);if(!ns(m)||!m.sy)return 0;let a=sy
 const cupReach=(id,season)=>{const cu=(typeof CUPS!=='undefined'&&CUPS['s'+season])||null;if(!cu)return 0;let o=0;for(let k=1;k<=CUPK;k++){const q=(cu.rd||{})[k];if(q&&((q.ms||[]).some(x=>x[0]===id||x[1]===id)||(q.bye||[]).includes(id)))o=k}if(cu.win===id)o=7;return o};
 /* Saisonende: Saisonziel abrechnen, Vorsaison merken */
 function syEnd(c,pos,cup,rank,down){const m=MGD(c);if(!ns(m)||!m.sy)return;const h=m.sy.sl.h[0],bonus=syPayBonus(m,{pos});if(bonus){c.budget+=bonus;lgAdd(c,'Sponsoren: Saisonziel-Boni',bonus);if(c.owner)m.news.unshift('Sponsorenziele erreicht: '+eur(bonus)+' Bonus.')}
-  if(h&&h.pk&&h.pk!=='S'||(h&&h.pk==='S')){const ok=h.pk==='S'?pos<=LSZ-3:h.pk==='N'?pos<=rank:(pos===1&&cup>=5),back=h.pk==='N'?.25:h.pk==='A'?.5:0;
+  if(h&&h.pk&&h.pk!=='S'||(h&&h.pk==='S')){const ok=h.pk==='S'?!down:h.pk==='N'?pos<=rank:(pos===1&&cup>=5),back=h.pk==='N'?.25:h.pk==='A'?.5:0;
     if(!ok&&back){const r=syR((h.pd||0)*back,1000);c.budget-=r;lgAdd(c,'Hauptsponsor: Rückzahlung (Saisonziel verfehlt)',-r);if(c.owner)m.news.unshift('Saisonziel des Hauptsponsors verfehlt: '+eur(r)+' zurückgezahlt.')}
     else if(c.owner)m.news.unshift('Saisonziel des Hauptsponsors '+h.n+(ok?' erreicht.':' verfehlt, aber ohne Rückzahlung.'))}
   m.ls={p:pos,w:cup===7,d:!!down};m.news=m.news.slice(0,8);c.mg=m}

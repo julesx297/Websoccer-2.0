@@ -161,9 +161,9 @@ function gRecordLeague(c,original,day,season,facts){
   m.goalRun=q;if(day===1&&m.gls!==season)m.gver=2;c.mg=m;
 }
 /* Statistik der laufenden Saison */
-function gSt(id,season,extra,c,m,positions=null){
+function gSt(id,season,extra,c,m,positions=null,day=Infinity){
   const o={gf:0,ga:0,hw:0,aw:0,w:0,d:0,l:0,pts:0,cs:0,gd:0,ws:0,us:0,lg:lgOf(id),lgTop:0,lgAst:0,lgY:0,lgR:0},seq=[],scorers={},assists={};
-  Object.values(md||{}).filter(x=>x.season===season&&(!x.ko||Date.now()>=x.ko+LIVE||extra)).sort((a,b)=>a.md-b.md).forEach(x=>x.r.forEach(r=>seq.push(r)));
+  hcSeasonMatches(season,day).filter(x=>!x.ko||Date.now()>=x.ko+LIVE||extra).forEach(x=>x.r.forEach(r=>seq.push(r)));
   (extra||[]).forEach(r=>seq.push(r));
   let w=0,u=0;seq.forEach(r=>{let f,a,home;if(r[0]===id){f=r[2];a=r[3];home=1}else if(r[1]===id){f=r[3];a=r[2];home=0}else return;
     o.gf+=f;o.ga+=a;if(a===0)o.cs++;

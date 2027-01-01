@@ -58,9 +58,9 @@ function econDay(c,home,res,pos,mdn,season,facts,scoutBlocked,scoutDate){
   if(!own&&ns(m))cpuMgr(c,m,mdn,season);
   fx.res=res;fx.home=home?1:0;c.mg=m;c.fx=fx;c.fin=[inc,exp];
 }
-function finalPos(season,res){const t={};IDS.forEach(id=>t[id]={id,p:0,d:0,g:0});
+function finalPos(season,res,day=NMD){const t={};IDS.forEach(id=>t[id]={id,p:0,d:0,g:0});
   const add=r=>r.forEach(([h,a,hg,ag])=>{t[h].g+=hg;t[a].g+=ag;t[h].d+=hg-ag;t[a].d+=ag-hg;if(hg>ag)t[h].p+=3;else if(hg<ag)t[a].p+=3;else{t[h].p++;t[a].p++}});
-  Object.values(md).filter(x=>x.season===season).forEach(x=>add(x.r));add(res);
+  hcSeasonMatches(season,day).forEach(x=>add(x.r));add(res);
   const o=Object.values(t).sort((x,y)=>y.p-x.p||y.d-x.d||y.g-x.g),pos={},cn={};o.forEach(x=>{const l=lgOf(x.id);cn[l]=(cn[l]||0)+1;pos[x.id]=cn[l]});return pos}
 function genYouth(ac){const out=[];for(let i=0;i<3;i++){const pos=pick(['GK','DEF','DEF','MID','MID','FWD','FWD']),a=16,s=cl(52+ac*4+rnd(0,8),50,72),p={id:'y'+Math.random().toString(36).slice(2,9),n:pick(FN)+' '+pick(LN),p:pos,a,s,v:val(s,a),dp:rdp(pos),dv:DEV_VERSION};p.bd=devSyntheticBirth(p);p.pt=p.bp=devPotential(p);ensure(p);p.ct=3;out.push(p)}return out}
 const mgTx=fn=>guard(async()=>{const c=mine();if(!c)return;const ref=db.doc('clubs/'+c.id),cur=cp((await W(()=>ref.get())).data());cur.id=c.id;devNormalizeClub(cur);cur.mg=MGD(cur);const b0=cur.budget,msg=fn(cur,cur.mg);if(cur.budget!==b0)lgAdd(cur,msg||'Buchung',cur.budget-b0);await W(()=>ref.update({mg:cur.mg,budget:cur.budget,players:cur.players,led:cur.led||[]}));if(msg)toast(msg)});
@@ -73,7 +73,7 @@ const mgPrice=d=>mgTx((c,m)=>{m.st.tp=cl(m.st.tp+d,15,90)});
 const mgStad=()=>mgTx((c,m)=>{if(ns(m))throw new Error('Nutze die neuen Ausbau-Knöpfe im Stadion');if(m.st.up)throw new Error('Es wird schon gebaut');const nl=m.st.lv+1;if(nl>5)throw new Error('Das Stadion ist voll ausgebaut');if(c.budget<UPC[nl])throw new Error('Nicht genug Budget');c.budget-=UPC[nl];m.st.up=bdNew(nl,BDU.st[nl]);return'Ausbau gestartet, dauert '+bdDur(BDU.st[nl])});
 const mgStaff=k=>mgTx((c,m)=>{const nl=(m[k]||0)+1,cost=k==='ac'?ACU[nl]:k==='sc'?SCU[nl]:COU[nl];if(nl>3)throw new Error('Schon auf der höchsten Stufe');if(c.budget<cost)throw new Error('Nicht genug Budget');if(m.bd[k])throw new Error('Hier wird schon gebaut');c.budget-=cost;m.bd[k]=bdNew(nl,BDU[k][nl]);return'Ausbau auf Stufe '+nl+' gestartet, dauert '+bdDur(BDU[k][nl])});
 const mgGoal=g=>mgTx((c,m)=>{if(gLock(m))throw new Error('Die Saisonziele sind festgelegt und lassen sich nicht mehr ändern');if(!['1','2','3','6','8','9','10','12','14'].includes(String(g)))throw new Error('Ungültiges Tabellenziel');m.goal=String(g);return'Saisonziel gesetzt'});
-const mgRenew=(pid,y)=>mgTx((c,m)=>{const p=c.players.find(x=>x.id===pid);if(!p)return;const f=renewFee(p,y);if(c.budget<f)throw new Error('Nicht genug Budget');if(ctOf(p)+y>4)throw new Error('Längstens 4 Saisons');c.budget-=f;p.ct=ctOf(p)+y;return p.n+' verlängert ('+eur(f)+' Handgeld)'});
+const mgRenew=(pid,y)=>mgTx((c,m)=>{if(![1,2].includes(y))throw new Error('Ungültige Vertragslaufzeit');const p=c.players.find(x=>x.id===pid);if(!p)return;const f=renewFee(p,y);if(c.budget<f)throw new Error('Nicht genug Budget');if(ctOf(p)+y>4)throw new Error('Längstens 4 Saisons');c.budget-=f;p.ct=ctOf(p)+y;return p.n+' verlängert ('+eur(f)+' Handgeld)'});
 const mgYouth=pid=>mgTx((c,m)=>{if(c.budget<0)throw new Error('Mit negativem Kontostand kannst du keine Jugendspieler verpflichten');const p=m.yt.find(x=>x.id===pid);if(!p)return;ensure(p);if(clubRosterCount(c)>= 24)throw new Error('Kader voll (max. 24)');c.players.push(p);m.yt=[];m.news.unshift('Jugendspieler '+p.n+' ausgewählt.');return p.n+' ist jetzt bei dir, die anderen Talente gehen woandershin'});
 const mgYouthNo=pid=>mgTx((c,m)=>{m.yt=m.yt.filter(x=>x.id!==pid)});
 /* ===== Tages-Events ===== */

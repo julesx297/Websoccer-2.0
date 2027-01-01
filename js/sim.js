@@ -5,7 +5,10 @@ L.forEach(x=>{if(!ev.some(e=>e[1]==='r'&&e[3]===x.p.id)&&Math.random()<.015*(1+(
 {const used=new Set(L.map(x=>x.p.id));let bn=(c.bench||[]).map(id=>c.players.find(q=>q.id===id)).filter(q=>q&&!used.has(q.id)&&avail(q));if(!c.owner&&!bn.length)bn=c.players.filter(q=>!used.has(q.id)&&avail(q)).sort((a,b)=>ef(b)-ef(a)).slice(0,5);bn=bn.slice(0,5);const mins={},subs=[],done=new Set(),mk=(x,t,force)=>{if(subs.length>=3||done.has(x.p.id)||x.p.p==='GK'||ev.some(e=>e[1]==='r'&&e[3]===x.p.id))return;const o=bn.filter(q=>q.p===x.p.p&&(force||ef(q)>=ef(x.p)-6)).sort((a,b)=>ef(b)-ef(a))[0];if(!o)return;bn=bn.filter(q=>q!==o);done.add(x.p.id);subs.push({x,o,t})};(c.sp||[]).forEach(s=>{const x=L.find(z=>z.p.id===s.o),o=bn.find(q=>q.id===s.i);if(x&&o&&subs.length<3&&!done.has(x.p.id)&&!ev.some(e=>e[1]==='r'&&e[3]===x.p.id)){bn=bn.filter(q=>q!==o);done.add(x.p.id);subs.push({x,o,t:s.m})}});ev.filter(e=>e[1]==='i').forEach(e=>{const x=L.find(z=>z.p.id===e[3]);if(x)mk(x,e[0],1)});L.filter(x=>(x.p.ft??100)<80).sort((a,b)=>(a.p.ft??100)-(b.p.ft??100)).forEach(x=>mk(x,rnd(55,80),0));subs.forEach(({x,o,t})=>{const q=x.p;ev.forEach(e=>{if(e[1]==='i')return;if(e[3]===q.id&&e[0]>t){if(e[1]==='g'){q.gl--;q.Gl--;o.gl=(o.gl||0)+1;o.Gl=(o.Gl||0)+1;e[3]=o.id;e[4]=o.n}else e[0]=rnd(1,Math.max(1,t-1))}if(e[1]==='g'&&e[5]===q.id&&e[0]>t){q.as--;q.As--;o.as=(o.as||0)+1;o.As=(o.As||0)+1;e[5]=o.id;e[6]=o.n}});mins[q.id]=t;mins[o.id]=90-t;q.mn-=90-t;q.Mn-=90-t;o.gp=(o.gp||0)+1;o.Gp=(o.Gp||0)+1;o.mn=(o.mn||0)+90-t;o.Mn=(o.Mn||0)+90-t;ev.push([t,'s',side,q.id,q.n,o.id,o.n])});ev.mins=mins;ev.played=L.map(x=>x.p).concat(subs.map(z=>z.o));return ev}}
 async function playDay(st){
   if(db.installmentSettle)await db.installmentSettle();
+  if(S?.season!==st.season||S?.md!==st.md)S=cp(st);
+  await hcRefreshSeasonResults(st);
   const cs={};(await db.collection('clubs').get()).docs.forEach(d=>{cs[d.id]=cp(d.data())});rcApply(cs);
+  for(const id of IDS)if(cs[id]&&clubs[id]&&cs[id].lg!==clubs[id].lg)clubs[id].lg=cs[id].lg;
   const pl=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),PL0=new Set(pl.map(p=>p.id)),ORIG={};IDS.forEach(k=>{if(cs[k])ORIG[k]=cp(cs[k])});
   if(st.md===1)IDS.forEach(id=>{const c=cs[id];if(c&&hcCampPlan(c.mg,st)){c.id=id;c.mg=MGD(c);hcCompleteCamp(c,c.mg,st)}});
 
@@ -25,7 +28,7 @@ async function playDay(st){
     const n1=upd(cs[h],e1,hg-ag),n2=upd(cs[a],e2,ag-hg);res.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],cs[h]._wx,ms]);delete cs[h]._wx;delete cs[a]._wx;
     DNAFACT[h]=hcDNAMatch(e1,n1,hg>ag?3:hg===ag?1:0);DNAFACT[a]=hcDNAMatch(e2,n2,ag>hg?3:ag===hg?1:0);
     RES[h]=hg>ag?'S':hg<ag?'N':'U';RES[a]=ag>hg?'S':ag<hg?'N':'U';SPFACT[h]=syFacts(hg,ag,e1,hg>ag);SPFACT[a]=syFacts(ag,hg,e2,ag>hg);
-    [[e1,ag],[e2,hg]].forEach(([e,cg])=>{if(cg===0)(e.played||[]).forEach(q=>{if(q&&q.p==='GK'){q.zn=(q.zn||0)+1;q.Zn=(q.Zn||0)+1}})});
+    hcRecordCleanSheet(e1,ag);hcRecordCleanSheet(e2,hg);
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
@@ -34,8 +37,9 @@ async function playDay(st){
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
     season++;m=1;
-    {const FP=finalPos(st.season,res),ROLE=[];
-    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||LSZ,gs=c.owner?gSt(id,st.season,res,c,mm,FP):null;{const pz=leaguePrize(lgOf(id),ps);c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
+    {const FP=finalPos(st.season,res,st.md),ROLE=[],endValues=Object.fromEntries(IDS.map(id=>[id,cs[id].players.reduce((n,p)=>n+(p.v||0),0)]));
+    window._arc=hcSeasonArchive(st,res,cs,FP);
+    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||LSZ,gs=c.owner?gSt(id,st.season,res,c,mm,FP,st.md):null;{const pz=leaguePrize(lgOf(id),ps);c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
       if(c.owner){const g=+mm.goal,bn=Math.round(({1:10e6,2:7e6,3:6e6,6:3e6,9:1.5e6,12:.6e6,14:.3e6,8:1.5e6,10:.6e6}[g]||0)*PZL[lgOf(id)]);
         if(ps<=g){c.budget+=bn;mm.trust=cl(mm.trust+10,0,100);mm.fans=cl(mm.fans+4,0,100);mm.news.unshift('Saisonziel (Top '+g+') erreicht, Platz '+ps+'. Prämie '+eur(bn)+'.')}
         else{mm.trust=cl(mm.trust-15,0,100);mm.fans=cl(mm.fans-3,0,100);mm.news.unshift('Saisonziel (Top '+g+') verfehlt, Platz '+ps+'.')}
@@ -49,12 +53,12 @@ async function playDay(st){
         if(clubRosterCount(c)< 24&&(retired||devYouthDue(mm,st.nextSim))){mm.ygen=devDay(st.nextSim);const y=genYouth(mm.ac).sort((a,b)=>b.pt-a.pt)[0];if(y)c.players.push(y)}}
       mm.news=mm.news.slice(0,8);c.mg=mm});
     IDS.forEach(id=>{const c=cs[id],l=lgOf(id),ps=FP[id]||LSZ;let nl=l;if(l>1&&ps<=2)nl=l-1;else if(l<3&&ps>=LSZ-1)nl=l+1;if(nl!==l){c._lg=nl;if(c.owner)c.mg.news.unshift(nl<l?'⬆️ Aufstieg in die '+LGN[nl]+'! Platz '+ps+' in der '+LGN[l]+'.':'⬇️ Abstieg in die '+LGN[nl]+'. Platz '+ps+' in der '+LGN[l]+'.')}else if(c.owner&&l===1&&ps===1)c.mg.news.unshift('Du bleibst in der Liga 1.')});
-    try{const kv=id=>cs[id].players.reduce((a,p)=>a+p.v,0);IDS.forEach(id=>{const c=cs[id],l=lgOf(id),rk=IDS.filter(x=>lgOf(x)===l).sort((a,b)=>kv(b)-kv(a)).indexOf(id)+1;syEnd(c,FP[id]||LSZ,cupReach(id,st.season),rk,c._lg>l)})}catch(e){}
+    try{const kv=id=>endValues[id];IDS.forEach(id=>{const c=cs[id],l=lgOf(id),rk=IDS.filter(x=>lgOf(x)===l).sort((a,b)=>kv(b)-kv(a)).indexOf(id)+1;syEnd(c,FP[id]||LSZ,cupReach(id,st.season),rk,c._lg>l)})}catch(e){}
     {const ch=IDS.find(id=>FP[id]===1&&lgOf(id)===1);if(ch){try{await scHook(st,cs,ch,FP)}catch(e){console.error('Supercup-Termin',e)}window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}
-    try{const all=[];IDS.forEach(id=>cs[id].players.forEach(p=>all.push([p,id])));const top=k=>all.filter(([p])=>p[k]>0).sort((a,b)=>b[0][k]-a[0][k]).slice(0,5).map(([p,id])=>({n:p.n,c:cs[id].name,v:p[k]}));const T={};IDS.forEach(id=>T[id]={pts:0,gf:0,ga:0});const ad=r=>r.forEach(([h,a,hg,ag])=>{if(!T[h]||!T[a])return;T[h].gf+=hg;T[h].ga+=ag;T[a].gf+=ag;T[a].ga+=hg;if(hg>ag)T[h].pts+=3;else if(hg<ag)T[a].pts+=3;else{T[h].pts++;T[a].pts++}});Object.values(md).filter(x=>x.season===st.season).forEach(x=>ad(x.r));ad(res);const mvp=all.slice().sort((a,b)=>b[0].v-a[0].v)[0],tables=hcLeagueArchiveTables(FP,cs,T);window._arc={season:st.season,mv:mvp?{n:mvp[0].n,c:cs[mvp[1]].name,v:mvp[0].v}:null,tab:tables[1],tables,gl:top('gl'),as:top('as'),cup:((CUPS['s'+st.season]||{}).win)||''}}catch(e){}
+
     window._rel=ROLE}
-    IDS.forEach(id=>cs[id].players.forEach(p=>{p.v=vOf(p);p.gp=p.gl=p.as=p.mn=p.ys=p.rs=p.ij=p.yc=p.zn=0;p.nt=p.nn=0;p.ft=100;p.fm=70}));
-    list=pl.filter(p=>!devRetired(p)).concat((window._rel||[]).filter(p=>!devRetired(p)));list.forEach(p=>{p.v=vOf(p)});window._rel=[];
+    IDS.forEach(id=>floanAllPlayers(cs[id]).forEach(p=>{p.v=vOf(p);hcResetSeasonStats(p,season)}));
+    list=pl.filter(p=>!devRetired(p)).concat((window._rel||[]).filter(p=>!devRetired(p)));list.forEach(p=>{p.v=vOf(p);hcResetSeasonStats(p,season)});window._rel=[];
   }
   const at={};IDS.forEach(id=>{const f=cs[id].fx;if(f&&f.home&&f.att)at[id]=f.att});
   IDS.forEach(id=>{const o=ORIG[id];if(!o||!cs[id])return;const om={};o.players.forEach(q=>om[q.id]=q);cs[id].players.forEach(q=>{const w=om[q.id];if(!w)return;const a=pvSnap(w),b=pvSnap(q);if(JSON.stringify(a)!==JSON.stringify(b)){q.xs=a;q.xk=st.nextSim}})});
@@ -62,9 +66,11 @@ async function playDay(st){
   for(const id of IDS){const cur=cp((await db.doc('clubs/'+id).get()).data()),o=ORIG[id],c=cs[id],oids=new Set(o.players.map(p=>p.id)),cids=new Set(cur.players.map(p=>p.id));
     let players=c.players.filter(p=>!(oids.has(p.id)&&!cids.has(p.id)));cur.players.forEach(p=>{if(!oids.has(p.id)&&!players.some(q=>q.id===p.id))players.push(p)});
     players.forEach(p=>{const a=cur.players.find(q=>q.id===p.id),b=o.players.find(q=>q.id===p.id);if(a&&b&&a.ct!==b.ct)p.ct=a.ct});
+    if(st.md>=NMD)players.forEach(p=>hcResetSeasonStats(p,season));
     const budget=cur.budget+(c.budget-o.budget);let mg=c.mg;if(mg&&cur.mg){mg=cp(mg);const om=o.mg||{};Object.keys(cur.mg).forEach(k=>{if(k==='news'||k==='hist')return;if(JSON.stringify(cur.mg[k])!==JSON.stringify(om[k]))mg[k]=k==='sy'?syMergeProgress(cur.mg.sy,mg.sy,om.sy):cur.mg[k]})}
     await db.doc('clubs/'+id).update(Object.assign({budget,players,fin:c.fin,mg,fx:c.fx||null},c._lg?{lg:c._lg}:{},c._floanMoved?.length?floanCleanRefs(cur,c._floanMoved):{},c.owner?{led:ledDay(cur,c,o,st)}:{}))}
   {const cl_=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),ci=new Set(cl_.map(p=>p.id)),rem=new Set([...PL0].filter(i=>!ci.has(i)));list=list.filter(p=>!rem.has(p.id));const have=new Set(list.map(p=>p.id));cl_.forEach(p=>{if(!PL0.has(p.id)&&!have.has(p.id))list.push(p)})}
+  if(st.md>=NMD)list.forEach(p=>hcResetSeasonStats(p,season));
   await db.doc('market/pool').set({list});
   try{await resolveCpuOffers()}catch(e){console.error(e)}
   try{await expireListings(st)}catch(e){console.error(e)}
