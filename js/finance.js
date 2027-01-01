@@ -130,7 +130,7 @@ function genRealScout(pos,maxAge,lv,excluded=new Set(),ts=Date.now()){
 function scoutReserved(clubs,pool,taken=[]){const used=new Set(taken);for(const p of pool||[])used.add(scoutRealId(p));for(const c of Object.values(clubs||{})){for(const p of c.players||[])used.add(scoutRealId(p));for(const p of c.mg?.scr||[])if(p.tmid)used.add(scoutRealId(p))}return used}
 const scoutCost=250000;
 function scoutStart(c,m,pos,age,season=S.season){
-  if(!(m.sc>0))throw new Error('Baue zuerst das Scouting aus (Stufe 1)');if(eLv(m,'sc')<1)throw new Error('Stelle zuerst einen Scout ein (Stadion → Mitarbeiter)');if(m.scm)throw new Error('Es ist schon ein Scout unterwegs');if(scoutSignedUsed(m,season)>=REAL_SCOUT_SIGN_LIMIT)throw new Error('Zwei Scouting-Verpflichtungen in dieser Saison bereits erreicht');const used=scoutOrdersUsed(m,season);if(used>=SCOUT_ORDER_LIMIT)throw new Error('Alle 3 Scouting-Aufträge dieser Saison sind verbraucht');if(c.budget<scoutCost)throw new Error('Nicht genug Budget');
+  if(!(m.sc>0))throw new Error('Baue zuerst das Scouting aus (Stufe 1)');if(eLv(m,'sc')<1)throw new Error('Stelle zuerst einen Scout ein (Stadion → Mitarbeiter)');if(m.scm||m.obOrder)throw new Error('Es ist schon ein Scout unterwegs');if(scoutSignedUsed(m,season)>=REAL_SCOUT_SIGN_LIMIT)throw new Error('Zwei Scouting-Verpflichtungen in dieser Saison bereits erreicht');const used=scoutOrdersUsed(m,season);if(used>=SCOUT_ORDER_LIMIT)throw new Error('Alle 3 Scouting-Aufträge dieser Saison sind verbraucht');if(c.budget<scoutCost)throw new Error('Nicht genug Budget');
   if(!['ANY','GK','DEF','MID','FWD'].includes(pos)||![18,20,22].includes(age))throw new Error('Ungültiger Scouting-Auftrag');
   c.budget-=scoutCost;m.sco={s:season,n:used+1};m.scm={pos,age,left:2,real:true,lv:eLv(m,'sc')};m.scr=[];return'Scout losgeschickt, Bericht in 2 Spieltagen (−'+eur(scoutCost)+')'
 }
@@ -144,6 +144,7 @@ const scoutHTML=(c,m)=>{
   const lv=eLv(m,'sc'),used=scoutOrdersUsed(m),signed=scoutSignedUsed(m),PO=[['ANY','Alle Positionen'],['GK','Torhüter'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Angriff']];
   let h=`<div class="card"><b>🔭 Scouting-Auftrag</b><div class="mut" style="margin:4px 0 8px">Ein Scout sucht ${lv?(1+lv+(lv>=3?0:1)):'–'} junge Talente nach deinen Vorgaben und meldet sich nach 2 Spieltagen. Du siehst ihr Potenzial und kannst sie gegen eine Ablöse verpflichten. Der Auftrag kostet ${eur(scoutCost)}.</div><div class="hc-scout-quota"><b>${used} / ${SCOUT_ORDER_LIMIT}</b> Aufträge · <b>${signed} / ${REAL_SCOUT_SIGN_LIMIT}</b> echte Talente verpflichtet</div>`;
   if(!lv)h+=`<div class="mut">Baue oben das Scouting auf Stufe 1 aus, um Aufträge zu vergeben.</div>`;
+  else if(m.obOrder)h+='<div class="mut">Dein Scout beobachtet '+esc(m.obOrder.name)+'.</div>';
   else if(m.scm)h+=`<div>🔎 Scout unterwegs (${m.scm.pos==='ANY'?'alle Positionen':PO.find(x=>x[0]===m.scm.pos)[1]}, bis ${m.scm.age} Jahre): noch ${m.scm.left} Spieltag${m.scm.left>1?'e':''}</div>`;
   else if(signed>=REAL_SCOUT_SIGN_LIMIT)h+='<div class="mut">Zwei echte Scouting-Verpflichtungen in dieser Saison erreicht. Neue Aufträge ab nächster Saison.</div>';
   else if(used>=SCOUT_ORDER_LIMIT)h+='<div class="mut">Deine drei Aufträge sind verbraucht. Neue Suche ab nächster Saison möglich. Der vorhandene Bericht bleibt nutzbar.</div>';

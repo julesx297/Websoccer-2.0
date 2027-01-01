@@ -4,12 +4,11 @@ let PSF=splDefault();
 const splNum=v=>{v=String(v??'').replace(',','.').trim();if(!v)return null;const x=Number(v);return Number.isFinite(x)?x:null};
 const splNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/ø/g,'o').replace(/ł/g,'l').replace(/đ|ð/g,'d').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function splAll(){
-  const seen=new Set(),out=[];
+  const seen=new Set(),out=[],viewer=mine();
   const add=(p,src,club)=>{if(!p||!p.id||seen.has(p.id))return;seen.add(p.id);
     // Migrated players already carry their current potential; do not generate attributes
     // for the entire league every time someone types a letter.
-    let q=p;if(!Number.isFinite(p.pt)){q=Object.assign({},p);try{ensure(q)}catch(e){}}
-    out.push({p:q,src,club,pt:Math.max(q.pt??q.s,q.s),name:splNorm(q.n)})};
+    const q=p,pot=hcPotentialInfo(q,club,viewer);out.push({p:q,src,club,pt:pot.known?(pot.lo+pot.hi)/2:null,pot,name:splNorm(q.n)})};
   Object.values(clubs).forEach(c=>(c.players||[]).forEach(p=>add(p,'club',c)));
   Object.values(auctions).filter(a=>a&&a.st==='open'&&a.p).forEach(a=>add(a.p,'auc',null));
   (pool||[]).forEach(p=>add(p,'pool',null));
@@ -18,7 +17,7 @@ function splAll(){
 const SPD2={GK:['GK'],DEF:['IV','LV','RV'],MID:['DM','ZM','OM','LM','RM'],FWD:['LA','RA','MS','HS']};
 const SPL_GROUPS=[['ALL','Alle Positionen'],['GK','Torwart'],['DEF','Abwehr'],['MID','Mittelfeld'],['FWD','Sturm']];
 const SPL_SOURCES=[['all','Alle Spieler'],['available','Auf dem Markt verfügbar'],['pool','Vereinslos'],['mkt','Von Vereinen angeboten'],['auc','Auktionen'],['club','In Vereinen'],['free','Vereinslos / Auktion / Stars']];
-const SPL_SORTS=[['best','Beste Treffer'],['s','Stärke ↓'],['pt','Potenzial ↓'],['gap','Entwicklungsspielraum ↓'],['v','Marktwert ↓'],['cheap','Marktwert ↑'],['a','Alter ↑'],['n','Name A–Z']];
+const SPL_SORTS=[['best','Beste Treffer'],['s','Stärke ↓'],['pt','Bekanntes Potenzial ↓'],['gap','Bekannter Entwicklungsspielraum ↓'],['v','Marktwert ↓'],['cheap','Marktwert ↑'],['a','Alter ↑'],['n','Name A–Z']];
 const splAvailable=x=>x.src==='pool'||x.src==='auc'||(x.src==='club'&&!!x.p.ls&&!x.p.ln);
 function splNameScore(name,query){
   if(!query)return 0;
@@ -41,13 +40,13 @@ function splFilter(){
     if(smin!==null&&p.s<smin)return false;if(smax!==null&&p.s>smax)return false;
     if(amin!==null&&p.a<amin)return false;if(amax!==null&&p.a>amax)return false;
     if(vmin!==null&&p.v<vmin*1e6)return false;if(vmax!==null&&p.v>vmax*1e6)return false;
-    if(pmin!==null&&x.pt<pmin)return false;return true});
+    if(pmin!==null&&(!x.pot.known||x.pot.lo<pmin))return false;return true});
   const strength=(a,b)=>b.p.s-a.p.s;
-  const S_={best:(a,b)=>b.rank-a.rank||strength(a,b),s:strength,v:(a,b)=>b.p.v-a.p.v,cheap:(a,b)=>a.p.v-b.p.v,a:(a,b)=>a.p.a-b.p.a,pt:(a,b)=>b.pt-a.pt,gap:(a,b)=>(b.pt-b.p.s)-(a.pt-a.p.s),n:(a,b)=>a.p.n.localeCompare(b.p.n,'de')};
+  const S_={best:(a,b)=>b.rank-a.rank||strength(a,b),s:strength,v:(a,b)=>b.p.v-a.p.v,cheap:(a,b)=>a.p.v-b.p.v,a:(a,b)=>a.p.a-b.p.a,pt:(a,b)=>hcPotentialSort(a,b),gap:(a,b)=>hcPotentialSort(a,b,true),n:(a,b)=>a.p.n.localeCompare(b.p.n,'de')};
   const cmp=S_[PSF.sort]||S_.best;return L.sort((a,b)=>cmp(a,b)||strength(a,b)||a.p.n.localeCompare(b.p.n,'de')||String(a.p.id).localeCompare(String(b.p.id)))}
 const splView=()=>lsG('ws_hud_spl','grid')==='list'?'list':'grid';
 const splSetView=v=>{lsS('ws_hud_spl',v==='list'?'list':'grid');splDraw()};
-const SPL_PRESETS=[['talent','Talente ≤ 23',{amax:'23',pmin:'80'}],['free','Vereinslos',{src:'pool'}],['value','≤ 10 Mio. €',{vmax:'10'}],['strong','Stärke 80+',{smin:'80'}]];
+const SPL_PRESETS=[['talent','Talente ≤ 23',{amax:'23'}],['free','Vereinslos',{src:'pool'}],['value','≤ 10 Mio. €',{vmax:'10'}],['strong','Stärke 80+',{smin:'80'}]];
 const splPresetActive=filters=>Object.entries(filters).every(([k,v])=>PSF[k]===v);
 function splPreset(key){const f=SPL_PRESETS.find(p=>p[0]===key)?.[2];if(!f)return;const active=splPresetActive(f);for(const [k,v] of Object.entries(f))PSF[k]=active?splDefault()[k]:v;
   if(f.src&&!active){PSF.club='';PSF.league=''}PSF.n=30;render()}
@@ -59,7 +58,7 @@ function splTags(){
   if(PSF.src!=='all')add('src',splLabel(SPL_SOURCES,PSF.src));
   if(PSF.club)add('club',clubs[PSF.club]?.name||'Verein');
   if(PSF.league)add('league','Liga '+PSF.league);
-  for(const [k,label,unit] of [['smin','Stärke ≥',''],['smax','Stärke ≤',''],['amin','Alter ≥',''],['amax','Alter ≤',''],['vmin','Wert ≥',' Mio. €'],['vmax','Wert ≤',' Mio. €'],['pmin','Potenzial ≥','']])if(PSF[k])add(k,label+' '+PSF[k]+unit);
+  for(const [k,label,unit] of [['smin','Stärke ≥',''],['smax','Stärke ≤',''],['amin','Alter ≥',''],['amax','Alter ≤',''],['vmin','Wert ≥',' Mio. €'],['vmax','Wert ≤',' Mio. €'],['pmin','Bekanntes Potenzial ≥','']])if(PSF[k])add(k,label+' '+PSF[k]+unit);
   return out.length?'<div class="hc-search-tags" aria-label="Aktive Filter">'+out.join('')+'</div>':''}
 function splWhere(x){
   const c=x.club;
@@ -69,7 +68,7 @@ function splCard(x,grid){
   const p=x.p,roles=[dpOf(p),...secondaryOf(p)],roleHTML=roles.map((r,i)=>'<span class="hc-role '+(i?'hc-role-secondary':p.p)+'">'+esc(PD[r]||r)+'</span>').join('');
   const pic='<span class="hc-search-portrait">'+face(p,grid?72:52)+'</span>';
   const id=esc(p.id),name=esc(p.n);
-  const rating='<span class="hc-search-rating"><strong>'+p.s+'</strong><small>STÄRKE</small></span><span class="hc-search-rating hc-search-potential"><strong>'+x.pt+'</strong><small>POTENZIAL</small></span>';
+  const rating='<span class="hc-search-rating"><strong>'+p.s+'</strong><small>STÄRKE</small></span><span class="hc-search-rating hc-search-potential"><strong>'+esc(x.pot.label)+'</strong><small>POTENZIAL</small></span>';
   return '<button type="button" class="'+(grid?'hc-player-tile hc-search-tile':'pr hc-search-row')+'" data-dp="'+id+'" onclick="showP(\''+id+'\')" aria-label="Spielerprofil: '+name+'">'+
     '<span class="hc-search-person">'+pic+'<span class="hc-search-person-copy"><b>'+name+'</b><span class="hc-search-roles">'+roleHTML+'</span><small>'+p.a+' Jahre</small></span></span>'+
     '<span class="hc-search-metrics">'+rating+'<span class="hc-search-value"><strong>'+eur(p.v)+'</strong><small>MARKTWERT</small></span></span>'+
@@ -108,5 +107,5 @@ function searchHTML(){
     (SPD2[PSF.pos]&&PSF.pos!=='GK'?'<label class="hc-search-wide">Genaue Position'+splSelect([['','Alle']].concat(SPD2[PSF.pos].map(k=>[k,DPN[k]||PD[k]||k])),PSF.dp,'splDp(this.value)','Genaue Position')+'</label>':'')+'</div>'+
     '<small class="hc-search-note">Haupt- und Nebenpositionen werden berücksichtigt.</small></div>'+
     acc('hud-player-filters','Weitere Filter','<div class="hc-search-advanced">'+rng('Stärke','smin','smax','Min.','Max.')+rng('Alter','amin','amax','Min.','Max.')+rng('Wert (Mio. €)','vmin','vmax','Min.','Max.')+
-    '<div class="hc-search-range hc-search-wide"><span>Potenzial ≥</span>'+inp('pmin','Min.','Potenzial mindestens')+'</div><label>Verein'+splSelect(clubOptions,PSF.club||'','splClub(this.value)','Verein')+'</label><label>Liga'+splSelect([['','Alle Ligen'],['1','Liga 1'],['2','Liga 2'],['3','Liga 3']],PSF.league||'','splLeague(this.value)','Liga')+'</label></div>',splAdvancedCount()+' aktiv')+
+    '<div class="hc-search-range hc-search-wide"><span>Bekanntes Potenzial ≥</span>'+inp('pmin','Min.','Potenzial mindestens')+'</div><label>Verein'+splSelect(clubOptions,PSF.club||'','splClub(this.value)','Verein')+'</label><label>Liga'+splSelect([['','Alle Ligen'],['1','Liga 1'],['2','Liga 2'],['3','Liga 3']],PSF.league||'','splLeague(this.value)','Liga')+'</label></div>',splAdvancedCount()+' aktiv')+
     '</aside><div id="splRes">'+splRes()+'</div>'}

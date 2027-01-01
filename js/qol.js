@@ -51,7 +51,7 @@ const prefZoom=()=>ZOOM_MODES.includes(lsG('ws_zoom','1'))?lsG('ws_zoom','1'):'1
 function applyPrefs(){document.documentElement.dataset.theme='dark';const z=prefZoom();document.body&&(document.body.style.zoom=z==='1'?'':z)}
 const setTheme=v=>{lsS('ws_theme',v);applyPrefs();render()};
 const setZoom=v=>{if(!ZOOM_MODES.includes(v))return;lsS('ws_zoom',v);applyPrefs();render()};
-const PFK=[['md','Spieltag-Erinnerung'],['off','Transferangebote'],['auc','Auktionen'],['fr','Freundschaftseinladungen'],['dr','Draft: du bist dran']];
+const PFK=[['md','Aufstellungsfrist vor Ligaspielen'],['camp','Trainingslager-Buchungsfrist'],['ct','Auslaufende Spielerverträge'],['off','Transferangebote'],['auc','Auktionen'],['fr','Freundschaftseinladungen'],['dr','Draft: du bist dran']];
 const pfGet=()=>{try{return JSON.parse(lsG('ws_pf','{}'))}catch(e){return{}}};
 const pfSet=(k,on)=>guard(async()=>{const pf=pfGet();pf[k]=!!on;lsS('ws_pf',JSON.stringify(pf));try{if((await db.doc('push/'+me).get()).exists)await db.doc('push/'+me).update({pf})}catch(e){}render()});
 function setHTML(){const th=lsG('ws_theme','auto'),z=prefZoom(),pf=pfGet();

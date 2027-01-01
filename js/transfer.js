@@ -16,7 +16,7 @@ function hcTransferHub(c){
     ['offers','Angebote',pending?pending+' erfordern deine Antwort':sent?sent+' offene eigene Angebote':'Ein- und ausgehende Anfragen',pending,pending?'is-urgent':''],
     ['market','Transfermarkt',hcTrCount(g.cpu.length+g.manager.length)+' von Vereinen · '+hcTrCount(g.free.length)+' vereinslos',g.cpu.length+g.manager.length+g.free.length,''],
     ['auction','Auktionen',live?live+' laufende Auktionen':'Derzeit keine laufende Auktion',live,''],
-    ['search','Spielersuche','Stärke, Potenzial und Marktwert vergleichen',splAll().length,''],
+    ['search','Spielersuche','Stärke, Marktwert und bekannte Potenziale vergleichen',splAll().length,''],
     ['wl','Beobachtungsliste',(c.wl||[]).length+' / 30 vorgemerkt',(c.wl||[]).length,'']
   ];
   return '<section class="hc-transfer-hub"><div class="card hc-transfer-overview"><div><small>TRANSFERBUDGET</small><strong class="'+(c.budget<0?'negative':'')+'">'+hcMoney(c.budget)+'</strong></div><div><small>KADERPLÄTZE</small><strong>'+c.players.length+' <em>/ 24</em></strong><span>'+Math.max(0,24-c.players.length)+' frei</span></div></div>'+
@@ -26,7 +26,7 @@ function hcTrHeader(key,title,sub,metric,label,c){
 const hcTrRating=(n,l,cls='')=>'<span class="hc-tr-metric '+cls+'"><b>'+esc(String(n))+'</b><small>'+l+'</small></span>';
 function hcTrPlayer(p,club,price,label,sub='',cls=''){
   const roles=[dpOf(p),...secondaryOf(p)].map((r,i)=>'<span class="hc-role '+(i?'hc-role-secondary':p.p)+'">'+esc(PD[r]||r)+'</span>').join('');
-  return '<button type="button" class="hc-tr-player '+cls+'" data-transfer-player="'+esc(p.id)+'" onclick="showP(\''+esc(p.id)+'\')"><span class="hc-tr-player-person"><span class="hc-tr-portrait">'+face(p,62)+'</span><span class="hc-tr-person-copy"><b>'+esc(p.n)+'</b><span class="hc-tr-roles">'+roles+'</span><small>'+p.a+' J. · '+(club?crest(club.id,14)+' '+esc(club.name):esc(sub||'Vereinslos'))+'</small></span></span><span class="hc-tr-metrics">'+hcTrRating(p.s,'STÄRKE')+hcTrRating(Math.max(p.s,p.pt??p.s),'POT.','potential')+hcTrRating(eur(price??p.v),label,'price')+'</span><span class="hc-tr-chevron" aria-hidden="true">›</span></button>'}
+  return '<button type="button" class="hc-tr-player '+cls+'" data-transfer-player="'+esc(p.id)+'" onclick="showP(\''+esc(p.id)+'\')"><span class="hc-tr-player-person"><span class="hc-tr-portrait">'+face(p,62)+'</span><span class="hc-tr-person-copy"><b>'+esc(p.n)+'</b><span class="hc-tr-roles">'+roles+'</span><small>'+p.a+' J. · '+(club?crest(club.id,14)+' '+esc(club.name):esc(sub||'Vereinslos'))+'</small></span></span><span class="hc-tr-metrics">'+hcTrRating(p.s,'STÄRKE')+hcTrRating(hcPotentialLabel(p,club),'POT.','potential')+hcTrRating(eur(price??p.v),label,'price')+'</span><span class="hc-tr-chevron" aria-hidden="true">›</span></button>'}
 let HCMARK={cat:'all',name:'',sort:'s',lim:18};
 const HC_MARK_CATS=[['all','Alle'],['cpu','Computer'],['manager','Manager'],['free','Vereinslos'],['own','Eigene']];
 const HC_MARK_NAMES={cpu:'Von Computervereinen angeboten',manager:'Von Managern angeboten',free:'Vereinslos',own:'Meine Spieler auf dem Markt'};
@@ -36,7 +36,7 @@ const hcMarketUpdate=(k,v)=>{if(k==='pos')mp=v;else HCMARK[k]=v;HCMARK.lim=18;hc
 const hcMarketMore=()=>{HCMARK.lim+=18;hcMarketDraw()};
 const hcMarketReset=()=>{HCMARK={cat:'all',name:'',sort:'s',lim:18};mp='ALL';render()};
 function hcMarketFiltered(c){
-  const g=hcMarketGroups(c),q=splNorm(HCMARK.name),cmp={s:(a,b)=>b.p.s-a.p.s,p:(a,b)=>a.price-b.price,pt:(a,b)=>(b.p.pt??b.p.s)-(a.p.pt??a.p.s),age:(a,b)=>a.p.a-b.p.a}[HCMARK.sort]||((a,b)=>b.p.s-a.p.s);
+  const g=hcMarketGroups(c),q=splNorm(HCMARK.name),cmp={s:(a,b)=>b.p.s-a.p.s,p:(a,b)=>a.price-b.price,pt:(a,b)=>hcPotentialSort(a,b),age:(a,b)=>a.p.a-b.p.a}[HCMARK.sort]||((a,b)=>b.p.s-a.p.s);
   for(const k in g){g[k]=g[k].filter(x=>(mp==='ALL'||hasRole(x.p,mp))&&splNameScore(splNorm(x.p.n),q)>=0).sort((a,b)=>cmp(a,b)||b.p.s-a.p.s||a.p.n.localeCompare(b.p.n,'de'))}
   return g}
 function hcMarketSections(c){
@@ -52,7 +52,7 @@ function hcMarketHTML(c){
   const g=hcMarketGroups(c),all=Object.values(g).reduce((s,a)=>s+a.length,0),live=Object.values(auctions).filter(a=>a.st==='open').length;
   const tabs=HC_MARK_CATS.map(([k,t])=>'<button type="button" class="'+(HCMARK.cat===k?'on':'')+'" aria-pressed="'+(HCMARK.cat===k)+'" onclick="hcMarketCat(\''+k+'\')">'+t+' <small>'+hcTrCount(k==='all'?all:g[k].length)+'</small></button>').join('');
   return '<section class="hc-transfer-page">'+hcTrHeader('market','Transfermarkt','KADERPLANUNG',hcTrCount(all-g.own.length),'verfügbare Spieler',c)+
-    '<div class="card hc-tr-filters"><div class="cats hc-tr-tabs">'+tabs+'</div><div class="hc-tr-filter-fields"><label>Spielername<input type="search" aria-label="Spielername am Markt" placeholder="Name suchen…" value="'+esc(HCMARK.name)+'" oninput="hcMarketUpdate(\'name\',this.value)"></label><label>Position'+splSelect(HC_TRANSFER_ROLES.map(k=>[k,k==='ALL'?'Alle Positionen':DPN[k]||PD[k]||k]),mp,"hcMarketUpdate('pos',this.value)",'Marktposition')+'</label><label>Sortierung'+splSelect([['s','Stärke ↓'],['p','Preis ↑'],['pt','Potenzial ↓'],['age','Alter ↑']],HCMARK.sort,"hcMarketUpdate('sort',this.value)",'Markt sortieren')+'</label><button type="button" onclick="hcMarketReset()">Filter leeren</button></div><small class="hc-tr-note">Haupt- und Nebenpositionen werden berücksichtigt.</small></div>'+
+    '<div class="card hc-tr-filters"><div class="cats hc-tr-tabs">'+tabs+'</div><div class="hc-tr-filter-fields"><label>Spielername<input type="search" aria-label="Spielername am Markt" placeholder="Name suchen…" value="'+esc(HCMARK.name)+'" oninput="hcMarketUpdate(\'name\',this.value)"></label><label>Position'+splSelect(HC_TRANSFER_ROLES.map(k=>[k,k==='ALL'?'Alle Positionen':DPN[k]||PD[k]||k]),mp,"hcMarketUpdate('pos',this.value)",'Marktposition')+'</label><label>Sortierung'+splSelect([['s','Stärke ↓'],['p','Preis ↑'],['pt','Bekanntes Potenzial ↓'],['age','Alter ↑']],HCMARK.sort,"hcMarketUpdate('sort',this.value)",'Markt sortieren')+'</label><button type="button" onclick="hcMarketReset()">Filter leeren</button></div><small class="hc-tr-note">Haupt- und Nebenpositionen werden berücksichtigt.</small></div>'+
     '<div id="hcMarketResults">'+hcMarketSections(c)+'</div><div class="hc-tr-shortcuts"><button type="button" onclick="go(\'search\')">Alle Spieler suchen ›</button><button type="button" onclick="go(\'auction\')">Auktionen'+(live?' ('+live+')':'')+' ›</button></div></section>'}
 const installmentTerms=o=>{const a=Number(o.amt)||0,u=Math.ceil(a/2),r=Math.floor(a/4);return eur(u)+' sofort · '+eur(r)+' Saison +1 · '+eur(a-u-r)+' Saison +2'};
 const installmentMinCash=(c,a)=>Math.ceil(a/2)+Math.max(5000000,Math.floor((Math.floor(a/4)+(c.installments||[]).filter(r=>r.dir==='out').reduce((n,r)=>n+(Number(r.next)||0),0)+1)/2));
@@ -89,8 +89,8 @@ function hcOffersHTML(c){
 let HC_WL_SORT='s';
 function hcWatchlistHTML(c){
   const all=c.wl||[],L=all.map(id=>findP(id)).filter(Boolean);
-  const cmp={s:(a,b)=>b.p.s-a.p.s,pt:(a,b)=>(b.p.pt??b.p.s)-(a.p.pt??a.p.s),v:(a,b)=>a.p.v-b.p.v,n:(a,b)=>a.p.n.localeCompare(b.p.n,'de')}[HC_WL_SORT];L.sort(cmp||((a,b)=>b.p.s-a.p.s));
+  const cmp={s:(a,b)=>b.p.s-a.p.s,pt:(a,b)=>hcPotentialSort(a,b),v:(a,b)=>a.p.v-b.p.v,n:(a,b)=>a.p.n.localeCompare(b.p.n,'de')}[HC_WL_SORT];L.sort(cmp||((a,b)=>b.p.s-a.p.s));
   return '<section class="hc-transfer-page">'+hcTrHeader('wl','Beobachtungsliste','SCOUTING',String(all.length)+' / 30','vorgemerkt',null)+
-    '<div class="card hc-tr-section"><div class="hc-tr-section-head"><div><b>Deine Wunschspieler</b><small>Tippe auf den Stern im Spielerprofil, um Spieler zu merken oder zu entfernen.</small></div>'+splSelect([['s','Stärke ↓'],['pt','Potenzial ↓'],['v','Marktwert ↑'],['n','Name A–Z']],HC_WL_SORT,'HC_WL_SORT=this.value;render()','Beobachtungsliste sortieren')+'</div>'+
+    '<div class="card hc-tr-section"><div class="hc-tr-section-head"><div><b>Deine Wunschspieler</b><small>Tippe auf den Stern im Spielerprofil, um Spieler zu merken oder zu entfernen.</small></div>'+splSelect([['s','Stärke ↓'],['pt','Bekanntes Potenzial ↓'],['v','Marktwert ↑'],['n','Name A–Z']],HC_WL_SORT,'HC_WL_SORT=this.value;render()','Beobachtungsliste sortieren')+'</div>'+
     (L.length?'<div class="hc-tr-player-list hc-tr-watchlist">'+L.map(f=>hcTrPlayer(f.p,f.club,f.p.v,'MARKTWERT',f.draft?'Auktion / Draft':'Vereinslos')).join('')+'</div>':'<div class="hc-tr-empty">Noch niemand vorgemerkt.<br><button onclick="go(\'search\')">Zur Spielersuche</button></div>')+
     (all.length>L.length?'<div class="hc-tr-note">'+(all.length-L.length)+' vorgemerkte Spieler derzeit nicht verfügbar.</div>':'')+'</div></section>'}

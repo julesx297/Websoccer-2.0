@@ -1,6 +1,7 @@
 /* Sendet Web-Push-Mitteilungen. Läuft im Takt nach dem Bot (siehe tick.yml). */
 const crypto = require('crypto');
 const webpush = require('web-push');
+const { planReminders, markReminder } = require('./push-reminders');
 const SB = 'https://xewbfpaufqenztvclxyq.supabase.co';
 const KEY = 'sb_publishable_KdNox1K2q3G9bejDl_Iv8A_8xxYny6K';
 const USER = process.env.BOT_USER || 'serverbot', PASS = process.env.BOT_PASS;
@@ -13,7 +14,6 @@ const VPUB = ecdh.getPublicKey().toString('base64url'), VPRIV = d.toString('base
 webpush.setVapidDetails('mailto:noreply@websoccer.app', VPUB, VPRIV);
 
 const eur = n => (n / 1e6).toFixed(1).replace('.', ',') + ' Mio. €';
-const hm = t => new Date(t).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
 const curClub = st => { const n = st.ring.length, r = Math.floor(st.pick / n); return st.ord && st.ord[r] ? st.ord[r][st.pick % n] : st.ring[((st.pick % n) + r) % n]; };
 
 (async () => {
@@ -37,11 +37,8 @@ const curClub = st => { const n = st.ring.length, r = Math.floor(st.pick / n); r
   const to = (clubId, title, body, tag) => { const c = clubs[clubId]; if (c && c.owner && subs[c.owner]) out.push({ uid: c.owner, title, body, tag }); };
   const all = (title, body, tag) => Object.keys(subs).forEach(uid => out.push({ uid, title, body, tag }));
 
-  // 1. Spieltag-Erinnerung
-  if (S && S.nextSim < 8e15) {
-    const mins = (S.nextSim - Date.now()) / 60000, key = S.season + '_' + S.md;
-    if (mins > 0 && mins <= 45 && st.rem !== key) { all('⚽ Spieltag ' + S.md, 'Anpfiff um ' + hm(S.nextSim) + ' Uhr. Aufstellung, Bank und Training prüfen!', 'md'); st.rem = key; }
-  }
+  // 1. Fristbezogene Erinnerungen (Aufstellung, Vorbereitung und Verträge).
+  out.push(...planReminders({ S, D, clubs, subs, st }));
   // 2. Draft
   if (D && D.status === 'running' && D.pick !== undefined && st.dr !== D.pick) { to(curClub(D), '🎯 Du bist im Draft dran', 'Wähle jetzt deinen nächsten Spieler.', 'draft'); st.dr = D.pick; }
   // 3. Auktionen
@@ -87,9 +84,11 @@ const curClub = st => { const n = st.ring.length, r = Math.floor(st.pick / n); r
   let sent = 0;
   for (const m of out) {
     const s = subs[m.uid]; if (!s || !s.sub) continue;
-    const kind = /^auc|^won/.test(m.tag) ? 'auc' : /^off/.test(m.tag) ? 'off' : /^fr/.test(m.tag) ? 'fr' : m.tag === 'draft' ? 'dr' : m.tag === 'md' ? 'md' : '';
+    const kind = m.kind || (/^auc|^won/.test(m.tag) ? 'auc' : /^off/.test(m.tag) ? 'off' : /^fr/.test(m.tag) ? 'fr' : m.tag === 'draft' ? 'dr' : m.tag === 'md' ? 'md' : '');
     if (kind && s.pf && s.pf[kind] === false) continue;
-    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, tag: m.tag }), { TTL: 3600 }); sent++; }
+    const ttl = m.expiresAt == null ? 3600 : Math.min(3600, Math.floor((m.expiresAt - Date.now()) / 1000));
+    if (ttl <= 0) continue;
+    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, tag: m.tag }), { TTL: ttl }); sent++; if (m.reminder) markReminder(st,m); }
     catch (e) { console.log('Push-Fehler', m.uid, e.statusCode); if (e.statusCode === 404 || e.statusCode === 410) await del('push', m.uid); }
   }
   await put('pushstate', 'main', st);
