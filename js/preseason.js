@@ -10,19 +10,55 @@ const HC_CAMPS={
   alps:{n:'Alpencamp',place:'Österreich',fee:350000,xp:100,days:4,form:4},
   coast:{n:'Küstencamp',place:'Spanien',fee:750000,xp:180,days:6,form:6}
 };
-const hcIdentityKey=m=>Object.hasOwn(HC_IDENTITY,m?.identity?.key)?m.identity.key:'balanced';
-const hcIdentity=m=>HC_IDENTITY[hcIdentityKey(m)];
-const hcIdentityTraining=(m,p)=>({youth:p.a<=21?1.2:.95,performance:.9,economy:.92})[hcIdentityKey(m)]??1;
-const hcIdentityMatch=m=>hcIdentityKey(m)==='performance'?1.12:1;
-const hcIdentityMerch=m=>hcIdentityKey(m)==='economy'?1.1:1;
+// The identity is earned, never selected. A rolling 12-match window carries
+// across season boundaries. Three consecutive qualifying evaluations prevent
+// switching after one big win, signing or profitable home game.
+const HC_DNA_WINDOW=12,HC_DNA_MIN=8,HC_DNA_CONFIRM=3,HC_DNA_THRESHOLD=70,HC_DNA_LEAD=8;
+const HC_DNA_KEYS=['youth','performance','economy'];
+const hcIdentityKey=m=>HC_DNA_KEYS.includes(m?.dna?.key)?m.dna.key:'balanced';
+function hcDNAStats(rows){
+  const r=(rows||[]).slice(-HC_DNA_WINDOW),n=r.length,avg=k=>n?r.reduce((s,x)=>s+(Number(x[k])||0),0)/n:0,sum=k=>r.reduce((s,x)=>s+(Number(x[k])||0),0);
+  const youth=avg('youthMins')/990,loans=avg('loanMins'),points=avg('points'),mins=sum('mins'),note=mins?sum('noteMins')/mins:0,income=sum('income'),expense=sum('expense'),margin=income?(income-expense)/income:0,wage=income?sum('wage')/income:1,reserve=avg('reserve');
+  const scores=n?{
+    youth:Math.round(85*cl(youth/.4,0,1)+15*cl(loans/180,0,1)),
+    performance:Math.round(45*cl(points/3,0,1)+45*cl((note-6.25)/1.1,0,1)+10*cl(avg('mins')/990,0,1)),
+    economy:Math.round(55*cl(margin/.4,0,1)+30*cl(reserve/5,0,1)+15*cl((.6-wage)/.3,0,1))
+  }:{youth:0,performance:0,economy:0};
+  return {n,scores,youth,loans,points,note,margin,wage,reserve};
+}
+function hcDNAMatch(ev,notes,point){
+  const ns=new Map((notes||[]).map(x=>[x[0],x[3]]));let mins=0,youthMins=0,noteMins=0;
+  for(const p of ev?.played||[]){const m=cl(Number(ev.mins?.[p.id]??90)||0,0,90);mins+=m;if(p.a<=21)youthMins+=m;noteMins+=m*(Number(ns.get(p.id))||0)}
+  return {mins,youthMins,noteMins,points:point};
+}
+function hcDNADay(c,st,facts){
+  if(!facts||!c.mg)return;
+  const m=c.mg,d=m.dna&&Array.isArray(m.dna.rows)?m.dna:{key:'balanced',rows:[],candidate:null,streak:0},last=d.rows.at(-1);
+  if(last&&(last.season>st.season||last.season===st.season&&last.md>=st.md))return;
+  const expense=Math.max(0,c.fin?.[1]||0),income=Math.max(0,c.fin?.[0]||0),loanMins=floanActive(c).reduce((s,r)=>s+(r.p.a<=21&&r.last===st.md&&r.season===st.season?(r.rows.at(-1)?.mins||0):0),0);
+  const row={...facts,season:st.season,md:st.md,visibleAt:Number(st.nextSim||0)+LIVE,loanMins,expense,income,wage:Math.max(0,c.fx?.wage||0),reserve:cl(Math.max(0,c.budget)/Math.max(1e6,expense),0,5)};
+  d.rows=d.rows.concat(row).slice(-(HC_DNA_WINDOW+1));
+  const {n,scores}=hcDNAStats(d.rows),key=hcIdentityKey({dna:d}),rank=HC_DNA_KEYS.slice().sort((a,b)=>scores[b]-scores[a]),top=rank[0],lead=scores[top]-scores[rank[1]];
+  // A strong clear leader can replace the current identity. Without one,
+  // retain a well-supported identity; only a sustained fading score returns to neutral.
+  const target=n<HC_DNA_MIN?key:scores[top]>=HC_DNA_THRESHOLD&&lead>=HC_DNA_LEAD?top:key!=='balanced'&&scores[key]>=55?key:'balanced';
+  if(target===key){d.candidate=null;d.streak=0}
+  else{d.streak=d.candidate===target?(d.streak||0)+1:1;d.candidate=target;if(d.streak>=HC_DNA_CONFIRM){d.key=target;d.candidate=null;d.streak=0}}
+  // Persist the decision on each finished match row so pending pre-sims do
+  // not reveal the next match's sporting outcome in the public profile.
+  row.key=hcIdentityKey({dna:d});row.candidate=d.candidate;row.streak=d.streak;m.dna=d;
+}
+function hcDNAView(m,now=Date.now()){
+  const rows=(m?.dna?.rows||[]).filter(r=>!r.visibleAt||r.visibleAt<=now),last=rows.at(-1),key=HC_DNA_KEYS.includes(last?.key)?last.key:'balanced';
+  return {...hcDNAStats(rows),key,last};
+}
+const hcVisibleIdentityKey=(m,now=Date.now())=>{const rows=m?.dna?.rows||[];for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(!r.visibleAt||r.visibleAt<=now)return HC_DNA_KEYS.includes(r.key)?r.key:'balanced'}return 'balanced'};
+const hcIdentity=m=>HC_IDENTITY[hcVisibleIdentityKey(m)];
+const hcIdentityTraining=(m,p)=>({youth:p.a<=21?1.2:.95,performance:.9,economy:.92})[hcVisibleIdentityKey(m)]??1;
+const hcIdentityMatch=m=>hcVisibleIdentityKey(m)==='performance'?1.12:1;
+const hcIdentityMerch=m=>hcVisibleIdentityKey(m)==='economy'?1.1:1;
 const hcPrepOpen=st=>!!st&&st.md===1&&(st.paused||Number(st.nextSim)-Date.now()>PRE);
 const hcCampDone=(m,st)=>m?.campReport?.season===st?.season;
-const hcIdentityOpen=(m,st)=>hcPrepOpen(st)&&m?.identity?.chosen!==st.season&&!hcCampDone(m,st);
-function hcChooseIdentity(c,m,st,key){
-  if(!Object.hasOwn(HC_IDENTITY,key))throw new Error('Unbekannte Vereinsidentität');
-  if(!hcIdentityOpen(m,st))throw new Error('Die Vereinsidentität ist für diese Saison festgelegt');
-  m.identity={key,chosen:st.season};return 'Vereinsidentität: '+HC_IDENTITY[key].n;
-}
 function hcBookCamp(c,m,st,key,focus){
   if(!hcPrepOpen(st))throw new Error('Das Trainingslager ist nur vor Spieltag 1 möglich');
   if(hcCampDone(m,st))throw new Error('In dieser Saison wurde bereits ein Trainingslager absolviert');
@@ -56,11 +92,6 @@ async function hcPrepTx(fn){
     }finally{try{await ref.acquire({holder:h,ttlMs:1})}catch(e){console.warn('Sperre läuft automatisch ab.')}}
   });
 }
-const hcIdentitySelect=key=>hcPrepTx((c,m,st)=>hcChooseIdentity(c,m,st,key));
-function hcIdentityConfirm(key){
-  const v=HC_IDENTITY[key];if(!v)return;
-  dlg('<div class="card"><b>'+esc(v.n)+' als Vereinsidentität festlegen?</b><p>'+esc(v.plus)+'<br>'+esc(v.minus)+'</p><p class="mut">Gilt für die gesamte laufende Saison und kann erst in der nächsten Saison geändert werden.</p><div class="row"><button onclick="closeD()">Abbrechen</button><button class="pri" onclick="hcIdentitySelect(\''+key+'\')">Festlegen</button></div></div>');
-}
 let hcCampFocus='K';
 function hcCampFocusSet(k){if(Object.hasOwn(TF,k)){hcCampFocus=k;render()}}
 const hcCampSelect=key=>hcPrepTx((c,m,st)=>hcBookCamp(c,m,st,key,hcCampFocus));
@@ -69,9 +100,15 @@ function hcCampConfirm(key){
   dlg('<div class="card"><b>'+esc(v.n)+' buchen?</b><p>'+esc(TF[hcCampFocus][0])+' · '+v.days+' simulierte Vorbereitungstage · '+eur(v.fee)+'</p><p class="mut">Einmal pro Saison, gesunde aktive Spieler nehmen teil. Das Lager wird sofort ausgewertet; die Spieltermine ändern sich nicht.</p><div class="row"><button onclick="closeD()">Abbrechen</button><button class="pri" onclick="hcCampSelect(\''+key+'\')">Buchen</button></div></div>');
 }
 function hcIdentityHTML(c,m){
-  const chosen=hcIdentityKey(m),open=hcIdentityOpen(m,S);
-  return hcPageSignal('trophy','VEREINSPHILOSOPHIE',hcIdentity(m).n,[['Gültig','Saison '+S.season],['Status',open?'Wählbar':'Festgelegt']],'',open?'Vor Trainingslager und Spieltag 1 festlegen':'Nächste Änderung vor Spieltag 1 der Folgesaison')+
-    '<div class="hc-prep-grid">'+Object.entries(HC_IDENTITY).map(([k,v])=>'<section class="card hc-prep-option'+(k===chosen?' hc-prep-selected':'')+'"><div class="hc-prep-title">'+hcI(v.icon)+'<div><small>'+esc(v.tag)+'</small><b>'+esc(v.n)+'</b></div>'+(k===chosen?'<span class="hc-prep-pill">AKTIV</span>':'')+'</div><div class="hc-prep-effect hc-prep-positive">'+esc(v.plus)+'</div><div class="hc-prep-effect mut">'+esc(v.minus)+'</div>'+(open?'<button class="pri" onclick="hcIdentityConfirm(\''+k+'\')">'+(k===chosen?'Bestätigen':'Auswählen')+'</button>':'')+'</section>').join('')+'</div>';
+  const d=hcDNAView(m),chosen=d.key,percent=v=>Math.round(v*100)+' %',num=v=>v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}), detail={
+    youth:d.n?percent(d.youth)+' U21-Spielzeit · Ø '+Math.round(d.loans)+' Förderleih-Minuten':'Einsätze junger Spieler und Spielpraxis in Förderleihen',
+    performance:d.n?num(d.points)+' Punkte/Spiel · Ø Note '+num(d.note):'Punkte, Spielnoten und vollständige Spielzeit',
+    economy:d.n?percent(d.margin)+' Überschussquote · '+percent(d.wage)+' Gehaltsquote · '+num(d.reserve)+' Spieltage Reserve':'Operative Erträge, Gehälter und finanzieller Puffer'
+  };
+  return hcPageSignal('trophy','VEREINS-DNA',HC_IDENTITY[chosen].n,[['Ausgewertete Spieltage',d.n+' / '+HC_DNA_WINDOW],['Status',d.n<HC_DNA_MIN?'Entwickelt sich':'Aktiv']],'',d.last?'Entwickelt sich automatisch durch deine Entscheidungen':'Deine ersten Ligaeinsätze formen die Identität')+
+    '<section class="card hc-prep-option hc-prep-selected"><div class="hc-prep-title">'+hcI(HC_IDENTITY[chosen].icon)+'<div><small>Aktuelle Identität</small><b>'+esc(HC_IDENTITY[chosen].n)+'</b></div></div><div class="hc-prep-effect hc-prep-positive">'+esc(HC_IDENTITY[chosen].plus)+'</div><div class="hc-prep-effect mut">'+esc(HC_IDENTITY[chosen].minus)+'</div></section>'+
+    '<section class="clean-section" style="margin-top:12px"><h2>Entwicklung der Ausrichtung</h2><div class="hc-prep-grid">'+HC_DNA_KEYS.map(k=>{const v=HC_IDENTITY[k],score=d.scores[k];return '<section class="card hc-prep-option"><div class="hc-prep-title">'+hcI(v.icon)+'<div><small>'+esc(v.tag)+'</small><b>'+esc(v.n)+'</b></div><span class="hc-prep-pill">'+score+' / 100</span></div><div class="hc-dna-meter" role="progressbar" aria-label="'+esc(v.n)+'" aria-valuenow="'+score+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+score+'%"></i></div><div class="hc-prep-effect">'+esc(detail[k])+'</div><div class="hc-prep-effect hc-prep-positive">'+esc(v.plus)+'</div><div class="hc-prep-effect mut">'+esc(v.minus)+'</div></section>'}).join('')+'</div></section>'+
+    '<p class="mut">Ausgewertet werden die letzten 12 Ligaspieltage, auch über Saisonwechsel hinweg. Eine neue Richtung muss mindestens 70 Punkte und 8 Punkte Vorsprung erreichen und an drei aufeinanderfolgenden Auswertungen dominieren. Frühestens nach 10 Spieltagen kann die erste Identität entstehen. Eine bestehende Identität bleibt bei mindestens 55 Punkten erhalten, bis eine andere Richtung dauerhaft dominiert. Fällt sie länger darunter, wird der Verein wieder ausgeglichen.</p>';
 }
 function hcCampReportHTML(report){
   if(!report||!HC_CAMPS[report.key])return '';

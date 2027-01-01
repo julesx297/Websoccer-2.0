@@ -11,13 +11,14 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
     await p.evaluate(()=>{const c=mine();c.mg=MGD(c);db={doc:path=>({acquire:async()=>({acquired:true}),get:async()=>({data:()=>cp(path==='game/state'?S:path==='draft/state'?{status:'done'}:mine())}),update:async patch=>{Object.assign(mine(),cp(patch));render()}})};go('teamhub')});
     await p.getByRole('button',{name:/Saisonvorbereitung/}).first().click();assert.equal(await p.locator('body').getAttribute('data-view'),'mgr:preseason');
     await p.getByRole('button',{name:/Vereinsidentität/}).first().click();assert.equal(await p.locator('body').getAttribute('data-view'),'mgr:identity');
-    await p.locator('.hc-prep-option').filter({hasText:'Talentschmiede'}).getByRole('button',{name:'Auswählen'}).click();await p.getByRole('button',{name:'Festlegen',exact:true}).click();
-    await p.waitForFunction(()=>mine().mg.identity?.key==='youth');assert.equal(await p.locator('.hc-prep-selected').count(),1);
-    for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w)}
+    assert.equal(await p.getByRole('progressbar').count(),3);assert.equal(await p.getByRole('button',{name:'Auswählen',exact:true}).count(),0);
+    await p.evaluate(()=>{const c=mine();for(let i=1;i<=10;i++){c.fin=[2000000,1900000];c.fx={wage:1300000};hcDNADay(c,{season:1,md:i,nextSim:Date.now()-LIVE-1000},{mins:990,youthMins:650,noteMins:6336,points:1})}render()});
+    assert(await p.locator('.hc-prep-selected').getByText('Talentschmiede',{exact:true}).isVisible());
+    for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);if(process.env.HC_PREP_SHOTS)await p.screenshot({path:process.env.HC_PREP_SHOTS+'-dna-'+w+'.png'})}
     await p.evaluate(()=>go('teamhub'));await p.getByRole('button',{name:/Saisonvorbereitung/}).first().click();
     await p.getByRole('button',{name:'Angriff',exact:true}).click();await p.locator('.hc-prep-option').filter({hasText:'Küstencamp'}).getByRole('button',{name:'Lager buchen'}).click();await p.getByRole('button',{name:'Buchen',exact:true}).click();await p.waitForFunction(()=>mine().mg.campReport?.key==='coast');
     assert(await p.getByText('Entwicklung je Spieler').isVisible());assert(await p.evaluate(()=>mine().budget===49250000&&mine().led.at(-1)[2]===-750000&&mine().mg.campReport.focus==='A'));
     for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);if(process.env.HC_PREP_SHOTS)await p.screenshot({path:process.env.HC_PREP_SHOTS+'-'+w+'.png'});}
     await p.evaluate(()=>{S.md=2;render()});assert.equal(await p.getByRole('button',{name:'Lager buchen'}).count(),0);
-    await p.evaluate(()=>{S.season=2;S.md=1;render()});assert.equal(await p.getByRole('button',{name:'Lager buchen'}).count(),3);assert.deepEqual(errors,[]);console.log('Preseason navigation, identity confirmation, paid camp and ledger, report, 3 widths, new season: OK.');
+    await p.evaluate(()=>{S.season=2;S.md=1;render()});assert.equal(await p.getByRole('button',{name:'Lager buchen'}).count(),3);assert.deepEqual(errors,[]);console.log('Preseason navigation, automatic identity, paid camp and ledger, report, 3 widths, new season: OK.');
   }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
