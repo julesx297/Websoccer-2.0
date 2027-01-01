@@ -56,8 +56,8 @@ async function cpuMarket(st){
       const bd=(await db.doc('clubs/'+o.from).get()).data(),sd=(await db.doc('clubs/'+o.to).get()).data(),p=sd&&sd.players.find(x=>x.id===o.pid);
       if(!p||!bd){await ref.update({st:'failed',note:'Spieler nicht mehr da'});continue}
       p.v=p.v||vOf(p);
-      if(o.cn<=p.v*1.45&&cpuBud(bd)>=o.cn&&clubRosterCount(bd)< 24&&mkFit(bd,p,-2)){const o2=Object.assign({},o,{amt:o.cn}),e=await transfer(o2);if(e)await ref.update({st:'failed',note:e});else{await ref.update({st:'accepted',amt:o.cn});feed(tfTxt(o2),'t')}}
-      else await ref.update({st:'rejected',note:'Der Preis war zu hoch.'});
+      bd.id=o.from;const decision=hcCpuBuyerCounter(o,p,bd,o.sw?bd.players.find(q=>q.id===o.sw):null);if(decision.ok){const o2=Object.assign({},o,{amt:o.cn}),e=await transfer(o2);if(e)await ref.update({st:'failed',note:e});else{await ref.update({st:'accepted',amt:o.cn});feed(tfTxt(o2),'t')}}
+      else await ref.update({st:'rejected',note:decision.note});
       continue}
     if(st.season!==o.fs||st.md>=o.fm+1)await ref.update({st:'cancelled',note:'abgelaufen'})}
   const open=allO.filter(o=>o.st==='open'&&o.fc&&!(st.season!==o.fs||st.md>=o.fm+1));

@@ -70,7 +70,7 @@ function hcOffCard(o,c,dir){
   if(dir==='out'&&o.st==='open')actions.push('<button onclick="cancelOffer(\''+o.id+'\')">Zurückziehen</button>');
   if(dir==='out'&&o.st==='counter')actions.push('<button class="pri" onclick="ansCounter(\''+o.id+'\',1)">Annehmen</button>','<button onclick="ansCounter(\''+o.id+'\',0)">Ablehnen</button>');
   if(o.sw)actions.unshift('<button onclick="offCmp(\''+o.id+'\')">Tausch vergleichen</button>');
-  const due=dir==='out'&&o.st==='open'&&o.cp?(o.due?'Antwort ca. '+new Date(o.due).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'Antwort steht aus'):'',
+  const dueTime=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'}),due=dir==='out'&&o.st==='open'&&o.cp?(o.due?'Antwort ca. '+dueTime(hcOfferDue(o))+' Uhr':'Antwort steht aus'):dir==='in'&&o.st==='counter'&&o.fc&&o.cdue?'Antwort ca. '+dueTime(hcCounterDue(o))+' Uhr':'',
   history=o.ts?new Date(o.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   return '<article class="hc-tr-offer" data-transfer-offer="'+esc(o.id)+'"><div class="hc-tr-offer-top"><span class="hc-tr-offer-kind">'+hcOffKind(o)+'</span><span class="hc-tr-offer-status status-'+esc(o.st)+'">'+esc(hcOffStatus(o))+'</span></div>'+
     '<div class="hc-tr-offer-person">'+(p?'<span class="hc-tr-portrait">'+face(p,54)+'</span>':'')+'<div><b>'+nmId(o.pid,o.pn)+'</b><small>'+(k?crest(k.id,16)+' ':'')+esc(counterpart)+(p?' · Stärke '+p.s:'')+'</small></div></div>'+
