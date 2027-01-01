@@ -292,10 +292,10 @@ function showP(id){
     nav=`<div class="pnav" data-prev-player="${pv.id}" data-next-player="${nx.id}"><button onclick="showP('${pv.id}')">‹ ${esc(pv.n.split(' ').pop())}</button><span class="mut">${i+1} / ${L.length} · wischen</span><button onclick="showP('${nx.id}')">${esc(nx.n.split(' ').pop())} ›</button></div>`}
   const mc=mine();let ctl='';
   if(club&&mc&&club.id===mc.id)ctl+=`<label class="nrs"><span>Nr.</span><select onchange="noSet('${id}',this.value)">${[...Array(99)].map((_,i)=>i+1).map(n=>`<option value="${n}" ${n===p.no?'selected':''}>${n}</option>`).join('')}${p.no?'':'<option selected>–</option>'}</select></label>`;
-  if(mc&&!(club&&club.id===mc.id))ctl+=`<button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button>`;
-  if(mc)ctl+=`<button onclick="cmpPick('${id}')">⚖ Vergleichen</button>`;
+  if(mc&&!f.prospect&&!(club&&club.id===mc.id))ctl+=`<button onclick="wlTog('${id}')">${wlHas(id)?'★ Vorgemerkt':'☆ Vormerken'}</button>`;
+  if(mc&&!f.prospect)ctl+=`<button onclick="cmpPick('${id}')">⚖ Vergleichen</button>`;
   if(ctl)nav+=`<div class="pctl">${ctl}</div>`;
-  if(mc){nav+=`<details class="hc-pp-note" ${(mc.nt||{})[id]?'open':''}><summary>Eigene Notiz</summary><textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" class="pnote" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea></details>`}
+  if(mc&&!f.prospect){nav+=`<details class="hc-pp-note" ${(mc.nt||{})[id]?'open':''}><summary>Eigene Notiz</summary><textarea placeholder="Eigene Notiz zu diesem Spieler" maxlength="120" rows="1" class="pnote" onchange="ntSave('${id}',this.value)">${esc((mc.nt||{})[id]||'')}</textarea></details>`}
   showP0(id,nav?'<div class="hc-pp-actions">'+nav+'</div>':'');
   const sh=document.querySelector('#dlg .sheet');if(sh)hcBindPlayerSwipe(sh,navIds);
 }
