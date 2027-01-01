@@ -13,11 +13,16 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
     await p.locator('[data-dp="'+id+'"]').first().click();await p.locator('[data-player-profile="'+id+'"]').waitFor();assert.equal(await p.locator('.hc-pp-rating.potential b').innerText(),'?');assert.equal(await p.locator('.hc-pp-progress').count(),0);
     for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);if(process.env.HC_OB_SHOTS)await p.screenshot({path:process.env.HC_OB_SHOTS+'-hidden-'+w+'.png'})}
     await p.getByRole('button',{name:/Spieler scouten/}).click();await p.getByRole('button',{name:'Scout losschicken',exact:true}).click();await p.waitForFunction(()=>mine().mg.obOrder?.pid===window._observeTarget);
-    assert(await p.evaluate(()=>mine().budget===49850000&&mine().led.at(-1)[2]===-150000&&mine().mg.obOrder.left===2));
-    await p.evaluate(()=>{const c=mine(),st={...S,md:1,nextSim:Date.now()-LIVE-1000};hcObDay(c,st,null);hcObDay(c,{...st,md:2},hcObTargetIndex(clubs,pool));S.md=3;showP(window._observeTarget)});
+    assert(await p.evaluate(()=>mine().budget===49850000&&mine().led.at(-1)[2]===-150000&&mine().mg.obOrder.dueAt-mine().mg.obOrder.startedAt===HC_SCOUT_DURATION));
+    await p.evaluate(async()=>{S.paused=true;const due=mine().mg.obOrder.dueAt;window._realNow=Date.now;Date.now=()=>due-1;await maybeScoutClock();if(!mine().mg.obOrder)throw Error('Early report');Date.now=()=>due;await maybeScoutClock();showP(window._observeTarget)});
     assert.equal(await p.locator('.hc-pp-rating.potential b').innerText(),await p.evaluate(()=>{const r=mine().mg.obReports[0];return r.lo+'–'+r.hi}));assert(await p.getByText('Bericht vorhanden',{exact:true}).isVisible());
     await p.evaluate(()=>{closeD();go('mgr:observe')});assert.equal(await p.locator('body').getAttribute('data-view'),'mgr:observe');assert(await p.getByText('Deine Beobachtungsberichte').isVisible());
     for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);if(process.env.HC_OB_SHOTS)await p.screenshot({path:process.env.HC_OB_SHOTS+'-report-'+w+'.png'})}
+    await p.evaluate(()=>go('mgr:ac'));await p.getByRole('button',{name:'Scout losschicken',exact:true}).click();
+    await p.waitForFunction(()=>mine().mg.scm?.dueAt-mine().mg.scm?.startedAt===HC_SCOUT_DURATION);
+    assert(await p.getByText(/Fertig am/).count());assert(await p.evaluate(()=>mine().budget===49600000));
+    await p.evaluate(async()=>{const due=mine().mg.scm.dueAt;Date.now=()=>due-1;await maybeScoutClock();if(!mine().mg.scm)throw Error('Early discovery');Date.now=()=>due;await maybeScoutClock();render()});
+    await p.waitForFunction(()=>!mine().mg.scm&&mine().mg.scr?.length===4);assert(await p.getByText('Scouting-Bericht',{exact:true}).count());
     await p.evaluate(()=>{localStorage.setItem('ws_push','1');Object.defineProperty(Notification,'permission',{configurable:true,value:'granted'});go('set')});assert(await p.getByText('Trainingslager-Buchungsfrist',{exact:true}).count());assert(await p.getByText('Auslaufende Spielerverträge',{exact:true}).count());
-    assert.deepEqual(errors,[]);console.log('Player observation actual search, profile, paid confirmation, private two-day report, settings and three widths passed.');
+    assert.deepEqual(errors,[]);console.log('Player observation actual search, profile, paid confirmation, private 48-hour report, settings and three widths passed.');
   }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

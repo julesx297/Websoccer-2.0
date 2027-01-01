@@ -30,7 +30,7 @@ async function init(){
   db.collection('dpicks').onSnapshot(q=>{dpicks={};q.docs.forEach(d=>{dpicks[d.id]=d.data()});render();maybeDraft()},()=>{});
   db.collection('auction').onSnapshot(q=>{const old=auctions;auctions={};q.docs.forEach(d=>{const a=Object.assign({id:d.id},d.data());if(a.p)devNormalize(a.p);auctions[d.id]=a;const o=old[d.id],c=mine();if(o&&o.st==='open'&&a.st==='sold'&&c&&a.winner===c.id)toast('🔨 Zuschlag! '+a.p.n+' wechselt für '+eur(a.price)+' zu dir')});render();maybeAuction()},()=>{});
   db.collection('abids').onSnapshot(q=>{abids={};q.docs.forEach(d=>{abids[d.id]=d.data()});render()},()=>{});
-  let ageDay=devDate();setInterval(()=>{const t=devDate();if(t!==ageDay){ageDay=t;Object.values(clubs).forEach(c=>devNormalizeClub(c));[pool,STARQ,EXTRA,...Object.values(dsets)].forEach(L=>devNormalizeList(L));Object.values(auctions).forEach(a=>a.p&&devNormalize(a.p));render()}},60000);setInterval(maybeSim,30000);setInterval(()=>{if(tab==='mgr'&&mgT==='preseason'||tab==='home'&&hcPrepPeriod(S))render()},30000);setInterval(maybeFriendly,20000);setInterval(maybeCup,25000);setInterval(()=>loanReturn().catch(()=>{}),60000);setInterval(()=>resolveCpuOffers().catch(()=>{}),45000);setTimeout(()=>resolveCpuOffers().catch(()=>{}),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resolveCpuOffers().catch(()=>{})});
+  let ageDay=devDate();setInterval(()=>{const t=devDate();if(t!==ageDay){ageDay=t;Object.values(clubs).forEach(c=>devNormalizeClub(c));[pool,STARQ,EXTRA,...Object.values(dsets)].forEach(L=>devNormalizeList(L));Object.values(auctions).forEach(a=>a.p&&devNormalize(a.p));render()}},60000);setInterval(maybeSim,30000);setInterval(()=>{if(tab==='mgr'&&(mgT==='preseason'||['observe','ac'].includes(mgT)&&(mine()?.mg?.scm||mine()?.mg?.obOrder))||tab==='home'&&hcPrepPeriod(S))render()},30000);setInterval(maybeFriendly,20000);setInterval(maybeCup,25000);setInterval(()=>loanReturn().catch(()=>{}),60000);setInterval(()=>resolveCpuOffers().catch(()=>{}),45000);setTimeout(()=>resolveCpuOffers().catch(()=>{}),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resolveCpuOffers().catch(()=>{})});
   setInterval(()=>{if(tab==='live')render()},1000);setInterval(()=>{const e=$('#dcd');if(e&&D&&D.deadline)e.textContent=dClock(D.deadline-Date.now());document.querySelectorAll('.acd').forEach(x=>{x.textContent=cdh(x.dataset.e-Date.now())});document.querySelectorAll('.hud-cd').forEach(x=>{x.textContent=cdsm(x.dataset.e-Date.now())});document.querySelectorAll('.acs').forEach(x=>{x.textContent=cds(x.dataset.e-Date.now())})},1000);setInterval(maybeDraft,5000);setInterval(()=>{if(tab==='home'&&document.getElementById('hlv'))render()},5000);setInterval(maybeAuction,20000);setInterval(()=>{if(tab==='table'||tab==='matches')render()},5000);
 }
 
@@ -49,7 +49,7 @@ async function ensureClubs(){
   }catch(e){console.error('ensureClubs',e)}finally{clBusy=false}
 }
 async function maybeSim(){
-  if(simming||!S)return;await maybeCamp();if(S.paused||Date.now()<S.nextSim-PRE||Date.now()<hcPrepEarliest(S)-PRE)return;
+  if(simming||!S)return;await maybeCamp();await maybeScoutClock();if(S.paused||Date.now()<S.nextSim-PRE||Date.now()<hcPrepEarliest(S)-PRE)return;
   simming=true;
   try{
     const r=await db.doc('game/lock').acquire({holder:me,ttlMs:120000});

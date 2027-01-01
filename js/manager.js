@@ -46,7 +46,7 @@ function econDay(c,home,res,pos,mdn,season,facts,scoutBlocked,scoutDate){
   const ex=m.st.ex;if(home&&!ns(m)){fx.vip=Math.round(VIPI[ex.vip]*(.6+m.fans/100*.6));fx.food=Math.round((fx.att||0)*FOODI[ex.food])}fx.merch=merchOf(c,m,pos);fx.exu=exUpN(m,ex);fx.ops=finMatchOps(home,(fx.tix||0)+(fx.vip||0),fx.food||0);if(m.loan){fx.loan=m.loan.pm;m.loan.left--;if(m.loan.left<=0){m.news.unshift('Der Kredit ist vollständig getilgt.');m.loan=null}}
   if(!own&&!ns(m)){const need=fx.wage+fx.up+fx.staff+(fx.sal||0)-(fx.tv+fx.tix+fx.sp);if(need>0)fx.sp+=Math.round(need*.92)}
   const inc=fx.tv+fx.tix+fx.sp+fx.bn+(fx.vip||0)+(fx.food||0)+(fx.merch||0),exp=fx.wage+fx.up+fx.staff+(fx.sal||0)+(fx.exu||0)+(fx.loan||0)+fx.ops;c.budget+=inc-exp;if(own)m.op=Math.round((m.op||0)+inc-exp);
-  if(own&&m.scm){m.scm.left--;if(m.scm.left<=0){m.scr=m.scm.real?genRealScout(m.scm.pos,m.scm.age,m.scm.lv||eLv(m,'sc')||1,scoutBlocked||scoutReserved(clubs,pool),scoutDate||Date.now()):genScout(m.scm.pos,m.scm.age,eLv(m,'sc')||1);m.news.unshift('Scouting-Bericht: '+m.scr.length+' Talente gefunden (Jugend & Stab).');m.scm=null}}
+
   for(const k of SPS){const s=m.sp[k];if(s){s.left--;if(s.left<=0){delete m.sp[k];if(own)m.news.unshift(SPL[k]+' '+s.n+': Vertrag ausgelaufen.')}}}
   if(m.bd)for(const k of Object.keys(m.bd)){const b=m.bd[k];if(b.end)continue;b.left--;if(b.left<=0){if(EXM[k]!=null)m.st.ex[k]=b.lv;else m[k]=b.lv;delete m.bd[k];if(own)m.news.unshift(bdN(k)+' fertig: Stufe '+b.lv+'.')}}
   if(m.st.up&&!m.st.up.end){m.st.up.left--;if(m.st.up.left<=0){m.st.lv=m.st.up.lv;m.st.up=null;if(own)m.news.unshift('Stadion-Ausbau fertig: Stufe '+(m.st.lv-2)+' ('+CAP[m.st.lv].toLocaleString('de-DE')+' Plätze).')}}
