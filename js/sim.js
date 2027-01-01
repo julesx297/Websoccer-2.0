@@ -30,7 +30,7 @@ async function playDay(st){
   if(st.md>=NMD){
     season++;m=1;
     {const FP=finalPos(st.season,res),ROLE=[];
-    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||LSZ;{const pz=([0,8,6,5,4,3,2.5,2,1.5,1.2,1,.8,.6,.4,.2,0,0,0,0][ps]||0)*1e6*PZL[lgOf(id)];c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
+    IDS.forEach(id=>{const c=cs[id],mm=MGD(c),ps=FP[id]||LSZ;{const pz=leaguePrize(lgOf(id),ps);c.budget+=pz;if(c.owner&&pz)mm.news.unshift('Preisgeld für Platz '+ps+': '+eur(pz)+'.')}
       if(c.owner){const g=+mm.goal,bn=Math.round(({1:10e6,2:7e6,3:6e6,6:3e6,9:1.5e6,12:.6e6,14:.3e6,8:1.5e6,10:.6e6}[g]||0)*PZL[lgOf(id)]);
         if(ps<=g){c.budget+=bn;mm.trust=cl(mm.trust+10,0,100);mm.fans=cl(mm.fans+4,0,100);mm.news.unshift('Saisonziel (Top '+g+') erreicht, Platz '+ps+'. Prämie '+eur(bn)+'.')}
         else{mm.trust=cl(mm.trust-15,0,100);mm.fans=cl(mm.fans-3,0,100);mm.news.unshift('Saisonziel (Top '+g+') verfehlt, Platz '+ps+'.')}
