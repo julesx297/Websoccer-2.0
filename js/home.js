@@ -11,14 +11,14 @@ const subKey0=()=>tab==='mgr'?'mgr:'+mgT:tab;
 const subKey=()=>subKey0();
 const cleanGroup=k=>GR.find(g=>g[2].some(s=>s[0]===k))||GR[0];
 const hcManagerParent={'mgr:observe':'mgr:ac','mgr:identity':'mgr:ov','mgr:fin':'mgr:ov','mgr:goals':'mgr:ov','mgr:board':'mgr:ov','mgr:fans':'mgr:ov','mgr:stadium':'mgr:st','mgr:stadenv':'mgr:st','mgr:stadstaff':'mgr:st','mgr:stadexp':'mgr:stadium','mgr:stadrepair':'mgr:stadium','mgr:spdetail':'mgr:sp'};
-const cleanParent=k=>['squad','kader'].includes(k)&&hcClubTeamOrigin?'clubteam':['market','auction','offers','search','wl'].includes(k)?'transferhub':hcManagerParent[k]||cleanGroup(k)[2][0][0];
-const goG=g=>{const G=GR.find(x=>x[0]===g);if(G)go(G[2][0][0])};
+const cleanParent=k=>['market','auction','offers','search','wl'].includes(k)?'transferhub':hcManagerParent[k]||cleanGroup(k)[2][0][0];
+const goG=g=>{const G=GR.find(x=>x[0]===g);if(G)goRoot(G[2][0][0])};
 const OSEEN=()=>{try{return JSON.parse(localStorage.getItem('ws_oseen')||'null')}catch(e){return null}};
 const onew=()=>{const c=mine(),s=OSEEN();if(!c||!s)return 0;return offers.filter(o=>o.from===c.id&&['accepted','rejected','failed','counter'].includes(o.st)&&s[o.id]!==o.st).length};
 const oMark=()=>{const s={};offers.forEach(o=>{s[o.id]=o.st});try{localStorage.setItem('ws_oseen',JSON.stringify(s))}catch(e){}};
 // Navigation exactly follows the reference: five direct destinations, complete menu via hamburger.
 const hcBrand=(solo=false)=>`<span class="hc-brand${solo?' hc-brand-solo':''}" aria-label="Head Coach"><i>//</i> HEAD COACH</span>`;
-const hcDesktopLinks=(sk)=>{const transfers=['transferhub','market','auction','offers','search','wl'];const active=transfers.includes(sk)?'transferhub':cleanGroup(sk)[0]==='team'?'teamhub':sk;return [['teamhub','Team','people'],['transferhub','Transfers','transfer'],['chat','Chat','chat']].map(([k,l,ic])=>`<button class="hc-desktop-link${active===k?' on':''}" onclick="go('${k}')" aria-label="${l}">${hcI(ic)}<span>${l}</span></button>`).join('')};
+const hcDesktopLinks=(sk)=>{const transfers=['transferhub','market','auction','offers','search','wl'];const active=transfers.includes(sk)?'transferhub':cleanGroup(sk)[0]==='team'?'teamhub':sk;return [['teamhub','Team','people'],['transferhub','Transfers','transfer'],['chat','Chat','chat']].map(([k,l,ic])=>`<button class="hc-desktop-link${active===k?' on':''}" onclick="goRoot('${k}')" aria-label="${l}">${hcI(ic)}<span>${l}</span></button>`).join('')};
 function hcMeasureHeader(){const h=document.querySelector('header');if(h?.offsetHeight&&document.body?.style?.setProperty)document.body.style.setProperty('--hc-nav-top',h.offsetHeight+'px')}
 if(typeof ResizeObserver==='function'){const h=document.querySelector('header');if(h)new ResizeObserver(hcMeasureHeader).observe(h)}
 const hudNav=[['home','Start','home'],['teamhub','Team','people'],['gameshub','Wettbewerbe','trophy'],['clubhub','Verein & Liga','stadium'],['set','Einstellungen','settings']];
@@ -38,14 +38,14 @@ function groupNav(c,inc){
   const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=sk==='mgr:spdetail'?spTierName(SPDETAIL):(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
   // The five persistent tiles mirror the hamburger menu's top-level groups.
   const active=main,teamBadge=on||offers.some(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')),gamesBadge=FRS.some(f=>f.to===c.id&&f.st==='open'&&f.ko>Date.now());
-  setH('#nav',hudNav.map(([id,l,icon])=>`<button class="hud-nav-item ${id===active?'on':''}" data-nav-page="${id}" aria-label="${esc(l)}" ${id===active?'aria-current="page"':''} onclick="go('${id}')"><span class="ic">${hcI(icon)}</span><span class="hc-nav-label">${esc(l)}</span>${(id==='teamhub'&&teamBadge)||(id==='gameshub'&&gamesBadge)?'<i class="bdg"></i>':''}</button>`).join(''));
+  setH('#nav',hudNav.map(([id,l,icon])=>`<button class="hud-nav-item ${id===active?'on':''}" data-nav-page="${id}" aria-label="${esc(l)}" ${id===active?'aria-current="page"':''} onclick="goRoot('${id}')"><span class="ic">${hcI(icon)}</span><span class="hc-nav-label">${esc(l)}</span>${(id==='teamhub'&&teamBadge)||(id==='gameshub'&&gamesBadge)?'<i class="bdg"></i>':''}</button>`).join(''));
   setH('#ttl','<button class="hud-hamburger" onclick="hudMenu()" aria-label="Menü">'+hcI('menu')+'</button>'+hcBrand()+crest(c.id,44)+`<button class="tn hud-club-title" onclick="go('clubhub')" aria-label="Vereinsübersicht"><b>${esc(c.name)}</b><small><span class="hc-mobile-brand">HEAD COACH · </span>Saison ${S.season} ${hcI('down')}</small></button>`);
   const clock=sk==='home'&&!S.paused&&S.nextSim<8e15?`<button class="hud-kickoff" onclick="go('matches')" aria-label="Nächster Spieltag">${hcI('calendar')}<span><small>${S.md}. Spieltag · </small><b class="hud-cd" data-e="${S.nextSim}">${cdsm(S.nextSim-Date.now())}</b></span></button>`:'';
   setH('#top',hcDesktopLinks(sk)+clock+`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on||cleanTaskItems(c,Date.now()).length?'<i class="bdg"></i>':''}</button>`);
   const pageIcon=({teamhub:'people',squad:'pitch',kader:'people',tak:'pitch','mgr:tr':'training','mgr:preseason':'training','mgr:identity':'trophy','mgr:devloan':'training','mgr:ct':'file',transferhub:'transfer',market:'transfer',auction:'clock',offers:'transfer',search:'search',wl:'star',gameshub:'calendar',matches:'calendar',live:'live',table:'chart',cup:'trophy',supercup:'trophy',fr:'people',stats:'trend',clubhub:'trophy',clubteam:'people','mgr:ov':'chart','mgr:fin':'cash','mgr:goals':'trophy','mgr:board':'people','mgr:fans':'people','mgr:st':'stadium','mgr:stadium':'stadium','mgr:stadexp':'stadium','mgr:stadrepair':'settings','mgr:stadenv':'stadium','mgr:stadstaff':'people','mgr:sp':'star','mgr:spdetail':'star','mgr:ac':'people','mgr:observe':'search',cbuild:'stadium',hist:'clock',news:'file',chat:'chat',set:'settings',admin:'settings',inbox:'bell',homeinfo:'file'})[sk]||'file';
   setH('#pgt',`<div class="clean-title">${sk==='home'?'':hcI(pageIcon)}<h1>${sk==='home'?'Spieltag '+S.md:esc(label)}</h1></div>`);
-  const parent=cleanParent(sk),parentGroup=cleanGroup(parent),parentLabel=parentGroup[2].find(x=>x[0]===parent)?.[1]||parentGroup[1];
-  setH('#sub',sk===main?'':`<button class="clean-back" onclick="go('${parent}')">${hcI('back')} ${parentLabel}</button>`);
+  const prev=hcNavPrevious(sk),parent=prev?.k,parentGroup=cleanGroup(parent),parentLabel=prev?.label||parentGroup[2].find(x=>x[0]===parent)?.[1]||parentGroup[1];
+  setH('#sub',prev?`<button class="clean-back" onclick="hcBack()">${hcI('back')} ${esc(parentLabel)}</button>`:'');
 }
 const cleanRow=(k,t,desc,icon='arrow',badge='')=>`<button class="clean-row" onclick="go('${k}')"><span class="clean-row-icon">${hcI(icon)}</span><span class="clean-row-copy"><b>${esc(t)}</b><small>${esc(desc)}</small></span>${badge?'<span class="clean-count">'+esc(String(badge))+'</span>':''}${hcI('arrow')}</button>`;
 const cleanList=(title,rows,cls='')=>`<section class="clean-section${cls?' '+cls:''}"><h2>${title}</h2><div class="clean-list">${rows.join('')}</div></section>`;
@@ -160,7 +160,7 @@ function hcClubBriefHTML(c,embedded=false){
     ${KITS.has(c.id)?`<div class="hc-brief-kits"><b>Trikots</b>${hcOriginalKits(c)}</div>`:''}
   </section>`;
 }
-function showClubBrief(id){const c=clubs[id];if(!c)return;DK='clubBrief';dlg(hcClubBriefHTML(c))}
+function showClubBrief(id){const c=clubs[id];if(!c)return;DK='clubBrief';DKID=id;dlg(hcClubBriefHTML(c))}
 function hcMatchHero(c,pair,day,now,cur=null){
   const home=pair[0],away=pair[1],ownHome=home===c.id,hc=clubs[home];
   const paused=!!S.paused,liveState=cur&&!paused?mstate(cur,pair):null,live=liveState?.st==='live',pre=!!liveState&&!live;
@@ -314,7 +314,7 @@ function cmpPick(id,m){
   const L=[...(mc?mc.players:[])].filter(x=>x.id!==id).sort((x,y)=>(y.p===p.p)-(x.p===p.p)||PO_[x.p]-PO_[y.p]||y.s-x.s);
   const tb=`<div class="row" style="gap:6px;margin:8px 0"><button class="${cmpM==='t'?'on':''}" onclick="cmpPick('${id}','t')">Mein Team</button><button class="${cmpM==='s'?'on':''}" onclick="cmpPick('${id}','s')">Beliebiger Spieler</button></div>`;
   const body=cmpM==='t'?`<div class="mut" style="margin:0 0 8px">Spieler deiner Position stehen oben.</div><div class="lst">${L.map(q=>cmpRow(id,q,'')).join('')}</div>`:`<input id="cmq" type="search" placeholder="Spielername suchen" value="${esc(cmpQ)}" oninput="cmpSrch('${id}',this.value)" style="width:100%;margin-bottom:8px"><div class="lst" id="cmr">${cmpRes(id,cmpQ)}</div>`;
-  dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">${esc(p.n)} vergleichen mit</b><button onclick="showP('${id}')">✕</button></div>${tb}${body}`);
+  DK='comparePick';DKID=id;dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:20px">${esc(p.n)} vergleichen mit</b><button onclick="backD()">✕</button></div>${tb}${body}`);
   if(cmpM==='s'){const e=document.getElementById('cmq');if(e&&!cmpQ)e.focus()}}
 const cmpRow=(id,q,club)=>`<div class="match" style="cursor:pointer" onclick="cmpShow('${id}','${q.id}')"><span>${esc(q.n)} <span class="mut">${PL[q.p]}${club?' · '+esc(club):''}</span></span><b>${q.s}</b></div>`;
 function cmpRes(id,t){
@@ -337,5 +337,5 @@ function cmpShow(ia,ib){
   h+=row('Stärke',P.s,Q.s)+row('Aktuell',+ef(P).toFixed(1),+ef(Q).toFixed(1))+hcPotentialCompare(P,Q,a.club,b.club)+row('Marktwert',P.v,Q.v,eur)+row('Gehalt',wage(P),wage(Q),x=>x.toLocaleString('de-DE')+' €',true);
   h+=`<div class="sec" style="margin:14px 0 4px"><b>Attribute</b></div>`+labels.map(l=>{const i=la.indexOf(l),j=lb.indexOf(l);return row(l,i<0?null:aa[i],j<0?null:ab[j])}).join('');
   h+=`<div class="sec" style="margin:14px 0 4px"><b>Saison</b></div>`+row('Spiele',P.gp||0,Q.gp||0)+row('Tore',P.gl||0,Q.gl||0)+row('Vorlagen',P.as||0,Q.as||0)+row('Note',note(P),note(Q),x=>x==null?null:x.toFixed(1))+`<div class="mut" style="font-size:12px;margin-top:8px">Grün = besserer Wert. Bei Gehalt ist weniger besser.</div>`;
-  dlg(h)}
+  DK='compareResult';DKID=ia+':'+ib;dlg(h)}
 

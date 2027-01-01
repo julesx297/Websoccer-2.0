@@ -131,7 +131,7 @@ function hcCampFocusSet(k){if(Object.hasOwn(TF,k)){hcCampFocus=k;render()}}
 const hcCampSelect=key=>hcPrepTx((c,m,st)=>hcBookCamp(c,m,st,key,hcCampFocus));
 function hcCampConfirm(key){
   const v=HC_CAMPS[key];if(!v)return;
-  dlg('<div class="card"><b>'+esc(v.n)+' buchen?</b><p>'+esc(TF[hcCampFocus][0])+' · '+v.days+' reale Vorbereitungstage · '+eur(v.fee)+'</p><p class="mut">Einmal pro Saison, gesunde aktive Spieler nehmen teil. Das Lager startet nach der Buchungsfrist und wird nach Ablauf automatisch ausgewertet.</p><div class="row"><button onclick="closeD()">Abbrechen</button><button class="pri" onclick="hcCampSelect(\''+key+'\')">Buchen</button></div></div>');
+  dlg('<div class="card"><b>'+esc(v.n)+' buchen?</b><p>'+esc(TF[hcCampFocus][0])+' · '+v.days+' reale Vorbereitungstage · '+eur(v.fee)+'</p><p class="mut">Einmal pro Saison, gesunde aktive Spieler nehmen teil. Das Lager startet nach der Buchungsfrist und wird nach Ablauf automatisch ausgewertet.</p><div class="row"><button onclick="backD()">Abbrechen</button><button class="pri" onclick="hcCampSelect(\''+key+'\')">Buchen</button></div></div>');
 }
 function hcIdentityHTML(c,m){
   const d=hcDNAView(m),chosen=d.key,percent=v=>Math.round(v*100)+' %',num=v=>v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}), detail={

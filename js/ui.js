@@ -1,5 +1,64 @@
-let hcClubTeamOrigin=false;
-const go=t=>{if(String(t)==='mgr:fin'&&(tab!=='mgr'||mgT!=='fin'))TV.mgfin=null;hcClubTeamOrigin=String(t)==='squad'||String(t)==='kader'?tab==='clubteam':false;if(String(t).includes(':')){const p=t.split(':');tab=p[0];mgT=p[1]}else tab=t;window.scrollTo(0,0);render()};
+/* Navigation is local UI state, never part of a game save.
+   Explicit primary navigation starts a new trail; drill-downs and cross-links
+   remember the exact page and its UI context. Back consumes that trail. */
+let hcNavTrail=[],hcNavRoute=null,hcNavMode=null;
+const hcRoute=()=>tab==='mgr'?'mgr:'+mgT:tab;
+function hcNavSync(mode){
+  const k=hcRoute();
+  if(hcNavMode!==mode||hcNavRoute!==k){hcNavTrail=[];hcNavRoute=k;hcNavMode=mode}
+}
+function hcNavSnapshot(){
+  const k=hcRoute(),x={k,y:window.scrollY||0};
+  if(k==='admin'){x.admin=[ADMV,ADMA]}
+  if(k.startsWith('mgr:')){x.tile=TV['mg'+mgT]??null}
+  if(k==='mgr:spdetail')x.sponsor=[SPDETAIL,SP_LIMIT,SP_SORT];
+  if(k==='squad')x.lineup=[FM,sel,pkAll];
+  if(k==='matches'||k==='table')x.league=[LV,mdSel,TBM];
+  return x;
+}
+function hcNavApply(k,x,options={}){
+  document.activeElement?.blur?.();
+  const p=String(k).split(':');tab=p[0];if(p.length>1)mgT=p[1];
+  if(tab==='mgr')TV['mg'+mgT]=x?x.tile:null;
+  if(tab==='admin'){[ADMV,ADMA]=x?.admin||[null,null]}
+  if(x?.sponsor)[SPDETAIL,SP_LIMIT,SP_SORT]=x.sponsor;
+  if(tab==='squad'){[FM,sel,pkAll]=x?.lineup||[!!options.friendly,'',false]}
+  if(x?.league)[LV,mdSel,TBM]=x.league;
+  hcNavRoute=hcRoute();
+  render();window.scrollTo(0,x?.y||0);
+  if(x?.dialog){const d=x.dialog;DK=d.view.k;DKID=d.view.id;DKRESUME=d.view.resume;dlg(d.view.h);DSTK=d.stack;hcDialogRestore(document.querySelector('#dlg .sheet'),d.view)}
+}
+function go(t,options={}){
+  const k=hcRoute(),next=String(t)==='mgr'?'mgr:'+mgT:String(t);
+  if(options.root){hcNavTrail=[]}
+  else if(next!==k){
+    const x=hcNavSnapshot();
+    if(options.dialog){const cur=document.getElementById('dlg'),sh=cur?.querySelector('.sheet');if(sh){x.dialog={view:hcDialogSnapshot(cur,sh),stack:DSTK.slice()};closeD()}}
+    hcNavTrail.push(x);
+    if(hcNavTrail.length>32)hcNavTrail.shift();
+  }
+  if(next===k&&!options.root){
+    if(options.friendly&&tab==='squad'){FM=true;sel=''}
+    render();return;
+  }
+  hcNavApply(next,null,options);
+}
+const goRoot=t=>{closeD();go(t,{root:true})};
+function hcNavPrevious(k){
+  if(k==='admin'&&ADMV!==null)return {k,label:ADMA?ADG.find(g=>g[0]===ADMV)?.[2]||'Admin':'Admin',inner:'admin'};
+  if(k.startsWith('mgr:')&&TV['mg'+mgT]!=null)return {k,label:k==='mgr:fin'?'Finanzen':'Übersicht',inner:'tile'};
+  const x=hcNavTrail.at(-1),parent=cleanParent(k);
+  return x||((hcNavMode==='manager'&&parent!==k)?{k:parent}:null);
+}
+function hcBack(){
+  if(document.getElementById('dlg')){backD();return true}
+  const k=hcRoute(),x=hcNavPrevious(k);
+  if(!x)return false;
+  if(x.inner==='admin'){if(ADMA!==null)admOpen(ADMV);else admBack();return true}
+  if(x.inner==='tile'){tvBack('mg'+mgT);return true}
+  if(hcNavTrail.length)hcNavTrail.pop();
+  hcNavApply(x.k,x);return true;
+}
 const mdGo=d=>{mdSel=cl((hcScheduleDay())+d,1,NMD);render()};
 async function guard(fn){try{await fn()}catch(e){toast(e.message||'Fehler')}}
 let cf=null;
@@ -54,9 +113,25 @@ const nmId=(id,n)=>`<span class="lk" onclick="showP('${id}')">${esc(n)}</span>`;
 const cn=id=>`<span class="lk" onclick="event.stopPropagation();showC('${id}')">${crest(id,18)}${esc(clubs[id].name)}</span>`;
 function findP(id){for(const c of Object.values(clubs)){const p=c.players.find(x=>x.id===id);if(p)return{p,club:c}}const p=pool.find(x=>x.id===id);if(p)return{p,club:null};for(const k in auctions){if(['open','settling'].includes(auctions[k].st)&&auctions[k].p&&auctions[k].p.id===id)return{p:hcAuctionCurrentPlayer(auctions[k]),club:null,draft:'In der Auktion'}}const sq=(STARQ||[]).find(x=>x.id===id);if(sq)return{p:sq,club:null,draft:'Star, wartet auf Auktion'};for(const k in dsets){const q=dsets[k].find(x=>x.id===id);if(q)return{p:q,club:null,draft:true}}const c=mine(),fl=floanActive(c).find(x=>x.p.id===id);if(fl)return{p:fl.p,club:null,draft:'Förderleihe · '+floanClub(fl).n,prospect:'devloan'};const sp=c?.mg?.scr?.find(x=>x.id===id);if(sp)return{p:sp,club:null,draft:'Scouting-Kandidat',prospect:'scout'};const yp=c?.mg?.yt?.find(x=>x.id===id);if(yp)return{p:yp,club:null,draft:'Jugendakademie',prospect:'youth'};return null}
 function closeD(keep){clearInterval(tickT);if(!keep)DSTK=[];const o=document.getElementById('dlg');if(o)o.remove()}
-let DSTK=[],DK='';
-function backD(){const sh=document.querySelector('#dlg .sheet'),pv=DSTK.pop();if(!pv){closeD();return}clearInterval(tickT);if(!sh){closeD();return}sh.innerHTML=pv.h;sh.parentNode.dataset.k=pv.k;sh.scrollTop=pv.y;hcBindPlayerSwipe(sh);refreshDialogPlayerPhotos()}
-function dlg(html){const cur=document.getElementById('dlg'),csh=cur&&cur.querySelector('.sheet');if(cur&&csh&&!(DK&&cur.dataset.k===DK)&&csh.innerHTML.slice(0,90)!==html.slice(0,90)){DSTK.push({h:csh.innerHTML,k:cur.dataset.k||'',y:csh.scrollTop});if(DSTK.length>8)DSTK.shift()}if(!cur)DSTK=[];const kk=DK;DK='';closeD(1);const d=document.createElement('div');d.id='dlg';d.dataset.k=kk;d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 0 0;z-index:50';d.onclick=e=>{if(e.target===d)backD()};d.innerHTML=`<div class="card sheet" style="width:100%;max-width:520px;margin:0;max-height:100%;overflow-y:auto;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))">${html}</div>`;document.body.appendChild(d)}
+let DSTK=[],DK='',DKID='',DKRESUME=null;
+function hcDialogSnapshot(cur,sh){
+  return {h:sh.innerHTML,k:cur.dataset.k||'',id:cur.dataset.viewId||'',y:sh.scrollTop,resume:cur._resume||null,
+    inputs:[...(sh.querySelectorAll?.('input,textarea,select')||[])].map(e=>[e.value,e.checked])};
+}
+function hcDialogRestore(sh,pv){
+  sh.innerHTML=pv.h;sh.parentNode.dataset.k=pv.k;sh.parentNode.dataset.viewId=pv.id;sh.parentNode._resume=pv.resume;
+  (sh.querySelectorAll?.('input,textarea,select')||[]).forEach((e,i)=>{if(pv.inputs?.[i]){if(e.type!=='file')e.value=pv.inputs[i][0];if(e.type==='checkbox'||e.type==='radio')e.checked=pv.inputs[i][1]}});
+  hcBindPlayerSwipe(sh);refreshDialogPlayerPhotos();if(pv.resume)pv.resume();sh.scrollTop=pv.y;
+}
+function backD(){const sh=document.querySelector('#dlg .sheet'),pv=DSTK.pop();if(!pv){closeD();return}clearInterval(tickT);if(!sh){closeD();return}hcDialogRestore(sh,pv)}
+function dlg(html){
+  const cur=document.getElementById('dlg'),csh=cur&&cur.querySelector('.sheet'),kk=DK,id=DKID,resume=DKRESUME;
+  DK='';DKID='';DKRESUME=null;
+  const same=kk&&cur?.dataset.k===kk&&cur.dataset.viewId===id;
+  if(cur&&csh&&!same&&(kk||cur.dataset.k||csh.innerHTML!==html)){DSTK.push(hcDialogSnapshot(cur,csh));if(DSTK.length>16)DSTK.shift()}
+  if(!cur)DSTK=[];
+  closeD(1);const d=document.createElement('div');d.id='dlg';d.dataset.k=kk;d.dataset.viewId=id;d._resume=resume;d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 0 0;z-index:50';d.onclick=e=>{if(e.target===d)backD()};d.innerHTML=`<div class="card sheet" style="width:100%;max-width:520px;margin:0;max-height:100%;overflow-y:auto;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))">${html}</div>`;document.body.appendChild(d)
+}
 const tileS='background:var(--bg);border-radius:8px;padding:8px 4px;text-align:center';
 const spark=(a,col)=>{if(a.length<2)return'';const W=300,H=84,lo=Math.min(...a),hi=Math.max(...a),r=(hi-lo)||1,pt=a.map((v,i)=>[4+i/(a.length-1)*(W-8),H-8-(v-lo)/r*(H-16)]),d=pt.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),l=pt[pt.length-1];return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><path d="${d}L${l[0].toFixed(1)} ${H}L4 ${H}Z" style="fill:${col};opacity:.15"/><path d="${d}" style="fill:none;stroke:${col};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><circle cx="${l[0].toFixed(1)}" cy="${l[1].toFixed(1)}" r="4" style="fill:${col}"/></svg>`};
 const curve=(a,col,fm)=>{if(!a||a.length<2)return'';const W=320,H=110,L=4,R=4,T=10,B=18,lo=Math.min(...a),hi=Math.max(...a),r=(hi-lo)||1,x=i=>L+i/(a.length-1)*(W-L-R),y=v=>T+(1-(v-lo)/r)*(H-T-B-16),pt=a.map((v,i)=>[x(i),y(v)]),d=pt.map((q,k)=>(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''),l=pt[pt.length-1],ih=a.indexOf(hi),il=a.indexOf(lo);
@@ -126,7 +201,7 @@ function showC(id){
   const mc=mine(),duel=mc&&mc.id!==id?h2hTxt(mc.id,id):'',form=(c.formation||'442').split('').join('-');
   const metrics=`<div class="hc-cd-season"><div><small>Ø Startelf</small><b>${ids.size?avg:'–'}</b></div><div><small>Bilanz (S/U/N)</small><b>${t?t.s+' / '+t.u+' / '+t.n:'–'}</b></div><div><small>Tore</small><b>${t?t.tp+':'+t.tg:'–'}</b></div></div>${duel?`<div class="hc-cd-duel"><small>Duelle mit dir</small><b>${esc(duel)}</b></div>`:''}`;
   const tabs=[['overview','Übersicht'],['lineup','Aufstellung'],['roster','Kader ('+sq.length+')']].map(([k,l],i)=>`<button role="tab" data-club-tab="${k}" aria-selected="${i===0}" class="${i===0?'on':''}" onclick="hcClubDetailTab('${k}')">${l}</button>`).join('');
-  DK='clubDetail';dlg(`<section class="hc-club-detail" data-club-detail="${esc(id)}"><div class="hc-detail-title">${crest(id,34)}<div><small>VEREINSDETAILS</small><b>${esc(c.name)}</b></div><button class="hc-brief-close" aria-label="Vereinsdetails schließen" onclick="backD()">✕</button></div><div class="hc-detail-tabs" role="tablist">${tabs}</div><div data-club-panel="overview">${hcClubBriefHTML(c,true)}${metrics}</div><div data-club-panel="lineup" hidden><div class="hc-cd-lineup-heading"><div><small>FORMATION</small><b>${esc(form)}</b></div><div><small>Ø STARTELF</small><b>${ids.size?avg:'–'}</b></div><div><small>SPIELER</small><b>${ids.size} / 11</b></div></div>${pitch}<p class="hc-detail-note">Tippe einen Spieler an, um sein Profil zu öffnen.</p></div><div data-club-panel="roster" hidden><div class="hc-detail-section-title">${hcI('people')} <b>Kader</b><small>${sq.length} Spieler</small></div><div class="hc-cd-roster">${roster||'<p class="hc-detail-note">Noch keine Spieler im Kader.</p>'}</div></div></section>`);
+  DK='clubDetail';DKID=id;dlg(`<section class="hc-club-detail" data-club-detail="${esc(id)}"><div class="hc-detail-title">${crest(id,34)}<div><small>VEREINSDETAILS</small><b>${esc(c.name)}</b></div><button class="hc-brief-close" aria-label="Vereinsdetails schließen" onclick="backD()">✕</button></div><div class="hc-detail-tabs" role="tablist">${tabs}</div><div data-club-panel="overview">${hcClubBriefHTML(c,true)}${metrics}</div><div data-club-panel="lineup" hidden><div class="hc-cd-lineup-heading"><div><small>FORMATION</small><b>${esc(form)}</b></div><div><small>Ø STARTELF</small><b>${ids.size?avg:'–'}</b></div><div><small>SPIELER</small><b>${ids.size} / 11</b></div></div>${pitch}<p class="hc-detail-note">Tippe einen Spieler an, um sein Profil zu öffnen.</p></div><div data-club-panel="roster" hidden><div class="hc-detail-section-title">${hcI('people')} <b>Kader</b><small>${sq.length} Spieler</small></div><div class="hc-cd-roster">${roster||'<p class="hc-detail-note">Noch keine Spieler im Kader.</p>'}</div></div></section>`);
 }
 async function poolTransfer(o){const pr=db.doc('market/pool'),list=cp(((await pr.get()).data()||{}).list||[]),i=list.findIndex(x=>x.id===o.pid);if(i<0)return'Der Spieler ist nicht mehr vereinslos';const br=db.doc('clubs/'+o.from),b=(await br.get()).data();if(b.budget<o.amt)return'Käufer hat nicht genug Budget';if(clubRosterCount(b)>= 24)return'Kader des Käufers ist voll';const p=list.splice(i,1)[0];ensure(p);thAdd(p,'Vereinslos',b.name||(clubs[o.from]||{}).name,o.amt);lgAdd(b,'Kauf '+p.n,-o.amt);await br.update({budget:b.budget-o.amt,players:[...b.players,Object.assign({},p,{ct:3})],led:b.led||[]});await pr.set({list});return''}
 const thAdd=(p,f,t,a,y)=>{if(!p)return;p.th=(p.th||[]).concat([{s:(typeof S!=='undefined'&&S?S.season:1),m:(typeof S!=='undefined'&&S?S.md:0),f:f||'',t:t||'',a:Math.round(a||0),y:y||''}]).slice(-12)};
