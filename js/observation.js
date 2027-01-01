@@ -82,7 +82,7 @@ function hcObProfileHTML(p,club,c){
   else h+='<div class="hc-detail-note">Das Potenzial ist verborgen, bis dein Scout einen Bericht erstellt.</div>';
   if(order||waiting)h+='<div class="hc-detail-note">'+(waiting?'Bericht erscheint in Kürze':esc(hcScoutClockLabel(order)))+'</div>';
   else if(c&&!hcObDraft()&&!e)h+='<button class="pri hc-ob-action" onclick="hcObDlg('+esc(JSON.stringify(p.id))+')">Spieler scouten · '+eur(HC_OB_FEE)+'</button>';
-  else if(!r&&c&&!hcObDraft())h+='<div class="hc-detail-note">'+esc(e)+'</div><button class="ghost hc-ob-action" onclick="closeD();go(\'mgr:observe\')">Zur Spielerbeobachtung</button>';
+  else if(!r&&c&&!hcObDraft())h+='<div class="hc-detail-note">'+esc(e)+'</div><button class="ghost hc-ob-action" onclick="go(\'mgr:observe\',{dialog:true})">Zur Spielerbeobachtung</button>';
   return h+'</section>'
 }
 function hcObservationHTML(c,m){

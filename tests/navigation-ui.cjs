@@ -1,0 +1,40 @@
+/* Optional local Chromium integration test; all network except the intercepted fixture is blocked.
+   Run: CHROME_EXEC=/path/to/chrome node tests/navigation-ui.cjs */
+const fs=require('fs'),path=require('path'),assert=require('assert');const {chromium}=require('playwright');
+const cwd=path.resolve(__dirname,'..'),origin='http://head-coach-fixture.test/';
+let html=fs.readFileSync(path.join(cwd,'index.html'),'utf8').replace(/<script src="https:\/\/[^>]+><\/script>/g,'').replace(/<script src="sb\.js[^>]+><\/script>/,'<script>window.claude={use:()=>new Promise(()=>{})};</script>').replace(/<script>if\('serviceWorker'[\s\S]*?<\/script>/,'');
+html=html.replace('</body>',`<script>
+me='browser_test';localStorage.setItem('ws_intro','1');window._ini=1;S={season:1,md:1,nextSim:Date.now()+3600000,interval:60};clubs=Object.fromEntries(IDS.map(id=>[id,{id,name:id,owner:id==='c06'?me:'',mgr:id==='c06'?'Testmanager':'',budget:50000000,formation:'442',lineup:{},players:[]} ]));rcApply(clubs);const _mockAll=mkReal(),_own=clubs.c06;_own.players=[_mockAll.find(p=>p.id==='r16'),_mockAll.find(p=>p.p==='GK'),..._mockAll.filter(p=>p.p==='DEF').slice(0,5),..._mockAll.filter(p=>p.p==='MID'&&p.id!=='r16').slice(0,4),..._mockAll.filter(p=>p.p==='FWD').slice(0,4)];_own.players.forEach(p=>ensure(p));pool=_mockAll.filter(p=>!_own.players.some(q=>q.id===p.id)).slice(0,40);slotsOf(_own).forEach((s,i)=>_own.lineup[s.key]=_own.players[i].id);ready={s:1,c:1,p:1,m:1};ADM=me;D=null;go('home');
+</script></body>`);
+const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.webp')?'image/webp':p.endsWith('.jpg')?'image/jpeg':p.endsWith('.png')?'image/png':'application/octet-stream';
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_EXEC||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']});try{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin==='https://xewbfpaufqenztvclxyq.supabase.co'&&u.pathname.startsWith('/storage/v1/object/sign/Spielerbilder/')&&u.searchParams.get('token')==='hc-fixture')return r.fulfill({path:path.join(cwd,'icons/icon-192.png'),contentType:'image/png'});if(u.origin+'/'!==origin)return r.abort();if(u.pathname==='/fixture')return r.fulfill({contentType:'text/html',body:html});const f=path.resolve(cwd,'.'+u.pathname);if(!f.startsWith(cwd+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.fulfill({status:404,body:''});return r.fulfill({path:f,contentType:mime(f)})});await p.goto(origin+'fixture',{waitUntil:'load'});await p.locator('.hc-dashboard-grid').waitFor();
+
+  const back=()=>p.locator('#sub .clean-back').click();
+  const view=()=>p.locator('body').getAttribute('data-view');
+  await p.locator('#nav').getByRole('button',{name:'Verein & Liga',exact:true}).click();
+  await p.locator('.hc-club-league').getByRole('button',{name:/Tabelle/}).click();
+  assert.equal(await view(),'table');assert((await p.locator('#sub').innerText()).includes('Verein & Liga'));
+  await p.locator('.hc-comp-nav').getByRole('button',{name:'Pokal',exact:true}).click();
+  assert.equal(await view(),'cup');await back();assert.equal(await view(),'table');await back();assert.equal(await view(),'clubhub');
+  await p.locator('#nav').getByRole('button',{name:'Team',exact:true}).click();
+  await p.locator('#main .clean-list').getByRole('button',{name:/Spielersuche/}).click();assert.equal(await view(),'search');await back();assert.equal(await view(),'teamhub');
+  await p.locator('#main .clean-list').getByRole('button',{name:/Spielerbeobachtung/}).click();assert.equal(await view(),'mgr:observe');await back();assert.equal(await view(),'teamhub');
+  await p.locator('#nav').getByRole('button',{name:'Start',exact:true}).click();
+  await p.getByRole('button',{name:'Aufstellung festlegen'}).click();assert.equal(await view(),'squad');await back();assert.equal(await view(),'home');
+  await p.locator('#nav').getByRole('button',{name:'Verein & Liga',exact:true}).click();
+  await p.locator('.hc-club-management').getByRole('button',{name:/Vereinsübersicht/}).click();
+  await p.locator('.hc-overview-tile[data-overview="finance"]').click();assert.equal(await view(),'mgr:fin');
+  await p.locator('[data-finance-tile="1"]').click();assert.equal(await p.locator('[data-finance-detail="1"]').count(),1);await back();assert.equal(await p.locator('[data-finance-tile]').count(),7);await back();assert.equal(await view(),'mgr:ov');await back();assert.equal(await view(),'clubhub');
+  await p.locator('#nav').getByRole('button',{name:'Wettbewerbe',exact:true}).click();
+  await p.locator('#main .clean-list').getByRole('button',{name:/Freundschaftsspiele/}).click();
+  await p.locator('.hc-friendly-actions').getByRole('button',{name:'Aufstellung'}).click();assert.equal(await p.evaluate(()=>FM),true);await back();assert.equal(await view(),'fr');
+  await p.locator('#nav').getByRole('button',{name:'Team',exact:true}).click();await p.locator('.hud-team-feature').click();assert.equal(await p.evaluate(()=>FM),false);
+  await p.evaluate(()=>{goRoot('clubhub');go('table');showC('c06');hcClubDetailTab('roster')});
+  await p.locator('.hc-cd-roster-row').first().click();const id=await p.locator('[data-player-profile]').getAttribute('data-player-profile');
+  await p.getByRole('button',{name:/Vergleichen/}).click();await p.getByRole('button',{name:'Beliebiger Spieler'}).click();await p.locator('#cmq').fill('Musiala');
+  await p.locator('#cmr .match').first().click();await p.getByRole('button',{name:'‹ Zurück'}).click();assert.equal(await p.locator('#cmq').inputValue(),'Musiala');
+  await p.locator('#dlg button').filter({hasText:'✕'}).first().click();assert.equal(await p.locator('[data-player-profile]').getAttribute('data-player-profile'),id);
+  await p.getByRole('button',{name:'Spielerprofil schließen'}).click();assert(await p.locator('[data-club-panel="roster"]').isVisible());
+  await p.getByRole('button',{name:'Vereinsdetails schließen'}).click();assert.equal(await view(),'table');await back();assert.equal(await view(),'clubhub');
+  assert.deepEqual(errors,[]);console.log('Browser navigation: real click paths, finance detail, friendly vs league lineup, modal compare and filtered roster origin passed.');
+  }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
