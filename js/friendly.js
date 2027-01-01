@@ -37,9 +37,9 @@ const frSend=()=>guard(async()=>{
   if(ko>Date.now()+30*864e5)throw new Error('Höchstens 30 Tage im Voraus');
   if(frAct(c).length>=4)throw new Error('Du hast schon 4 offene Freundschaftsspiele');
   if(FRS.some(f=>(f.st==='open'||f.st==='accepted')&&f.ko>Date.now()&&((f.from===c.id&&f.to===to)||(f.from===to&&f.to===c.id))&&Math.abs(f.ko-ko)<36e5))throw new Error('Mit diesem Verein gibt es um diese Zeit schon ein Spiel');
-  await db.collection('friendlies').add({from:c.id,to,fn:c.name,tn:o.name,ko,st:o.owner?'open':'accepted',ts:Date.now()});
+  await hcPrepFriendlyTx(ko,o.owner?[c.id]:[c.id,to],null,()=>db.collection('friendlies').add({from:c.id,to,fn:c.name,tn:o.name,ko,st:o.owner?'open':'accepted',ts:Date.now()}));
   closeD();toast(o.owner?'Einladung gesendet':'Der Computer-Verein hat zugesagt')});
-const frAns=(id,yes)=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||f.st!=='open')return;if(yes&&f.ko<Date.now()+60000)throw new Error('Der Anpfiff ist zu nah, das Spiel kann nicht mehr angenommen werden');await db.doc('friendlies/'+id).update({st:yes?'accepted':'declined'});toast(yes?'Zugesagt':'Abgelehnt')});
+const frAns=(id,yes)=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||f.st!=='open')return;if(yes&&f.ko<Date.now()+60000)throw new Error('Der Anpfiff ist zu nah, das Spiel kann nicht mehr angenommen werden');if(yes)await hcPrepFriendlyTx(f.ko,[f.from,f.to],id,()=>db.doc('friendlies/'+id).update({st:'accepted'}));else await db.doc('friendlies/'+id).update({st:'declined'});toast(yes?'Zugesagt':'Abgelehnt')});
 const frCancel=id=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||(f.st!=='open'&&f.st!=='accepted'))return;if(f.sc)throw new Error('Der Supercup kann nicht abgesagt werden');await db.doc('friendlies/'+id).update({st:'cancelled'});toast('Abgesagt')});
 const frRun=()=>guard(async()=>{await maybeFriendly();toast('Wird berechnet …')});
 const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]={md:f.sc?'Supercup':'Freundschaftsspiel',ko:f.ko,r:f.r,pen:f.sc?f.pen:null,w:f.sc?f.w:null};showM(frKey(f),f.from,f.to)};

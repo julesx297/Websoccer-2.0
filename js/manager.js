@@ -17,7 +17,7 @@ const capOf=m=>m&&m.st2&&nsOn()?m.st2.s+m.st2.t+m.st2.v:CAP[(m&&m.st&&m.st.lv)||
 const nsBase=(c,k)=>Math.round(NSP[k]*({1:1.3,2:1,3:.8}[lgOf(c.id)]||1));
 const nsP=(m,k)=>Math.min(m.st2['p'+k],nsPmax(m)),nsPrice=(c,m,k)=>Math.round(nsBase(c,k)*nsP(m,k))/100;
 const nsCost=(m,k)=>Math.round(NSB[k]*1000*(1+capOf(m)/30000)/1000)*1000;
-const nsUp=m=>NSK.reduce((s,k)=>s+NSU[k]*m.st2[k],0);
+const nsUp=m=>Math.round(NSK.reduce((s,k)=>s+NSU[k]*m.st2[k],0)*hcIdentityUpkeep(m));
 const nsRep=(m,pts)=>Math.round(.85*capOf(m)*pts/1000)*1000;
 const t11=c=>{const t=c.players.slice().sort((a,b)=>b.s-a.s).slice(0,11);return t.length?t.reduce((s,p)=>s+p.s,0)/t.length:60};
 function nsFill(c,m,opp,dv){const f5=(m.f5||[]).slice(-5),pts=f5.length?f5.reduce((s,x)=>s+(x==='S'?3:x==='U'?1:0),0)/f5.length*5:7.5,
@@ -26,7 +26,7 @@ function nsFill(c,m,opp,dv){const f5=(m.f5||[]).slice(-5),pts=f5.length?f5.reduc
   NSK.forEach(k=>{o[k]=cl((b+cl((1-nsP(m,k)/100)*70,-35,20))*z,15,100)/100});return o}
 function nsAtt(c,m,opp,dv){const f=nsFill(c,m,opp,dv),a={};let tot=0,tix=0;NSK.forEach(k=>{a[k]=Math.round(m.st2[k]*f[k]/10)*10;tot+=a[k];tix+=a[k]*nsPrice(c,m,k)});return{a,f,tot,tix:Math.round(tix)}}
 const BRL={gs:'gf',pk:'pw',bh:'fd',bg:'wi',ra:'ju',wz:'pt',shop:'fl'};
-const exUpN=(m,ex)=>ns(m)?NSX.reduce((s,k)=>s+((EXU[k]||[])[(ex&&ex[k])||0]||0),0):exUp(ex);
+const exUpN=(m,ex)=>Math.round((ns(m)?NSX.reduce((s,k)=>s+((EXU[k]||[])[(ex&&ex[k])||0]||0),0):exUp(ex))*hcIdentityUpkeep(m));
 const exEff=(m,k)=>{const x=(m.st&&m.st.ex)||{},e=m.em||{},v=x[k]||0;return k==='pk'?Math.min(v,e.pw||0):k==='bh'?(e.fd?v:0):k==='bg'?(e.wi?v:0):k==='ra'?(e.ju?v:0):k==='wz'?(e.pt?v:0):v};
 const nsPmax=m=>130+[0,0,5,10,15][exEff(m,'pk')],nsCat=m=>2+(exEff(m,'bg')>0?1:0);
 /* ---- Mitarbeiter ---- */
@@ -42,7 +42,7 @@ function econDay(c,home,res,pos,mdn,season,facts,scoutBlocked,scoutDate){
   if(home){if(ns(m)){const q=nsAtt(c,m,c._os,c._dv);fx.att=q.tot;fx.tix=q.tix;fx.food=fx.att*nsCat(m)}else{fx.att=attOf(m,pos);if(c._dv)fx.att=Math.min(CAP[m.st.lv],Math.round(fx.att*1.12/10)*10);fx.tix=fx.att*m.st.tp}}
   if(ns(m)){if(!m.sy||m.sy.s<season)m.sy=syNew(season);if(!own&&!sySlots(m).some(x=>x))syAuto(c,m);syDay(c,m,fx,home,facts)}else   if(!own)fx.sp=SPD.shirt+SPD.board+SPD.kit;else for(const k of SPS){const s=m.sp[k];if(s&&s.left>0){fx.sp+=s.pm;if(res==='S')fx.bn+=s.win||0}}
   if(own)fx.sp=Math.round(fx.sp*(m.trust<20?.9:m.trust>=80?1.05:1));
-  fx.wage=clubWages(c);fx.up=ns(m)?nsUp(m):CAP[m.st.lv]*4;fx.staff=COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0];fx.sal=salOf(m);
+  fx.wage=clubWages(c);fx.up=ns(m)?nsUp(m):Math.round(CAP[m.st.lv]*4*hcIdentityUpkeep(m));fx.staff=COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0];fx.sal=salOf(m);
   const ex=m.st.ex;if(home&&!ns(m)){fx.vip=Math.round(VIPI[ex.vip]*(.6+m.fans/100*.6));fx.food=Math.round((fx.att||0)*FOODI[ex.food])}fx.merch=merchOf(c,m,pos);fx.exu=exUpN(m,ex);fx.ops=finMatchOps(home,(fx.tix||0)+(fx.vip||0),fx.food||0);if(m.loan){fx.loan=m.loan.pm;m.loan.left--;if(m.loan.left<=0){m.news.unshift('Der Kredit ist vollständig getilgt.');m.loan=null}}
   if(!own&&!ns(m)){const need=fx.wage+fx.up+fx.staff+(fx.sal||0)-(fx.tv+fx.tix+fx.sp);if(need>0)fx.sp+=Math.round(need*.92)}
   const inc=fx.tv+fx.tix+fx.sp+fx.bn+(fx.vip||0)+(fx.food||0)+(fx.merch||0),exp=fx.wage+fx.up+fx.staff+(fx.sal||0)+(fx.exu||0)+(fx.loan||0)+fx.ops;c.budget+=inc-exp;if(own)m.op=Math.round((m.op||0)+inc-exp);
@@ -137,7 +137,7 @@ function mgrHTML(c){
   const bar=(v,col)=>`<div style="height:8px;border-radius:6px;background:var(--chip);overflow:hidden"><div style="height:100%;width:${cl(v,0,100)}%;background:${col||'var(--acc)'}"></div></div>`;
   const rowKV=(a,b,cls)=>`<div class="match"><span>${a}</span><span class="${cls||''}">${b}</span></div>`;
   const wages=clubWages(c),sp=ns(m)?syInc(m,false):SPS.reduce((s,k)=>s+(m.sp[k]&&m.sp[k].left>0?m.sp[k].pm:0),0),att=ns(m)?nsAtt(c,m,70,false).tot:attOf(m,pos),tixH=ns(m)?nsAtt(c,m,70,false).tix:att*m.st.tp;
-  const mer=merchOf(c,m,pos),vp=ns(m)?att*nsCat(m):Math.round(VIPI[m.st.ex.vip]*(.6+m.fans/100*.6))+att*FOODI[m.st.ex.food],TV=Math.round(TVG*TVL[lgOf(c.id)]),spFactor=c.owner?(m.trust<20?.9:m.trust>=80?1.05:1):1,perHome=TV+tixH+Math.round((ns(m)?syInc(m,true):sp)*spFactor)+mer+vp,perAway=TV+Math.round(sp*spFactor)+mer,cost=wages+(ns(m)?nsUp(m):CAP[m.st.lv]*4)+COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0]+salOf(m)+exUpN(m,m.st.ex)+(m.loan?m.loan.pm:0),opsAvg=(finMatchOps(true,tixH+(ns(m)?0:Math.round(VIPI[m.st.ex.vip]*(.6+m.fans/100*.6))),ns(m)?vp:att*FOODI[m.st.ex.food])+finMatchOps(false))/2,avgNet=(perHome+perAway)/2-cost-opsAvg;
+  const mer=merchOf(c,m,pos),vp=ns(m)?att*nsCat(m):Math.round(VIPI[m.st.ex.vip]*(.6+m.fans/100*.6))+att*FOODI[m.st.ex.food],TV=Math.round(TVG*TVL[lgOf(c.id)]),spFactor=c.owner?(m.trust<20?.9:m.trust>=80?1.05:1):1,perHome=TV+tixH+Math.round((ns(m)?syInc(m,true):sp)*spFactor)+mer+vp,perAway=TV+Math.round(sp*spFactor)+mer,cost=wages+(ns(m)?nsUp(m):Math.round(CAP[m.st.lv]*4*hcIdentityUpkeep(m)))+COK[m.co]+DRK[m.dr]+ACK[m.ac]+SCK[m.sc||0]+salOf(m)+exUpN(m,m.st.ex)+(m.loan?m.loan.pm:0),opsAvg=(finMatchOps(true,tixH+(ns(m)?0:Math.round(VIPI[m.st.ex.vip]*(.6+m.fans/100*.6))),ns(m)?vp:att*FOODI[m.st.ex.food])+finMatchOps(false))/2,avgNet=(perHome+perAway)/2-cost-opsAvg;
   const nav='';
   let h='';
   if(mgT==='ov'){
