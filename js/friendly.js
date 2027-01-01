@@ -4,19 +4,19 @@ const FDEF=c=>({formation:c.formation,lineup:c.lineup||{},bench:c.bench||[],styl
 const luGet=c=>FM?Object.assign(FDEF(c),c.fr||{}):c;
 /* Verein, wie er für die Aufstellung angezeigt wird (Freundschaft: alle fit und spielberechtigt) */
 const vc=c=>{if(!FM||!c)return c;const f=luGet(c);return Object.assign({},c,{formation:f.formation,lineup:f.lineup,bench:f.bench,style:f.style,rl:f.rl||{},players:c.players.map(p=>Object.assign({},p,{inj:0,sus:0,ft:100}))})};
-const luUpd=async patch=>{if(!window._noUndo)undoPush();const ref=db.doc('clubs/'+mine().id);if(!FM){await ref.update(patch);return}const cur=cp((await ref.get()).data());await ref.update({fr:Object.assign(FDEF(cur),cur.fr||{},patch)})};
+const luUpd=async patch=>{if(FM)scAssertLineupOpen(mine());if(!window._noUndo)undoPush();const ref=db.doc('clubs/'+mine().id);if(!FM){await ref.update(patch);return}const cur=cp((await ref.get()).data());await ref.update({fr:Object.assign(FDEF(cur),cur.fr||{},patch)})};
 const luBase=async()=>{const cur=cp((await db.doc('clubs/'+mine().id).get()).data());return luGet(cur)};
 const setFM=v=>{FM=!!v;sel='';render()};
-const frBar=c=>`<div class="card row" style="justify-content:space-between;gap:8px"><b>Aufstellung für</b><span><button class="${FM?'':'on'}" onclick="setFM(0)">Liga</button> <button class="${FM?'on':''}" onclick="setFM(1)">Freundschaft</button></span></div>`+(FM?`<div class="card warn" style="border-color:var(--acc)"><b>🤝 Aufstellung für Freundschaftsspiele</b><div class="mut">Diese Aufstellung gilt nur für Freundschaftsspiele und wird getrennt gespeichert. Hier sind alle Spieler einsetzbar, auch Verletzte und Gesperrte. Freundschaftsspiele kosten keine Fitness und ändern nichts an Spielern, Form oder Tabelle.</div></div>`:'');
+const frBar=c=>`<div class="card row" style="justify-content:space-between;gap:8px"><b>Aufstellung für</b><span><button class="${FM?'':'on'}" onclick="setFM(0)">Liga</button> <button class="${FM?'on':''}" onclick="setFM(1)">Freundschaft</button></span></div>`+(FM?`<div class="card warn" style="border-color:var(--acc)"><b>🤝 Aufstellung für Freundschaftsspiele</b><div class="mut">Diese Aufstellung gilt nur für Freundschaftsspiele und wird getrennt gespeichert. Hier sind alle Spieler einsetzbar, auch Verletzte und Gesperrte. Freundschaftsspiele kosten keine Fitness und ändern nichts an Spielern, Form oder Tabelle. ${scOwnPending(c)?'Für den Supercup gilt diese Aufstellung ebenfalls; Frist: '+frDT(scOwnPending(c).ko-PRE)+' Uhr. Bis zur Berechnung nach Ablauf der Frist ist die Aufstellung gesperrt.':''}</div></div>`:'');
 
 /* ---- Spiele ---- */
 const frDT=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const frAct=c=>FRS.filter(f=>(f.from===c.id||f.to===c.id)&&(f.st==='open'||f.st==='accepted')&&f.ko>Date.now()-LIVE-PRE);
+const frAct=c=>FRS.filter(f=>!f.sc&&(f.from===c.id||f.to===c.id)&&(f.st==='open'||f.st==='accepted')&&f.ko>Date.now()-LIVE-PRE);
 const frKey=f=>'F_'+f.id;
 const frHTML=c=>{
   const now=Date.now(),inv=FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>now),
-   mineAct=FRS.filter(f=>(f.from===c.id||f.to===c.id)&&(f.st==='accepted'||(f.st==='open'&&f.from===c.id)||(f.st==='played'&&now<f.ko+LIVE))).sort((a,b)=>a.ko-b.ko),
-   done=FRS.filter(f=>(f.from===c.id||f.to===c.id)&&f.st==='played'&&now>=f.ko+LIVE).slice(0,6),
+   mineAct=FRS.filter(f=>!f.sc&&(f.from===c.id||f.to===c.id)&&(f.st==='accepted'||(f.st==='open'&&f.from===c.id)||(f.st==='played'&&now<f.ko+LIVE))).sort((a,b)=>a.ko-b.ko),
+   done=FRS.filter(f=>!f.sc&&(f.from===c.id||f.to===c.id)&&f.st==='played'&&now>=f.ko+LIVE).slice(0,6),
    opp=f=>f.from===c.id?f.tn:f.fn;
   return`<div class="card"><div class="row" style="justify-content:space-between"><b class="ct">🤝 Freundschaftsspiele</b><button class="pri" onclick="frNew()">＋ Einladen</button></div><div class="mut" style="margin-top:4px">Lade einen Verein zu einem Testspiel ein. Kein Einfluss auf Fitness, Form, Verletzungen, Statistik oder Tabelle. Aufstellung unter Kader → Freundschaft.</div>`
   +(inv.length?`<div class="sec" style="margin-top:12px">Einladungen an dich</div>`+inv.map(f=>`<div class="pr" style="padding:10px 0"><div class="pm"><div class="pn">${esc(f.fn)}</div><div class="ps">${frDT(f.ko)} Uhr</div></div><div class="row"><button class="pri" onclick="frAns('${f.id}',1)">Annehmen</button><button onclick="frAns('${f.id}',0)">Ablehnen</button></div></div>`).join(''):'')
@@ -42,7 +42,7 @@ const frSend=()=>guard(async()=>{
 const frAns=(id,yes)=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||f.st!=='open')return;if(yes&&f.ko<Date.now()+60000)throw new Error('Der Anpfiff ist zu nah, das Spiel kann nicht mehr angenommen werden');await db.doc('friendlies/'+id).update({st:yes?'accepted':'declined'});toast(yes?'Zugesagt':'Abgelehnt')});
 const frCancel=id=>guard(async()=>{const f=FRS.find(x=>x.id===id);if(!f||(f.st!=='open'&&f.st!=='accepted'))return;if(f.sc)throw new Error('Der Supercup kann nicht abgesagt werden');await db.doc('friendlies/'+id).update({st:'cancelled'});toast('Abgesagt')});
 const frRun=()=>guard(async()=>{await maybeFriendly();toast('Wird berechnet …')});
-const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]={md:'Freundschaftsspiel',ko:f.ko,r:f.r};showM(frKey(f),f.from,f.to)};
+const showF=id=>{const f=FRS.find(x=>x.id===id);if(!f||!f.r)return;FX[frKey(f)]={md:f.sc?'Supercup':'Freundschaftsspiel',ko:f.ko,r:f.r,pen:f.sc?f.pen:null,w:f.sc?f.w:null};showM(frKey(f),f.from,f.to)};
 
 /* ---- Simulation (verändert keine Vereinsdaten) ---- */
 const frClub=c=>{const x=cp(c),f=Object.assign(FDEF(c),c.fr||{});x.formation=f.formation;x.lineup=f.lineup;x.bench=f.bench;x.style=f.style;x.rl=f.rl||{};x.players.forEach(p=>{p.inj=0;p.sus=0;p.ft=100});return x};
@@ -53,7 +53,7 @@ const frSim=(ca,cb)=>{
 let frBusy=false;
 async function maybeFriendly(){
   if(frBusy||!db||!FRS.length)return;
-  const now=Date.now(),pz=!!(S&&S.paused),due=FRS.filter(f=>!(pz&&f.sc)&&((f.st==='accepted'&&!f.r&&now>=f.ko-PRE)||(f.st==='open'&&now>=f.ko)));
+  const now=Date.now(),pz=!!(S&&S.paused),due=FRS.filter(f=>!(pz&&f.sc)&&((f.st==='accepted'&&!f.r&&now>=f.ko-PRE)||(f.st==='open'&&now>=f.ko)||(f.sc&&f.scp&&f.r&&!f.paid)));
   if(!due.length)return;
   frBusy=true;
   try{
@@ -61,10 +61,15 @@ async function maybeFriendly(){
     for(const f of due){
       const cur=cp((await db.doc('friendlies/'+f.id).get()).data()||{});
       if(cur.st==='open'&&Date.now()>=cur.ko){await db.doc('friendlies/'+f.id).update({st:'expired'});continue}
+      // The Supercup moves money, unlike friendlies. Coordinate with league, cup and installment transactions.
+      if(cur.sc){const sl=await db.doc('game/lock').acquire({holder:me+':supercup',ttlMs:60000});if(!sl.acquired)continue}
+      if(cur.sc&&cur.scp&&cur.r&&!cur.paid){await scFinalize(f.id,cur);continue}
       if(cur.st!=='accepted'||cur.r)continue;
       const ca=cp((await db.doc('clubs/'+cur.from).get()).data()),cb=cp((await db.doc('clubs/'+cur.to).get()).data());ca.id=cur.from;cb.id=cur.to;
       let r;try{r=frSim(ca,cb)}catch(e){console.error('Freundschaft Sim',e);await db.doc('friendlies/'+f.id).update({err:String(e&&e.message||e).slice(0,120),errAt:Date.now()});continue}
-      if(cur.sc){let w=r[2]>r[3]?cur.from:r[2]<r[3]?cur.to:null,pen=null;if(!w){pen=cupShoot();w=pen[0]>pen[1]?cur.from:cur.to}const wc=w===cur.from?ca:cb,l=w===cur.from?cb:ca;await db.doc('friendlies/'+f.id).update({st:'played',r:[r],w,pen});wc.budget+=1500000;lgAdd(wc,'Supercup: Prämie',1500000);await db.doc('clubs/'+w).update({budget:wc.budget,led:wc.led||[]});feed('🏆 Supercup: '+wc.name+' schlägt '+l.name+' '+Math.max(r[2],r[3])+':'+Math.min(r[2],r[3])+(pen?' ('+Math.max(...pen)+':'+Math.min(...pen)+' i. E.)':'')+'.','c',cur.ko+LIVE)}
+      if(cur.sc){let w=r[2]>r[3]?cur.from:r[2]<r[3]?cur.to:null,pen=null;if(!w){pen=cupShoot();w=pen[0]>pen[1]?cur.from:cur.to}
+        const result={st:'played',r:[r],w,pen,scp:1};await db.doc('friendlies/'+f.id).update(result);
+        await scFinalize(f.id,{...cur,...result})}
       else await db.doc('friendlies/'+f.id).update({st:'played',r:[r]})}
   }catch(e){console.error('Freundschaft',e)}finally{frBusy=false}
 }
@@ -73,6 +78,55 @@ async function maybeFriendly(){
 const frLiveHTML=()=>{
   const now=Date.now(),L=FRS.filter(f=>f.st==='played'&&f.r&&f.r[0]&&now>=f.ko-PRE&&now<f.ko+LIVE+60000).sort((a,b)=>a.ko-b.ko);
   if(!L.length)return'';
-  return`<div class="card"><b>🤝 Freundschaftsspiele</b>`+L.map(f=>{const r=f.r[0],s=mstate({ko:f.ko},r),st=s.st==='pre'?'Anpfiff um '+new Date(f.ko).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):s.st==='live'?`<span style="color:var(--bad)">●</span> LIVE ${s.min}'`:'beendet';
+  return`<div class="card"><b>Weitere Spiele</b>`+L.map(f=>{const r=f.r[0],s=mstate({ko:f.ko},r),st=s.st==='pre'?'Anpfiff um '+new Date(f.ko).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):s.st==='live'?`<span style="color:var(--bad)">●</span> LIVE ${s.min}'`:'beendet';
     const evs=(r[4]||[]).filter(e=>(e[1]==='g'||e[1]==='r')&&(s.st==='fin'||e[0]<=s.min)).sort((a,b)=>b[0]-a[0]).slice(0,3);
-    return`<div style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer" onclick="showF('${f.id}')"><div class="match"><span>${cn(f.from)}</span><b>${s.st==='pre'?'– : –':s.hg+' : '+s.ag}</b><span>${cn(f.to)}</span></div><div class="mut" style="font-size:12px;text-align:center">${st}</div>${evs.map(e=>`<div style="font-size:13px;padding-top:3px">${e[0]}' ${evLine(e,clubs[f.from].name,clubs[f.to].name)}</div>`).join('')}</div>`}).join('')+`<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für den Einzel-Ticker.</div></div>`};
+    return`<div style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer" onclick="showF('${f.id}')"><div class="match"><span>${cn(f.from)}</span><b>${s.st==='pre'?'– : –':s.hg+' : '+s.ag}</b><span>${cn(f.to)}</span></div><div class="mut" style="font-size:12px;text-align:center">${f.sc?'🏆 Supercup · ':''}${st}${f.sc&&s.st==='fin'&&f.pen?' · '+f.pen.join(':')+' i. E.':''}</div>${evs.map(e=>`<div style="font-size:13px;padding-top:3px">${e[0]}' ${evLine(e,clubs[f.from].name,clubs[f.to].name)}</div>`).join('')}</div>`}).join('')+`<div class="mut" style="font-size:12px;margin-top:6px">Tippe auf ein Spiel für den Einzel-Ticker.</div></div>`};
+
+// Supercup reuses the friendly lineup and engine without changing league stats, fitness or EXP.
+const SC_WIN=3e6,SC_LOSE=1e6;
+async function scHook(st,cs,ch,positions){
+  const cup=(await db.doc('cup/s'+st.season).get()).data()||CUPS['s'+st.season];const cw=cup?.win;if(!cw||!cs[cw])return;
+  const b=cw!==ch?cw:IDS.find(id=>positions[id]===2&&lgOf(id)===1);
+  if(!b||!cs[b]||b===ch)return;
+  const nk=nextKO(st.nextSim),su=sunKO(st.nextSim),ko=su<nk-2*3600e3?su:nk-3*3600e3,
+    ref=db.doc('friendlies/supercup_s'+st.season),existing=await ref.get();
+  if(existing.exists||FRS.some(f=>f.sc&&f.from===ch&&f.to===b&&f.ko===ko))return;
+  await ref.set({from:ch,to:b,fn:cs[ch].name,tn:cs[b].name,ko,st:'accepted',sc:1,scs:st.season,double:cw===ch,ts:Date.now()});
+}
+async function scFinalize(id,f){
+  // Payout marker stored with cash; a failed second write can safely retry.
+  for(const cid of [f.from,f.to]){
+    const ref=db.doc('clubs/'+cid),c=cp((await ref.get()).data()),paid=c.scPaid||[];
+    if(paid.includes(id))continue;
+    const amt=cid===f.w?SC_WIN:SC_LOSE;c.budget+=amt;
+    lgAdd(c,'Supercup: '+(cid===f.w?'Siegprämie':'Finalteilnahme'),amt);
+    await ref.update({budget:c.budget,led:c.led||[],scPaid:paid.concat(id)});
+  }
+  const ref=db.doc('game/state'),state=(await ref.get()).data()||{},hof=state.schof||[];
+  if(!hof.some(h=>h.id===id)){
+    const r=f.r[0],entry={id,s:f.scs||null,from:f.from,to:f.to,fn:f.fn,tn:f.tn,ko:f.ko,w:f.w,score:[r[2],r[3]],pen:f.pen||null,double:!!f.double};
+    await ref.update({schof:hof.concat(entry)});
+  }
+  await db.doc('friendlies/'+id).update({paid:1});
+  feed('🏆 Supercup: '+cn(f.w)+' gewinnt'+(f.pen?' im Elfmeterschießen':'')+'.','c',f.ko+LIVE);
+}
+function scRecords(){
+  const map=new Map();
+  for(const x of S?.schof||[])if(x.w&&Date.now()>=x.ko+LIVE)map.set(x.id,x);
+  for(const f of FRS)if(f.sc&&f.w&&f.r&&Date.now()>=f.ko+LIVE&&!map.has(f.id))map.set(f.id,{id:f.id,s:f.scs||null,from:f.from,to:f.to,fn:f.fn,tn:f.tn,ko:f.ko,w:f.w,score:[f.r[0][2],f.r[0][3]],pen:f.pen||null,double:!!f.double});
+  return [...map.values()].sort((a,b)=>b.ko-a.ko);
+}
+const scOwnPending=c=>c&&FRS.find(f=>f.sc&&(f.from===c.id||f.to===c.id)&&f.st==='accepted'&&!f.r);
+const scAssertLineupOpen=c=>{const f=scOwnPending(c);if(f&&!S?.paused&&Date.now()>=f.ko-PRE)throw new Error('Die Aufstellungsfrist für den Supercup ist erreicht.')};
+const scLineup=()=>{scAssertLineupOpen(mine());FM=true;go('squad')};
+function scHTML(c){
+  const now=Date.now(),active=FRS.filter(f=>f.sc&&(f.st==='accepted'||f.st==='played'&&now<f.ko+LIVE)).sort((a,b)=>b.ko-a.ko)[0],records=scRecords();
+  const head=`<div class="card"><b>🏆 Supercup</b><div class="mut" style="margin-top:5px">Liga-1-Meister gegen Pokalsieger. Gewinnt ein Verein beide Titel, spielt er gegen den Liga-1-Zweiten. Bei Gleichstand entscheidet das Elfmeterschießen. Sieger: ${eur(SC_WIN)} · Finalist: ${eur(SC_LOSE)}. Keine Auswirkungen auf Fitness, EXP, Spielerstatistik oder Ligatabelle.</div></div>`;
+  const pair=(h,a,score)=>`<div class="match"><span>${crest(h,30)} ${esc(clubs[h]?.name||h)}</span><b>${score}</b><span>${esc(clubs[a]?.name||a)} ${crest(a,30)}</span></div>`;
+  let h=head;
+  if(active){const f=active,r=f.r?.[0],s=r?mstate({ko:f.ko},r):null,own=c&&(c.id===f.from||c.id===f.to),open=!r&&(S?.paused||now<f.ko-PRE);
+    h+=`<div class="card"><b>${f.scs?'Supercup Saison '+f.scs:'Nächster Supercup'}</b><div class="mut">${f.double?'Meister und Pokalsieger · gegen Liga-1-Zweiten':'Meister · gegen Pokalsieger'}</div>${pair(f.from,f.to,s&&s.st!=='pre'?s.hg+' : '+s.ag:'– : –')}<div class="mut">${frDT(f.ko)} Uhr · ${S?.paused?'Liga pausiert':s?.st==='live'?'LIVE '+s.min+'′':'Aufstellung bis '+frDT(f.ko-PRE)+' Uhr'}</div>${own&&open?'<button class="pri" onclick="scLineup()">Aufstellung vorbereiten</button>':''}${own&&!open&&!r?'<div class="mut">Aufstellungsfrist erreicht.</div>':''}${r?`<button class="pri" onclick="showF('${f.id}')">Spiel ansehen</button>`:''}</div>`;
+  }else if(!records.length)h+='<div class="card"><b>Noch kein Supercup</b><div class="mut">Der Termin wird nach dem 30. Ligaspieltag festgelegt.</div></div>';
+  if(records.length)h+=`<div class="card"><b>Supercup-Sieger</b>${records.map(f=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="mut">${f.s?'Saison '+f.s:frDT(f.ko)}</div>${pair(f.from,f.to,f.score.join(' : ')+(f.pen?' ('+f.pen.join(':')+' i. E.)':''))}<b>🏆 ${esc(clubs[f.w]?.name||f.w)}</b>${FRS.some(q=>q.id===f.id&&q.r)?` <button onclick="showF('${f.id}')">Spielbericht</button>`:''}</div>`).join('')}</div>`;
+  return h;
+}

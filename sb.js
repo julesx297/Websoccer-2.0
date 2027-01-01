@@ -53,6 +53,11 @@ const collRef=(c,ord,lim)=>{
   return q;
 };
 const dbObj={doc:docRef,collection:c=>collRef(c),
+  installmentOffer:async(bid,sid,pid,fee)=>{const{data,error}=await mk().rpc('hc_installment_offer',{bid,sid,pid,fee});if(error)throw E(error);return data},
+  installmentClose:async(oid,reject_offer)=>{const{error}=await mk().rpc('hc_installment_close',{oid,reject_offer});if(error)throw E(error)},
+  installmentAccept:async(oid)=>{const{data,error}=await mk().rpc('hc_installment_accept',{oid});if(error)throw E(error);return data},
+  installmentSettle:async()=>{const{data,error}=await mk().rpc('hc_installment_settle');if(error)throw E(error);return data},
+
   adminLogAdd:async entry=>{const{error}=await mk().from('admin_action_log').insert(cp(entry));if(error)throw E(error)},
   adminLogList:async()=>{const{data,error}=await mk().from('admin_action_log').select('ts,action,target,detail').order('ts',{ascending:false}).limit(100);if(error)throw E(error);return data||[]}
 };

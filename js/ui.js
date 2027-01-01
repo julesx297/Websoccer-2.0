@@ -77,7 +77,7 @@ function showP0(id,nav=''){
   else if(ownSell){const ask=Math.round(p.v*1.15/1000)*1000,now70=Math.round(p.v*.7);
     sellB=p.ls?`<div style="font-weight:600;margin-top:6px;color:var(--acc)">📣 Auf dem Transfermarkt · Wunschpreis ${eur(p.ls.ask)}</div><div class="mut" style="font-size:11px">Gilt noch bis nach Spieltag ${p.ls.md+1}. Gebote kommen im Tab Angebote bei dir an, du nimmst sie an oder lehnst sie ab.</div><button class="bad" style="margin-top:6px" onclick="unlistP('${p.id}');closeD()">Vom Markt nehmen</button>`
     :`<div class="mut" style="font-size:11px;margin-top:8px">Wunschpreis in €</div><input id="la" type="number" inputmode="numeric" value="${ask}" style="width:100%;box-sizing:border-box;margin:2px 0 6px"><button class="pri" style="width:100%" onclick="listP('${p.id}')">Auf den Transfermarkt setzen</button><div class="mut" style="font-size:11px;margin-top:3px">Computer- und Manager-Vereine können bieten (mehr oder weniger). Du entscheidest selbst über jedes Gebot. Gilt 2 Spieltage.</div><button class="bad" style="margin-top:8px;padding:5px 10px;font-size:12px" onclick="if(confirm('Spieler sofort für ${eur(now70)} verkaufen?')){sell('${p.id}');closeD()}">Sofort verkaufen · ${eur(now70)} (70 %)</button>`}
-  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">${p.ls?'📣 Auf dem Transfermarkt · Wunschpreis '+eur(p.ls.ask)+(club.owner?' · Der Manager entscheidet über dein Gebot':' · Antwort in 1 bis 6 Stunden')+'<br>':''}Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: Antwort in 1 bis 6 Stunden)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round((p.ls?p.ls.ask:p.v*1.2)/1000)*1000}" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+tradeHTML(p,club);
+  else if(mc&&club&&club.id!==mc.id)below=`<div class="mut" style="margin:12px 0 6px">${p.ls?'📣 Auf dem Transfermarkt · Wunschpreis '+eur(p.ls.ask)+(club.owner?' · Der Manager entscheidet über dein Gebot':' · Antwort in 1 bis 6 Stunden')+'<br>':''}Angebot an ${esc(club.name)}${club.owner?'':' (Computerverein: Antwort in 1 bis 6 Stunden)'}</div><div class="row"><input id="oa" type="number" inputmode="numeric" value="${Math.round((p.ls?p.ls.ask:p.v*1.2)/1000)*1000}" oninput="installmentPreview()" style="flex:1;margin:0"><button class="pri" onclick="sendOffer('${p.id}','${club.id}')">Angebot senden</button></div>`+installmentChoice(club,Math.round((p.ls?p.ls.ask:p.v*1.2)/1000)*1000)+tradeHTML(p,club);
   const stl=!avail(p)?`<div style="font-weight:600;margin-top:4px">${p.inj>0?`🤕 ${esc(injTxt(p))} – noch ${p.inj} Spieltag${p.inj>1?'e':''}`:`🟥 Gesperrt – noch ${p.sus} Spieltag${p.sus>1?'e':''}`}</div>`:'';
 
   const info=(icon,label,value,cls='')=>`<div class="hc-pp-metric ${cls}">${hcI(icon)}<div><small>${label}</small><b>${value}</b></div></div>`;
@@ -129,6 +129,7 @@ function showC(id){
 async function poolTransfer(o){const pr=db.doc('market/pool'),list=cp(((await pr.get()).data()||{}).list||[]),i=list.findIndex(x=>x.id===o.pid);if(i<0)return'Der Spieler ist nicht mehr vereinslos';const br=db.doc('clubs/'+o.from),b=(await br.get()).data();if(b.budget<o.amt)return'Käufer hat nicht genug Budget';if(b.players.length>=24)return'Kader des Käufers ist voll';const p=list.splice(i,1)[0];ensure(p);thAdd(p,'Vereinslos',b.name||(clubs[o.from]||{}).name,o.amt);lgAdd(b,'Kauf '+p.n,-o.amt);await br.update({budget:b.budget-o.amt,players:[...b.players,Object.assign({},p,{ct:3})],led:b.led||[]});await pr.set({list});return''}
 const thAdd=(p,f,t,a,y)=>{if(!p)return;p.th=(p.th||[]).concat([{s:(typeof S!=='undefined'&&S?S.season:1),m:(typeof S!=='undefined'&&S?S.md:0),f:f||'',t:t||'',a:Math.round(a||0),y:y||''}]).slice(-12)};
 async function transfer(o){
+  if(o.inst){if(!o.id||o.ty||o.sw||o.to==='pool')return'Ungültiges Ratenangebot';try{return await db.installmentAccept(o.id)}catch(e){return String(e.message||e)}}
   if(o.to==='pool')return poolTransfer(o);
   const sr=db.doc('clubs/'+o.to),br=db.doc('clubs/'+o.from),s=(await sr.get()).data(),b=(await br.get()).data(),p=s.players.find(x=>x.id===o.pid);
   if(!p)return'Der Spieler gehört dem Verein nicht mehr';if(p.ln)return'Ausgeliehene Spieler können nicht verkauft werden';if(b.budget<o.amt)return'Käufer hat nicht genug Budget';
@@ -145,15 +146,15 @@ async function transfer(o){
 }
 const sendOffer=(pid,to)=>guard(async()=>{
   const c=mine(),amt=Math.round(Number($('#oa').value)),f=findP(pid),pl=to==='pool';
-  if(!f||(f.club&&f.club.id===c.id)||(!f.club&&(!pl||f.draft)))throw new Error('Spieler nicht verfügbar');if(!(amt>0))throw new Error('Bitte einen Betrag eingeben');if(amt>c.budget)throw new Error('Nicht genug Budget');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)');
+  if(!f||(f.club&&f.club.id===c.id)||(!f.club&&(!pl||f.draft)))throw new Error('Spieler nicht verfügbar');if(!(amt>0))throw new Error('Bitte einen Betrag eingeben');if(!pl&&$('#oaInst')?.checked){if(amt<60000000)throw new Error('Ratenzahlung ist ab 60 Mio. € möglich');await db.installmentOffer(c.id,to,pid,amt);closeD();toast('Ratenangebot gesendet');return}if(amt>c.budget)throw new Error('Nicht genug Budget');if(c.players.length>=24)throw new Error('Dein Kader ist voll (max. 24)');
   if(offers.some(o=>o.from===c.id&&o.pid===pid&&(o.st==='open'||o.st==='counter')))throw new Error('Du hast schon ein offenes Angebot für diesen Spieler');
   const o={from:c.id,fn:c.name,to,pid,pn:f.p.n,amt,st:'open',ts:Date.now()};
   if(!f.club||!f.club.owner){o.cp=1;o.due=cpDue();if(f.p.ls)o.ls=1;await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Antwort in 1 bis 6 Stunden.');return}
   await db.collection('offers').add(o);closeD();toast('Angebot gesendet. Der Manager sieht es im Tab Angebote.')});
 const ans=(id,yes)=>guard(async()=>{
   const o=offers.find(x=>x.id===id);if(!o||o.st!=='open')return;const ref=db.doc('offers/'+id);
-  if(!yes){await ref.update({st:'rejected'});return}
-  const e=await transfer(o);if(e){await ref.update({st:'failed',note:e});throw new Error(e)}
+  if(!yes){if(o.inst)await db.installmentClose(id,true);else await ref.update({st:'rejected'});return}
+  const e=await transfer(o);if(e==='BUSY')throw new Error('Spieltag wird gerade simuliert. Bitte erneut versuchen.');if(e){await ref.update({st:'failed',note:e});throw new Error(e)}
   await ref.update({st:'accepted'});feed(tfTxt(o),'t');for(const x of offers.filter(x=>x.pid===o.pid&&x.id!==id&&x.st==='open'))await db.doc('offers/'+x.id).update({st:'rejected'})});
-const cancelOffer=id=>guard(()=>db.doc('offers/'+id).update({st:'cancelled'}));
+const cancelOffer=id=>guard(()=>offers.some(o=>o.id===id&&o.inst)?db.installmentClose(id,false):db.doc('offers/'+id).update({st:'cancelled'}));
 const SLOTS=[[1,20,0],[3,20,0],[6,18,0]];/* Montag 20:00, Mittwoch 20:00, Samstag 18:00, deutsche Zeit */

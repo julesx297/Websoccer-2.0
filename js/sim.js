@@ -4,6 +4,7 @@ if(Math.random()<.04*cl(1-(FA(6)-65)*.01,.6,1.4)){const x=pick(L),q=x.p,lastEv=M
 L.forEach(x=>{if(!ev.some(e=>e[1]==='r'&&e[3]===x.p.id)&&Math.random()<.015*(1+(100-(x.p.ft??100))/100*1.5)*(1-.15*eLv(c.mg,'dr'))*(1-.1*((c.mg&&c.mg.st&&c.mg.st.ex&&c.mg.st.ex.hz)||0))){const q=x.p,r=Math.random();push(rnd(5,89),'i',x);q.ij=(q.ij||0)+1;q.Ij=(q.Ij||0)+1;PEND.push({p:q,i:r<.5?rnd(1,2):r<.85?rnd(3,5):r<.97?rnd(6,10):rnd(11,16)})}})}
 {const used=new Set(L.map(x=>x.p.id));let bn=(c.bench||[]).map(id=>c.players.find(q=>q.id===id)).filter(q=>q&&!used.has(q.id)&&avail(q));if(!c.owner&&!bn.length)bn=c.players.filter(q=>!used.has(q.id)&&avail(q)).sort((a,b)=>ef(b)-ef(a)).slice(0,5);bn=bn.slice(0,5);const mins={},subs=[],done=new Set(),mk=(x,t,force)=>{if(subs.length>=3||done.has(x.p.id)||x.p.p==='GK'||ev.some(e=>e[1]==='r'&&e[3]===x.p.id))return;const o=bn.filter(q=>q.p===x.p.p&&(force||ef(q)>=ef(x.p)-6)).sort((a,b)=>ef(b)-ef(a))[0];if(!o)return;bn=bn.filter(q=>q!==o);done.add(x.p.id);subs.push({x,o,t})};(c.sp||[]).forEach(s=>{const x=L.find(z=>z.p.id===s.o),o=bn.find(q=>q.id===s.i);if(x&&o&&subs.length<3&&!done.has(x.p.id)&&!ev.some(e=>e[1]==='r'&&e[3]===x.p.id)){bn=bn.filter(q=>q!==o);done.add(x.p.id);subs.push({x,o,t:s.m})}});ev.filter(e=>e[1]==='i').forEach(e=>{const x=L.find(z=>z.p.id===e[3]);if(x)mk(x,e[0],1)});L.filter(x=>(x.p.ft??100)<80).sort((a,b)=>(a.p.ft??100)-(b.p.ft??100)).forEach(x=>mk(x,rnd(55,80),0));subs.forEach(({x,o,t})=>{const q=x.p;ev.forEach(e=>{if(e[1]==='i')return;if(e[3]===q.id&&e[0]>t){if(e[1]==='g'){q.gl--;q.Gl--;o.gl=(o.gl||0)+1;o.Gl=(o.Gl||0)+1;e[3]=o.id;e[4]=o.n}else e[0]=rnd(1,Math.max(1,t-1))}if(e[1]==='g'&&e[5]===q.id&&e[0]>t){q.as--;q.As--;o.as=(o.as||0)+1;o.As=(o.As||0)+1;e[5]=o.id;e[6]=o.n}});mins[q.id]=t;mins[o.id]=90-t;q.mn-=90-t;q.Mn-=90-t;o.gp=(o.gp||0)+1;o.Gp=(o.Gp||0)+1;o.mn=(o.mn||0)+90-t;o.Mn=(o.Mn||0)+90-t;ev.push([t,'s',side,q.id,q.n,o.id,o.n])});ev.mins=mins;ev.played=L.map(x=>x.p).concat(subs.map(z=>z.o));return ev}}
 async function playDay(st){
+  if(db.installmentSettle)await db.installmentSettle();
   const cs={};(await db.collection('clubs').get()).docs.forEach(d=>{cs[d.id]=cp(d.data())});rcApply(cs);
   const pl=cp(((await db.doc('market/pool').get()).data()||{}).list||[]),PL0=new Set(pl.map(p=>p.id)),ORIG={};IDS.forEach(k=>{if(cs[k])ORIG[k]=cp(cs[k])});
   IDS.forEach(id=>{const c=cs[id];if(!c)return;devNormalizeClub(c,st.nextSim);c.players.forEach(p=>{ensure(p);if(devBirthday(p,st.nextSim)){const mm=MGD(c);mm.news.unshift('🌟 Talentdurchbruch: '+p.n+' – Potenzial +1');c.mg=mm}})});pl.forEach(p=>{ensure(p);devBirthday(p,st.nextSim)});
@@ -44,7 +45,7 @@ async function playDay(st){
       mm.news=mm.news.slice(0,8);c.mg=mm});
     IDS.forEach(id=>{const c=cs[id],l=lgOf(id),ps=FP[id]||LSZ;let nl=l;if(l>1&&ps<=2)nl=l-1;else if(l<3&&ps>=LSZ-1)nl=l+1;if(nl!==l){c._lg=nl;if(c.owner)c.mg.news.unshift(nl<l?'⬆️ Aufstieg in die '+LGN[nl]+'! Platz '+ps+' in der '+LGN[l]+'.':'⬇️ Abstieg in die '+LGN[nl]+'. Platz '+ps+' in der '+LGN[l]+'.')}else if(c.owner&&l===1&&ps===1)c.mg.news.unshift('Du bleibst in der Liga 1.')});
     try{const kv=id=>cs[id].players.reduce((a,p)=>a+p.v,0);IDS.forEach(id=>{const c=cs[id],l=lgOf(id),rk=IDS.filter(x=>lgOf(x)===l).sort((a,b)=>kv(b)-kv(a)).indexOf(id)+1;syEnd(c,FP[id]||LSZ,cupReach(id,st.season),rk,c._lg>l)})}catch(e){}
-    {const ch=IDS.find(id=>FP[id]===1&&lgOf(id)===1);if(ch){try{const cw=((CUPS['s'+st.season]||{}).win)||'',b=cw&&cw!==ch&&cs[cw]?cw:IDS.find(id=>FP[id]===2&&lgOf(id)===1);if(b){const nk=nextKO(st.nextSim),su=sunKO(st.nextSim),ko=su<nk-2*3600e3?su:nk-3*3600e3;await db.collection('friendlies').add({from:ch,to:b,fn:cs[ch].name,tn:cs[b].name,ko,st:'accepted',sc:1,ts:Date.now()})}}catch(e){}window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}
+    {const ch=IDS.find(id=>FP[id]===1&&lgOf(id)===1);if(ch){try{await scHook(st,cs,ch,FP)}catch(e){console.error('Supercup-Termin',e)}window._hof=(st.hof||[]).concat({season:st.season,id:ch,name:cs[ch].name});IDS.forEach(id=>{const c=cs[id];if(c.owner){c.mg.news.unshift('🏆 Meister der Saison '+st.season+': '+cs[ch].name+(id===ch?' – das bist du!':''));c.mg.news=c.mg.news.slice(0,8);if(id===ch){c.mg.fans=cl(c.mg.fans+5,0,100);c.mg.trust=cl(c.mg.trust+5,0,100)}}})}}
     try{const all=[];IDS.forEach(id=>cs[id].players.forEach(p=>all.push([p,id])));const top=k=>all.filter(([p])=>p[k]>0).sort((a,b)=>b[0][k]-a[0][k]).slice(0,5).map(([p,id])=>({n:p.n,c:cs[id].name,v:p[k]}));const T={};IDS.forEach(id=>T[id]={pts:0,gf:0,ga:0});const ad=r=>r.forEach(([h,a,hg,ag])=>{if(!T[h]||!T[a])return;T[h].gf+=hg;T[h].ga+=ag;T[a].gf+=ag;T[a].ga+=hg;if(hg>ag)T[h].pts+=3;else if(hg<ag)T[a].pts+=3;else{T[h].pts++;T[a].pts++}});Object.values(md).filter(x=>x.season===st.season).forEach(x=>ad(x.r));ad(res);const mvp=all.slice().sort((a,b)=>b[0].v-a[0].v)[0];window._arc={season:st.season,mv:mvp?{n:mvp[0].n,c:cs[mvp[1]].name,v:mvp[0].v}:null,tab:IDS.filter(id=>lgOf(id)===1).sort((a,b)=>(FP[a]||99)-(FP[b]||99)).map(id=>({id,n:cs[id].name,pos:FP[id],pts:T[id].pts,gf:T[id].gf,ga:T[id].ga})),gl:top('gl'),as:top('as'),cup:((CUPS['s'+st.season]||{}).win)||''}}catch(e){}
     window._rel=ROLE}
     IDS.forEach(id=>cs[id].players.forEach(p=>{p.v=vOf(p);p.gp=p.gl=p.as=p.mn=p.ys=p.rs=p.ij=p.yc=p.zn=0;p.nt=p.nn=0;p.ft=100;p.fm=70}));
@@ -63,6 +64,7 @@ async function playDay(st){
   try{await resolveCpuOffers()}catch(e){console.error(e)}
   try{await expireListings(st)}catch(e){console.error(e)}
   await db.doc('game/state').update(Object.assign({season,md:m,nextSim:nextKO(st.nextSim),lastSimAt:Date.now()},window._hof?{hof:window._hof}:{}));window._hof=null;if(window._arc){try{await db.doc('archive/s'+window._arc.season).set(window._arc)}catch(e){}window._arc=null}if(CUPMD.includes(st.md))try{await cupHook(st)}catch(e){console.error(e)}
+  if(st.md>=NMD&&db.installmentSettle)await db.installmentSettle();
   try{await makeAuctions()}catch(e){console.error(e)}
   try{await cpuMarket(st)}catch(e){console.error(e)}
 }
@@ -159,6 +161,8 @@ function render(){
     m.innerHTML=frHTML(c);
   }else if(tab==='cup'){
     m.innerHTML=cupHTML(c);
+  }else if(tab==='supercup'){
+    m.innerHTML=scHTML(c);
   }else if(tab==='admin'){
     if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
     m.innerHTML=admTiles();

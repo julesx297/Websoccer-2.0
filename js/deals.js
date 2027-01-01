@@ -3,7 +3,7 @@
 const cpuT=(p,club)=>Math.ceil(p.v*(1.08+(_h(club.id+'|'+p.id)%15)/100)/1000)*1000;
 const poolT=p=>Math.ceil((p.v||vOf(p))*(1+(_h('pool|'+p.id)%11)/100)/1000)*1000;
 const cpDue=()=>Date.now()+Math.round((1+Math.random()*5)*36e5);
-const cpReady=o=>o.st==='open'&&o.cp&&(o.due||0)<=Date.now();
+const cpReady=o=>(o.st==='open'||o.inst&&o.st==='inst_open')&&o.cp&&(o.due||0)<=Date.now();
 const cnReady=o=>o.st==='counter'&&o.fc&&o.cdue&&o.cdue<=Date.now();
 async function resolveCounters(){
   const L=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data()))).filter(cnReady);
@@ -53,6 +53,7 @@ async function resolveCpu0(force){
         else if(o.amt>=want*.6){await fin(o,'counter','Tausch möglich mit Zuzahlung',{cn:Math.max(want,o.amt+1000)})}
         else await fin(o,'rejected','Für diesen Tausch müsstest du deutlich mehr zuzahlen.');
         continue}
+      if(o.inst){if(done){await fin(o,'rejected','Ein anderes Angebot war höher.');continue}const e=await transfer(o);if(e==='BUSY')continue;if(e)await fin(o,'failed',e);else{feed(tfTxt(o),'t');done=true}continue}
       if(top&&o.amt<p.v*1.6){await fin(o,'rejected','Der Verein gibt ihn nicht ab: Er gehört zu den Leistungsträgern.');continue}
       if(done){await fin(o,'rejected','Ein anderes Angebot war höher.');continue}
       const b=(await db.doc('clubs/'+o.from).get()).data();
