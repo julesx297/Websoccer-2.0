@@ -32,7 +32,7 @@ function hcTableHTML(c){
   const history=mode==='all'&&S.hof?.length?acc('hc-lg-hof','Meister früherer Saisons',S.hof.slice().reverse().map(h=>`<div class="match"><span>Saison ${h.season}</span><b>${clubs[h.id]?cn(h.id):esc(h.name)}</b></div>`).join('')):'';
   return `<div class="hc-competition-page">${header}${hcLeagueTabs(lg)}${bar}${mode==='sc'?scorersHTML(lg):tableHTML+legend+`<small class="hc-game-note">${note}</small>`}${history}${mode==='all'?hcScheduleNote():''}</div>`;
 }
-function hcScheduleNote(){return '<small class="hc-game-note">Spieltage: Montag und Mittwoch 20:00 Uhr, Samstag 18:00 Uhr (deutsche Zeit). Aufstellung und Transfers werden bis 15 Minuten vor Anpfiff berücksichtigt. Ist niemand online, wird die Simulation beim nächsten Öffnen nachgeholt.</small>'}
+function hcScheduleNote(){return '<small class="hc-game-note">Spieltage: Montag und Mittwoch 20:00 Uhr, Samstag 18:00 Uhr (deutsche Zeit). Aufstellung und Transfers müssen vor der Simulationsfrist ('+PRE_MINUTES+' Minuten vor Anpfiff) abgeschlossen sein. Ist niemand online, wird die Simulation beim nächsten Öffnen nachgeholt.</small>'}
 function hcScheduleAutoDay(){const now=Date.now(),active=Object.values(md).filter(x=>x.season===S.season&&x.ko&&now<x.ko+LIVE&&x.md>=1&&x.md<=NMD).sort((a,b)=>b.md-a.md)[0];return cl(!S.paused&&active?active.md:S.md||1,1,NMD)}
 function hcScheduleDay(){return cl(mdSel||hcScheduleAutoDay(),1,NMD)}
 function hcScheduleSet(d){mdSel=d==='auto'?null:cl(+d||1,1,NMD);render()}
