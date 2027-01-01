@@ -1,14 +1,17 @@
 /* Offline tests and migration dry-run, using actual app functions. No production connection. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
-function context(){const ctx=vm.createContext({console,Intl,Date,Math,JSON,window:{},document:{querySelector(){}}});
+const ts=Date.parse('2026-12-31T12:00:00Z');
+// Pin the default date as well as explicit timestamps; otherwise real birthdays change the fixture.
+class FixtureDate extends Date{constructor(...a){super(...(a.length?a:[ts]))}static now(){return ts}}
+function context(){const ctx=vm.createContext({console,Intl,Date:FixtureDate,Math,JSON,window:{},document:{querySelector(){}}});
  const core=read('js/core.js'),visual=read('js/visual.js'),goals=read('js/goals.js');
  vm.runInContext(core,ctx);vm.runInContext(read('js/development.js'),ctx);
  const start=visual.indexOf('const WREL='),end=visual.indexOf('\nconst A=p=>',start);
  vm.runInContext(visual.slice(start,end),ctx);vm.runInContext(visual.split('\n').filter(l=>l.startsWith('function genGr(')||l.startsWith('function ensure(')).join('\n'),ctx);
  vm.runInContext(goals.split('\n').find(l=>l.startsWith('const _h=')),ctx);return ctx}
 const ctx=context(),run=s=>vm.runInContext(s,ctx),j=s=>JSON.parse(run('JSON.stringify('+s+')'));
-const ts=Date.parse('2026-12-31T12:00:00Z');ctx.T=ts;
+ctx.T=ts;
 assert.equal(run('Object.keys(REAL_BIRTH).length'),1534);assert(run('REAL.every((r,i)=>!(r[4]>0)||!!REAL_BIRTH["r"+i])'));
 assert.equal(run('devAge("2007-07-13",Date.parse("2026-07-12T21:59:59Z"))'),18);assert.equal(run('devAge("2007-07-13",Date.parse("2026-07-12T22:00:00Z"))'),19);
 assert.equal(run('devAge("2000-02-29",Date.parse("2027-02-28T12:00:00Z"))'),26);assert.equal(run('devAge("2000-02-29",Date.parse("2027-03-01T12:00:00Z"))'),27);
