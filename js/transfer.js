@@ -54,6 +54,21 @@ function hcMarketHTML(c){
   return '<section class="hc-transfer-page">'+hcTrHeader('market','Transfermarkt','KADERPLANUNG',hcTrCount(all-g.own.length),'verfügbare Spieler',c)+
     '<div class="card hc-tr-filters"><div class="cats hc-tr-tabs">'+tabs+'</div><div class="hc-tr-filter-fields"><label>Spielername<input type="search" aria-label="Spielername am Markt" placeholder="Name suchen…" value="'+esc(HCMARK.name)+'" oninput="hcMarketUpdate(\'name\',this.value)"></label><label>Position'+splSelect(HC_TRANSFER_ROLES.map(k=>[k,k==='ALL'?'Alle Positionen':DPN[k]||PD[k]||k]),mp,"hcMarketUpdate('pos',this.value)",'Marktposition')+'</label><label>Sortierung'+splSelect([['s','Stärke ↓'],['p','Preis ↑'],['pt','Bekanntes Potenzial ↓'],['age','Alter ↑']],HCMARK.sort,"hcMarketUpdate('sort',this.value)",'Markt sortieren')+'</label><button type="button" onclick="hcMarketReset()">Filter leeren</button></div><small class="hc-tr-note">Haupt- und Nebenpositionen werden berücksichtigt.</small></div>'+
     '<div id="hcMarketResults">'+hcMarketSections(c)+'</div><div class="hc-tr-shortcuts"><button type="button" onclick="go(\'search\')">Alle Spieler suchen ›</button><button type="button" onclick="go(\'auction\')">Auktionen'+(live?' ('+live+')':'')+' ›</button></div></section>'}
+// A CPU rejection can be recorded in the public offer before the signed
+// installment reservation is closed. Only the authenticated buyer may
+// close that reservation. Do it before the next request, without any fee.
+let hcInstallmentCloseBusy=null;const hcInstallmentClosed=new Set();
+async function hcClearFailedInstallments(fresh=false){
+  const c=mine();if(!c||!db?.installmentClose)return;
+  if(hcInstallmentCloseBusy)return hcInstallmentCloseBusy;
+  hcInstallmentCloseBusy=(async()=>{
+    const list=fresh?(await db.collection('offers').get()).docs.map(d=>({...d.data(),id:d.id})):(offers||[]);
+    for(const o of list.filter(o=>o.inst&&o.cp&&o.from===c.id&&['failed','rejected'].includes(o.st)&&!hcInstallmentClosed.has(o.id))){
+      try{await db.installmentClose(o.id,false);hcInstallmentClosed.add(o.id)}
+      catch(e){if(/Angebot ist nicht offen/.test(String(e?.message||e)))hcInstallmentClosed.add(o.id);else console.warn('Ratenreserve-Freigabe',e)}
+    }
+  })();try{await hcInstallmentCloseBusy}finally{hcInstallmentCloseBusy=null}
+}
 const installmentTerms=o=>{const a=Number(o.amt)||0,u=Math.ceil(a/2),r=Math.floor(a/4);return eur(u)+' sofort · '+eur(r)+' Saison +1 · '+eur(a-u-r)+' Saison +2'};
 const installmentMinCash=(c,a)=>Math.ceil(a/2)+Math.max(5000000,Math.floor((Math.floor(a/4)+(c.installments||[]).filter(r=>r.dir==='out').reduce((n,r)=>n+(Number(r.next)||0),0)+1)/2));
 const installmentPreviewText=(c,a)=>!(a>=60000000)?'Ab 60 Mio. € verfügbar.':installmentTerms({amt:a})+' · Mindestbudget inkl. Reserve: '+eur(installmentMinCash(c,a));
@@ -62,7 +77,7 @@ function installmentChoice(club,amt){return '<label class="card" style="display:
 function installmentFinance(c){const rows=c.installments||[];if(!rows.length)return'';const sum=dir=>rows.filter(r=>r.dir===dir).reduce((a,r)=>a+(r.paid===0?r.r2+r.r3:r.r3),0);
 return '<div class="card"><b>Offene Transferraten</b><div class="mut">Ausgaben: '+eur(sum('out'))+' · Einnahmen: '+eur(sum('in'))+'</div>'+rows.map(r=>'<div style="margin-top:8px"><b>'+esc(r.pn)+' · '+esc(clubs[r.other]?.name||r.other)+'</b><div class="mut">'+(r.dir==='out'?'Zahlung':'Einnahme')+': '+eur(r.next)+' zu Saison '+(r.season+r.paid+1)+(r.paid===0?' · danach '+eur(r.r3)+' zu Saison '+(r.season+2):'')+'</div></div>').join('')+'<p class="mut">Raten werden zum Saisonwechsel automatisch gebucht, auch bei negativem Kontostand.</p></div>'}
 const HC_OFFER_STATUS={open:'Offen',accepted:'Angenommen',rejected:'Abgelehnt',cancelled:'Zurückgezogen / abgelaufen',failed:'Gescheitert',counter:'Gegenangebot'};
-const hcOffStatus=o=>HC_OFFER_STATUS[o.st]||o.st||'–';
+const hcOffStatus=o=>o.inst&&o.cp&&o.st==='cancelled'&&o.note?'Abgelehnt · Reserve freigegeben':HC_OFFER_STATUS[o.st]||o.st||'–';
 const hcOffKind=o=>o.inst?'Ratenzahlung':o.ty==='loan'?'Leihe':o.sw?'Tausch':'Transfer';
 function hcOffCard(o,c,dir){
   const f=findP(o.pid),p=f?.p,k=dir==='in'?clubs[o.from]:clubs[o.to],counterpart=k?.name||(dir==='in'?o.fn:o.to==='pool'?'Vereinslos':o.tn)||'Verein unbekannt',actions=[];

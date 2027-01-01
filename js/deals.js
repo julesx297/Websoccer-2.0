@@ -14,9 +14,15 @@ async function resolveCpuOffers(force){
   try{await resolveCpu0(force);cpSt={t:Date.now(),e:''}}catch(e){cpSt={t:Date.now(),e:String((e&&e.message)||e).slice(0,120)};console.error(e);if(force)throw e}
 }
 const cpHint=()=>{const od=(typeof offers!=='undefined'?offers:[]).filter(o=>cpReady(o)&&mine()&&o.from===mine().id);if(!od.length)return'';return`<div class="mut" style="margin:8px 0">${od.length} Antwort${od.length>1?'en sind':' ist'} fällig${cpSt.e?' (Fehler: '+esc(cpSt.e)+')':''}. <button onclick="guard(()=>resolveCpuOffers(true))">Jetzt abholen</button></div>`};
+let cpScan=0,cpBusy=false;
 async function resolveCpu0(force){
-  if(typeof offers!=='undefined'&&!offers.some(o=>cpReady(o)||cnReady(o)))return;
-  const lk=await db.doc('game/olock').acquire({holder:me,ttlMs:25000});if(!lk.acquired){if(force)throw new Error('Gerade prüft ein anderer Spieler, versuch es gleich noch mal');return}
+  if(cpBusy)return;
+  // The UI subscribes to only the newest offers. Periodically check the full
+  // list so an older due offer cannot get stuck outside those 160 rows.
+  if(!force&&!offers.some(o=>cpReady(o)||cnReady(o))&&Date.now()-cpScan<5*60000)return;
+  cpBusy=true;const ref=db.doc('game/olock'),holder=me+':offer:'+Date.now()+':'+Math.random().toString(36).slice(2,7);let acquired=false;
+  try{
+  const lk=await ref.acquire({holder,ttlMs:60000});if(!lk.acquired){if(force)throw new Error('Gerade prüft ein anderer Spieler, versuch es gleich noch mal');return}acquired=true;cpScan=Date.now();
   try{await resolveCounters()}catch(e){console.error(e)}
   const all=(await db.collection('offers').get()).docs.map(d=>Object.assign({id:d.id},cp(d.data()))).filter(cpReady);if(!all.length)return;
   const by={};all.forEach(o=>(by[o.pid]=by[o.pid]||[]).push(o));
@@ -48,6 +54,7 @@ async function resolveCpu0(force){
     }
     for(let i=0;i<counters.length;i++){const {o,decision}=counters[i];if(done)await fin(o,'rejected','Ein anderes Angebot wurde angenommen.');else if(i===0)await fin(o,'counter',decision.note,{cn:decision.cn});else await fin(o,'rejected','Der Verein verhandelt bereits mit einem anderen Interessenten.')}
   }
+  }finally{if(acquired)try{await ref.acquire({holder,ttlMs:1})}catch(e){}cpBusy=false}
 }
 /* Angebote auf dem Transfermarkt laufen nach 2 Spieltagen ab */
 async function expireListings(st){

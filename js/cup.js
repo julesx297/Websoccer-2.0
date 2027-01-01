@@ -27,7 +27,7 @@ async function maybeCup(){
     try{for(const[h,a]of pairs){
       const H=rate(cs[h]),A=rate(cs[a]),sm=simMatch(cs[h],cs[a],[H,A],null);let hg,ag,e1,e2,cms=null;
       if(sm){hg=sm.hg;ag=sm.ag;e1=sm.eh;e2=sm.ea;cms=sm.ms}else{hg=pois(cl(1.54*Math.pow(H.att/A.def,3)*A.gx,.2,4.5));ag=pois(cl(1.4*Math.pow(A.att/H.def,3)*H.gx,.2,4.5));e1=stat(cs[h],hg,0);e2=stat(cs[a],ag,1)}
-      const n1=upd(cs[h],e1,hg-ag,'cup'),n2=upd(cs[a],e2,ag-hg,'cup');[cs[h],cs[a]].forEach(c=>c.players.forEach(p=>train(p,null,eLv(c.mg,'co'),devFocus(p,c.mg?.tf))));
+      const n1=upd(cs[h],e1,hg-ag,'cup'),n2=upd(cs[a],e2,ag-hg,'cup');hcRecordCleanSheet(e1,ag);hcRecordCleanSheet(e2,hg);[cs[h],cs[a]].forEach(c=>c.players.forEach(p=>train(p,null,eLv(c.mg,'co'),devFocus(p,c.mg?.tf))));
       let pen=null,w=hg>ag?h:a;if(hg===ag){pen=cupShoot();w=pen[0]>pen[1]?h:a}
       spfacts[h]=syFacts(hg,ag,e1,w===h,true,true);spfacts[a]=syFacts(ag,hg,e2,w===a,true,false);ms.push([h,a,hg,ag,[...e1,...e2].sort((x,y)=>x[0]-y[0]),[n1,n2],pen,cms]);alive.push(w)}
     }finally{AUTOF=false}

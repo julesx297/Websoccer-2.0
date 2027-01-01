@@ -12,7 +12,7 @@ const lgAdd=(o,label,amt)=>{if(!o||!o.owner)return;o.led=(o.led||[]).concat([[Da
 function ledDay(cur,c,o,st){
   const l=(cur.led||[]).slice(),fin=c.fin;if(!fin)return l;const net=fin[0]-fin[1],extra=(c.budget-o.budget)-net,t=Date.now(),d='Spieltag '+st.md;
   l.push([t,d+': Einnahmen',Math.round(fin[0])]);l.push([t,d+': Ausgaben',-Math.round(fin[1])]);
-  if(Math.abs(extra)>=1000)l.push([t,d+': Prämien/Sonstiges',Math.round(extra)]);
+  if(Math.round(extra)!==0)l.push([t,d+': Prämien/Sonstiges',Math.round(extra)]);
   return l.slice(-100)}
 function merchOf(c,m,pos){
   const top=c.players.slice().sort((a,b)=>b.s-a.s).slice(0,3),star=top.reduce((s,p)=>s+Math.max(0,p.s-65)/10,0);
@@ -23,7 +23,7 @@ const rowK=(a,b)=>`<div class="match"><span>${a}</span><span>${b}</span></div>`;
 /* ---- Kredite ---- */
 const LOANS=[2e6,5e6,10e6];
 const loanRate=m=>Math.max(.04,.12-m.trust/100*.07);
-const mgLoan=amt=>mgTx((c,m)=>{if(m.loan)throw new Error('Du hast schon einen Kredit');if(m.trust<30)throw new Error('Der Vorstand traut dir keinen Kredit zu (Vertrauen unter 30 %)');if(c.budget<-3e6)throw new Error('Mit so hohen Schulden gibt die Bank keinen Kredit');
+const mgLoan=amt=>mgTx((c,m)=>{if(!LOANS.includes(amt))throw new Error('Ungültiger Kreditbetrag');if(m.loan)throw new Error('Du hast schon einen Kredit');if(m.trust<30)throw new Error('Der Vorstand traut dir keinen Kredit zu (Vertrauen unter 30 %)');if(c.budget<-3e6)throw new Error('Mit so hohen Schulden gibt die Bank keinen Kredit');
   const r=loanRate(m),pm=Math.ceil(amt*(1+r)/NMD/1000)*1000;c.budget+=amt;m.loan={amt,pm,left:NMD,r:Math.round(r*1000)/10};return'Kredit über '+eur(amt)+' aufgenommen, Rate '+eur(pm)+' pro Spieltag'});
 const mgRepay=()=>mgTx((c,m)=>{if(!m.loan)return;const rest=Math.round(m.loan.amt*m.loan.left/NMD/1000)*1000;if(c.budget<rest)throw new Error('Nicht genug Budget (Restschuld '+eur(rest)+')');c.budget-=rest;m.loan=null;return'Kredit vorzeitig getilgt: '+eur(rest)});
 
@@ -95,7 +95,7 @@ const WOPT=[['s','Sparsam',.85,'Gehalt −15 %, der Spieler stimmt nur manchmal 
 const renewDlg=pid=>{const c=mine(),p=c&&c.players.find(x=>x.id===pid);if(!p)return;
   const base=wageB(p)*advM(p,c),yrs=[1,2].filter(y=>ctOf(p)+y<=4);
   dlg(`<div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(p.n)} verlängern</b><button onclick="backD()">✕</button></div><div class="mut" style="margin:6px 0 10px">Aktuelles Gehalt ${eur(wage(p))}/Spieltag · Vertrag noch ${ctOf(p)} Saison${ctOf(p)>1?'s':''}</div>`+advNote(p,c)+yrs.map(y=>`<div class="mut" style="margin:10px 0 4px">+${y} Saison${y>1?'s':''}</div>`+WOPT.map(([k,l,f,d])=>{const w=Math.max(35000,Math.round(base*f/1000)*1000),hg=renewFee(p,y,k==='g'?.5:1);return`<button style="width:100%;text-align:left;margin-bottom:6px" onclick="closeD();mgRenew2('${pid}',${y},'${k}')"><b>${l}</b> · Gehalt ${eur(w)} · Handgeld ${eur(hg)}<div class="mut" style="font-size:12px">${d}</div></button>`}).join('')).join(''))};
-const mgRenew2=(pid,y,k)=>mgTx((c,m)=>{const p=c.players.find(x=>x.id===pid);if(!p)return;const o=WOPT.find(x=>x[0]===k),stamp=S.season+'_'+S.md;
+const mgRenew2=(pid,y,k)=>mgTx((c,m)=>{if(![1,2].includes(y)||!WOPT.some(x=>x[0]===k))throw new Error('Ungültiges Vertragsangebot');const p=c.players.find(x=>x.id===pid);if(!p)return;const o=WOPT.find(x=>x[0]===k),stamp=S.season+'_'+S.md;
   if(ctOf(p)+y>4)throw new Error('Längstens 4 Saisons');if(p.rj===stamp)throw new Error(p.n+' verhandelt erst nach dem nächsten Spieltag wieder');
   const f=renewFee(p,y,k==='g'?.5:1);if(c.budget<f)throw new Error('Nicht genug Budget');
   if(k==='s'&&Math.random()>.45+(m.trust-60)/250-(wishOf(p)[0]==='spiel'&&advM(p,c)>1?.2:0)){p.rj=stamp;return p.n+' lehnt das Angebot ab. Versuch es nach dem nächsten Spieltag nochmal.'}
@@ -210,8 +210,15 @@ function hcFinCredit(c,m){
   const rate=Math.round(loanRate(m)*1000)/10,blocked=m.trust<30||c.budget<-3e6;
   return hcFinPanel('Kreditlinie',`<div class="hc-fin-metrics">${hcFinMetric('Zinssatz',rate.toLocaleString('de-DE')+' %','aktuelles Angebot')}${hcFinMetric('Laufzeit',NMD+' Spieltage','ein Kredit gleichzeitig')}</div><p class="hc-fin-muted">Kurzfristige Liquidität. Der Vorstand beeinflusst den Zinssatz.${blocked?' Derzeit ist kein neuer Kredit möglich.':''}</p><div class="hc-fin-loans">${LOANS.map(a=>`<button ${blocked?'disabled':''} onclick="mgLoan(${a})"><strong>${hcFinText(a)}</strong><small>Rate ${hcFinText(Math.ceil(a*(1+loanRate(m))/NMD/1000)*1000)} / Spieltag</small>${hcI('arrow')}</button>`).join('')}</div>`);
 }
+function hcLedgerRows(led){
+  const rows=(Array.isArray(led)?led:[]).filter(x=>Array.isArray(x)&&Number.isFinite(+x[2])),out=[];
+  for(const x of rows){const prev=out.at(-1),label=String(x[1]||''),old=String(prev?.[1]||''),sep=label.indexOf(' ist jetzt dein ');
+    if(prev&&sep>0&&+x[2]>0&&+prev[2]===+x[2]&&Math.abs(+x[0]-+prev[0])<=1000&&old.endsWith(' '+label.slice(0,sep)+': Grundgebühr'))continue;
+    out.push(x)
+  }return out
+}
 function hcFinLedgerView(c){
-  const rows=(Array.isArray(c.led)?c.led:[]).filter(x=>Array.isArray(x)&&Number.isFinite(+x[2])).slice().reverse(),inc=rows.reduce((s,r)=>s+Math.max(0,+r[2]),0),exp=rows.reduce((s,r)=>s+Math.max(0,-r[2]),0),sel=rows.filter(x=>HCF_LEDGER==='all'||(HCF_LEDGER==='in'?x[2]>0:x[2]<0));
+  const rows=hcLedgerRows(c.led).slice().reverse(),inc=rows.reduce((s,r)=>s+Math.max(0,+r[2]),0),exp=rows.reduce((s,r)=>s+Math.max(0,-r[2]),0),sel=rows.filter(x=>HCF_LEDGER==='all'||(HCF_LEDGER==='in'?x[2]>0:x[2]<0));
   return hcFinPanel('Gespeicherte Buchungen · '+rows.length,rows.length?hcFinFlow(inc,exp,'Saldo dieser Buchungen')+'<p class="hc-fin-muted">Nur die gespeicherten Buchungen, kein vollständiger Kontoübertrag.</p>':hcFinEmpty('Noch keine Buchungen vorhanden.'))+hcFinPanel('Kontoauszug',`<div class="hc-fin-ticker">${[['all','Alle'],['in','Einnahmen'],['out','Ausgaben']].map(([k,l])=>`<button class="${HCF_LEDGER===k?'on':''}" aria-pressed="${HCF_LEDGER===k}" onclick="hcFinLedger('${k}')">${l}</button>`).join('')}</div>${sel.length?`<div class="hc-fin-ledger">${sel.slice(0,HCF_LIMIT).map(x=>`<div><span class="hc-fin-ledger-icon ${hcFinTone(x[2])}">${x[2]>=0?'+':'−'}</span><span><b>${esc(String(x[1]||'Buchung'))}</b><small>${Number.isFinite(+x[0])?new Date(+x[0]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'Datum unbekannt'}</small></span><strong class="${hcFinTone(x[2])}">${x[2]>0?'+':x[2]<0?'−':''}${hcFinExact(Math.abs(+x[2]))}</strong></div>`).join('')}</div>${sel.length>HCF_LIMIT?`<button class="hc-fin-action" onclick="hcFinLedger('${HCF_LEDGER}',true)">Weitere Buchungen · ${Math.min(HCF_LIMIT,sel.length)} / ${sel.length}</button>`:''}`:hcFinEmpty('Keine passenden Buchungen.')}`);
 }
 function hcFinInstallments(c){
