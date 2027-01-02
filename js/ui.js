@@ -140,13 +140,35 @@ const curve=(a,col,fm)=>{if(!a||a.length<2)return'';const W=320,H=110,L=4,R=4,T=
 const thHTML=p=>{const t=(p.th||[]).slice().reverse();if(!t.length)return'';return`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mut);font-weight:600">Transferhistorie (${t.length})</summary><div style="margin-top:6px">${t.map(e=>`<div class="match" style="display:block;padding:7px 0"><div class="mut" style="font-size:12px">Saison ${e.s} · Spieltag ${e.m}${e.y==='L'?' · Leihe':e.y==='T'?' · Tausch':''}</div><div>${esc(e.f||'?')} → <b>${esc(e.t||'?')}</b>${e.a?' · '+eur(e.a):''}</div></div>`).join('')}</div></details>`};
 
 const PL={GK:'TW',DEF:'ABW',MID:'MF',FWD:'ST'},PN={GK:'Torwart',DEF:'Abwehr',MID:'Mittelfeld',FWD:'Sturm'},PCOL={GK:'#d9a300',DEF:'#2f7fd1',MID:'#1fa65a',FWD:'#d64545'};
+/* XP is pooled at player level since development v2. Never display a made-up
+   per-attribute percentage: show real progress to the next upgrade, actual
+   increases from the last level-up, and the planned focus for own squad players. */
+function hcAttributeProgress(p,pt,isOwn,club,own,prospect=false){
+  if(!isOwn)return null;
+  const full=p.s>=pt,raw=Number(p.xp),xp=Math.floor(cl(Number.isFinite(raw)?raw:0,0,LVX)),counts={};
+  if(Array.isArray(p.lu?.[2]))for(const i of p.lu[2])if(Number.isInteger(i)&&i>=0&&i<anF(p).length)counts[i]=(counts[i]||0)+1;
+  let focus=[],name='';
+  if(!prospect&&own&&club?.id===own.id){
+    const g=trGroupOf(p,club.mg),key=trPlayerFocus(p,club.mg),def=trGroupFocusDef(g,key);
+    focus=devFocus(p,key);name=def?.[0]||'';
+    // Equal emphasis across all attributes is not a special focus.
+    if(focus.length===anF(p).length)focus=[];
+  }
+  return {full,xp,width:full?100:xp/LVX*100,level:p.lv||1,counts,focus,name};
+}
+function hcAttributeProgressHTML(d,p){
+  if(!d)return '';
+  const gains=Object.values(d.counts).reduce((n,v)=>n+v,0);
+  return `<div class="hc-pp-training-progress" data-training-progress><div class="hc-pp-training-head"><span>${hcI('trend')} <b>Trainingsfortschritt</b></span><small>Level ${d.level}</small></div><div class="hc-pp-progress"><span>${d.full?'Aktuelles Potenzial erreicht':d.xp+' / '+LVX+' EXP bis zum nächsten Level-Up'}</span><div role="progressbar" aria-label="Gemeinsame Erfahrung" aria-valuemin="0" aria-valuemax="${LVX}" aria-valuenow="${d.full?LVX:d.xp}"><i style="width:${d.width}%"></i></div></div><div class="hc-pp-training-meta"><span>${d.name?'Schwerpunkt: '+esc(d.name):'Gemeinsame EXP für alle Attribute'}</span>${gains?'<span class="hc-pp-training-gain">+'+gains+' Attributpunkte beim letzten Level-Up</span>':''}</div></div>`;
+}
 function showP0(id,nav=''){
   const f=findP(id);if(!f)return;const{club,draft}=f,p=pvw(f.p),mc=mine(),hv=p.h||[p.v],sv=p.q||[p.s],ch=hv.length>1?(hv[hv.length-1]-hv[0])/hv[0]*100:0,col=PCOL[p.p],show=p.fm!==undefined||p.ft!==undefined,{at,pt}=A(p),fm=fmOf(p),ft=p.ft??100,sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1);
   const big=(v,l)=>`<div class="hc-pp-stat"><b>${v}</b><small>${l}</small></div>`;
   const tile=(l,a,b)=>`<div class="hud-profile-tile" style="${tileS}"><div class="mut" style="font-size:11px">${l}</div><div style="font-size:20px;font-weight:700">${a}</div><div class="mut" style="font-size:11px">Gesamt ${b}</div></div>`;
   const gp=p.gp||0,gl=p.gl||0,as=p.as||0,Gp=p.Gp||0,Gl=p.Gl||0,As=p.As||0;
 
-  const attrs=at.map((v,i)=>{const important=awOf(p)[i]>=STAR(p);return `<div class="hc-pp-attr${important?' important':''}"><div><span>${esc(anF(p)[i])}${important?' ★':''}</span><b>${v}${(p.ax&&p.ax[i]>=1)?`<small> +${Math.round(p.ax[i])}</small>`:''}</b></div><div class="hc-pp-attr-track"><i style="width:${cl(Math.round(v),0,100)}%;background:${important?'#29efd1':tcol(v)}"></i></div>${p.ax?.[i]>0?`<div class="hc-pp-attr-track legacy" title="Gespeicherter Trainingsfortschritt"><i style="width:${cl(Math.round(p.ax[i]),4,100)}%"></i></div>`:''}</div>`}).join('');
+  const potInfo=hcPotentialInfo(p,club,mc),progress=hcAttributeProgress(p,pt,potInfo.own,club,mc,!!f.prospect||!!draft);
+  const attrs=at.map((v,i)=>{const important=awOf(p)[i]>=STAR(p),gain=progress?.counts[i]||0,focus=!!progress?.focus.includes(i);return `<div class="hc-pp-attr${important?' important':''}${focus?' focused':''}${gain?' gained':''}" data-attribute-index="${i}"><div><span>${esc(anF(p)[i])}${important?' ★':''}</span><b>${v}${gain?`<small class="hc-pp-attr-gain" title="Zuwachs beim letzten Level-Up">+${gain}</small>`:''}</b></div><div class="hc-pp-attr-track"><i style="width:${cl(Math.round(v),0,100)}%;background:${important?'#29efd1':tcol(v)}"></i></div>${focus?'<small class="hc-pp-attr-focus" title="Dieses Attribut wird mit dem gewählten Schwerpunkt bevorzugt entwickelt">Trainingsfokus</small>':''}</div>`}).join('');
   const ownSell=!f.prospect&&mc&&club&&club.id===mc.id&&!(D&&D.status==='running');
   let below='',sellB='';
   if(f.prospect==='scout')below=`<div class="mut">${p.tmid?'Echtes Talent · Referenzwert aus Juli 2026.':''} Vertragsangebot für drei Saisons.</div><button class="pri" onclick="mgScoutDlg('${p.id}')">Vertrag anbieten · ${eur(scoutFee(p))}</button>`;
@@ -159,10 +181,8 @@ function showP0(id,nav=''){
 
   const info=(icon,label,value,cls='')=>`<div class="hc-pp-metric ${cls}">${hcI(icon)}<div><small>${label}</small><b>${value}</b></div></div>`;
   const clubHTML=club?`<button class="hc-pp-club" onclick="showC('${club.id}')">${crest(club.id,22)}<span>${esc(club.name)}</span>${hcI('arrow')}</button>`:`<span class="hc-pp-source">${draft?(draft===true?'Im Draft':esc(draft)):'Vereinslos · Transfermarkt'}</span>`;
-  const potInfo=hcPotentialInfo(p,club,mc),roles=secondaryOf(p),positionText=esc(DPN[dpOf(p)]||PN[p.p]),pts=potInfo.own&&Number.isFinite(p.bp)&&pt>p.bp?`<small class="hc-pp-breakthrough">+${pt-p.bp} Durchbruch</small>`:'';
+  const roles=secondaryOf(p),positionText=esc(DPN[dpOf(p)]||PN[p.p]),pts=potInfo.own&&Number.isFinite(p.bp)&&pt>p.bp?`<small class="hc-pp-breakthrough">+${pt-p.bp} Durchbruch</small>`:'';
   const strong=(v,l,cls='')=>cls==='potential'&&!potInfo.own&&!hcObDraft()?`<button class="hc-pp-rating potential hc-ob-quick" onclick="hcObJump()" aria-label="Spielerbeobachtung öffnen"><small>${l}</small><b>${v}</b><small>${potInfo.known?'Bericht':'Scouten'}</small></button>`:`<div class="hc-pp-rating ${cls}"><small>${l}</small><b>${v}</b>${cls==='potential'?pts:''}</div>`;
-  const xp=Math.round(p.xp||0),full=p.s>=pt,level=p.lv||1,l=p.lu,xpProgress=full?100:cl(xp,0,100);
-  const xpCard=`<section class="hc-pp-panel"><div class="hc-detail-section-title">${hcI('trend')}<b>Erfahrung</b><small>Level ${level}</small></div><div class="hc-pp-progress"><span>${full?'Aktuelles Potenzial erreicht':xp+' / '+LVX+' XP'}</span><div><i style="width:${xpProgress}%"></i></div></div>${l?`<div class="hc-detail-note">Letzter Level-Up (Spieltag ${l[1]}): ${esc(lvTxt(l[2],p))} · Stärke ${l[3]} → ${l[4]}</div>`:'<div class="hc-detail-note">Training und Pflichtspiele bringen EXP. Bei 100 XP folgt ein Level-Up, solange Entwicklungsspielraum besteht.</div>'}</section>`;
   const transferActions=sellB||below?`<section class="hc-pp-panel hc-pp-transfer"><div class="hc-detail-section-title">${hcI('transfer')}<b>${ownSell?'Spieler verkaufen':'Transfer'}</b></div>${sellB||below}</section>`:'';
   DK='p';dlg(`<section class="hc-player-profile" data-player-profile="${esc(p.id)}">
     <div class="hc-detail-title"><div><small>SPIELERPROFIL</small></div><button class="hc-brief-close" aria-label="Spielerprofil schließen" onclick="backD()">✕</button></div>
@@ -173,11 +193,10 @@ function showP0(id,nav=''){
     ${nav||''}
     <div class="hc-pp-summary">${info('cash','Marktwert im Spiel',eur(p.v),'value')}${info('clock','Gehalt pro Spieltag',wage(p).toLocaleString('de-DE')+' €')}${p.mv?info('chart','Referenzmarktwert',eur(p.mv),'reference'):''}</div>
     ${show?`<div class="hc-pp-effective"><span>Aktuelle Spielstärke</span><b>${ef(p).toFixed(1)}</b><small>Form ${sg((fm-70)*.08)} · Fitness ${sg((ft-80)*.1)}</small></div>`:''}
-    <section class="hc-pp-panel hc-pp-attribute-panel"><div class="hc-detail-section-title">${hcI('pitch')}<b>Attribute</b><small>Potenzial ${esc(potInfo.label)}${potInfo.own?ptx(p):''}</small></div><div class="hc-pp-attrs">${attrs}</div><div class="hc-detail-note">★ = wichtig für diese Position${p.ax?.some(v=>v>0)?' · Gelbe Leiste: gespeicherter Trainingsfortschritt':''}</div></section>
+    <section class="hc-pp-panel hc-pp-attribute-panel"><div class="hc-detail-section-title">${hcI('pitch')}<b>Attribute</b><small>Potenzial ${esc(potInfo.label)}${potInfo.own?ptx(p):''}</small></div>${hcAttributeProgressHTML(progress,p)}<div class="hc-pp-attrs">${attrs}</div><div class="hc-detail-note">★ = wichtig für diese Position${progress?' · + = Zuwachs beim letzten Level-Up. EXP werden gemeinsam gesammelt, nicht je Attribut.':''}</div></section>
     ${hcObProfileHTML(p,club,mc)}
     <section class="hc-pp-panel"><div class="hc-detail-section-title">${hcI('chart')}<b>Saisonstatistik</b><small>Saison ${S.season}</small></div><div class="hc-pp-season-stats">${big(gp,'Spiele')}${big(gl,'Tore')}${big(as,'Vorlagen')}${big(p.nn?(p.nt/p.nn).toFixed(1):'–','Note')}</div><details class="hc-pp-details"><summary>Weitere Statistiken</summary><div class="hc-pp-more-stats">${tile('Minuten',p.mn||0,p.Mn||0)}${tile('Scorer',gl+as,Gl+As)}${tile('Tore/Spiel',gp?(gl/gp).toFixed(2):'–',Gp?(Gl/Gp).toFixed(2):'–')}${tile('Gelb',p.ys||0,p.Ys||0)}${tile('Rot',p.rs||0,p.Rs||0)}${tile('Verletzt',p.ij||0,p.Ij||0)}</div>${(p.nh&&p.nh.length>1)?`<div class="hc-detail-note">Notenverlauf (letzte ${p.nh.length} Einsätze, Ø ${(p.nh.reduce((a,b)=>a+b,0)/p.nh.length).toFixed(1)})</div>${spark(p.nh,'#e09a1a')}`:''}<div class="hc-detail-note">Aktuelle Saison und Gesamtstatistik. Gelbe Karten bis zur nächsten Sperre: ${5-(p.yc||0)}.</div></details></section>
     ${transferActions}
-    ${potInfo.own?xpCard:''}
 
     ${hv.length>1||sv.length>1?`<details class="hc-pp-panel hc-pp-details" open><summary>Entwicklung</summary>${sv.length>1?`<div class="hc-pp-curve-head"><span>Stärke</span><b>${sv[0]} → ${sv[sv.length-1]}${sv[sv.length-1]!==sv[0]?` <span style="color:${sv[sv.length-1]>sv[0]?'var(--acc)':'var(--bad)'}">(${sv[sv.length-1]>sv[0]?'+':''}${sv[sv.length-1]-sv[0]})</span>`:''}</b></div>${curve(sv,'#29efd1',v=>v)}`:''}${hv.length>1?`<div class="hc-pp-curve-head"><span>Marktwert</span><b style="color:${ch>=0?'var(--acc)':'var(--bad)'}">${eur(hv[hv.length-1])} ${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(1)} %</b></div>${curve(hv,'#29efd1',eur)}`:''}</details>`:''}
     ${thHTML(p)}
