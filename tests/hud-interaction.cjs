@@ -81,7 +81,12 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
     await p.evaluate(()=>{go('mgr:tr')});assert.equal(await p.locator('.hc-page-signal').count(),1);assert((await p.locator('.hc-signal-metrics').innerText()).includes('Fitness'));assert(await p.locator('#main .hc-signal-photo').evaluate(async e=>{await e.decode();return e.naturalWidth>100}));
     // Separate group plans, reassignment, persistence and one real training unit.
     await p.evaluate(()=>{window._trClub=cp(mine());window._trDb=db;mine().mg=MGD(mine());delete mine().mg.tk;mine().mg.tf='K';mine().mg.ti='N';mine().mg.tgPlan={};mine().mg.tgAssign={};mine().players.forEach(q=>{q.inj=0;delete q.dt;q.ft=90});db={doc:ref=>({get:async()=>({data:()=>cp(mine())}),update:async patch=>{Object.assign(mine(),cp(patch));render()}})};hcTrGroup='GK';render()});
-    assert.equal(await p.locator('[data-tr-group]').count(),4);await p.locator('[data-tr-group="DEF"]').click();
+    assert.equal(await p.locator('[data-tr-group]').count(),4);
+    const keeperFocus=p.getByLabel('Gruppen-Schwerpunkt',{exact:true});assert.deepEqual(await keeperFocus.locator('option').evaluateAll(o=>o.map(x=>x.value)),['','GA','GR','GH','GV','GS','GB','GO']);
+    await keeperFocus.selectOption('GB');await p.waitForFunction(()=>mine().mg.tgPlan.GK.f==='GB');
+    assert((await p.locator('.hc-tr-targets').innerText()).includes('Fußspiel'));assert((await p.locator('.hc-tr-targets').innerText()).includes('Abstoß/Abwurf'));
+    assert.equal(await p.locator('[data-tr-active="GK"] .hc-tr-player select').count(),0);
+    await p.locator('[data-tr-group="DEF"]').click();assert(!(await p.getByLabel('Gruppen-Schwerpunkt',{exact:true}).locator('option').evaluateAll(o=>o.map(x=>x.value))).includes('GB'));
     await p.getByLabel('Gruppen-Schwerpunkt',{exact:true}).selectOption('V');await p.waitForFunction(()=>mine().mg.tgPlan.DEF.f==='V');
     await p.getByLabel('Gruppen-Intensität',{exact:true}).selectOption('I');await p.waitForFunction(()=>mine().mg.tgPlan.DEF.i==='I');
     const moved=await p.locator('[data-tr-player]').first().getAttribute('data-tr-player');await p.locator('[data-tr-player="'+moved+'"] select').selectOption('MID');await p.waitForFunction(id=>mine().mg.tgAssign[id]==='MID',moved);
