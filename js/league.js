@@ -56,12 +56,26 @@ function hcScheduleHTML(c){
   const selector=`<div class="hc-game-nav"><button onclick="mdGo(-1)" aria-label="Vorheriger Spieltag" ${d===1?'disabled':''}>‹</button><label><small>SPIELTAG</small><select aria-label="Spieltag wählen" onchange="hcScheduleSet(this.value)">${Array.from({length:NMD},(_,i)=>`<option value="${i+1}" ${i+1===d?'selected':''}>${i+1} / ${NMD}</option>`).join('')}</select></label><button onclick="mdGo(1)" aria-label="Nächster Spieltag" ${d===NMD?'disabled':''}>›</button><button class="hc-game-current" onclick="hcScheduleSet('auto')">Aktuell</button></div>`;
   return `<div class="hc-competition-page">${hcLeagueTabs(lg)}<section class="hc-lg-head hc-game-head"><div class="hc-lg-head-top"><div>${hcI('calendar')}<span><small>SAISON ${S.season} · ${esc(LGN[lg])}</small><b>Spieltag ${d}</b></span></div><b class="hc-lg-tag ${state?.st==='live'?'live':''}">${status}</b></div>${selector}</section>${own?row(own):''}<div class="hc-game-list-heading"><b>${own?'Weitere Begegnungen':'Begegnungen'}</b><span>${rest.length} Spiele</span></div><div class="hc-game-grid">${rest.map(row).join('')||(!own?'<div class="card">Keine Begegnungen geplant.</div>':'')}</div>${x?hlHTML(key,x,pairs):''}${hcCompetitionCalendar(c)}${hcScheduleNote()}</div>`;
 }
-function hcLiveHeader(cur,s){const state=s.st==='pre'?'Anstoß '+hcKickoff(cur.ko)+' Uhr':s.st==='live'?`LIVE ${s.min}'`:'Beendet';return `<div class="hc-lg-head-top"><div>${hcI('live')}<span><small>SAISON ${cur.season} · LIVE-CENTER</small><b>Spieltag ${cur.md}</b></span></div><b class="hc-lg-tag ${s.st==='live'?'live':''}">${state}</b></div><div class="hc-lg-track"><i style="width:${s.min/90*100}%"></i></div><small class="hc-game-note">${s.st==='live'?'Der Ticker aktualisiert sich automatisch.':s.st==='fin'?'Alle Ergebnisse sind verfügbar.':'Die Partien beginnen in Kürze.'}</small>`}
+function hcLiveHeader(cur,s){
+  const state=s.st==='pre'?'Anstoß '+hcKickoff(cur.ko)+' Uhr':s.st==='live'?`LIVE ${s.min}'`:'Beendet',goals=cur.r.reduce((n,r)=>{const a=mstate(cur,r);return n+a.hg+a.ag},0);
+  return `<div class="hc-lg-head-top"><div>${hcI('live')}<span><small>SAISON ${cur.season} · LIVE-CENTER</small><b>Spieltag ${cur.md}</b></span></div><b class="hc-lg-tag ${s.st==='live'?'live':''}">${s.st==='live'?'<i class="hc-tick-live-dot"></i> ':''}${state}</b></div>${hcTickerProgress(s)}<div class="hc-tick-overview"><div><strong>${cur.r.length}</strong><small>Partien</small></div><div><strong>${goals}</strong><small>${s.st==='live'?'Tore bisher':'Tore'}</small></div><div><strong>${s.st==='pre'?'–':s.min+"'"}</strong><small>Spielminute</small></div></div><small class="hc-game-note">${s.st==='live'?'Der Ticker aktualisiert sich automatisch.':s.st==='fin'?'Alle Ergebnisse sind verfügbar.':'Die Partien beginnen in Kürze.'}</small>`;
+}
 function hcLiveMatches(c,cur,key){
   const own=c&&cur.r.find(r=>r[0]===c.id||r[1]===c.id),lg=mdLg();
   const rows=cur.r.filter(r=>lgOf(r[0])===lg&&r!==own),head=`<div class="hc-game-list-heading"><b>Ergebnisse</b><span>${esc(LGN[lg])} · ${rows.length+(own&&lgOf(own[0])===lg?1:0)} Spiele</span></div>`;
   return hcLeagueTabs(lg)+(own?hcGameRow(own[0],own[1],cur,own,key,c,true):'')+head+`<div class="hc-game-grid">${rows.map(r=>hcGameRow(r[0],r[1],cur,r,key,c)).join('')}</div>`;
 }
-function hcLiveFeed(feed){
-  return `<div class="hc-game-list-heading"><b>Liveticker</b><span>Alle Ligen</span></div>${feed.length?feed.slice(0,50).map(f=>`<div class="hc-live-event"><b class="hc-live-minute">${f.e[0]}'</b><div><span>${evLine(f.e,clubs[f.r[0]].name,clubs[f.r[1]].name)}${f.e[1]==='g'?` <b>${f.sc}</b>`:''}</span><small>${esc(clubs[f.r[0]].name)} – ${esc(clubs[f.r[1]].name)}</small></div></div>`).join(''):'<p class="hc-game-note">Noch keine Ereignisse.</p>'}`;
+/* Filters are only UI state; they never change what is published. */
+let HC_TICK_FILTER='all',HC_TICK_DAY='';
+function hcTickerSetFilter(filter){if(['all','goals','own'].includes(filter)){HC_TICK_FILTER=filter;render()}}
+function hcLiveEvents(cur){
+  return cur.r.flatMap(r=>hcTickerVisibleEvents(r,mstate(cur,r)).map(f=>({...f,r}))).sort((a,b)=>+b.e[0]-+a.e[0]||b.i-a.i);
+}
+function hcLiveFeed(feed,c,key,s){
+  if(HC_TICK_DAY!==key){HC_TICK_DAY=key;HC_TICK_FILTER='all'}
+  if(!c&&HC_TICK_FILTER==='own')HC_TICK_FILTER='all';
+  const own=f=>c&&(f.r[0]===c.id||f.r[1]===c.id);
+  const all=feed.filter(f=>HC_TICK_FILTER==='goals'?f.e[1]==='g':HC_TICK_FILTER==='own'?own(f):true);
+  const filters=[['all','Alle'],['goals','Tore'],...(c?[['own','Mein Spiel']]:[])];
+  return `<div class="hc-game-list-heading hc-tick-list-head"><b>${hcI('live')} Liveticker</b><span>Alle Ligen</span></div><div class="hc-tick-filters" role="group" aria-label="Liveticker filtern">${filters.map(([k,t])=>`<button type="button" class="${HC_TICK_FILTER===k?'on':''}" aria-pressed="${HC_TICK_FILTER===k}" onclick="hcTickerSetFilter('${k}')">${t}</button>`).join('')}</div><div class="hc-tick-feed" aria-label="Spielereignisse">${all.length?all.slice(0,50).map((f,i)=>hcTickerEventRow(f,f.r,{listing:true,key,latest:i===0&&s.st==='live'})).join(''):`<div class="hc-tick-feed-empty">${hcI('clock')} <span>${s.st==='pre'?'Anpfiff steht bevor.':HC_TICK_FILTER==='all'?'Noch keine Ereignisse.':'Noch keine passenden Ereignisse.'}</span></div>`}</div><small class="hc-tick-feed-foot">${Math.min(all.length,50)} von ${all.length} Ereignissen · Neueste zuerst</small>`;
 }

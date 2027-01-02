@@ -148,12 +148,10 @@ function render(){
     const cur=Object.values(md).filter(x=>x.season===S.season&&x.r?.length).sort((p,q)=>q.md-p.md)[0];
     if(!cur){m.innerHTML=hcCupLiveHTML(c)+frLiveHTML()+'<section class="card hc-game-empty">'+hcI('live')+'<b>Noch kein Spieltag gespielt</b><span>Sobald der erste Spieltag ansteht, kannst du ihn hier live verfolgen.</span><button class="pri" onclick="go(\'matches\')">Zum Spielplan</button></section>';return}
     if(!$('#lv'))m.innerHTML='<div id="lv" class="hc-live-page"><div id="lvfr"></div><div class="card" id="lvh"></div><div class="card" id="lvg"></div><div class="card" id="lvf"></div></div>';
-    const key='s'+cur.season+'_'+cur.md,s0=mstate(cur,cur.r[0]),now=Date.now(),feed=[];setH('#lvfr',hcCupLiveHTML(c)+frLiveHTML());
-    setH('#lvh',hcLiveHeader(cur,s0));
-    setH('#lvg',hcLiveMatches(c,cur,key));
-    cur.r.forEach(r=>{const s=mstate(cur,r);if(s.st==='pre')return;let hg=0,ag=0;(r[4]||[]).forEach(e=>{if(e[1]==='g'){e[2]?ag++:hg++}if(s.st==='fin'||e[0]<=s.min)feed.push({e,r,sc:hg+':'+ag})})});
-    feed.sort((p,q)=>q.e[0]-p.e[0]);
-    setH('#lvf',hcLiveFeed(feed));
+    const key='s'+cur.season+'_'+cur.md,s0=mstate(cur,cur.r[0]);hcTickerSetHTML('#lvfr',hcCupLiveHTML(c)+frLiveHTML());
+    hcTickerSetHTML('#lvh',hcLiveHeader(cur,s0));
+    hcTickerSetHTML('#lvg',hcLiveMatches(c,cur,key));
+    hcTickerSetHTML('#lvf',hcLiveFeed(hcLiveEvents(cur),c,key,s0));
   }else if(tab==='auction'){
     if(document.activeElement&&String(document.activeElement.id).startsWith('ba_'))return;
     m.innerHTML=auctionHTML(c);

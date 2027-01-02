@@ -14,23 +14,65 @@ function reportHTML(r,h,a){const m=r[7];if(!m)return'';const H=m.h,A=m.a,pct=(c,
   const side=(id,k)=>{const c=clubs[id],L=Object.entries(m.p||{}).map(([pid,v])=>{const q=c&&c.players.find(z=>z.id===pid);return q?{q,v}:null}).filter(x=>x).sort((x,y)=>y.v[0]-x.v[0]).slice(0,6);
     return`<div style="margin-top:8px"><b>${cn(id)}</b>${L.map(({q,v})=>`<div class="rpl"><div class="n">${nmId(q.id,q.n)}</div><div class="s">${v[0]} Pässe (${pct(v[1],v[0])} %)${v[2]?' · '+v[2]+' Schüsse':''}${v[6]?' · Zweikämpfe '+v[7]+'/'+v[6]:''}${v[11]?' · '+v[11]+' Paraden':''}</div></div>`).join('')}</div>`};
   return`<div style="margin-top:14px;padding-top:6px;border-top:1px solid var(--line)"><b>Spielbericht</b>${rows.map(x=>rpBar(x[0],x[1],x[2],x[3])).join('')}<div style="margin-top:10px"><b>Passstärkste Spieler</b>${side(h)}${side(a)}</div></div>`}
+/* Broadcast presentation derives solely from the already published minutes.
+   Stable chronology also handles old logs whose events were not pre-sorted. */
+function hcTickerVisibleEvents(r,s){
+  if(s.st==='pre')return [];
+  let hg=0,ag=0;
+  return (Array.isArray(r[4])?r[4]:[]).map((e,i)=>({e,i})).filter(x=>Array.isArray(x.e)&&Number.isFinite(+x.e[0])&&(s.st==='fin'||+x.e[0]<=s.min)).sort((x,y)=>+x.e[0]-+y.e[0]||x.i-y.i).map(({e,i})=>{
+    if(e[1]==='g'){e[2]?ag++:hg++}
+    return {e,i,sc:hg+':'+ag};
+  });
+}
+const hcTickerSetHTML=(selector,html)=>{const e=$(selector);if(e&&e._hcTickerHTML!==html){e.innerHTML=html;e._hcTickerHTML=html}};
+const hcTickerPlayer=(id,name)=>id&&name?`<button class="hc-tick-player" type="button" onclick="showP(${esc(JSON.stringify(id))})">${esc(name)}</button>`:esc(name||'Unbekannter Spieler');
+const hcTickerIcons={
+  g:'<circle cx="12" cy="12" r="9"/><path d="m9 8 6 0 2 5-5 4-5-4zM9 8l-3-3m9 3 3-3m-1 8 4 2m-14-2-4 2m9 2v4"/>',
+  y:'<rect x="7" y="3" width="10" height="18" rx="1" fill="currentColor" stroke="none"/>',
+  r:'<rect x="7" y="3" width="10" height="18" rx="1" fill="currentColor" stroke="none"/>',
+  s:'<path d="M3 7h17l-4-4M21 17H4l4 4"/>',
+  i:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  m:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>',
+  note:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const hcTickerIcon=type=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${hcTickerIcons[type]||hcTickerIcons.note}</svg>`;
+function hcTickerEventRow(f,r,{listing=false,key='',latest=false}={}){
+  const e=f.e,type=Object.hasOwn(hcTickerIcons,e[1])?e[1]:'note',id=r[e[2]?1:0],name=clubs[id]?.name||id,
+    player=hcTickerPlayer(e[3],e[4]),side=e[2]?'Gast':'Heim',
+    goalType=e[7]==='f'?'Freistoß':e[7]==='c'?'Kopfball nach Ecke':e[7]==='p'?'Elfmeter':'';
+  const title=type==='g'?'Tor für '+name:type==='y'?'Gelbe Karte':type==='r'?(e[7]==='GR'?'Gelb-Rote Karte':'Rote Karte'):type==='s'?'Wechsel':type==='i'?'Verletzung':type==='m'?'Große Chance':'Spielereignis';
+  const desc=type==='s'?`${hcTickerPlayer(e[5],e[6])} kommt für ${player}`:type==='g'?`${player}${goalType?' · '+goalType:''}${e[5]&&e[6]?`<small>Vorlage: ${hcTickerPlayer(e[5],e[6])}</small>`:''}`:type==='m'?`${player} – vergeben`:type==='i'?`${player} muss raus`:player;
+  const pair=listing?`<button class="hc-tick-open" type="button" onclick="showM(${esc(JSON.stringify(key))},${esc(JSON.stringify(r[0]))},${esc(JSON.stringify(r[1]))})" aria-label="Spielbericht: ${esc(clubs[r[0]]?.name||r[0])} gegen ${esc(clubs[r[1]]?.name||r[1])}"><span>${esc(clubs[r[0]]?.name||r[0])} – ${esc(clubs[r[1]]?.name||r[1])}</span>${hcI('arrow')}</button>`:'';
+  return `<article class="hc-tick-event hc-tick-type-${type}${latest?' hc-tick-new':''}" data-tick-minute="${+e[0]}" data-tick-type="${type}" data-tick-side="${e[2]?'away':'home'}">
+    <div class="hc-tick-rail"><b class="hc-tick-minute">${+e[0]}'</b><span class="hc-tick-mark">${hcTickerIcon(type)}</span></div>
+    <div class="hc-tick-event-copy"><div class="hc-tick-club">${crest(id,17)}<span>${esc(name)}</span>${listing?'':`<span class="hc-tick-side">${side}</span>`}</div><div class="hc-tick-event-title"><strong>${esc(title)}</strong>${type==='g'?`<b class="hc-tick-goal-score" aria-label="Spielstand nach Tor">${esc(f.sc)}</b>`:''}</div><div class="hc-tick-description">${desc}</div>${pair}</div></article>`;
+}
+const hcTickerMilestone=(minute,title,subtitle='')=>`<div class="hc-tick-milestone"><b>${minute}'</b><span>${hcTickerIcon('note')}</span><div><strong>${title}</strong>${subtitle?`<small>${subtitle}</small>`:''}</div></div>`;
+function hcTickerProgress(s){
+  const progress=s.st==='fin'?100:s.st==='pre'?0:cl(+s.min/90*100,0,100);
+  return `<div class="hc-tick-progress" aria-label="Spielzeit" role="progressbar" aria-valuemin="0" aria-valuemax="90" aria-valuenow="${s.min}"><div class="hc-tick-track"><i style="width:${progress}%"></i><span class="hc-tick-half"></span></div><div class="hc-tick-scale"><span>0'</span><span>45'</span><span>90'</span></div></div>`;
+}
 function showM(key,h,a){
   const x=md[key]||FX[key];if(!x)return;const r=x.r.find(q=>q[0]===h&&q[1]===a);if(!r)return;
-  const body=()=>{
-    const s=mstate(x,r),hn=clubs[h].name,an=clubs[a].name,ev=r[4]||[],items=[];let hg=0,ag=0;
-    ev.forEach(e=>{if(e[1]==='g'){e[2]?ag++:hg++}if(s.st==='fin'||(s.st==='live'&&e[0]<=s.min))items.push({m:e[0]+(e[1]==='g'?.1:0),h:`<span class="mut">${e[0]}'</span> ${evLine(e,hn,an)}${e[1]==='g'?` <b>${hg}:${ag}</b>`:''}`})});
-    if(s.st!=='pre')items.push({m:0,h:`<span class="mut">0'</span> Anpfiff`});
-    if(s.st!=='pre'&&x.at&&x.at[h]){const cap=capOf(clubs[h].mg)||x.at[h];items.push({m:-1,h:`<span class="mut">Zuschauer</span> ${x.at[h].toLocaleString('de-DE')}${cap>=x.at[h]?' ('+Math.round(x.at[h]/cap*100)+' % ausgelastet)':''}`})}
-    if(s.st==='fin'||s.min>=45)items.push({m:45.5,h:`<span class="mut">45'</span> Halbzeit`});
-    if(s.st==='fin')items.push({m:91,h:`<span class="mut">90'</span> <b>Abpfiff</b>`});
-    items.sort((p,q)=>q.m-p.m);
-    const gs=side=>{const m={};ev.filter(e=>e[1]==='g'&&!!e[2]===side&&(s.st==='fin'||(s.st==='live'&&e[0]<=s.min))).forEach(e=>{(m[e[3]]=m[e[3]]||{n:e[4],id:e[3],t:[]}).t.push(e[0]+"'"+(e[7]&&e[7]!=='f'&&e[7]!=='c'?' (E)':''))});const L=Object.values(m).map(g=>`<div>${nmId(g.id,g.n)} ${g.t.join(', ')}</div>`).join('');return L?`<div class="mut" style="font-size:12px;font-weight:400;margin-top:5px;line-height:1.35">${L}</div>`:''};
-    const status=s.st==='pre'?`Anpfiff um ${tm(x.ko)} · in ${cd(x.ko-Date.now())}`:s.st==='live'?`<span style="color:var(--bad)">●</span> <b>LIVE ${s.min}'</b>`:'Beendet';
-    const team=(id,score)=>`<div class="hc-report-team"><button onclick="showC('${id}')" aria-label="Vereinsdetails: ${esc(clubs[id].name)}">${crest(id,48)}<b>${esc(clubs[id].name)}</b></button>${score}</div>`;
-    return`<section class="hc-report-score"><div class="hc-report-sides">${team(h,gs(false))}<div class="hc-report-result"><strong>${s.st==='pre'?'– : –':s.hg+' : '+s.ag}</strong><span class="hc-report-status ${s.st}">${status}</span></div>${team(a,gs(true))}</div>${s.st==='fin'&&x.w?`<div class="hc-report-winner">${hcI('trophy')} Sieger: ${cn(x.w)}${x.pen?' · '+x.pen.join(':')+' i. E.':''}</div>`:''}${(()=>{const t=h2hTxt(h,a,key);return t?`<div class="hc-report-h2h">Bisher ${t} (aus Sicht von ${esc(clubs[h].name)})</div>`:''})()}</section><section class="hc-report-events"><div class="hc-report-event-head"><b>${hcI('live')} Spielverlauf</b><span><span class="eh">● Heim</span> &nbsp; <span class="ea">● Gast</span></span></div>${items.length?items.map(i=>`<div class="hc-report-event">${i.h}</div>`).join(''):hcEmptyState('clock','Anpfiff steht bevor','Hier erscheint der Spielverlauf.')}</section>${s.st==='fin'?reportHTML(r,h,a)+notesHTML(r,h,a):''}${!r[4]?'<div class="mut" style="margin-top:8px">Für dieses Spiel gibt es keinen detaillierten Bericht.</div>':''}`};
-  const venue=stadPic(h,160).replace('loading="lazy"','loading="eager"');
-  const resume=()=>{clearInterval(tickT);const update=()=>{const e=document.getElementById('mb');if(!e){clearInterval(tickT);return}e.innerHTML=body();if(mstate(x,r).st==='fin')clearInterval(tickT)};update();if(mstate(x,r).st!=='fin')tickT=setInterval(update,1000)};
-  DK='matchReport';DKID=key+':'+h+':'+a;DKRESUME=resume;dlg(`<div class="hc-detail-title"><span class="hc-report-title-icon">${hcI('live')}</span><div><small>SPIELBERICHT & TICKER</small><b>${typeof x.md==='number'?'Spieltag '+x.md:esc(x.md)}${typeof r[6]==='string'&&WXN[r[6]]?' · '+wxTxt(r[6]):''}</b></div><button class="hc-brief-close" aria-label="Spielbericht schließen" onclick="backD()">✕</button></div>${venue?`<div class="hc-report-venue">${venue}<span>${hcI('stadium')} ${esc(stName(MGD(clubs[h]),clubs[h]))}</span></div>`:''}<div id="mb">${body()}</div>`);
+  const content=()=>{
+    const s=mstate(x,r),visible=hcTickerVisibleEvents(r,s),items=visible.map((f,i)=>({m:+f.e[0],i,h:hcTickerEventRow(f,r,{latest:s.st==='live'&&i===visible.length-1})}));
+    if(s.st!=='pre')items.unshift({m:0,h:hcTickerMilestone(0,'Anpfiff','Das Spiel hat begonnen.')});
+    if(s.st==='fin'||s.min>=45){const half=visible.filter(f=>+f.e[0]<=45).at(-1)?.sc||'0:0',complete=s.st==='live'||visible.filter(f=>f.e[1]==='g'&&!f.e[2]).length===s.hg&&visible.filter(f=>f.e[1]==='g'&&f.e[2]).length===s.ag;items.push({m:45.5,h:hcTickerMilestone(45,'Halbzeit',complete?'Spielstand: '+half:'')})}
+    if(s.st==='fin')items.push({m:Infinity,h:hcTickerMilestone(90,'Abpfiff','Endstand: '+s.hg+':'+s.ag)});
+    items.sort((p,q)=>q.m-p.m||(q.i??0)-(p.i??0));
+    const gs=side=>{const scorers=new Map();visible.filter(f=>f.e[1]==='g'&&!!f.e[2]===side).forEach(({e})=>{const g=scorers.get(e[3])||{n:e[4],id:e[3],t:[]};g.t.push(e[0]+"'"+(e[7]==='p'?' (E)':''));scorers.set(e[3],g)});return [...scorers.values()].map(g=>`<div>${hcTickerPlayer(g.id,g.n)} <span>${g.t.join(', ')}</span></div>`).join('')};
+    const status=s.st==='pre'?`Anpfiff ${tm(x.ko)} · in ${cd(x.ko-Date.now())}`:s.st==='live'?`<i class="hc-tick-live-dot"></i> LIVE ${s.min}'`:'Beendet';
+    const team=(id,side)=>`<div class="hc-report-team"><span class="hc-tick-team-side">${side?'GAST':'HEIM'}</span><button onclick="showC('${id}')" aria-label="Vereinsdetails: ${esc(clubs[id].name)}">${crest(id,48)}<b>${esc(clubs[id].name)}</b></button></div>`;
+    const home=gs(false),away=gs(true),attendance=s.st!=='pre'&&x.at?.[h]?`<div class="hc-tick-attendance">${hcI('people')} ${x.at[h].toLocaleString('de-DE')} Zuschauer</div>`:'';
+    const pen=s.st==='fin'&&(x.pen||(Array.isArray(r[6])&&r[6].length===2?r[6]:null)),winner=s.st==='fin'&&(x.w||(pen&&pen[0]!==pen[1]?(pen[0]>pen[1]?h:a):null));
+    const score=`<section class="hc-report-score hc-tick-scoreboard" data-tick-state="${s.st}"><span class="hc-report-status ${s.st}">${status}</span><div class="hc-report-sides">${team(h,false)}<div class="hc-report-result"><strong data-tick-score>${s.st==='pre'?'– : –':s.hg+' : '+s.ag}</strong></div>${team(a,true)}</div>${home||away?`<div class="hc-tick-scorers"><div>${home}</div><div>${away}</div></div>`:''}${hcTickerProgress(s)}${attendance}${winner?`<div class="hc-report-winner">${hcI('trophy')} Sieger: ${cn(winner)}${pen?' · '+pen.join(':')+' i. E.':''}</div>`:''}${(()=>{const t=h2hTxt(h,a,key);return t?`<div class="hc-report-h2h">Bisher ${t} (aus Sicht von ${esc(clubs[h].name)})</div>`:''})()}</section>`;
+    const timeline=`<section class="hc-report-events hc-tick-timeline"><div class="hc-report-event-head"><b>${hcI('live')} Spielverlauf</b><span>${visible.length} Ereignis${visible.length===1?'':'se'} · Neueste zuerst</span></div>${items.length?items.map(i=>i.h).join(''):hcEmptyState('clock','Anpfiff steht bevor','Hier erscheint der Spielverlauf.')}</section>`;
+    const report=(s.st==='fin'?reportHTML(r,h,a)+notesHTML(r,h,a):'')+(!r[4]&&s.st==='fin'?'<div class="mut" style="margin-top:8px">Für dieses Spiel gibt es keinen detaillierten Bericht.</div>':'');
+    return {s,score,timeline,report};
+  };
+  const venue=stadPic(h,160).replace('loading="lazy"','loading="eager"'),body=content();
+  const resume=()=>{clearInterval(tickT);const update=()=>{const e=document.getElementById('mb');if(!e){clearInterval(tickT);return}const v=content();hcTickerSetHTML('#mb-score',v.score);hcTickerSetHTML('#mb-events',v.timeline);hcTickerSetHTML('#mb-report',v.report);if(v.s.st==='fin')clearInterval(tickT)};update();if(mstate(x,r).st!=='fin')tickT=setInterval(update,1000)};
+  DK='matchReport';DKID=key+':'+h+':'+a;DKRESUME=resume;dlg(`<div class="hc-detail-title"><span class="hc-report-title-icon">${hcI('live')}</span><div><small>SPIELBERICHT & TICKER</small><b>${typeof x.md==='number'?'Spieltag '+x.md:esc(x.md)}${typeof r[6]==='string'&&WXN[r[6]]?' · '+wxTxt(r[6]):''}</b></div><button class="hc-brief-close" aria-label="Spielbericht schließen" onclick="backD()">✕</button></div>${venue?`<div class="hc-report-venue hc-tick-venue">${venue}<span>${hcI('stadium')} ${esc(stName(MGD(clubs[h]),clubs[h]))}</span></div>`:''}<div id="mb"><div id="mb-score">${body.score}</div><div id="mb-events">${body.timeline}</div><div id="mb-report">${body.report}</div></div>`);
   resume();
 }
 const NR=16,DRAFT_H=6,DRAFT_MS=DRAFT_H*3600000,MIND={GK:2,DEF:4,MID:4,FWD:2},MAXD={GK:3,DEF:7,MID:7,FWD:5},POSO={GK:0,DEF:1,MID:2,FWD:3};
