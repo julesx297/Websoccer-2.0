@@ -19,7 +19,7 @@ function el(s){if(!els.has(s))els.set(s,makeEl());return els.get(s)}
 const roots=new Set(['body','html','#main','#ttl','#top','#pgt','#sub','#nav']);
 function query(s){if(roots.has(s))return el(s);if(s==='#dlg .sheet')return els.get('#dlg')?.querySelector('.sheet')||null;if(/^#[\w-]+$/.test(s)){if(els.has(s)&&s==='#dlg')return els.get(s);if(el('#main').innerHTML.includes('id="'+s.slice(1)+'"'))return el(s)}return null}
 const document={body:el('body'),documentElement:el('html'),querySelector:query,getElementById:s=>query('#'+s),querySelectorAll:()=>[],addEventListener(){},createElement:()=>makeEl(true),activeElement:null};
-const local=new Map([['ws_intro','1']]);const localStorage={getItem:k=>local.get(k)||null,setItem(k,v){local.set(k,String(v))},removeItem(k){local.delete(k)}};
+const local=new Map([['ws_intro_9001','1']]);const localStorage={getItem:k=>local.get(k)||null,setItem(k,v){local.set(k,String(v))},removeItem(k){local.delete(k)}};
 const context={console,document,localStorage,navigator:{userAgent:'test',platform:'test'},location:{protocol:'http:'},matchMedia:()=>({matches:false}),setTimeout:()=>0,setInterval:()=>0,clearTimeout(){},clearInterval(){},requestAnimationFrame:()=>0,MutationObserver:class{observe(){}},HTMLInputElement:class{},claude:{use:()=>new Promise(()=>{})},scrollTo(){},addEventListener(){},Notification:{permission:'denied'},alert(){},confirm(){return false},prompt(){return null},Date,Math,JSON};
 Object.defineProperty(context.HTMLInputElement.prototype,'value',{get(){return ''},set(v){}});
 context.window=context;context.globalThis=context;vm.createContext(context);

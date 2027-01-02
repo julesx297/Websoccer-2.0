@@ -181,7 +181,7 @@ function hcMatchHero(c,pair,day,now,cur=null){
     '<div class="hc-match-actions"><button class="hc-primary" onclick="go(\''+(live||pre?'live':'squad')+'\')">'+hcI(live||pre?'live':'pitch')+'<span>'+action+'</span>'+hcI('arrow')+'</button></div>'+
     (cur&&!paused&&S.nextSim<8e15?'<div class="hc-deadline">Danach: Spieltag '+S.md+' · '+hcKickoff(S.nextSim)+' Uhr</div>':'')+'</section>';
 }
-function homeHTML(c,extra=false){if(!extra)introMaybe();
+function homeHTML(c,extra=false){
   const m=MGD(c),tb=table(lgOf(c.id)),pos=Math.max(1,tb.findIndex(x=>x.id===c.id)+1),row=tb[pos-1]||{pts:0,sp:0,tp:0,tg:0},now=Date.now();
   const started=S.nextSim<8e15,pair=started&&fixt(S.md).find(p=>p[0]===c.id||p[1]===c.id),opp=pair?(pair[0]===c.id?pair[1]:pair[0]):null;
   const banner=(title,body)=>'<div class="hc-status"><span>'+hcI('calendar')+title+'</span><strong>'+body+'</strong></div>';
