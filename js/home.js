@@ -110,20 +110,6 @@ function hcPageSignal(icon,kicker,title,metrics=[],image='',note=''){
   return `<section class="hc-page-signal" aria-label="${esc(title)}"><div class="hc-signal-head">${image?`<img class="hc-signal-photo" src="${esc(image)}" alt="" width="96" height="62">`:`<span class="hc-signal-icon">${hcI(icon)}</span>`}<div class="hc-signal-copy"><small>${esc(kicker)}</small><strong>${esc(title)}</strong>${note?`<span>${esc(note)}</span>`:''}</div></div>${metrics.length?`<div class="hc-signal-metrics">${metrics.map(([label,value,tone])=>`<div class="hc-signal-metric${tone?' '+tone:''}"><small>${esc(label)}</small><b>${esc(String(value))}</b></div>`).join('')}</div>`:''}</section>`;
 }
 const hcEmptyState=(icon,title,desc)=>`<div class="hc-empty-state">${hcI(icon)}<b>${esc(title)}</b><span>${esc(desc)}</span></div>`;
-function hcWeek(c,now){
-  // Best actual individual match rating in the last seven days, own club only.
-  const list=[];
-  Object.values(md).filter(x=>x.season===S.season&&x.ko&&x.ko+LIVE<=now&&x.ko>=now-7*864e5&&Array.isArray(x.r)).forEach(x=>{
-    const pairs=x.r.filter(r=>(r[0]===c.id||r[1]===c.id)).map(r=>[r[0],r[1]]);
-    list.push(...hlData(x,pairs).P.filter(p=>p.c===c.id&&Number.isFinite(p.nt)));
-  });
-  const w=list.sort(hlCmp)[0];
-  const head=hcHeading('trophy','Spieler der Woche');
-  if(!w)return '<section class="hc-panel hc-week">'+head+'<p class="hc-empty">Noch keine abgeschlossene Partie mit Spielernoten in den letzten 7 Tagen.</p></section>';
-  const f=findP(w.id),club=clubs[w.c],person=f?f.p:{id:w.id,n:w.n,p:w.p};
-  const pic=playerPhoto(person)?face(person,160):club&&typeof KITS!=='undefined'&&KITS.has(club.id)?'<img class="hc-kit" src="img/trikots/'+club.id+'_home.webp" alt="Vereinstrikot (kein Spielerfoto)">':face(person,84);
-  return '<section class="hc-panel hc-week">'+head+'<div class="hc-week-body"><div class="hc-portrait">'+pic+'</div><div class="hc-week-info"><strong>'+esc(w.n)+'</strong><span>'+esc(PN[w.p]||w.p)+' &nbsp;|&nbsp; '+esc(club?club.name:'')+'</span><div class="hc-rating" title="Beste Einzelnote der letzten 7 Tage">'+hcI('star')+w.nt.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+'</div></div>'+(f?'<button class="hc-profile" onclick="showP('+esc(JSON.stringify(w.id))+')">Zum Profil '+hcI('arrow')+'</button>':'')+'</div></section>';
-}
 function hcSpark(values){
   if(values.length<2)return '';
   const W=600,H=66,lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||1;
@@ -210,7 +196,7 @@ function homeHTML(c,extra=false){
   const quick='<div class="hud-shortcuts">'+[['handshake','Transfers','transferhub'],['training','Training','mgr:tr'],['stadium','Stadion','mgr:st'],['star','Sponsoren','mgr:sp']].map(([ic,t,k])=>`<button onclick="go('${k}')">${hcI(ic)}<span>${t}</span></button>`).join('')+'</div>';
   if(extra)return (taskItems.length?acc('hud-home-tasks','Zu erledigen',hint,taskItems.length+' offen'):'')+last+
     acc('clean-home-more','Weitere Vereinsinfos',matchDetails+'<div class="mut">Ø Stärke '+own+'</div>'+(started?tx:'')+(started&&oppV?oppCard(c,oppV):'')+paperHTML(4,false));
-  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+(typeof magazineHomeTile==='function'?magazineHomeTile(c):'')+quick+(hcPrepActive(S)?cleanList('Saisonstart',[cleanRow('mgr:preseason','Saisonvorbereitung',hcCampPlan(m,S)?'Trainingslager gebucht':hcCampDone(m,S)?'Trainingslager absolviert':hcPrepOpen(S)?'Trainingslager buchen':'Vorbereitung läuft','training')]):'')+hcCompetitionCalendar(c,true)+stat+hcWeek(c,now)+hcFinance(c,m)+'</div></div>';
+  return '<div class="hc-hud">'+noticeHTML()+'<div class="hc-dashboard-grid">'+hero+(typeof magazineHomeTile==='function'?magazineHomeTile(c):'')+quick+(hcPrepActive(S)?cleanList('Saisonstart',[cleanRow('mgr:preseason','Saisonvorbereitung',hcCampPlan(m,S)?'Trainingslager gebucht':hcCampDone(m,S)?'Trainingslager absolviert':hcPrepOpen(S)?'Trainingslager buchen':'Vorbereitung läuft','training')]):'')+hcCompetitionCalendar(c,true)+stat+hcFinance(c,m)+'</div></div>';
 }
 function cleanTaskItems(c,now){
   const m=MGD(c),started=S.nextSim<8e15;
