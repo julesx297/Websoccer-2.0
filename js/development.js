@@ -60,7 +60,7 @@ function devNormalizeClub(c,ts=Date.now()){if(c){devNormalizeList(c.players,ts);
 const devScale=a=>a<=23?.4:a<=26?.3:.2;
 const devLearnAge=a=>a<=20?1.6:a<=23?1.35:a<=26?1.1:a<=29?.8:a<=32?.45:.2;
 const devGap=d=>d>=10?1:d>=6?.8:d>=3?.55:d>=1?.25:0;
-const devFocus=(p,key)=>{const F=typeof TF!=='undefined'&&TF[key||'K'];return F?(p.p==='GK'?F[2]:F[1]):[]};
+const devFocus=(p,key)=>{const F=(p.p==='GK'&&typeof GKTF!=='undefined'&&GKTF[key])||(typeof TF!=='undefined'&&TF[key||'K']);return F?(p.p==='GK'?F[2]:F[1]):[]};
 function devWeighted(w,r=Math.random){const t=w.reduce((x,y)=>x+y,0);if(!(t>0))return -1;let u=r()*t;for(let i=0;i<w.length;i++){u-=w[i];if(u<=0&&w[i]>0)return i}for(let i=w.length-1;i>=0;i--)if(w[i]>0)return i;return -1}
 function devGrant(p,base,coach=0,focus=[],r=Math.random){
   if(!(base>0))return [];ensure(p);const gap=p.pt-p.s;if(gap<=0)return [];
