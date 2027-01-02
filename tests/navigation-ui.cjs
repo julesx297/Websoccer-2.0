@@ -59,6 +59,11 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
   await p.locator('#dlg button').filter({hasText:'✕'}).first().click();assert.equal(await p.locator('[data-player-profile]').getAttribute('data-player-profile'),id);
   await p.getByRole('button',{name:'Spielerprofil schließen'}).click();assert(await p.locator('[data-club-panel="roster"]').isVisible());
   await p.getByRole('button',{name:'Vereinsdetails schließen'}).click();assert.equal(await view(),'table');await back();assert.equal(await view(),'clubhub');
+  // The actual profile restores progress at the attributes, with pooled XP instead of invented attribute XP.
+  await p.evaluate(()=>{const c=mine(),g=c.players.find(q=>q.p==='GK');g.xp=52.9;g.lv=4;g.pt=Math.min(g.s+7,99);g.lu=[1,1,[0,0,3],g.s-1,g.s];c.mg=c.mg||{};c.mg.tgPlan={GK:{f:'GR'}};showP(g.id)});
+  for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.locator('#dlg [data-training-progress]').count(),1);assert((await p.locator('#dlg [data-training-progress]').innerText()).includes('52 / 100 EXP'));assert.equal(await p.locator('#dlg [data-attribute-index="0"] .hc-pp-attr-gain').innerText(),'+2');assert(await p.locator('#dlg [data-attribute-index="0"] .hc-pp-attr-focus').isVisible());assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w)}
+  await p.setViewportSize({width:390,height:844});if(process.env.HC_ATTRIBUTES_SHOT)await p.locator('.hc-pp-attribute-panel').screenshot({path:process.env.HC_ATTRIBUTES_SHOT});
+  await p.getByRole('button',{name:'Spielerprofil schließen'}).click();
   // A fresh reset must move former owners into the 48-club selection, not the old team dashboard.
   await p.evaluate(()=>{D={status:'resetting',managerNames:[{owner:me,mgr:'Testmanager'}]};render()});
   assert((await p.locator('#main').innerText()).includes('Neue Runde wird vorbereitet'));

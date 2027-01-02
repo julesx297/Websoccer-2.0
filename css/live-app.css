@@ -803,3 +803,14 @@ body:not([data-draft-live="true"]) #dlg:is([data-k="clubDetail"],[data-k="p"]) .
 
 /* Lazy-loading portraits retain their existing layout while signed URLs arrive. */
 .hc-live-face{display:contents}
+
+/* Profile development: truthful pooled EXP + real last-upgrade badges, scoped. */
+.hc-pp-training-progress{display:grid;gap:7px;min-width:0;background:#0b2932;border:1px solid #34776e;border-radius:8px;padding:8px;color:#eaf5f7}
+.hc-pp-training-head,.hc-pp-training-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.hc-pp-training-head>span{display:flex;align-items:center;min-width:0;gap:5px;font:700 12px/1.2 var(--cs)}
+.hc-pp-training-head .hc-icon{width:15px;height:15px;color:#29efd1}
+.hc-pp-training-head>small,.hc-pp-training-meta{font:650 10px/1.3 var(--cs);color:#aac9cb;overflow-wrap:anywhere}
+.hc-pp-training-meta>.hc-pp-training-gain{color:#29efd1;font-weight:800}
+.hc-pp-training-progress .hc-pp-progress>div{height:6px}.hc-pp-training-progress .hc-pp-progress i{background:linear-gradient(90deg,#c59b4b,#f5c363)}
+.hc-pp-attr.gained{border-color:#b99757}.hc-pp-attr b{display:flex;align-items:center;gap:4px}.hc-pp-attr b .hc-pp-attr-gain{color:#f5c363;border-radius:3px;padding:2px 3px;background:#514324;font-weight:800;white-space:nowrap;line-height:1}
+.hc-pp-attr-focus{color:#86cfc6;font:650 9px/1.15 var(--cs);overflow-wrap:anywhere}
