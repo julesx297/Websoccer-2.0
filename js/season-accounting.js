@@ -46,11 +46,56 @@ function hcClubCareer(c,archives=ARC,league=md,cups=CUPS,now=Date.now()){
   for(const p of hcClubMatchPlayers(m).get(c.id)?.values()||[])merge(p);
   return [...out.values()].sort((a,b)=>(b.gl+b.as)-(a.gl+a.as)||b.gp-a.gp||a.n.localeCompare(b.n,'de'))
 }
+/* A compact, immutable end-of-season overview for the season recap. Rating
+   averages and match records are derived from actual league matches while they
+   are still available, rather than from the next season's current squad. */
+function hcRecapLeagueStats(id,days){
+  let games=0,w=0,d=0,l=0,gf=0,ga=0,clean=0,streak=0,unbeaten=0,best=null,noted=0;
+  const ratings=new Map(),seen=new Set();
+  for(const day of [...(days||[])].sort((a,b)=>a.md-b.md)){
+    if(seen.has(+day.md))continue;seen.add(+day.md);
+    const m=(day.r||[]).find(x=>x[0]===id||x[1]===id);if(!m||!Number.isFinite(m[2])||!Number.isFinite(m[3]))continue;
+    const home=m[0]===id,for_=m[home?2:3],against=m[home?3:2],diff=for_-against;
+    games++;gf+=for_;ga+=against;if(against===0)clean++;
+    if(diff>0)w++;else if(diff===0)d++;else l++;
+    if(diff>=0){streak++;unbeaten=Math.max(unbeaten,streak)}else streak=0;
+    if(diff>0&&(!best||diff>best.gf-best.ga||(diff===best.gf-best.ga&&for_>best.gf)))best={opp:m[home?1:0],home,gf:for_,ga:against,md:+day.md};
+    let hasNote=false;const playerSeen=new Set();
+    for(const n of m[5]?.[home?0:1]||[]){
+      if(!n?.[0]||playerSeen.has(n[0])||!Number.isFinite(+n[3])||+n[3]<1||+n[3]>10)continue;playerSeen.add(n[0]);hasNote=true;
+      const r=ratings.get(n[0])||{id:n[0],n:n[1]||n[0],p:n[2]||'',sum:0,games:0};r.games++;r.sum+=+n[3];ratings.set(r.id,r)
+    }
+    if(hasNote)noted++;
+  }
+  const eligible=[...ratings.values()].filter(r=>r.games>=Math.ceil(NMD/2)).sort((a,b)=>b.sum/b.games-a.sum/a.games||b.games-a.games||a.n.localeCompare(b.n,'de')||String(a.id).localeCompare(String(b.id)));
+  const p=eligible[0],potY=p?{id:p.id,n:p.n,p:p.p,avg:+(p.sum/p.games).toFixed(2),games:p.games}:null;
+  return {games,w,d,l,gf,ga,clean,unbeaten,best,noted,potY}
+}
+function hcRecapStart(cs,st){
+  if(st.md!==1)return;
+  for(const id of IDS){
+    const c=cs[id];if(!c||+c.mg?.recapBase?.season===st.season)continue;
+    c.mg=c.mg||{};
+    c.mg.recapBase={season:st.season,strengths:Object.fromEntries((c.players||[]).filter(p=>p?.id&&Number.isFinite(p.s)).map(p=>[p.id,p.s]))}
+  }
+}
+function hcRecapSnapshot(st,days,cs){
+  const result={};
+  for(const id of IDS){
+    if(!cs[id])continue;
+    const players=(cs[id].players||[]).filter(p=>p?.id&&Number.isFinite(p.s)),strengths=Object.fromEntries(players.map(p=>[p.id,p.s]));
+    const baseline=cs[id].mg?.recapBase,base=+baseline?.season===st.season?baseline.strengths:null;
+    const deltas=base?players.filter(p=>Number.isFinite(base[p.id])).map(p=>({id:p.id,n:p.n,old:base[p.id],new:p.s,d:p.s-base[p.id]})).sort((a,b)=>b.d-a.d||a.n.localeCompare(b.n,'de')):null;
+    const development=deltas?{compared:deltas.length,gains:deltas.filter(p=>p.d>0).length,best:deltas.find(p=>p.d>0)||null}:null;
+    result[id]={...hcRecapLeagueStats(id,days),strengths,kader:players.length,avgStrength:players.length?+(players.reduce((t,p)=>t+p.s,0)/players.length).toFixed(1):null,development};
+  }
+  return result
+}
 function hcSeasonArchive(st,res,cs,positions){
-  const league=hcSeasonMatches(st.season,st.md).flatMap(x=>x.r).concat(res),cup=CUPS['s'+st.season],cupMatches=Object.values(cup?.rd||{}).flatMap(x=>x.ms||[]),T=hcSeasonTableRows(league),tables=hcLeagueArchiveTables(positions,cs,T);
+  const days=hcSeasonMatches(st.season,st.md).concat({md:st.md,r:res}),league=days.flatMap(x=>x.r),cup=CUPS['s'+st.season],cupMatches=Object.values(cup?.rd||{}).flatMap(x=>x.ms||[]),T=hcSeasonTableRows(league),tables=hcLeagueArchiveTables(positions,cs,T);
   const all=[];for(const id of IDS)for(const p of floanAllPlayers(cs[id]))all.push({p,id});
   const mv=all.sort((a,b)=>(b.p.v||0)-(a.p.v||0))[0];
-  return {season:st.season,mv:mv?{id:mv.p.id,n:mv.p.n,c:cs[mv.id].name,club:mv.id,v:mv.p.v}:null,tab:tables[1],tables,...hcSeasonScorers(league.concat(cupMatches),cs),cup:cup?.win||'',matchCount:league.length,cupMatchCount:cupMatches.length};
+  return {season:st.season,endAt:st.nextSim+LIVE,recap:hcRecapSnapshot(st,days,cs),mv:mv?{id:mv.p.id,n:mv.p.n,c:cs[mv.id].name,club:mv.id,v:mv.p.v}:null,tab:tables[1],tables,...hcSeasonScorers(league.concat(cupMatches),cs),cup:cup?.win||'',matchCount:league.length,cupMatchCount:cupMatches.length};
 }
 function hcResetSeasonStats(p,season){
   if(!p||p.statSeason===season)return p;

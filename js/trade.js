@@ -33,7 +33,7 @@ const feed=(t,ty,ts)=>{try{return db.collection('feed').add({ts:ts||Date.now(),t
 function feedDay(st,res,cs){
   try{const FT=st.nextSim+LIVE;const cn_=id=>(cs[id]||clubs[id]||{}).name||id;
     // Spielberichte bleiben im Newsfeed und in der Spielübersicht; der Chat ist nur für Mitspieler.
-    res.forEach(r=>{const[h,a,hg,ag,ev]=r;if(((cs[h]||clubs[h]||{}).rv===a)||((cs[a]||clubs[a]||{}).rv===h))feed(`🔥 Derby ${cn_(h)} gegen ${cn_(a)}: ${hg}:${ag}.`,'m',FT);if(Math.abs(hg-ag)>=4)feed(`Spieltag ${st.md}: ${cn_(hg>ag?h:a)} schlägt ${cn_(hg>ag?a:h)} mit ${Math.max(hg,ag)}:${Math.min(hg,ag)}.`,'m',FT);
+    res.forEach(r=>{const[h,a,hg,ag,ev]=r;if((cs[h]?._rivalIntensity||0)>=70)feed(`🔥 Derby ${cn_(h)} gegen ${cn_(a)}: ${hg}:${ag}.`,'m',FT);if(Math.abs(hg-ag)>=4)feed(`Spieltag ${st.md}: ${cn_(hg>ag?h:a)} schlägt ${cn_(hg>ag?a:h)} mit ${Math.max(hg,ag)}:${Math.min(hg,ag)}.`,'m',FT);
       const g={};(ev||[]).forEach(e=>{if(e[1]==='g'){const k=e[3]+'|'+e[2];g[k]=(g[k]||0)+1}});
       Object.entries(g).forEach(([k,n])=>{if(n>=3){const e=(ev||[]).find(x=>x[1]==='g'&&x[3]===k.split('|')[0]);feed(`⚽ ${n==3?'Hattrick':n+' Tore'} von ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'h',FT)}});
       (ev||[]).filter(e=>e[1]==='r').forEach(e=>feed(`🟥 Platzverweis für ${e[4]} (${cn_(e[2]?a:h)}) am Spieltag ${st.md}.`,'r',FT))});

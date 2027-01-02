@@ -13,6 +13,8 @@ async function playDay(st){
   if(st.md===1)IDS.forEach(id=>{const c=cs[id];if(c&&hcCampPlan(c.mg,st)){c.id=id;c.mg=MGD(c);hcCompleteCamp(c,c.mg,st)}});
 
   IDS.forEach(id=>{const c=cs[id];if(!c)return;devNormalizeClub(c,st.nextSim);c.players.forEach(p=>{ensure(p);if(devBirthday(p,st.nextSim)){const mm=MGD(c);mm.news.unshift('🌟 Talentdurchbruch: '+p.n+' – Potenzial +1');c.mg=mm}})});pl.forEach(p=>{ensure(p);devBirthday(p,st.nextSim)});
+  const rivalries=hcRivalrySnapshot(st,cs,pl,st.nextSim-PRE,st.md);
+  hcRecapStart(cs,st);
   PEND=[];INC={};CURS=st.season;CURMD=st.md;const res=[];const POS={};[1,2,3].forEach(l=>table(l).forEach((r,i)=>POS[r.id]=i+1));const RES={},SPFACT={},DNAFACT={};
   AUTOF=true;
   for(const[h,a]of fixt(st.md)){
@@ -32,7 +34,7 @@ async function playDay(st){
   }
   AUTOF=false;
   IDS.forEach(id=>reha(cs[id]));PEND.forEach(x=>{if(x.i){x.p.inj=Math.max(x.p.inj||0,x.i);x.p.i0=x.p.inj;x.p.it=injName(x.p.inj)}if(x.s)x.p.sus=Math.max(x.p.sus||0,x.s)});PEND=[];
-  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.owner?trPlayerFocus(p,c.mg):c.mg?.tf));devDecline(p,st.nextSim)});floanDay(c,st);const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}c._dv=res.some(r=>(r[0]===id&&r[1]===c.rv)||(r[1]===id&&r[0]===c.rv));econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id],null,st.nextSim);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id]);hcDNADay(c,st,DNAFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
+  IDS.forEach(id=>{const c=cs[id];c.id=id;const co0=eLv(c.mg,'co');const tk=st.season+':'+st.md;if(c.mg?.tk!==tk)runTrain(c,co0,tk);c.players.forEach(p=>{train(p,null,co0,devFocus(p,c.owner?trPlayerFocus(p,c.mg):c.mg?.tf));devDecline(p,st.nextSim)});floanDay(c,st);const hm=res.some(r=>r[0]===id);{const rr=res.find(r=>r[0]===id||r[1]===id),oc=rr&&cs[rr[0]===id?rr[1]:rr[0]];c._os=oc&&oc.players?t11(oc):66}const rr=res.find(r=>r[0]===id||r[1]===id),rival=rr&&rivalries.get(hcRivalKey(rr[0],rr[1]));c._rivalIntensity=rival?.score||0;c._rivalDemand=hm?rival?.bonus||0:0;econDay(c,hm,RES[id]||'U',POS[id]||6,st.md,st.season,SPFACT[id],null,st.nextSim);gRecordLeague(c,ORIG[id],st.md,st.season,SPFACT[id]);hcDNADay(c,st,DNAFACT[id])});pl.forEach(p=>{train(p,'L');devDecline(p,st.nextSim)});
 
   let season=st.season,m=st.md+1,list=pl;
   if(st.md>=NMD){
@@ -159,6 +161,10 @@ function render(){
     m.innerHTML=hcOffersHTML(c);
   }else if(tab==='news'){
     m.innerHTML=feedHTML();
+  }else if(tab==='magazine'&&c){
+    m.innerHTML=magazineHTML(c);
+  }else if(tab==='rivalries'&&c){
+    m.innerHTML=rivalriesHTML(c);
   }else if(tab==='hist'){
     m.innerHTML=histHTML(c);
   }else if(tab==='search'){
@@ -195,6 +201,7 @@ function render(){
     '<div class="card"><b>Vereine</b><p class="mut">'+free.length+' freie Vereine'+(lobby?' · '+IDS.filter(id=>clubs[id].owner).length+'/'+LSZ+' Managerplätze belegt':'')+'</p><div class="dh-lobby-clubs claim-grid">'+choices.map(card).join('')+'</div><button class="pri claim-bottom" onclick="claimClub()">Auswahl übernehmen</button></div>':'<div class="card">'+(D&&D.status==='running'?'Der Draft läuft bereits. Die Vereinswahl ist geschlossen.':'Alle '+LSZ+' Managerplätze in Liga 2 sind vergeben.')+'</div>';
   }
   introMaybe();
+  if(typeof recapMaybe==='function')recapMaybe();
   try{if(c&&c.owner&&c.owner===me&&S&&c.players.length>=11){const k=evToday();/* Tages-Events abgeschaltet */}}catch(e){}
   try{if(false&&c&&c.owner&&S&&['squad','mgr','table','market'].includes(tab)){const dt=S.nextSim-Date.now();if(dt>0&&dt<24*3600000){const w=[],e=effLineup(c).filter(x=>!x.p).length;if(e)w.push('Aufstellung unvollständig ('+e+' leer)');if(!(MGD(c).tp||[]).some(x=>x&&x.pid))w.push('kein Training geplant');if(!(c.bench||[]).length)w.push('keine Bank gewählt');if(w.length)m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #e09a1a"><b>⏰ Spieltag in ${dt<3600000?Math.max(1,Math.round(dt/60000))+' Min.':Math.round(dt/3600000)+' Std.'}</b><div class="mut" style="margin-top:4px">${w.join(' · ')}</div></div>`)}}}catch(e){}
 }

@@ -1,0 +1,66 @@
+/* Season storytelling is intentionally scoped to the recap sheet + archive.
+   Real trophy photos, existing wordmark, restrained accent/number hierarchy. */
+#dlg[data-k="seasonrecap"]{align-items:center!important;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))!important;background:rgba(3,8,15,.88)!important;backdrop-filter:blur(8px)}
+#dlg[data-k="seasonrecap"]>.sheet{width:100%!important;max-width:780px!important;margin:0!important;padding:0!important;overflow:auto!important;max-height:100%!important;border:1px solid #33566a!important;border-radius:20px!important;background:#091320!important;box-shadow:0 24px 80px #000b}
+.hc-recap{--rc-mint:#29efd1;--rc-gold:#f7d27b;--rc-border:#294456;--rc-muted:#a1b7c8;color:#f5f8fa;background:radial-gradient(ellipse at 75% 0,#17343c,transparent 58%),#0a1421;line-height:1.35;isolation:isolate}
+.hc-recap-top{display:flex;align-items:center;gap:12px;padding:13px 15px 9px}
+.hc-recap-top img{height:23px;width:auto;flex-shrink:0}
+.hc-recap-top>span{min-width:0;margin-left:auto;text-align:right;font-size:11px;font-weight:650;color:var(--rc-muted);overflow-wrap:anywhere}
+#dlg .hc-recap-top button{display:grid;place-items:center;min-height:30px!important;width:31px;padding:0!important;border-radius:8px!important;background:#142637!important;color:#dce7ef!important;border:1px solid var(--rc-border)!important;font-size:21px!important;line-height:1;flex-shrink:0}
+.hc-recap-progress{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 15px 12px}
+.hc-recap-progress i{height:3px;border-radius:3px;background:#34495a}
+.hc-recap-progress .active{background:var(--rc-mint)}
+.hc-recap-caption{display:flex;align-items:center;justify-content:space-between;padding:1px 15px 10px;font-size:11px;letter-spacing:.11em}
+.hc-recap-caption b{color:var(--rc-mint)}
+.hc-recap-caption span{color:#aac0d1;font-weight:750}
+.hc-recap-body{padding:0 15px 9px;min-width:0}
+.hc-recap-hero{position:relative;min-height:260px;overflow:hidden;border:1px solid #3c5965;border-radius:14px;display:grid;align-items:center;text-align:center;background:#10293b;isolation:isolate}
+.hc-recap-photo{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2}
+.hc-recap-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#071321bd 0,#0713219c 28%,#071321a3 56%,#071321ed 86%,#071321)}
+.hc-recap-hero-content{padding:16px 10px 15px;display:grid;justify-items:center;align-content:center;gap:7px;min-width:0;animation:hc-recap-reveal .27s ease-out both}
+.hc-recap-hero-content>small{font-size:10px;font-weight:700;letter-spacing:.15em;color:#bed3d9}
+#dlg .hc-recap h2{margin:0!important;color:#f5f8fa!important;font:800 clamp(26px,6.8vw,42px)/.99 var(--disp,"Barlow Condensed","Arial Narrow",system-ui)!important;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere;letter-spacing:.015em}
+.hc-recap-big{font:800 clamp(64px,18vw,93px)/.88 var(--disp,"Barlow Condensed","Arial Narrow",system-ui);letter-spacing:-.02em;color:var(--rc-gold);text-shadow:0 4px 26px #e6ac4233;display:block;margin:3px 0;white-space:nowrap;animation:hc-recap-rise .4s ease-out both}
+.hc-recap-lead{font:700 12px/1.3 var(--cs,system-ui);color:#eaf1f6;text-transform:uppercase;letter-spacing:.025em;overflow-wrap:anywhere}
+.hc-recap-club,.hc-recap-player{display:grid;justify-items:center;gap:3px;font-size:11px;line-height:1.25;color:#f6e1ba;text-transform:uppercase;max-width:100%}
+.hc-recap-club>b,.hc-recap-player>b{max-width:100%;overflow-wrap:anywhere}
+.hc-recap-club .club-logo{height:43px!important;width:43px!important;max-width:100%;object-fit:contain}
+.hc-recap-player .hc-live-face{display:block;max-height:90px;max-width:110px;overflow:hidden}
+.hc-recap-player .hc-live-face img{max-height:88px!important;width:auto!important;object-fit:contain}
+.hc-recap-duel{display:flex;justify-content:center;align-items:center;gap:10px;max-width:100%}
+.hc-recap-duel .hc-recap-big{font-size:clamp(38px,11vw,63px)}
+.hc-recap-duel .club-logo{width:40px!important;height:45px!important;object-fit:contain}
+.hc-recap-duel-label{font-size:11px;line-height:1.25;font-weight:700;color:#e5edf3;max-width:100%;overflow-wrap:anywhere}
+.hc-recap-duel-label span{color:var(--rc-muted)}
+.hc-recap-sub{font-size:10px;font-weight:750;letter-spacing:.1em;margin:13px 0 7px;color:#dbe8f0}
+.hc-recap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hc-recap-stat{border:1px solid var(--rc-border);background:#142333;border-radius:9px;padding:9px 8px;min-width:0;display:grid;gap:3px;animation:hc-recap-rise .35s ease-out both}
+.hc-recap-stat:nth-child(2){animation-delay:.06s}.hc-recap-stat:nth-child(3){animation-delay:.12s}
+.hc-recap-stat strong{font:800 clamp(24px,6vw,34px)/1 var(--disp,system-ui);color:var(--rc-mint);overflow-wrap:anywhere}
+.hc-recap-stat small{font-size:10px;color:var(--rc-muted);overflow-wrap:anywhere}
+.hc-recap-note{background:#102131;border:1px solid var(--rc-border);border-radius:8px;margin-top:8px;padding:8px 10px;display:grid;gap:3px;min-width:0}
+.hc-recap-note b{font-size:12px;color:#f4f8fa;overflow-wrap:anywhere}
+.hc-recap-note small{font-size:11px;color:#a6bbc9;line-height:1.35;overflow-wrap:anywhere}
+.hc-recap-titles{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px}
+.hc-recap-titles>div{border:1px solid var(--rc-border);background:#102131;border-radius:8px;overflow:hidden;text-align:center}
+.hc-recap-titles img{height:50px;width:100%;object-fit:cover;display:block}.hc-recap-titles b{display:block;font-size:10px;padding:7px 3px;color:#f7d27b;overflow-wrap:anywhere}
+.hc-recap-footer{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:1fr 1.65fr;gap:8px;border-top:1px solid var(--rc-border);padding:11px 15px 14px;background:#0b1725}
+#dlg .hc-recap-footer button{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;font-size:12px!important;font-weight:750!important;min-height:43px!important;border-radius:10px!important;padding:8px!important;white-space:normal!important;text-align:center}
+#dlg .hc-recap-footer .hc-recap-next{background:var(--rc-mint)!important;color:#072027!important;border:1px solid #41f9df!important}
+#dlg .hc-recap-footer .hc-recap-back{background:#142637!important;color:#e4edf3!important;border:1px solid #395164!important}
+.hc-recap-footer svg{width:14px;height:14px;flex-shrink:0}
+.hc-recap-archive{padding:12px;border:1px solid var(--line,#294456);border-radius:12px;background:var(--card,#132333);margin:10px 0;min-width:0}
+.hc-recap-archive-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hc-recap-archive-heading>span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:#29efd1;background:#113940;flex-shrink:0}
+.hc-recap-archive-heading>span svg{width:20px;height:20px}
+.hc-recap-archive-heading b{display:block;font-size:14px;color:var(--txt,#f5f8fa)}.hc-recap-archive-heading small{display:block;color:var(--mut,#a1b7c8);font-size:11px}
+.hc-recap-archive p{font-size:12px;margin:6px 0 0}
+#main .hc-recap-archive-row{display:flex;align-items:center;width:100%;gap:8px;text-align:left;background:var(--bg,#0b1725);border:1px solid var(--line,#294456);border-radius:8px;padding:9px 10px;margin-top:6px;min-width:0}
+.hc-recap-archive-row>span{display:grid;flex:1;min-width:0}.hc-recap-archive-row b{font-size:13px;color:var(--txt,#f5f8fa)}.hc-recap-archive-row small{font-size:11px;color:var(--mut,#a1b7c8)}
+.hc-recap-archive-row i{font-style:normal;font-size:11px;font-weight:650;color:var(--acc,#29efd1);text-align:right}.hc-recap-archive-row svg{width:14px;height:14px;flex-shrink:0}
+@keyframes hc-recap-reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes hc-recap-rise{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hc-recap *{animation:none!important;transition:none!important}}
+@media(min-width:700px){.hc-recap-body{display:grid;grid-template-columns:1.12fr 1fr;align-content:start;column-gap:13px;grid-template-rows:auto auto 1fr;align-items:start;padding:0 19px 14px}.hc-recap-hero{grid-row:1/8;min-height:340px;align-self:stretch}.hc-recap-sub{margin:3px 0 7px}.hc-recap-top{padding:16px 19px 10px}.hc-recap-caption,.hc-recap-progress{padding-left:19px;padding-right:19px}.hc-recap-footer{padding-left:19px;padding-right:19px}.hc-recap-stat{padding:11px 8px}}
+@media(max-width:360px){.hc-recap-top{padding:10px 10px 8px;gap:6px}.hc-recap-top img{height:18px}.hc-recap-top>span{font-size:10px}.hc-recap-caption,.hc-recap-progress{padding-left:10px;padding-right:10px}.hc-recap-body{padding:0 10px 8px}.hc-recap-footer{padding:9px 10px 11px}.hc-recap-hero{min-height:220px}.hc-recap-hero-content{padding:13px 7px 10px;gap:5px}.hc-recap-note{padding:7px 8px}.hc-recap-stat{padding:7px 6px}}
+@media(max-height:650px) and (max-width:699px){.hc-recap-hero{min-height:200px}.hc-recap-hero-content{padding:10px 7px;gap:5px}.hc-recap-big{font-size:58px}.hc-recap-sub{margin-top:9px}.hc-recap-club .club-logo{width:30px!important;height:33px!important}.hc-recap-footer{padding-top:7px;padding-bottom:8px}}

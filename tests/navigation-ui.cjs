@@ -26,6 +26,24 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
   await p.locator('#main .clean-list').getByRole('button',{name:/Spielerbeobachtung/}).click();assert.equal(await view(),'mgr:observe');await back();assert.equal(await view(),'teamhub');
   await p.locator('#nav').getByRole('button',{name:'Start',exact:true}).click();
   await p.getByRole('button',{name:'Aufstellung festlegen'}).click();assert.equal(await view(),'squad');await back();assert.equal(await view(),'home');
+  // New editorial views are reachable through the requested entry points.
+  for(const w of [320,390,1440]){
+    await p.setViewportSize({width:w,height:844});
+    const newspaper=p.locator('#main').getByRole('button',{name:/Spieltagszeitung/}).first();
+    assert(await newspaper.isVisible(),'Spieltagszeitung on home '+w);
+    await newspaper.click();assert.equal(await view(),'magazine');
+    assert((await p.locator('#main').innerText()).includes('Magazin')||(await p.locator('#main').innerText()).includes('MAGAZIN')||(await p.locator('#main').innerText()).includes('Spieltagszeitung'));
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);
+    await back();assert.equal(await view(),'home');
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);
+  }
+  await p.setViewportSize({width:390,height:844});
+  await p.locator('#nav').getByRole('button',{name:'Verein & Liga',exact:true}).click();
+  await p.locator('.hc-club-management').getByRole('button',{name:/Historie/}).click();
+  await p.locator('#main button[onclick="go(\'rivalries\')"]').first().click();assert.equal(await view(),'rivalries');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+  await back();assert.equal(await view(),'hist');await back();assert.equal(await view(),'clubhub');
+
   await p.locator('#nav').getByRole('button',{name:'Verein & Liga',exact:true}).click();
   await p.locator('.hc-club-management').getByRole('button',{name:/Vereinsübersicht/}).click();
   await p.locator('.hc-overview-tile[data-overview="finance"]').click();assert.equal(await view(),'mgr:fin');

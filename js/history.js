@@ -46,7 +46,7 @@ function hcOriginalKits(c){
 function histHTML(c){nosPersist();const data=hcHistoryData(c);
   const lg=hcClubCareer(c).filter(p=>p.gp>=40||p.gl>=20||p.as>=20).slice(0,8);
   const timeline=data.timeline.length?acc('hc-history-seasons','Saisonchronik',data.timeline.map(x=>`<div class="hc-history-season-row"><b>Saison ${x.s}</b><span>${x.lg?esc(LGN[x.lg])+(x.pos?' · Platz '+x.pos:''):'Ligaplatzierung nicht archiviert'}</span><div>${x.titles.length?x.titles.map(t=>`<span class="hc-history-title-chip">🏆 ${t}</span>`).join(''):'<small class="mut">Kein Titel</small>'}</div></div>`).join('')):'';
-  return hcHistoryRoom(c,data)+timeline+`
+  return hcHistoryRoom(c,data)+cleanList('Deine Geschichte',[cleanRow('rivalries','Rivalitäten','Eure Duelle und ihre Entwicklung','trend')])+(typeof recapArchiveHTML==='function'?recapArchiveHTML(c):'')+timeline+`
 <div class="card hc-kit-history"><div class="hc-kit-head"><b>Trikots</b></div>${hcOriginalKits(c)}</div>
 ${lg.length?`<div class="card"><b>Vereinslegenden</b>${lg.map(p=>`<div class="match" style="cursor:pointer" onclick="showP('${p.id}')"><span>${esc(p.n)}</span><span class="mut">${p.gp} Sp · ${p.gl} T · ${p.as} V</span></div>`).join('')}</div>`:''}
 ${acc('nos','Rückennummern',c.players.slice().sort((a,b)=>(a.no||99)-(b.no||99)).map(p=>`<div class="match" style="cursor:pointer" onclick="showP('${p.id}')"><span><b>${p.no||'–'}</b> ${esc(p.n)}</span><span class="mut">${PX(p)}</span></div>`).join('')+'<div class="mut" style="font-size:12px;margin-top:6px">Antippen zum Ändern der Nummer.</div>')}`}
