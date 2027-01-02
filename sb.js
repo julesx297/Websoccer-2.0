@@ -70,7 +70,7 @@ function loginUI(){
   return new Promise(res=>{
     const o=document.createElement('div');
     o.className='hc-login';
-    o.innerHTML=`<div class="hc-login-card"><div class="hc-login-hero"><span><i>//</i> HEAD COACH</span><small>DEIN VEREIN. DEINE ENTSCHEIDUNGEN.</small></div><div class="hc-login-form"><h1>Willkommen, Coach</h1><p>Melde dich an oder lege einen Zugang an.</p><label for="lgn">Benutzername</label>
+    o.innerHTML=`<div class="hc-login-card"><div class="hc-login-hero"><span><img class="brand-9001" src="icons/wordmark-9001.svg" alt="90:01" width="420" height="116"></span><small>DEIN VEREIN. DEINE ENTSCHEIDUNGEN.</small></div><div class="hc-login-form"><h1>Willkommen, Coach</h1><p>Melde dich an oder lege einen Zugang an.</p><label for="lgn">Benutzername</label>
     <input id="lgn" placeholder="Benutzername" autocapitalize="none" autocomplete="username" style="width:100%;box-sizing:border-box;margin-bottom:10px">
     <label for="lgp">Passwort</label><input id="lgp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin-bottom:12px">
     <div id="lge" role="status" aria-live="polite"></div>

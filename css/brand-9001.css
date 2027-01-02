@@ -1,0 +1,10 @@
+/* Brand-only layer. All gameplay, layout and PWA storage identifiers stay unchanged. */
+.brand-9001{display:inline-block;width:auto;height:20px;max-width:100%;object-fit:contain;vertical-align:middle;flex-shrink:0}
+header #ttl>.brand-9001{height:25px}
+.hc-brand .brand-9001{height:20px}
+.hc-menu-brand .brand-9001{height:13px}
+.hc-login-hero .brand-9001{height:38px;display:block}
+.hc-news-mast .brand-9001{height:25px}
+.dl-brand .brand-9001{height:19px}
+@media(min-width:960px){.hc-brand .brand-9001{height:18px}}
+@media(max-width:480px){.hc-mobile-brand{display:inline!important;white-space:nowrap;flex-shrink:0;color:#bed3e3}.dl-brand .brand-9001{height:15px}.hc-login-hero .brand-9001{height:32px}}
