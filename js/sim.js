@@ -194,6 +194,7 @@ function render(){
     '<div class="claim-confirm"><div class="claim-selection">'+crest(cf.id,42)+'<strong>'+esc(clubs[cf.id].name)+'</strong></div><button class="pri" onclick="claimClub()">Verein übernehmen</button></div></div>'+
     '<div class="card"><b>Vereine</b><p class="mut">'+free.length+' freie Vereine'+(lobby?' · '+IDS.filter(id=>clubs[id].owner).length+'/'+LSZ+' Managerplätze belegt':'')+'</p><div class="dh-lobby-clubs claim-grid">'+choices.map(card).join('')+'</div><button class="pri claim-bottom" onclick="claimClub()">Auswahl übernehmen</button></div>':'<div class="card">'+(D&&D.status==='running'?'Der Draft läuft bereits. Die Vereinswahl ist geschlossen.':'Alle '+LSZ+' Managerplätze in Liga 2 sind vergeben.')+'</div>';
   }
+  introMaybe();
   try{if(c&&c.owner&&c.owner===me&&S&&c.players.length>=11){const k=evToday();/* Tages-Events abgeschaltet */}}catch(e){}
   try{if(false&&c&&c.owner&&S&&['squad','mgr','table','market'].includes(tab)){const dt=S.nextSim-Date.now();if(dt>0&&dt<24*3600000){const w=[],e=effLineup(c).filter(x=>!x.p).length;if(e)w.push('Aufstellung unvollständig ('+e+' leer)');if(!(MGD(c).tp||[]).some(x=>x&&x.pid))w.push('kein Training geplant');if(!(c.bench||[]).length)w.push('keine Bank gewählt');if(w.length)m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #e09a1a"><b>⏰ Spieltag in ${dt<3600000?Math.max(1,Math.round(dt/60000))+' Min.':Math.round(dt/3600000)+' Std.'}</b><div class="mut" style="margin-top:4px">${w.join(' · ')}</div></div>`)}}}catch(e){}
 }
