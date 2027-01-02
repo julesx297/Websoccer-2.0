@@ -1,0 +1,93 @@
+/* 90:01 broadcast HUD. Only the match-report dialog and Live-Center use this layer. */
+:where(#dlg[data-k="matchReport"],#lv){--tick-edge:#2d4d60;--tick-text:#eaf4fb;--tick-sub:#9bb7c8;--tick-mint:#29efd1;--tick-gold:#f5d276}
+#dlg[data-k="matchReport"] .hc-tick-venue{margin-bottom:0;border-radius:12px 12px 0 0;border-bottom:0}
+#dlg[data-k="matchReport"] .hc-tick-venue img{height:clamp(90px,27vw,140px)!important}
+#dlg[data-k="matchReport"] .hc-tick-venue>span{padding:18px 11px 8px;letter-spacing:.1px;background:linear-gradient(transparent,#071923f8)}
+#dlg[data-k="matchReport"] .hc-tick-scoreboard{
+  position:relative;overflow:hidden;padding:13px 10px 11px;gap:8px;
+  background:radial-gradient(ellipse at 50% 35%,#17414b 0%,#102535 42%,#0b1c29 80%);border-color:#3a6374;border-radius:12px
+}
+#dlg[data-k="matchReport"] .hc-tick-venue+#mb .hc-tick-scoreboard{border-top:0;border-radius:0 0 12px 12px}
+.hc-tick-scoreboard>.hc-report-status{justify-self:center;display:inline-flex;align-items:center;gap:6px;min-height:23px;padding:4px 9px;border-radius:999px;font:800 11px/1.1 var(--cs);font-variant-numeric:tabular-nums;letter-spacing:.35px}
+.hc-tick-scoreboard>.hc-report-status.live{color:#ffd2d4;background:#662e3d;border:1px solid #d07178}
+.hc-tick-live-dot{display:inline-block;width:7px;height:7px;flex:none;border-radius:50%;background:#ff636e;box-shadow:0 0 0 3px #ff636e36;animation:hcTickPulse 2.2s ease-out infinite}
+@keyframes hcTickPulse{0%,100%{box-shadow:0 0 0 2px #ff636e30}50%{box-shadow:0 0 0 5px #ff636e10}}
+.hc-tick-scoreboard .hc-report-sides{align-items:center;grid-template-columns:minmax(0,1fr) minmax(68px,.85fr) minmax(0,1fr)}
+.hc-tick-scoreboard .hc-tick-team-side{color:var(--tick-sub);font:800 9px/1.1 var(--cs);letter-spacing:1.2px;margin:0 0 2px}
+#dlg .hc-tick-scoreboard .hc-report-team>button{padding:4px 3px!important;gap:6px}
+#dlg .hc-tick-scoreboard .hc-report-team>button>.cr{width:clamp(39px,12vw,55px)!important;height:clamp(43px,13vw,60px)!important}
+.hc-tick-scoreboard .hc-report-team>button b{font:800 clamp(11px,3vw,15px)/1.15 var(--cs);text-wrap:balance}
+.hc-tick-scoreboard .hc-report-result{padding:6px 3px 4px;align-self:center;border:1px solid #4f7987;border-radius:11px;background:linear-gradient(160deg,#102d3a,#071722);box-shadow:inset 0 0 16px #0f435c44;min-height:48px}
+.hc-tick-scoreboard .hc-report-result>strong{font:900 clamp(24px,8vw,42px)/1.15 var(--cs);letter-spacing:-.7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hc-tick-scoreboard[data-tick-state="live"] .hc-report-result{border-color:#388f82;background:linear-gradient(160deg,#143f43,#0a242d)}
+.hc-tick-scoreboard[data-tick-state="live"] .hc-report-result>strong{color:#a7fff0}
+.hc-tick-scorers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font:650 11px/1.35 var(--cs);color:var(--tick-sub)}
+.hc-tick-scorers>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.hc-tick-scorers>div:last-child{text-align:right}
+.hc-tick-scorers>div>div{min-width:0;overflow-wrap:anywhere}
+#dlg .hc-tick-scorers .hc-tick-player{font-size:11px!important;display:inline!important}
+.hc-tick-progress{display:grid;gap:4px;min-width:0;padding:3px 2px 0}
+.hc-tick-track{height:7px;border-radius:99px;background:#1a3b4e;position:relative;overflow:hidden;border:1px solid #33586b}
+.hc-tick-track>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#159e94,#29efd1);transition:width .25s ease}
+.hc-tick-half{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#86a9ba;opacity:.8}
+.hc-tick-scale{display:flex;justify-content:space-between;font:750 10px/1 var(--cs);font-variant-numeric:tabular-nums;color:#a8c0ce}
+.hc-tick-attendance{display:flex;justify-content:center;align-items:center;gap:6px;font:650 11px/1.2 var(--cs);color:var(--tick-sub)}
+.hc-tick-attendance .hc-icon{color:#81d6cd;width:15px;height:15px}
+.hc-tick-scoreboard .hc-report-h2h{padding-top:7px;border-top:1px solid #345266}
+#dlg .hc-tick-timeline{padding:10px 9px 7px;background:#0b1b28;border-color:#345469}
+.hc-tick-timeline .hc-report-event-head{border-bottom:1px solid #29485b;margin-bottom:4px;padding-bottom:8px}
+.hc-tick-timeline .hc-report-event-head span{color:var(--tick-sub);font-size:10px}
+.hc-tick-event{--tick-accent:#a8bfce;--tick-tint:#142b3c;display:grid;grid-template-columns:51px minmax(0,1fr);align-items:stretch;gap:8px;min-width:0;position:relative;margin:0;padding:5px 0}
+.hc-tick-type-g{--tick-accent:#29efd1;--tick-tint:#11373a}
+.hc-tick-type-y{--tick-accent:#f5cf68;--tick-tint:#3d3425}
+.hc-tick-type-r{--tick-accent:#ff8792;--tick-tint:#3c2330}
+.hc-tick-type-s{--tick-accent:#a3c8ff;--tick-tint:#1b3046}
+.hc-tick-type-i{--tick-accent:#ff9e84;--tick-tint:#37292c}
+.hc-tick-type-m{--tick-accent:#b9d1e0;--tick-tint:#142b3c}
+.hc-tick-rail{position:relative;display:grid;align-content:start;justify-items:center;gap:5px;padding-top:5px;min-width:0}
+.hc-tick-rail:after{content:'';position:absolute;top:29px;left:50%;bottom:-10px;width:1px;background:#345166;z-index:0}
+.hc-tick-event:last-child .hc-tick-rail:after{display:none}
+.hc-tick-minute{font:800 13px/1.1 var(--cs);font-variant-numeric:tabular-nums;color:#d9ebf5;min-width:36px;text-align:center}
+.hc-tick-mark{display:grid;place-items:center;position:relative;z-index:1;flex:none;width:30px;height:30px;border-radius:9px;color:var(--tick-accent);background:var(--tick-tint);border:1px solid color-mix(in srgb,var(--tick-accent) 45%,#102333)}
+.hc-tick-mark svg{width:19px;height:19px;display:block}
+.hc-tick-event-copy{display:grid;gap:4px;min-width:0;padding:8px 9px;border:1px solid #29485b;border-radius:9px;background:#102433;overflow-wrap:anywhere}
+.hc-tick-type-g .hc-tick-event-copy{border-color:#377b72;background:linear-gradient(105deg,#11383c,#112735)}
+.hc-tick-type-r .hc-tick-event-copy{border-color:#835260;background:linear-gradient(105deg,#392833,#102433)}
+.hc-tick-new .hc-tick-event-copy{border-inline-start:3px solid var(--tick-accent)}
+.hc-tick-club{display:flex;align-items:center;gap:5px;min-width:0;color:#a7bfd0;font:650 10px/1.2 var(--cs)}
+.hc-tick-club .cr{flex:none;width:17px!important;height:19px!important;object-fit:contain}
+.hc-tick-club>span:not(.hc-tick-side){min-width:0;flex:1}
+.hc-tick-side{flex:none;color:#b5cddd;letter-spacing:.5px;font:750 9px/1 var(--cs);text-transform:uppercase}
+.hc-tick-event-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.hc-tick-event-title>strong{font:800 14px/1.18 var(--cs);color:var(--tick-accent);min-width:0}
+.hc-tick-goal-score{display:inline-grid;place-items:center;min-width:43px;min-height:26px;flex:none;border-radius:7px;border:1px solid #46a89a;background:#0d2f32;color:#a8fff0;padding:2px 6px;font:900 15px/1 var(--cs);font-variant-numeric:tabular-nums}
+.hc-tick-description{font:650 12px/1.35 var(--cs);color:var(--tick-text)}
+.hc-tick-description small{display:block;font:550 11px/1.3 var(--cs);color:var(--tick-sub);margin-top:3px}
+:is(#dlg,#lv) button.hc-tick-player{display:inline!important;background:none!important;border:0!important;color:inherit!important;box-shadow:none!important;border-radius:3px!important;margin:0!important;padding:0!important;font:inherit!important;min-height:0!important;min-width:0!important;white-space:normal!important;text-align:inherit!important;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#739caf80;overflow-wrap:anywhere}
+:is(#dlg,#lv) button.hc-tick-player:hover{color:#29efd1!important}
+.hc-tick-milestone{display:grid;grid-template-columns:36px 22px minmax(0,1fr);align-items:center;gap:6px;margin:4px 0;padding:8px 5px;border-top:1px dashed #35546a;border-bottom:1px dashed #35546a;color:#c0d3de}
+.hc-tick-milestone>b{text-align:center;font:800 12px/1 var(--cs);font-variant-numeric:tabular-nums}
+.hc-tick-milestone>span{color:#9bc9c6;display:grid;place-items:center}
+.hc-tick-milestone svg{width:17px;height:17px}
+.hc-tick-milestone strong{font:800 12px/1.2 var(--cs);display:block}.hc-tick-milestone small{display:block;font:550 10px/1.3 var(--cs);color:var(--tick-sub);margin-top:2px}
+#main #lvh{display:grid;gap:8px;background:radial-gradient(ellipse at 75% 0%,#173d49,#0d212e 65%)!important}
+#lvh .hc-lg-tag.live{display:flex;align-items:center;gap:6px}
+.hc-tick-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hc-tick-overview>div{background:#0b1b28;border:1px solid #365364;border-radius:8px;display:grid;gap:3px;justify-items:center;padding:8px 5px;min-width:0}
+.hc-tick-overview strong{font:850 21px/1.05 var(--cs);font-variant-numeric:tabular-nums;color:#eaf5fb}
+.hc-tick-overview small{color:#aac0cf;font:650 10px/1.2 var(--cs);text-align:center}
+.hc-tick-list-head>b{display:flex;align-items:center;gap:6px}
+.hc-tick-list-head>b svg{width:18px;height:18px;color:#29efd1}
+.hc-tick-filters{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+#lvf .hc-tick-filters>button{flex:1 1 74px;min-height:33px;padding:5px 6px!important;margin:0!important;border-radius:7px!important;font:750 11px/1.1 var(--cs);background:#102837!important;border:1px solid #35546a!important;color:#c6dce7!important;box-shadow:none!important}
+#lvf .hc-tick-filters>button.on{color:#052329!important;background:#29efd1!important;border-color:#29efd1!important}
+.hc-tick-feed{min-width:0}
+#lvf .hc-tick-open{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;white-space:normal!important;text-align:left!important;border:0!important;border-top:1px solid #2d4d60!important;color:#abc6d6!important;background:none!important;box-shadow:none!important;padding:6px 0 0!important;margin:4px 0 0!important;font:650 10px/1.25 var(--cs);overflow-wrap:anywhere;min-height:22px}
+#lvf .hc-tick-open span{min-width:0}
+#lvf .hc-tick-open svg{width:13px;height:13px;color:#29efd1;flex:none}
+.hc-tick-feed-empty{display:flex;align-items:center;gap:7px;padding:12px 7px;color:#a7bfce;font-size:12px}
+.hc-tick-feed-empty .hc-icon{width:19px;height:19px;color:#29efd1}
+.hc-tick-feed-foot{font-size:10px;color:#9eb8c9;padding:2px 2px 0;border-top:1px solid #29485b}
+@media(min-width:960px){#dlg[data-k="matchReport"] .sheet{max-width:680px!important}#dlg[data-k="matchReport"] .hc-tick-scoreboard{padding:14px 22px}#dlg .hc-tick-scoreboard .hc-report-team>button>.cr{width:58px!important;height:64px!important}.hc-tick-scoreboard .hc-report-result>strong{font-size:45px}.hc-tick-scoreboard .hc-report-team>button b{font-size:15px}.hc-tick-event{grid-template-columns:56px minmax(0,1fr)}.hc-tick-overview{max-width:540px}.hc-tick-event-copy{padding:9px 11px}}
+@media(max-width:345px){#dlg .hc-tick-scoreboard .hc-report-sides{gap:4px;grid-template-columns:minmax(0,1fr) minmax(62px,.8fr) minmax(0,1fr)}.hc-tick-scoreboard .hc-report-result>strong{font-size:23px}.hc-tick-event{grid-template-columns:40px minmax(0,1fr);gap:5px}.hc-tick-event-copy{padding:7px}.hc-tick-event-title>strong{font-size:12px}.hc-tick-description{font-size:11px}.hc-tick-goal-score{min-width:36px;font-size:13px}.hc-tick-mark{width:27px;height:27px}.hc-tick-minute{font-size:12px}.hc-tick-overview{gap:4px}.hc-tick-overview strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.hc-tick-live-dot{animation:none}.hc-tick-track>i{transition:none}}
