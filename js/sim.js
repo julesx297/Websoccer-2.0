@@ -98,6 +98,11 @@ function render(){
   OWN={};Object.values(clubs).forEach(c=>(c.players||[]).forEach(p=>{OWN[p.id]=c.name}));
   const m=$('#main');
   if(!S||!IDS.every(id=>clubs[id])){$('#top').textContent='';$('#nav').innerHTML='';m.innerHTML='<div class="card">Das Spiel wird gerade vorbereitet. Bitte später nochmal öffnen.</div>';return}
+  if(D?.status==='resetting'){
+    document.body.dataset.tab='draft';document.body.dataset.draftMode='true';document.body.dataset.draftLive='false';document.body.dataset.view='draft';
+    setH('#ttl',hcBrand(true));setH('#top','');setH('#nav','');setH('#sub','');setH('#pgt','');
+    m.innerHTML='<div class="card"><b>Neue Runde wird vorbereitet</b><p class="mut">Alle Vereine werden freigegeben. Die Vereinswahl öffnet nach dem vollständigen Neustart.</p>'+(isAdm()?'<button onclick="admDraftReset()">Neustart erneut ausführen</button>':'')+'</div>';return;
+  }
   const dr=D&&(D.status==='lobby'||D.status==='running'),c=mine(),inc=c?offers.filter(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')).length+FRS.filter(f=>f.to===c.id&&f.st==='open'&&f.ko>Date.now()).length:0,next=new Date(S.nextSim).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   document.body.dataset.tab=tab;
   if(!c||dr){setH('#ttl',c?'<button class="hb" onclick="moreSheet()" aria-label="Menü">☰</button>'+hcBrand()+crest(c.id,44)+`<div class="tn"><b>${esc(c.name)}</b><small>${D&&D.status==='lobby'?'Liga 2 · Auslosung ausstehend':LGN[lgOf(c.id)]+' · Saison '+S.season} ▾</small></div>`:hcBrand(true));
@@ -189,12 +194,14 @@ function render(){
   }else if(tab==='claim'){
     const free=freeClaimIds(),lobby=D&&D.status==='lobby';
     if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
-    if(!cf)cf={id:free[0]||'',n:'',t:'',m:(me||'').replace(/^u_/,'')};
+    const savedName=draftLobbyName(D,me);
+    if(!cf)cf={id:free[0]||'',n:'',t:'',m:savedName||(me||'').replace(/^u_/,'')};
+    if(savedName)cf.m=savedName;
     if(!free.includes(cf.id))cf.id=free[0]||'';
     const choices=(lobby?IDS:lgIds(2)).filter(id=>clubs[id]).slice().sort((a,b)=>clubs[a].name.localeCompare(clubs[b].name,'de'));
     const card=id=>{const c=clubs[id],taken=!!c.owner,selected=cf.id===id;return '<button type="button" class="dh-club-row claim-tile'+(selected?' claim-selected':'')+'"'+(taken?' disabled':'')+' aria-pressed="'+selected+'" onclick="cfSet(\'id\',\''+id+'\')">'+crest(id,30)+'<span>'+esc(c.name)+'</span><small class="'+(taken?'dh-human':'')+'">'+(taken?esc(c.mgr||'Vergeben'):selected?'Ausgewählt':'Frei')+'</small></button>'};
     m.innerHTML=free.length?'<div class="card"><b>Verein übernehmen</b><div class="mut" style="margin:4px 0 10px">'+(lobby?'Wähle einen freien Verein. Alle Manager landen in Liga 2; die übrigen Vereine werden beim Draftstart ausgelost.':'Wähle einen freien Verein aus Liga 2.')+'</div>'+
-    '<input id="cfm" maxlength="20" placeholder="Dein Manager-Name" value="'+esc(cf.m)+'" oninput="cf.m=this.value" style="width:100%;box-sizing:border-box;margin-bottom:8px">'+
+    '<input id="cfm" maxlength="20" placeholder="Dein Manager-Name" value="'+esc(cf.m)+'" '+(savedName?'readonly aria-label="Gespeicherter Managername"':'oninput="cf.m=this.value"')+' style="width:100%;box-sizing:border-box;margin-bottom:8px">'+
     '<div class="claim-confirm"><div class="claim-selection">'+crest(cf.id,42)+'<strong>'+esc(clubs[cf.id].name)+'</strong></div><button class="pri" onclick="claimClub()">Verein übernehmen</button></div></div>'+
     '<div class="card"><b>Vereine</b><p class="mut">'+free.length+' freie Vereine'+(lobby?' · '+IDS.filter(id=>clubs[id].owner).length+'/'+LSZ+' Managerplätze belegt':'')+'</p><div class="dh-lobby-clubs claim-grid">'+choices.map(card).join('')+'</div><button class="pri claim-bottom" onclick="claimClub()">Auswahl übernehmen</button></div>':'<div class="card">'+(D&&D.status==='running'?'Der Draft läuft bereits. Die Vereinswahl ist geschlossen.':'Alle '+LSZ+' Managerplätze in Liga 2 sind vergeben.')+'</div>';
   }

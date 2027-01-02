@@ -107,11 +107,14 @@ async function skipRun(pre){
 const skipDraft=()=>guard(()=>skipRun());
 const startDraft=skip=>guard(async()=>{
   dConfirm=false;if(!(isAdm()||!ADM))throw new Error('Nur der Admin kann den Draft starten');
-  let skipAcquired=false;
+  let skipAcquired=false,started=false;
   try{
     await withLobbyLock(async renew=>{
       const cur=(await db.doc('draft/state').get()).data();if(!cur||cur.status!=='lobby')throw new Error('Der Draft ist nicht startbereit');
-      const fresh=await freshLobbyClubs(),assignment=drawDraftLeagues(fresh);
+      const fresh=await freshLobbyClubs();
+      const joined=new Set(Object.values(fresh).map(c=>c.owner).filter(Boolean)),missing=(Array.isArray(cur.managerNames)?cur.managerNames:[]).filter(x=>x?.owner&&!joined.has(x.owner));
+      if(missing.length&&!confirm(missing.length+' bisherige Manager haben noch keinen Verein ausgewählt. Draft trotzdem starten?'))return;
+      const assignment=drawDraftLeagues(fresh);
       const ring=draftShuffle(IDS.filter(id=>assignment[id]===2)),first=draftShuffle(ring),ord=first.map(f=>[f].concat(draftShuffle(ring.filter(x=>x!==f))));
       if(skip===true){await skipLock();skipAcquired=true}
       let ex=[];try{ex=cp(((await db.doc('config/extra').get()).data()||{}).list||[])}catch(e){}
@@ -124,10 +127,10 @@ const startDraft=skip=>guard(async()=>{
       await db.doc('dsets/all').set({players:dp});
       await db.doc('game/stars').set({list:[]});await db.doc('market/reserve').set({list:sp.ex});
       const ms=dMin*60000;await renew();
-      await db.doc('draft/state').set({status:'running',mode:'rounds',startedAt:Date.now(),pick:0,total:LSZ*NR,rounds:NR,ring,ord,pickMs:ms,deadline:Date.now()+ms});
+      await db.doc('draft/state').set({status:'running',mode:'rounds',startedAt:Date.now(),pick:0,total:LSZ*NR,rounds:NR,ring,ord,pickMs:ms,deadline:Date.now()+ms});started=true;
     },90000);
   }catch(e){if(skipAcquired)drafting=false;throw e}
-  toast('Ligen ausgelost – der Draft läuft!');if(skip===true)await skipRun(true)});
+  if(!started)return;toast('Ligen ausgelost – der Draft läuft!');if(skip===true)await skipRun(true)});
 /* Live draft: local UI state is separated from the authoritative draft transaction. */
 let dView='tile',dSort='str',dSq='my',dPanel='players',dFormation='442',dPickBusy=false,dUiRound='',dUiPick=-1;
 const dSession=st=>String(st?.startedAt||JSON.stringify(st?.ord||st?.ring||[]));

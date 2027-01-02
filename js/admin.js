@@ -5,17 +5,43 @@ const admClaim=()=>guard(async()=>{const r=await db.doc('config/admin').get();if
 const admPause=v=>guard(async()=>{if(!isAdm())return;const ref=db.doc('game/state'),st=(await ref.get()).data();if(v)await ref.update({paused:true});else{const draft=(await db.doc('draft/state').get()).data();if(st.md===1&&!hcPrepPeriod(st)&&draft?.status==='done')await ref.update({paused:false,...hcPrepSchedule(st.season)});else{const earliest=Math.max(Date.now()+PRE,hcPrepEarliest(st));const next=hcPrepPeriod(st)&&st.nextSim>=earliest?st.nextSim:nextKO(earliest-1);await ref.update({paused:false,nextSim:next})}}toast(v?'Liga pausiert':'Liga fortgesetzt');await admAudit(v?'Liga pausiert':'Liga fortgesetzt','Liga')});
 const admFree=(id,owner)=>guard(async()=>{if(!isAdm())return;const ref=db.doc('clubs/'+id),c=(await ref.get()).data();if(!c?.owner||(owner&&c.owner!==owner))throw new Error('Der Manager hat gewechselt. Bitte neu auswählen.');if(!confirm('Verein '+c.name+' vom Manager lösen und dem Computer geben?'))return;if((await ref.get()).data()?.owner!==c.owner)throw new Error('Der Manager hat gewechselt. Bitte neu auswählen.');await ref.update({owner:'',mgr:''});toast('Verein freigegeben');await admAudit('Verein freigegeben',c.name,c.mgr||'Manager')});
 const admMoney=()=>guard(async()=>{if(!isAdm())return;const id=$('#admC').value,v=Math.round(parseFloat(($('#admM').value||'').replace(',','.'))*1e6);if(!id||!v)throw new Error('Verein und Betrag in Mio. wählen');const cur=(await db.doc('clubs/'+id).get()).data();await db.doc('clubs/'+id).update({budget:(cur.budget||0)+v});toast((v>0?'+':'')+mio(v)+' für '+cur.name);await admAudit('Budget korrigiert',cur.name,(v>0?'+':'−')+eur(Math.abs(v))+' · vorher '+eur(cur.budget||0)+' → '+eur((cur.budget||0)+v))});
-const admDraftReset=onDone=>guard(async()=>{if(!isAdm())return;if(!confirm('Alles zurücksetzen? Der Draft wird abgebrochen und beginnt wieder in der Lobby. Alle Kader, Spielergebnisse, Tabellen, Pokal, Angebote, Archiv und Vereinsfinanzen werden gelöscht. Deine Vereine bleiben bestehen.'))return;
-  await db.doc('draft/state').set({status:'lobby'});
-  for(const d of (await db.collection('dpicks').get()).docs)await db.doc('dpicks/'+d.id).delete();
-  try{await db.doc('dsets/all').delete()}catch(e){}
-  for(const col of ['matches','cup','offers','friendlies','feed','archive','auction','abids']){try{for(const d of (await db.collection(col).get()).docs)await db.doc(col+'/'+d.id).delete()}catch(e){console.error(col,e)}}
-  const LG={},own=IDS.filter(id=>clubs[id]&&clubs[id].owner),rest=IDS.filter(id=>!own.includes(id)),want=l=>rest.filter(id=>defLg(id)===l&&!LG[id]);
-  own.forEach(id=>LG[id]=2);let n2=own.length;want(2).forEach(id=>{if(n2<LSZ){LG[id]=2;n2++}});rest.filter(id=>!LG[id]&&n2<LSZ).forEach(id=>{LG[id]=2;n2++});
-  let n1=0;rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ&&defLg(id)!==3){LG[id]=1;n1++}});rest.filter(id=>!LG[id]).forEach(id=>{if(n1<LSZ){LG[id]=1;n1++}else LG[id]=3});
-  for(const id of IDS){await db.doc('clubs/'+id).update({players:[],lineup:{},bench:[],sp:[],cap:'',pk:'',fk:'',fr:null,lg:LG[id],mg:null,fx:null,fin:null,led:[],installments:[],scPaid:[],budget:LG[id]===1?80000000:LG[id]===3?30000000:50000000})}
-  await db.doc('market/pool').set({list:[]});await db.doc('game/state').set({season:1,md:1,nextSim:9e15,interval:60,nst:!!(S&&S.nst),fan0:(S&&S.fan0)||80});
-  dSel=null;toast('Draft zurückgesetzt, du kannst ihn in der Lobby neu starten');await admAudit('Draft zurückgesetzt','Liga','Spielstände und Kader zurückgesetzt');if(typeof onDone==='function')onDone()});
+/* Full restart: freeze simulation and draft, surrender every selection and publish
+   the lobby only when all 48 clubs have been cleared. Existing logins, admin,
+   real-player database and uploaded images are not touched. Retry safely if a
+   connection is interrupted halfway through; the former manager names survive. */
+const admDraftReset=onDone=>guard(async()=>{
+  if(!isAdm())return;
+  if(!confirm('Neue Runde starten? Alle Vereine werden freigegeben. Kader, EXP, Spielergebnisse, Tabellen, Pokal, Angebote, Archiv und Vereinsfinanzen werden zurückgesetzt. Jeder Manager wählt seinen Verein neu. Logins und Admin bleiben erhalten.'))return;
+  await withLobbyLock(async renew=>{
+    const refs=[db.doc('game/lock'),db.doc('game/dlock')],holder=me+':reset:'+Date.now(),held=[],ttlMs=120000;
+    try{
+      for(const ref of refs){if(!(await ref.acquire({holder,ttlMs})).acquired)throw new Error('Eine Spieltag- oder Draft-Auswertung läuft gerade. Bitte kurz warten und erneut versuchen.');held.push(ref)}
+      const refresh=async()=>{await renew();for(const ref of held)if(!(await ref.acquire({holder,ttlMs})).acquired)throw new Error('Neustart unterbrochen. Bitte Neustart erneut ausführen.')};
+      const prev=(await db.doc('draft/state').get()).data()||{},state=(await db.doc('game/state').get()).data()||{},fresh=await freshLobbyClubs();
+      if(!IDS.every(id=>fresh[id]))throw new Error('Nicht alle Vereine geladen. Bitte erneut versuchen.');
+      const remembered=new Map((Array.isArray(prev.managerNames)?prev.managerNames:[]).filter(x=>x&&x.owner&&typeof x.mgr==='string').map(x=>[x.owner,x.mgr]));
+      for(const id of IDS){const c=fresh[id];if(c.owner&&typeof c.mgr==='string'&&c.mgr.trim().length>=2)remembered.set(c.owner,c.mgr)}
+      const managerNames=[...remembered].map(([owner,mgr])=>({owner,mgr}));
+      await db.doc('game/state').update({paused:true});
+      await db.doc('draft/state').set({status:'resetting',managerNames});
+      for(const col of ['dpicks','matches','cup','offers','friendlies','feed','archive','auction','abids']){
+        const docs=(await db.collection(col).get()).docs;
+        for(let i=0;i<docs.length;i++){if(i%20===0)await refresh();await db.doc(col+'/'+docs[i].id).delete()}
+      }
+      for(const path of ['dsets/all','draft/error']){const d=await db.doc(path).get();if(d.exists)await db.doc(path).delete()}
+      for(let i=0;i<IDS.length;i++){
+        if(i%8===0)await refresh();const id=IDS[i],lg=defLg(id);
+        await db.doc('clubs/'+id).update({owner:'',mgr:'',name:RCL[id]?.[0]||fresh[id].name,players:[],lineup:{},bench:[],formation:'442',style:'B',tk:{},hs:{},tr:'N',sp:[],cap:'',pk:'',fk:'',ck:'',fr:null,lg,mg:null,fx:null,fin:null,led:[],installments:[],scPaid:[],wl:[],nt:{},rv:null,budget:lg===1?80000000:lg===3?30000000:50000000});
+      }
+      for(const path of ['market/pool','market/reserve','game/stars'])await db.doc(path).set({list:[]});
+      await db.doc('game/state').set({season:1,md:1,nextSim:9e15,paused:true,interval:60,nst:!!state.nst,fan0:state.fan0??80});
+      await refresh();
+      await db.doc('draft/state').set({status:'lobby',managerNames});
+    }finally{for(const ref of held)try{await ref.acquire({holder,ttlMs:1})}catch(e){console.warn('Neustart-Sperre läuft automatisch ab.',e.message)}}
+  },120000);
+  dSel=null;cf=null;tab='claim';ADMV=ADMA=null;
+  toast('Neue Runde: Alle Vereine sind frei zur Auswahl.');await admAudit('Draft zurückgesetzt','Liga','Spielstände zurückgesetzt und alle Vereine freigegeben');if(typeof onDone==='function')onDone();
+});
 const admNs=()=>guard(async()=>{if(!isAdm())return;const v=!(S&&S.nst);if(!confirm(v?'Neues Stadion-System einschalten? Alle Vereine bekommen 30.000 Plätze (Steh/Sitz/VIP). Empfohlen nur direkt nach einem Reset.':'Neues Stadion-System ausschalten? Es gilt dann wieder das alte Stadion.'))return;await db.doc('game/state').update({nst:v});toast(v?'Neues Stadion-System ist an':'Altes Stadion-System ist wieder an');await admAudit('Stadion-System geändert','Liga',v?'Aktiv':'Inaktiv')});
 const admFan=()=>guard(async()=>{if(!isAdm())return;const v=Math.round(+($('#admF').value||'').replace(',','.'));if(!(v>=0&&v<=100))throw new Error('Wert zwischen 0 und 100 eingeben');await db.doc('game/state').update({fan0:v});toast('Start-Fanbeliebtheit: '+v+' %');await admAudit('Start-Fanbeliebtheit geändert','Liga',v+' %')});
 const admHTML=()=>{

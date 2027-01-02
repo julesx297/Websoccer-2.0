@@ -43,11 +43,12 @@ const LGN={1:'Liga 1',2:'Liga 2',3:'Liga 3'};
 /* Before the draft: any of the 48 clubs can be chosen, up to 16 managers.
    After the draft, keep the existing League 2 joining rules. */
 function freeClaimIds(cs=clubs,st=D){
-  if(st&&st.status==='running')return [];
+  if(st&&['running','resetting'].includes(st.status))return [];
   const lobby=st&&st.status==='lobby';
   if(lobby&&IDS.filter(id=>cs[id]&&cs[id].owner).length>=LSZ)return [];
   return IDS.filter(id=>cs[id]&&!cs[id].owner&&(lobby||((+cs[id].lg)||defLg(id))===2));
 }
+const draftLobbyName=(st,owner)=>st?.status==='lobby'&&Array.isArray(st.managerNames)?(st.managerNames.find(x=>x?.owner===owner&&typeof x.mgr==='string')?.mgr||''):'';
 function draftShuffle(ids,rand=Math.random){
   const a=ids.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
 }

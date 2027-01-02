@@ -67,12 +67,13 @@ const cfReset=()=>{Object.assign(cf,{tx:0,ty:0,ts:100,ex:0,ey:0,es:100});render(
 const cfSet=(k,v)=>{cf[k]=v;try{document.activeElement.blur()}catch(e){}render()};
 const claimClub=()=>guard(async()=>{
   if(mine())throw new Error('Du hast schon einen Verein');
-  const mgr=(cf?.m||'').trim(),id=cf?.id;
-  if(mgr.length<2)throw new Error('Bitte einen Manager-Namen eingeben');
+  const enteredName=(cf?.m||'').trim(),id=cf?.id;
   if(!id)throw new Error('Bitte einen Verein auswählen');
   await withLobbyLock(async renew=>{
     const st=(await db.doc('draft/state').get()).data(),fresh=await freshLobbyClubs();
+    if(st?.status==='resetting')throw new Error('Die neue Runde wird vorbereitet. Bitte kurz warten.');
     if(st&&st.status==='running')throw new Error('Der Draft läuft bereits. Die Vereinswahl ist geschlossen.');
+    const mgr=draftLobbyName(st,me)||enteredName;if(mgr.length<2||mgr.length>20)throw new Error('Bitte einen Manager-Namen mit 2 bis 20 Zeichen eingeben');
     if(IDS.some(k=>fresh[k]&&fresh[k].owner===me))throw new Error('Du hast schon einen Verein');
     const free=freeClaimIds(fresh,st);
     if(!free.length)throw new Error('Alle 16 Managerplätze sind vergeben.');
