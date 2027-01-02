@@ -1,4 +1,4 @@
-# Head Coach (früher Websoccer 2.0)
+# 90:01 (früher Head Coach / Websoccer 2.0)
 
 Browser-Fußballmanager für Freunde (statische Seite + Supabase-Datenbank).
 

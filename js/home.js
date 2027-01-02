@@ -17,7 +17,7 @@ const OSEEN=()=>{try{return JSON.parse(localStorage.getItem('ws_oseen')||'null')
 const onew=()=>{const c=mine(),s=OSEEN();if(!c||!s)return 0;return offers.filter(o=>o.from===c.id&&['accepted','rejected','failed','counter'].includes(o.st)&&s[o.id]!==o.st).length};
 const oMark=()=>{const s={};offers.forEach(o=>{s[o.id]=o.st});try{localStorage.setItem('ws_oseen',JSON.stringify(s))}catch(e){}};
 // Navigation exactly follows the reference: five direct destinations, complete menu via hamburger.
-const hcBrand=(solo=false)=>`<span class="hc-brand${solo?' hc-brand-solo':''}" aria-label="Head Coach"><i>//</i> HEAD COACH</span>`;
+const hcBrand=(solo=false)=>`<span class="hc-brand${solo?' hc-brand-solo':''}" aria-label="90:01"><img class="brand-9001" src="icons/wordmark-9001.svg" alt="90:01" width="420" height="116"></span>`;
 const hcDesktopLinks=(sk)=>{const transfers=['transferhub','market','auction','offers','search','wl'];const active=transfers.includes(sk)?'transferhub':cleanGroup(sk)[0]==='team'?'teamhub':sk;return [['teamhub','Team','people'],['transferhub','Transfers','transfer'],['chat','Chat','chat']].map(([k,l,ic])=>`<button class="hc-desktop-link${active===k?' on':''}" onclick="goRoot('${k}')" aria-label="${l}">${hcI(ic)}<span>${l}</span></button>`).join('')};
 function hcMeasureHeader(){const h=document.querySelector('header');if(h?.offsetHeight&&document.body?.style?.setProperty)document.body.style.setProperty('--hc-nav-top',h.offsetHeight+'px')}
 if(typeof ResizeObserver==='function'){const h=document.querySelector('header');if(h)new ResizeObserver(hcMeasureHeader).observe(h)}
@@ -32,14 +32,14 @@ function hudMenu(){
     ['Verein & Liga',[['clubhub','Verein','trophy'],['mgr:identity','Vereinsidentität','trophy'],['mgr:fin','Finanzen','cash'],['mgr:st','Stadion','stadium'],['cbuild','Ausbau','training'],['mgr:sp','Sponsoren','star'],['news','News','file'],['chat','Chat','chat']]],
     ['Einstellungen',[['set','Einstellungen','settings']]]
   ];
-  dlg('<div class="hud-menu-head"><b><span class="hc-menu-brand"><i>//</i> HEAD COACH</span><span>Menü</span></b><button onclick="closeD()" aria-label="Menü schließen">✕</button></div>'+groups.map(([t,rows])=>'<section class="hud-menu-section"><h3>'+t+'</h3>'+rows.map(r=>item(...r)).join('')+'</section>').join(''));
+  dlg('<div class="hud-menu-head"><b><span class="hc-menu-brand"><img class="brand-9001" src="icons/wordmark-9001.svg" alt="90:01" width="420" height="116"></span><span>Menü</span></b><button onclick="closeD()" aria-label="Menü schließen">✕</button></div>'+groups.map(([t,rows])=>'<section class="hud-menu-section"><h3>'+t+'</h3>'+rows.map(r=>item(...r)).join('')+'</section>').join(''));
 }
 function groupNav(c,inc){
   const on=onew(),sk=subKey(),ag=cleanGroup(sk),main=ag[2][0][0],label=sk==='mgr:spdetail'?spTierName(SPDETAIL):(ag[2].find(s=>s[0]===sk)||ag[2][0])[1];
   // The five persistent tiles mirror the hamburger menu's top-level groups.
   const active=main,teamBadge=on||offers.some(o=>(o.to===c.id&&o.st==='open')||(o.from===c.id&&o.st==='counter')),gamesBadge=FRS.some(f=>f.to===c.id&&f.st==='open'&&f.ko>Date.now());
   setH('#nav',hudNav.map(([id,l,icon])=>`<button class="hud-nav-item ${id===active?'on':''}" data-nav-page="${id}" aria-label="${esc(l)}" ${id===active?'aria-current="page"':''} onclick="goRoot('${id}')"><span class="ic">${hcI(icon)}</span><span class="hc-nav-label">${esc(l)}</span>${(id==='teamhub'&&teamBadge)||(id==='gameshub'&&gamesBadge)?'<i class="bdg"></i>':''}</button>`).join(''));
-  setH('#ttl','<button class="hud-hamburger" onclick="hudMenu()" aria-label="Menü">'+hcI('menu')+'</button>'+hcBrand()+crest(c.id,44)+`<button class="tn hud-club-title" onclick="go('clubhub')" aria-label="Vereinsübersicht"><b>${esc(c.name)}</b><small><span class="hc-mobile-brand">HEAD COACH · </span>Saison ${S.season} ${hcI('down')}</small></button>`);
+  setH('#ttl','<button class="hud-hamburger" onclick="hudMenu()" aria-label="Menü">'+hcI('menu')+'</button>'+hcBrand()+crest(c.id,44)+`<button class="tn hud-club-title" onclick="go('clubhub')" aria-label="Vereinsübersicht"><b>${esc(c.name)}</b><small><span class="hc-mobile-brand">90:01 · </span>Saison ${S.season} ${hcI('down')}</small></button>`);
   const clock=sk==='home'&&!S.paused&&S.nextSim<8e15?`<button class="hud-kickoff" onclick="go('matches')" aria-label="Nächster Spieltag">${hcI('calendar')}<span><small>${S.md}. Spieltag · </small><b class="hud-cd" data-e="${S.nextSim}">${cdsm(S.nextSim-Date.now())}</b></span></button>`:'';
   setH('#top',hcDesktopLinks(sk)+clock+`<button class="clean-bell" onclick="go('inbox')" aria-label="Mitteilungen${inc?' ('+inc+')':''}">${hcI('bell')}${inc||on||cleanTaskItems(c,Date.now()).length?'<i class="bdg"></i>':''}</button>`);
   const pageIcon=({teamhub:'people',squad:'pitch',kader:'people',tak:'pitch','mgr:tr':'training','mgr:preseason':'training','mgr:identity':'trophy','mgr:devloan':'training','mgr:ct':'file',transferhub:'transfer',market:'transfer',auction:'clock',offers:'transfer',search:'search',wl:'star',gameshub:'calendar',matches:'calendar',live:'live',table:'chart',cup:'trophy',supercup:'trophy',fr:'people',stats:'trend',clubhub:'trophy',clubteam:'people','mgr:ov':'chart','mgr:fin':'cash','mgr:goals':'trophy','mgr:board':'people','mgr:fans':'people','mgr:st':'stadium','mgr:stadium':'stadium','mgr:stadexp':'stadium','mgr:stadrepair':'settings','mgr:stadenv':'stadium','mgr:stadstaff':'people','mgr:sp':'star','mgr:spdetail':'star','mgr:ac':'people','mgr:observe':'search',cbuild:'stadium',hist:'clock',news:'file',chat:'chat',set:'settings',admin:'settings',inbox:'bell',homeinfo:'file'})[sk]||'file';
@@ -273,10 +273,10 @@ function artOf(f){const t=f.ty in NPOOL?f.ty:'x',pl=NPOOL[t],q=pl[(f.ts/6e4|0)%p
   if(m=tx.match(/^(.+?) ist Pokalsieger/))return{h:m[1]+' gewinnt den Pokal',b:`${nClub(m[1])} ist Pokalsieger.${nMgr(m[1])}`,ts:f.ts,t};
   return{h:q[0],b:q[1]+linkAll(tx),ts:f.ts,t}}
 function paperHTML(n,full){
-  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast hc-news-mast"><span><i>//</i> HEAD COACH</span><small>Das Tagesblatt der Liga</small></div>${hcEmptyState('file','Noch keine Meldungen','Sobald Transfers, Hattricks, Pokalspiele oder andere Ligaereignisse stattfinden, erscheinen sie hier.')}</div>`;
+  const A=FEED.slice(0,n).map(artOf);if(!A.length)return `<div class="paper"><div class="mast hc-news-mast"><span><img class="brand-9001" src="icons/wordmark-9001.svg" alt="90:01" width="420" height="116"></span><small>Das Tagesblatt der Liga</small></div>${hcEmptyState('file','Noch keine Meldungen','Sobald Transfers, Hattricks, Pokalspiele oder andere Ligaereignisse stattfinden, erscheinen sie hier.')}</div>`;
   const d=x=>new Date(x).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const lead=A[0],rest=A.slice(1);
-  return `<div class="paper"><div class="mast hc-news-mast"><span><i>//</i> HEAD COACH</span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
+  return `<div class="paper"><div class="mast hc-news-mast"><span><img class="brand-9001" src="icons/wordmark-9001.svg" alt="90:01" width="420" height="116"></span><small>Das Tagesblatt der Liga · ${d(lead.ts)}</small></div>
 <article class="lead"><div class="hc-news-meta">AKTUELL · ${d(lead.ts)}</div><h2>${esc(lead.h)}</h2><p class="pb">${lead.b}</p></article>
 ${rest.length?`<div class="cols">${rest.map(a=>`<article><div class="hc-news-meta">${d(a.ts)}</div><h3>${esc(a.h)}</h3><p class="pb">${a.b}</p></article>`).join('')}</div>`:''}
 ${full?'':`<button class="go" onclick="go('news')"><span>Ältere Meldungen und Archiv</span><span class="mut">›</span></button>`}</div>`}

@@ -8,6 +8,11 @@ me='browser_test';localStorage.setItem('ws_intro','1');window._ini=1;S={season:1
 </script></body>`);
 const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.webp')?'image/webp':p.endsWith('.jpg')?'image/jpeg':p.endsWith('.png')?'image/png':'application/octet-stream';
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_EXEC||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']});try{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin==='https://xewbfpaufqenztvclxyq.supabase.co'&&u.pathname.startsWith('/storage/v1/object/sign/Spielerbilder/')&&u.searchParams.get('token')==='hc-fixture')return r.fulfill({path:path.join(cwd,'icons/icon-192.png'),contentType:'image/png'});if(u.origin+'/'!==origin)return r.abort();if(u.pathname==='/fixture')return r.fulfill({contentType:'text/html',body:html});const f=path.resolve(cwd,'.'+u.pathname);if(!f.startsWith(cwd+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.fulfill({status:404,body:''});return r.fulfill({path:f,contentType:mime(f)})});await p.goto(origin+'fixture',{waitUntil:'load'});await p.locator('.hc-dashboard-grid').waitFor();
+  assert.equal(await p.title(),'90:01');
+  for(const w of [320,390]){await p.setViewportSize({width:w,height:844});assert(await p.locator('.hc-mobile-brand').isVisible());assert((await p.locator('.hc-mobile-brand').innerText()).includes('90:01'))}
+  await p.setViewportSize({width:1024,height:844});assert(await p.locator('header .hc-brand .brand-9001').isVisible());assert(await p.locator('header .hc-brand img').evaluate(e=>e.complete&&e.naturalWidth>0));
+  await p.setViewportSize({width:390,height:844});await p.locator('.hud-hamburger').click();assert(await p.locator('.hc-menu-brand .brand-9001').isVisible());await p.getByRole('button',{name:'Menü schließen'}).click();
+
 
   const back=()=>p.locator('#sub .clean-back').click();
   const view=()=>p.locator('body').getAttribute('data-view');
