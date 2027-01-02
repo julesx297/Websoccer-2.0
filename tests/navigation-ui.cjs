@@ -30,7 +30,7 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
   for(const w of [320,390,1440]){
     await p.setViewportSize({width:w,height:844});
     const newspaper=p.locator('#main').getByRole('button',{name:/Spieltagszeitung/}).first();
-    assert(await newspaper.isVisible(),'Spieltagszeitung on home '+w);
+    assert(await newspaper.isVisible(),'Spieltagszeitung on home '+w);assert.equal(await p.locator('.hc-week').count(),0);
     await newspaper.click();assert.equal(await view(),'magazine');
     assert((await p.locator('#main').innerText()).includes('Magazin')||(await p.locator('#main').innerText()).includes('MAGAZIN')||(await p.locator('#main').innerText()).includes('Spieltagszeitung'));
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);

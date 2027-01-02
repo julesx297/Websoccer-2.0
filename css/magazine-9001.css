@@ -87,4 +87,4 @@
 .mag-page .mag-lead,.mag-page .mag-lead h3,.mag-lead-desc{white-space:normal!important;overflow-wrap:anywhere!important}
 .mag-lead-inner{min-width:0;max-width:100%}
 /* Put the editor's shortcut directly below the match cockpit in desktop HUD. */
-@media(min-width:960px){.hc-dashboard-grid{grid-template-areas:'match stats' 'match week' 'magazine magazine' 'quick finance'}.hc-dashboard-grid>.mag-home-tile{grid-area:magazine;grid-column:magazine}}
+@media(min-width:960px){.hc-dashboard-grid>.mag-home-tile{grid-area:magazine;grid-column:magazine}}
