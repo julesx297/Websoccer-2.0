@@ -1,0 +1,90 @@
+/* Editorial section, matching the dark Stadium HUD and approved 90:01 mockup. */
+.mag-page{--mag-ink:#eff5fa;--mag-muted:#9bb2c4;--mag-accent:#29efd1;--mag-card:#101f2e;--mag-line:#2b4455;color:var(--mag-ink);display:flex;flex-direction:column;gap:12px;min-width:0;max-width:1220px;margin:auto}
+.mag-page h2,.mag-page h3,.mag-page h4,.mag-page p{margin:0}
+.mag-head{padding:5px 1px 3px}
+.mag-kicker{color:var(--mag-accent);font-weight:750;font-size:.73rem;letter-spacing:.13em;text-transform:uppercase}
+.mag-head h2{color:#f6f7f9;font:800 clamp(2.1rem,7vw,3rem)/.98 var(--disp,"Arial Narrow",system-ui,sans-serif);letter-spacing:.025em;margin:8px 0 7px}
+.mag-head p{color:var(--mag-muted);font-size:.84rem;margin:0 0 14px}
+.mag-editions{display:flex;gap:8px;align-items:end;min-width:0}
+.mag-editions label{display:flex;flex-direction:column;gap:4px;min-width:0; flex:1;color:#acc0cf;font-size:.68rem;font-weight:650}
+.mag-editions label:first-child{flex:2}
+.mag-editions select{width:100%;min-width:0;max-width:100%;background:#102539!important;border:1px solid #375063!important;color:#e5f1f5!important;border-radius:8px!important;padding:7px 8px!important;font:650 .76rem/1.2 system-ui,sans-serif;min-height:36px}
+.mag-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mag-page button:not(.mag-tabs button){font-family:inherit}
+.mag-tabs button{min-width:0;text-align:center;padding:9px 5px!important;border-radius:7px!important;background:#102131!important;border:1px solid #344d5c!important;color:#c0d0db!important;font-size:clamp(.65rem,2.7vw,.81rem)!important;font-weight:750!important;min-height:37px!important}
+.mag-tabs button.on{background:#29efd1!important;color:#082521!important;border-color:#29efd1!important}
+.mag-page .mag-lead{width:100%;min-width:0;min-height:230px;display:flex;position:relative;isolation:isolate;overflow:hidden;padding:0!important;border-radius:12px!important;border:1px solid #405e6c!important;align-items:end;background:#112331!important;text-align:left!important;color:#f6f7fa!important}
+.mag-lead-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.mag-lead:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(8,17,30,.08) 8%,rgba(8,17,30,.35) 39%,rgba(8,17,30,.91) 68%,#08111e)}
+.mag-lead-inner{width:100%;padding:100px 13px 15px;position:relative}
+.mag-lead-top{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.mag-badge{border-radius:4px;padding:4px 7px;background:#29efd1;color:#082725;font-size:.69rem;font-weight:800;letter-spacing:.055em;white-space:nowrap}
+.mag-score{display:flex;align-items:center;gap:7px;color:#fff;white-space:nowrap}
+.mag-score strong{font-size:1.04rem;font-weight:800}
+.mag-page .mag-lead h3{margin:10px 0 4px;color:#f5f8fa;font:800 clamp(1.7rem,5.9vw,2.6rem)/.98 var(--disp,"Arial Narrow",system-ui,sans-serif);text-transform:uppercase;overflow-wrap:anywhere}
+.mag-lead-desc{color:#bacee0;font-size:.83rem;font-weight:500;line-height:1.37}
+.mag-read{display:flex;align-items:center;gap:4px;font-size:.7rem;font-weight:750;color:#29efd1;margin-top:8px}
+.mag-read .hc-icon,.mag-section-title .hc-icon,.mag-market-btn .hc-icon{width:13px;height:13px}
+.mag-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 7px}
+.mag-section-title h3{font-size:.77rem;line-height:1.25;color:#e4edf3;font-weight:800;letter-spacing:.085em;text-transform:uppercase;margin:0;min-width:0}
+.mag-page .mag-more{display:flex;align-items:center;gap:3px;padding:2px!important;color:#29efd1!important;background:transparent!important;border:0!important;font-size:.68rem!important;font-weight:750;white-space:nowrap;min-height:26px!important}
+.mag-teasers,.mag-xi,.mag-results,.mag-transfers,.mag-feature-player{background:linear-gradient(140deg,#172b3b,#101c2a)!important;border:1px solid var(--mag-line);border-radius:11px;overflow:hidden;min-width:0}
+.mag-page .mag-teaser{background:transparent!important;border:0!important;border-bottom:1px solid #294052!important;border-radius:0!important;width:100%;display:flex;align-items:center;text-align:left!important;gap:10px;padding:10px!important;white-space:normal!important;color:var(--mag-ink)!important}
+.mag-page .mag-teaser:last-child{border-bottom:0!important}
+.mag-teaser img{width:72px;height:54px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.mag-teaser>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.mag-teaser small{display:block;color:#29efd1;font-size:.64rem;letter-spacing:.085em;font-weight:750}
+.mag-teaser b{display:block;font-size:.82rem;line-height:1.23;margin:3px 0;color:#f3f6fa;font-weight:750}
+.mag-teaser>div>span{display:block;color:var(--mag-muted);font-size:.73rem;line-height:1.3}
+.mag-teaser .hc-icon,.mag-home-tile .hc-icon{width:17px;height:17px;flex-shrink:0;color:#adc3d2}
+.mag-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mag-stats>div{min-width:0;border:1px solid #2d485a;border-radius:9px;padding:10px 9px;background:#122536}
+.mag-stats strong{font:800 clamp(1.7rem,5.8vw,2.2rem)/1 var(--disp,"Arial Narrow",system-ui,sans-serif);color:#29efd1;display:block;margin-bottom:4px}
+.mag-stats span{display:block;color:#9eb5c5;line-height:1.25;font-size:.73rem}
+.mag-foot{color:#91abbd;font-size:.67rem;padding:4px 1px;text-align:center;line-height:1.35}
+.mag-quiet{font-size:.72rem;color:var(--mag-muted)}
+.mag-xi>.mag-quiet{padding:9px 12px}
+.mag-pos h4{font-size:.68rem;text-transform:uppercase;color:#8ab9c5;letter-spacing:.11em;background:#12283a;padding:7px 10px}
+.mag-player{display:flex;width:100%;align-items:center;gap:10px;padding:9px 10px!important;border:0!important;border-radius:0!important;border-top:1px solid #213b4d!important;background:transparent!important;color:#eaf1f7!important;text-align:left!important;white-space:normal!important;min-width:0}
+.mag-player-photo{display:grid;place-items:center;flex:0 0 38px;width:38px;min-height:38px}
+.mag-player-copy{min-width:0;flex:1;overflow-wrap:anywhere}
+.mag-player-copy b,.mag-player-copy small{display:block}
+.mag-player-copy b{font-size:.84rem}
+.mag-player-copy small{font-size:.7rem;color:var(--mag-muted);line-height:1.25}
+.mag-player>strong{font-size:1rem;color:#29efd1}
+.mag-page .mag-result{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 13px;gap:7px;align-items:center;background:transparent!important;border:0!important;border-bottom:1px solid #2c4354!important;border-radius:0!important;color:#f2f6fa!important;font-size:.74rem;white-space:normal!important;padding:10px 7px!important}
+.mag-page .mag-result:last-child{border:0!important}
+.mag-result>span{display:flex;gap:5px;align-items:center;min-width:0}
+.mag-result>span:first-child{text-align:left}
+.mag-result>span:nth-child(3){justify-content:end;text-align:right}
+.mag-result>span b{font-size:.74rem;line-height:1.15;overflow-wrap:anywhere}
+.mag-result>strong{font-size:.9rem;white-space:nowrap;font-weight:800;color:#29efd1}
+.mag-result>.hc-icon{width:13px;height:13px;color:#89a9bb}
+.mag-transfer{display:flex;gap:10px;padding:11px;border-bottom:1px solid #2b4354}
+.mag-transfer:last-child{border:0}
+.mag-transfer>span{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;background:#123e44;border-radius:7px;color:#29efd1}
+.mag-transfer .hc-icon{width:18px;height:18px}
+.mag-transfer div{min-width:0}
+.mag-transfer small{color:#91abbd;font-size:.7rem;display:block;margin-bottom:3px}
+.mag-transfer b{font-size:.82rem;font-weight:600;overflow-wrap:anywhere}
+.mag-market-btn,.mag-welcome button{width:100%;display:flex;justify-content:center;align-items:center;gap:5px;background:#29efd1!important;color:#082521!important;font-size:.8rem!important;font-weight:800!important;border:0!important;border-radius:8px!important;min-height:40px!important;padding:8px 10px!important}
+.mag-empty{background:#142333;border:1px solid #31495c;color:#b8cbd8;border-radius:10px;padding:14px;font-size:.83rem;line-height:1.5}
+.mag-welcome img{width:100%;height:140px;border-radius:7px;object-fit:cover;margin-bottom:12px}
+.mag-welcome b{display:block;font-size:1.1rem;color:#eef6fa;margin:2px 0 6px}
+.mag-welcome button{margin-top:13px}
+.mag-editorial{min-width:0;display:grid;grid-template-columns:1fr;gap:4px;align-items:start}
+.mag-editorial>*{min-width:0}
+.hc-dashboard-grid .mag-home-tile,.mag-home-tile{grid-column:1/-1;width:100%;min-width:0;display:flex;align-items:center;text-align:left!important;gap:12px;padding:10px!important;border-radius:13px!important;border:1px solid #355564!important;background:linear-gradient(125deg,#183546,#102231)!important;color:#eef6fa!important;white-space:normal!important}
+.mag-home-tile>img{width:91px;height:65px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.mag-home-info{min-width:0;flex:1;overflow-wrap:anywhere}
+.mag-home-info>*{display:block}
+.mag-home-info small{color:#29efd1;font-weight:800;font-size:.66rem;letter-spacing:.055em;text-transform:uppercase}
+.mag-home-info b{font-size:1rem;line-height:1.2;margin:3px 0;color:#f3f6f8}
+.mag-home-info>span{font-size:.75rem;color:#aac0cf;line-height:1.25}
+@media(min-width:760px){.mag-editorial{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px}.mag-editorial>aside>.mag-section-title:first-child{margin-top:0}.mag-page .mag-lead{min-height:300px}.mag-lead-inner{padding:140px 19px 19px}.mag-editions{max-width:480px}.mag-tabs{max-width:600px}.mag-teaser img{width:96px;height:66px}.mag-head h2{font-size:3rem}.mag-home-tile>img{width:135px;height:70px}}
+@media(max-width:350px){.mag-home-tile>img{width:76px;height:62px}.mag-teaser img{width:59px;height:52px}.mag-score{gap:4px}.mag-score .cr{width:23px!important;height:25px!important}.mag-result{gap:4px!important}.mag-result>span{gap:3px}.mag-result .cr{width:20px!important;height:22px!important}.mag-stats{gap:5px}.mag-stats>div{padding:9px 6px}}
+/* Global HUD button rules use nowrap: explicitly opt editorial copy into wrapping. */
+.mag-page .mag-lead,.mag-page .mag-lead h3,.mag-lead-desc{white-space:normal!important;overflow-wrap:anywhere!important}
+.mag-lead-inner{min-width:0;max-width:100%}
+/* Put the editor's shortcut directly below the match cockpit in desktop HUD. */
+@media(min-width:960px){.hc-dashboard-grid{grid-template-areas:'match stats' 'match week' 'magazine magazine' 'quick finance'}.hc-dashboard-grid>.mag-home-tile{grid-area:magazine;grid-column:magazine}}
