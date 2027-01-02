@@ -59,5 +59,11 @@ const mime=p=>p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'tex
   await p.locator('#dlg button').filter({hasText:'✕'}).first().click();assert.equal(await p.locator('[data-player-profile]').getAttribute('data-player-profile'),id);
   await p.getByRole('button',{name:'Spielerprofil schließen'}).click();assert(await p.locator('[data-club-panel="roster"]').isVisible());
   await p.getByRole('button',{name:'Vereinsdetails schließen'}).click();assert.equal(await view(),'table');await back();assert.equal(await view(),'clubhub');
+  // A fresh reset must move former owners into the 48-club selection, not the old team dashboard.
+  await p.evaluate(()=>{D={status:'resetting',managerNames:[{owner:me,mgr:'Testmanager'}]};render()});
+  assert((await p.locator('#main').innerText()).includes('Neue Runde wird vorbereitet'));
+  await p.evaluate(()=>{IDS.forEach(id=>{clubs[id].owner='';clubs[id].mgr='';clubs[id].players=[]});D.status='lobby';cf=null;render()});
+  for(const w of [320,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await view(),'claim');assert.equal(await p.locator('.claim-tile').count(),48);assert.equal(await p.locator('.claim-tile:disabled').count(),0);assert(await p.locator('#cfm').evaluate(e=>e.readOnly&&e.value==='Testmanager'));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w)}
+  await p.locator('.claim-tile').filter({hasText:'PSV Eindhoven'}).click();assert((await p.locator('.claim-selection').innerText()).includes('PSV Eindhoven'));
   assert.deepEqual(errors,[]);console.log('Browser navigation: real click paths, finance detail, friendly vs league lineup, modal compare and filtered roster origin passed.');
   }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
